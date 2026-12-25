@@ -6,13 +6,13 @@
 1099700	Tuna salad, with mayonnaise		tuna mayo
 1100213	Egg salad, with mayonnaise		egg mayo
 1103043	Potato salad		
-1102317	Pasta salad		macaroni salad
+1102317	Pasta salad	cup~204~0.75	macaroni salad
 1103386	Coleslaw		slaw;cole slaw
 1103407	Greek salad, no dressing		
 1103409	Cobb salad, no dressing		
 1103408	Spinach salad, no dressing		
-1101917	Taco salad with meat		
-1103986	Jello		jelly dessert;gelatin
+1101917	Taco salad with meat	small taco salad~237
+1103986	Jello	cup~240~0.5	jelly dessert;gelatin
 1099792	Hamburger		burger;beef burger
 1099759	Cheeseburger		cheese burger
 1099785	Double cheeseburger, Burger King		
@@ -51,13 +51,13 @@
 1100099	Pho		vietnamese noodle soup;pho bo
 1102335	Bibimbap	bowl~450	
 1099666	General Tso’s chicken	cup~146	general tsos;general tao
-1099252	Orange chicken		
+1099252	Orange chicken	cup~252~0.75
 1099668	Kung pao chicken	cup~162	
 1099599	Beef and broccoli	cup~217	
 1099612	Beef stir fry with vegetables	cup~162	stir fry;stirfry
 1099244	Sweet and sour chicken		
-1100224	Egg foo young		
-1102058	Egg roll		spring roll
+1100224	Egg foo young	patty~86
+1102058	Egg roll	egg roll~64	spring roll
 1102065	Dumplings, steamed, meat filled	4 dumplings~148	dim sum;momo;dumpling;dumplings;gyoza;potstickers;pot stickers;steamed dumplings
 1102083	Dumplings, fried, meat filled	dumpling~97	fried dumplings;fried gyoza;pan fried dumplings
 1102572	Wonton soup		
@@ -86,8 +86,8 @@
 1102142	Lasagna, meatless		vegetable lasagna
 1102151	Ravioli, cheese		ravioli
 1102086	Gnocchi		
-1101972	Cheese pizza, from a restaurant		pizza;margherita pizza;plain pizza;slice of pizza
-1101968	Cheese pizza, frozen		
+1101972	Cheese pizza, from a restaurant	slice~119	pizza;margherita pizza;plain pizza;slice of pizza
+1101968	Cheese pizza, frozen	slice~97
 1099179	Chili with beans		chilli con carne;chili
 1099180	Chili, no beans		
 1100499	Vegetarian chili	cup~254	bean chili;veggie chili;vegan chili
@@ -106,10 +106,10 @@
 1099281	Ceviche		
 1099271	Shrimp scampi		
 1099262	Shrimp cocktail		
-1099379	Crab cake		
+1099379	Crab cake	crab cake~63~2
 1098763	Fish sticks		fish fingers
 1098581	Chicken nuggets		nuggets
-1098587	Chicken tenders		chicken strips;chicken fingers
+1098587	Chicken tenders	tender~50~2	chicken strips;chicken fingers
 1098554	Buffalo wings		hot wings;chicken wings;fried chicken wings
 1098580	Ground chicken, cooked		chicken mince
 1098426	Rotisserie chicken, no skin		
@@ -117,14 +117,14 @@
 1098462	Fried chicken breast		fried chicken
 1098627	Turkey bacon		
 1098669	Hot dog, no bun		frankfurter;wiener
-1098686	Bratwurst		brat
-1098703	Italian sausage		
-1098705	Pork sausage		breakfast sausage;sausage link;sausage patty
-1098699	Pepperoni		
+1098686	Bratwurst	link~75	brat
+1098703	Italian sausage	link~75
+1098705	Pork sausage	breakfast link~20~3	breakfast sausage;sausage link;sausage patty
+1098699	Pepperoni	slice~2~15
 1098710	Salami		
 1098697	Pastrami		
 1098168	Steak, cooked	4 oz~113	beef steak;ribeye;filet mignon;new york strip;ny strip;rib eye;strip steak;t bone
-1098324	Pork ribs, cooked		spare ribs;bbq ribs;barbecue ribs
+1098324	Pork ribs, cooked	oz~28.35~3.5	spare ribs;bbq ribs;barbecue ribs
 1099848	Ham sandwich		
 1099849	Ham and cheese sandwich		
 1099887	Turkey sandwich		
@@ -161,12 +161,12 @@
 1103011	Tater tots		potato tots
 1103257	Sweet potato fries		
 1103644	Onion rings		
-1102956	French fries		fries;frites
+1102956	French fries	oz~28.35~4	fries;frites
 1100653	Garlic bread		
 1100682	Bruschetta		
 1102556	Chicken noodle soup		
 1103728	Vegetable soup		
-1103316	Tomato soup		
+1103316	Tomato soup	cup~244~1.25
 1100486	Lentil soup		
 1103731	Minestrone		
 1100150	Clam chowder, Manhattan		
@@ -178,7 +178,7 @@
 1097575	Yogurt, low fat, vanilla		vanilla yogurt
 1097579	Greek yogurt, low fat, vanilla		vanilla greek yogurt
 1101779	Muesli		
-1101791	Raisin bran		
+1101791	Raisin bran	cup~56
 1104148	Latte		coffee latte;caffe latte;cafe latte;flat white
 1104150	Latte with oat, soy or almond milk		oat milk latte;soy latte;almond milk latte
 1104151	Latte, flavored		vanilla latte;caramel latte;pumpkin spice latte;caramel macchiato
@@ -188,8 +188,8 @@
 1104190	Iced coffee, black		cold brew
 1104193	Iced latte		
 1104160	Frappuccino or frozen coffee		frappe
-1104228	Coffee with cream		coffee and cream;coffee with creamer
-1104230	Coffee with sugar		
+1104228	Coffee with cream	cup (8 fl oz)~240	coffee and cream;coffee with creamer
+1104230	Coffee with sugar	cup (8 fl oz)~248
 1104278	Chai latte		chai tea latte;chai;masala chai
 1104262	Green tea		
 1104274	Herbal tea		
@@ -206,12 +206,12 @@
 1104325	Ginger ale		
 1104327	Root beer		
 1104315	Dr Pepper type soda		dr pepper
-1104308	Sparkling water		seltzer;soda water;club soda;la croix
+1104308	Sparkling water	can (12 fl oz)~360	seltzer;soda water;club soda;la croix
 1104492	Water		tap water;bottled water
 1104546	Energy drink		
-1104542	Red Bull		
+1104542	Red Bull	can (8.4 fl oz)~260
 1104537	Monster energy drink		
-1104559	Gatorade		sports drink
+1104559	Gatorade	bottle (20 fl oz)~620	sports drink
 1104341	Lemonade		
 1100594	Coconut water		
 1104420	Margarita		
@@ -226,7 +226,7 @@
 1104490	Vodka		
 1104401	Hard cider		
 1100963	Brownie		
-1101061	Apple pie		
+1101061	Apple pie	slice~150
 1100903	Cheesecake	slice~128	
 1100698	Cinnamon roll		cinnamon bun
 1100866	Chocolate chip muffin		
@@ -237,17 +237,17 @@
 1097927	Chocolate ice cream		
 1097939	Ice cream cone		
 1097594	Frozen yogurt		froyo
-1102741	Sorbet		
+1102741	Sorbet	cup~200~0.5
 1103997	Popsicle		ice lolly;ice pop
 1097974	Chocolate pudding		
 1097980	Rice pudding		
 1097997	Tiramisu		
-1104025	Kit Kat		
-1104065	Snickers bar		
-1104117	M&M’s		m&ms;mms
-1104101	Reese’s peanut butter cup		reeses
-1104115	Skittles		
-1104077	Marshmallow		
+1104025	Kit Kat	bar (1.5 oz)~43
+1104065	Snickers bar	bar (2 oz)~57
+1104117	M&M’s	pack (1.5 oz)~42	m&ms;mms
+1104101	Reese’s peanut butter cup	peanut butter cup~17~2	reeses
+1104115	Skittles	pack (2 oz)~57
+1104077	Marshmallow	large marshmallow~7.2~2
 1100597	Trail mix		
 1100526	Mixed nuts		nut mix
 1100525	Macadamia nuts		
@@ -256,7 +256,7 @@
 1101372	Popcorn, microwave, buttered		
 1101361	Popcorn, movie theater, buttered		cinema popcorn
 1103067	Plantain chips		
-1100609	Tahini		
+1100609	Tahini	tbsp~15~2
 1103874	Caesar dressing	2 tbsp~30	
 1103877	Honey mustard dressing	2 tbsp~30	
 1103872	Blue cheese dressing	2 tbsp~30	
@@ -275,21 +275,21 @@
 1102695	Pomegranate		
 1102650	Apricot		
 1102663	Fig		
-1102594	Lemon		
-1102596	Lime		
+1102594	Lemon	slice~8~2
+1102596	Lime	slice~8~2
 1102646	Applesauce		apple sauce
 1103225	Pumpkin, cooked		
 1103568	Sauerkraut		
 1103668	Dill pickle		pickle;gherkin
 1103680	Olives, black		olives
-1103679	Olives, green		
+1103679	Olives, green	olive~4~4
 1103150	Creamed spinach		
 1103629	Green bean casserole		
 1102128	Biscuits and gravy		
 1098980	Smoked salmon		lox
 1098960	Salmon, raw		
 1099125	Lobster, cooked		
-1099116	Crab, cooked		
+1099116	Crab, cooked	oz~28.35~2
 1099145	Scallops, cooked		
 1099093	Calamari, cooked		squid
 1099092	Calamari, fried		fried calamari
@@ -298,7 +298,7 @@
 1098031	Provolone		
 1098061	American cheese		cheese slice
 1098015	Gouda		edam
-1098006	Brie		
+1098006	Brie	oz~28.35
 1098042	Queso fresco		
 1098047	Ricotta		
 1098081	Spinach and artichoke dip		
@@ -312,23 +312,23 @@
 1100950	Yellow cake, frosted		vanilla cake;yellow cake;cupcake;vanilla cupcake
 1100900	Carrot cake, frosted		carrot cake
 1100928	Pound cake		
-1100986	Oreo or sandwich cookie		oreo;oreos
+1100986	Oreo or sandwich cookie	cookie~14~3	oreo;oreos
 1099919	Corn dog		
-1103494	Corn on the cob, cooked		corn cob;corn on the cob
-1099286	Meatballs in sauce		meatballs;meatball
-1099417	Meatloaf		meat loaf
+1103494	Corn on the cob, cooked	ear~105	corn cob;corn on the cob
+1099286	Meatballs in sauce	meatball~43~3	meatballs;meatball
+1099417	Meatloaf	slice~86	meat loaf
 1099817	Meatball sub		meatball marinara sub
 1102714	Fruit salad		fruit cup;mixed fruit;fruit
 1099243	Pulled chicken, with barbecue sauce		bbq chicken
 1102117	Vegetable samosa or pastry		samosa;vegetable samosa;samosas
 1099251	Chicken parmesan		chicken parmigiana;chicken parm;chicken cutlet with sauce
 1103639	Eggplant parmesan		eggplant parmigiana
-1102084	Pierogi, potato or cheese		pierogi;pierogies;potato dumplings
+1102084	Pierogi, potato or cheese	pierogi~38~3	pierogi;pierogies;potato dumplings
 1098746	Fish, baked		fish;baked fish;white fish;grilled fish
 1098753	Fish, battered and fried		fried fish;battered fish
-1098248	Pork chop, breaded and fried		schnitzel;pork schnitzel;fried pork chop
-1098239	Pork chop, baked or grilled		pork chop;pork chops;pork
-1098389	Veal schnitzel		
+1098248	Pork chop, breaded and fried	oz~28.35~3.5	schnitzel;pork schnitzel;fried pork chop
+1098239	Pork chop, baked or grilled	oz~28.35~3	pork chop;pork chops;pork
+1098389	Veal schnitzel	oz~28.35~3
 1100495	Veggie burger patty		veggie burger;vegetarian burger;garden burger;plant based burger
 1100469	Black bean soup		
 1100483	Split pea soup		pea soup
@@ -337,8 +337,8 @@
 1099841	Bacon and egg sandwich		egg and bacon sandwich
 1101523	Noodles, cooked		noodles;egg noodles;udon;udon noodles
 1101528	Rice noodles, cooked		rice noodles;vermicelli
-1103358	Lettuce, iceberg		lettuce;mixed greens
+1103358	Lettuce, iceberg	cup~35	lettuce;mixed greens
 1103378	Yellow squash, raw		squash
 1100093	Broth		bouillon;bone broth;chicken broth;stock
 1099192	Steak teriyaki		
-1099242	Chicken teriyaki		teriyaki chicken
+1099242	Chicken teriyaki	cup~244~0.75	teriyaki chicken

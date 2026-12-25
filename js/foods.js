@@ -26,7 +26,7 @@ const OZ = 28.3495;
 function foodOf(key) {
   if (key.startsWith('u:')) {
     foodsAll(); const f = BY_ID.get(key); if (!f) return null;
-    const ports = f.ports ? f.ports.split('|').map(p => { const [label, g] = p.split('~'); return { label, ug: +g }; }) : [];
+    const ports = f.ports ? f.ports.split('|').map(p => { const [label, g, q] = p.split('~'); return { label, ug: +g, ...(q ? { q: +q } : {}) }; }) : [];
     return { key, name: f.name, own: null, units: [...ports, { label: 'g', ug: 1 }, { label: 'oz', ug: OZ }].filter((u, i, l) => l.findIndex(x => x.label === u.label) === i), per: (q, u) => timesN(f.n, q * u.ug / 100) };
   }
   const o = key.startsWith('c:') && S.foods.find(x => x.id === key.slice(2)); if (!o) return null;
@@ -34,10 +34,11 @@ function foodOf(key) {
   const units = [serv, ...(o.g ? [{ label: 'g', ug: 1 }, { label: 'oz', ug: OZ }].filter(u => u.label !== o.serving) : [])];
   return { key, name: o.name, own: o, units, per: (q, u) => timesN(o.n, u.label === o.serving || !o.g ? q : q * u.ug / o.g) };
 }
-const startQty = u => u.label === 'g' ? 100 : 1;
+// How much of a portion to start with: what people usually have ("6 pieces", "1.25 cups") where the list says so.
+const startQty = u => u.q || (u.label === 'g' ? 100 : 1);
 // "2 large", "150 g", "2 cups, chopped", "2 × 3 oz"
-const COUNTED = /^(cup|slice|piece|can|container|bar|cookie|cake|patty|fillet|bagel|muffin|tortilla|date|stalk|ear|serving|bottle|packet|burger|burrito|glass|shot|scoop|square|doughnut|pancake|waffle|pita|fruit|cracker|thigh|drumstick|sandwich)\b/;
-const amountText = (q, unit) => !unit ? '' : /^(\d|half)/.test(unit) ? (q === 1 ? unit : `${fmt(q, 2)} × ${unit}`) : `${fmt(q, 2)} ${q > 1 ? unit.replace(COUNTED, m => m === 'patty' ? 'patties' : m === 'glass' ? 'glasses' : m === 'sandwich' ? 'sandwiches' : m + 's') : unit}`;
+const COUNTED = /^((?:crab|egg|pizza|baby|breakfast|small|medium|large|peanut butter) )?(cup|slice|piece|can|container|bar|cookie|cake|patty|fillet|bagel|muffin|tortilla|date|stalk|ear|serving|bottle|packet|burger|burrito|glass|shot|scoop|doughnut|pancake|waffle|pita|fruit|cracker|thigh|drumstick|sandwich|nugget|stick|wing|tender|link|egg|olive|meatball|roll|marshmallow|tamale|pastry|square)\b/;
+const amountText = (q, unit) => !unit ? '' : /^(\d|half)/.test(unit) ? (q === 1 ? unit : `${fmt(q, 2)} × ${unit}`) : `${fmt(q, 2)} ${q > 1 ? unit.replace(COUNTED, m => /(patty|pastry)$/.test(m) ? m.slice(0, -1) + 'ies' : /(glass|sandwich)$/.test(m) ? m + 'es' : m + 's') : unit}`;
 
 /* ---------- the log ---------- */
 const dayLog = d => S.log.filter(e => e.date === d);

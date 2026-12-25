@@ -46,7 +46,7 @@ details:not(.tile){display:grid}details>*+*{margin-top:12px}
 .hero{position:relative;display:grid;justify-items:center;gap:2px;padding:4px 16px 0;border-radius:var(--r);width:100%}
 .hero b{font:650 60px/1 var(--f-d);letter-spacing:-.02em}.hero>span{font-size:16px}.hero small{margin-top:6px}
 /* the number sits inside the arc: the arc takes no room of its own past its top */
-.arc{width:min(264px,100%);margin-bottom:-86px}.arc path,.ring circle{fill:none;stroke:var(--bg-elevated);stroke-width:8;stroke-linecap:round}.arc .v{stroke:var(--accent-primary)}
+.arc{width:min(264px,100%);margin-bottom:-86px}.arc path,.ring circle{fill:none;stroke:var(--bg-elevated);stroke-width:8;stroke-linecap:round}.arc .v{stroke:var(--accent-primary)}.hero .v,.mac .v{transition:stroke-dasharray .5s cubic-bezier(.3,.8,.3,1)}
 .ring{width:30px;height:30px;flex:none;transform:rotate(-90deg)}.ring circle{stroke-width:3.5}.mac .v{stroke:var(--m-p)}.mac:nth-child(2) .v{stroke:var(--m-c)}.mac:nth-child(3) .v{stroke:var(--m-f)}
 .macs{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;padding:0 4px;text-align:left;border-radius:14px;min-height:48px;margin-top:-4px;align-items:center}
 .mac{display:flex;align-items:center;gap:8px;min-width:0}.mac div{display:grid;min-width:0}.mac span{font-size:13px;line-height:1.3;color:var(--text-muted)}.mac b{font:650 16px/1.25 var(--f-d)}.mac small{font:400 12px var(--f-b);white-space:nowrap}
@@ -92,6 +92,11 @@ input:focus{outline:none;border-color:var(--accent-primary);box-shadow:0 0 0 1px
 
 /* ---------- sheets ---------- */
 #sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:560px;max-height:calc(100dvh - var(--safe-t) - 24px);padding:0;border:0;border-top:1px solid var(--edge);border-radius:26px 26px 0 0;background:var(--bg-surface);color:var(--text-primary);overflow:hidden;transition:transform .2s ease-out}
+/* closing: it slides back down, where the browser can animate something on its way out */
+@supports (transition-behavior:allow-discrete){
+  #sheet,#sheet::backdrop{transition:transform .22s ease-in,opacity .22s ease-in,display .22s allow-discrete,overlay .22s allow-discrete}#sheet[open]{transition:transform .2s ease-out}
+  #sheet:not([open]){transform:translateY(calc(100% + 24px));pointer-events:none}#sheet:not([open])::backdrop{opacity:0;pointer-events:none}
+}
 #sheet[open]{animation:up .22s ease-out}#sheet::backdrop{background:var(--shade);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
 #sheetBody{display:grid;gap:14px;align-content:start;max-height:calc(100dvh - var(--safe-t) - 25px);overflow:auto;overscroll-behavior:contain;padding:0 18px calc(20px + var(--safe-b))}#sheetBody>*{min-width:0}
@@ -109,12 +114,12 @@ input:focus{outline:none;border-color:var(--accent-primary);box-shadow:0 0 0 1px
 /* + Log: a small frosted panel that floats where the dock is. The blur is on the body, so the toast inside stays placed by the screen. */
 #sheet.tray{inset:auto 0 calc(12px + var(--safe-b)) 0;width:calc(100% - 24px - var(--safe-l) - var(--safe-r));max-width:536px;border:0;border-radius:32px;background:none;overflow:visible}
 .tray #sheetBody{gap:12px;padding:14px 14px 8px;border-radius:32px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 1px 0 var(--edge),0 0 0 1px var(--border-hairline)}
-.tray #tList{padding:0 4px}.tray #tList:empty{display:none}.tray .pick+.pick{border:0}.tray .pick-t{min-height:52px;padding:4px 0}.tray .pill{min-width:min(104px,40vw);min-height:52px}.tray .spread{flex-wrap:wrap}
-.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts button{display:grid;justify-items:center;gap:3px;min-height:68px;padding:10px 0 8px;border-radius:18px;background:var(--bg-elevated);font-size:14px;font-weight:600}.acts svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#tFind{background:var(--accent-soft)}
+.tray #tRows{padding:0 4px}.tray .line{width:100%;min-height:52px}.tray .wheels[hidden]+.seg{display:none}.tray .at span:last-child{color:var(--text-muted)}.tray .spread .btn{padding:12px 14px}.tray .pick+.pick{border:0}.tray .pick-t{min-height:52px;padding:4px 0}.tray .spread{flex-wrap:wrap}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts button{display:grid;justify-items:center;gap:3px;min-height:68px;padding:10px 0 8px;border-radius:18px;font-size:14px;font-weight:600}.acts svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#tFind{background:var(--accent-soft)}
 .tray #toast{bottom:auto;top:calc(12px + var(--safe-t))}
 
 /* ---------- charts ---------- */
-.chart{width:100%;height:auto;display:block;overflow:visible}.chart text{font:11px var(--f-b);fill:var(--text-muted)}.ln{fill:none;stroke:var(--accent-primary);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.pt{fill:var(--accent-primary)}.raw{fill:var(--text-muted);opacity:.45}.br{fill:var(--data)}.ref{stroke:var(--text-muted);stroke-width:1;stroke-dasharray:3 4}
+.chart{width:100%;height:auto;display:block;overflow:visible}.chart text{font:11px var(--f-b);fill:var(--text-muted)}.ln{fill:none;stroke:var(--accent-primary);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.pt{fill:var(--accent-primary)}.raw{fill:var(--text-muted);opacity:.45}.br{fill:var(--data)}.br.on{fill:var(--accent-primary)}#bars{touch-action:pan-y;cursor:pointer;border-radius:14px}.pickline{min-height:28px;font-size:15px;flex-wrap:wrap}.lead-in{font-size:17px}.ref{stroke:var(--text-muted);stroke-width:1;stroke-dasharray:3 4}
 
 /* ---------- welcome ---------- */
 .welcome{min-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 60px);align-content:start;grid-auto-rows:max-content}
@@ -158,14 +163,14 @@ input,select,textarea{font-size:max(16px,1em)}.lg{font-size:44px}
 /* small-looking links still get a 48px hit area */
 .linkbtn::after,.tgl input::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:48px;transform:translate(-50%,-50%)}
 /* narrow phones, and any phone with the page enlarged: nothing spills, everything stays tappable */
-@media (max-width:360px){.seg button{padding:4px 1px;font-size:14px}.macs{gap:6px}.mac{gap:6px}.mac small{display:block}#addBtn{min-width:0;padding:0 16px}.chip{padding:4px 6px;font-size:14px}}
+@media (max-width:360px){.seg button{padding:4px 1px;font-size:14px}.macs{gap:6px}.mac{gap:6px}.mac small{display:block}#addBtn{min-width:0;padding:0 16px}.chip{padding:4px 6px;font-size:14px}.tray .at,.tray .spread .btn{padding:0 10px;font-size:14px}}
 @media (max-width:300px){
   main{padding-left:12px;padding-right:12px}.g2,.bento,.find{grid-template-columns:minmax(0,1fr)}.links{flex-wrap:wrap}.seg{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:20px}.thumb{display:none}.seg [aria-pressed=true]{background:var(--pick)}.chips{flex-wrap:wrap}.acts,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.pick-t b,.pick-t small,.note small{overflow-wrap:anywhere}.links{gap:14px 28px}
   .macs{grid-template-columns:minmax(0,1fr)}.mac small{display:inline}
   .hero{padding:10px 0 6px}.hero b{font-size:38px}.hero>span{font-size:14px}.arc{margin-bottom:-52px}.huge{font-size:32px}.tall b{font-size:40px}.lg{font-size:28px}.amt{gap:6px}
   .line{grid-template-columns:minmax(0,1fr) auto;row-gap:0;padding:8px 0}.line .muted{grid-column:1;grid-row:2;text-align:left;white-space:normal}.line i{grid-column:2;grid-row:1/3}
   .tabbar{padding:4px}.tabbar a{font-size:0}#addBtn{padding:0 9px;font-size:14px}
-  .wheels{gap:0}.wheel{width:33%}.meal-n{flex-wrap:wrap;gap:0 10px}.at{padding:0 8px;font-size:14px}.sheet-h{flex-wrap:wrap}.sheet-h h2{flex-basis:50%}
+  .wheels{gap:0}.wheel{width:33%}.meal-n{flex-wrap:wrap;gap:0 10px}.at{padding:0 8px;font-size:14px}.tray .at{white-space:normal}.sheet-h{flex-wrap:wrap}.sheet-h h2{flex-basis:50%}
   .food{flex-wrap:wrap;gap:0 12px}.btn{padding:12px 10px;overflow-wrap:anywhere}.banner{flex-wrap:wrap}
 }
 /* a phone on its side: the sheet uses the width, with the camera beside its controls instead of above them */

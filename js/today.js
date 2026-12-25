@@ -23,8 +23,13 @@ SCREENS.today = () => {
     <div class="meals">${meals}</div>
     ${backupDue() ? '<button class="note quiet" id="bkGo"><span><small>Your log lives only on this device. Save a backup now and then.</small></span><i aria-hidden="true">›</i></button>' : ''}`;
 };
+let swept = [];   // where the arc and the rings stood last, so they sweep on from there
+function sweep(v) {
+  const l = $$('.hero .v,.mac .v', v), was = swept; swept = l.map(e => e.style.strokeDasharray);
+  l.forEach((e, i) => { const to = swept[i], from = was[i] || '0 200'; if (to === from) return; e.style.transition = 'none'; e.style.strokeDasharray = from; void e.getBoundingClientRect(); e.style.transition = ''; e.style.strokeDasharray = to; });
+}
 AFTER.today = v => {
-  const d = dayArg(); wireInstallBanner();
+  const d = dayArg(); wireInstallBanner(); sweep(v);
   $('#dayIn').addEventListener('change', e => { if (isDay(e.target.value)) goDay(e.target.value); });
   v.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

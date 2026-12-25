@@ -11,7 +11,8 @@ Two public domain USDA sources:
     python3 tools/build-foods.py <SR folder> <FNDDS folder>
 
 One line per food, tab separated:  id  name  kcal protein carbs fat fibre sugar satfat sodium(mg)  portions  other names
-Nutrients are per 100 g. Portions are "label~grams" joined by "|"; other names (joined by ";") are searched, never shown.
+Nutrients are per 100 g. Portions are "label~grams" joined by "|", and the first may
+end in "~how many to start with"; other names (joined by ";") are searched, never shown.
 Everyday foods come first, so a plain search finds them before the long tail:
   common-foods.tsv  SR id, everyday name, usual portion, other names
   dishes.tsv        FNDDS id, everyday name, usual portion, other names
@@ -89,10 +90,21 @@ for r in sorted(table('food_portion.csv'), key=lambda r: int(r['seq_num'])):
 # The survey says how much people usually have. That amount leads, under its own label when it has one.
 def fportions(k, first):
     ps, u = fport.get(k, []), usual.get(k); out = []
-    if first and '~' in first: out.append((first.split('~')[0], float(first.split('~')[1])))
+    if first and '~' in first: out.append((first.split('~')[0], *map(float, first.split('~')[1:])))
     elif u:
-        same = [l for l, g in ps if abs(g - u) < .6]; out.append((min(same, key=len) if same else 'typical serving', u))
+        same = [l for l, g in ps if abs(g - u) < .6]; out.append((min(same, key=len), u) if same else counted(ps, u))
     return (out + [p for p in ps if p[0] != (out[0][0] if out else '')])[:6]
+# The survey's amount as something a person can picture: "6 pieces", "1.25 cups", "3 oz". The third value is how many to start with.
+WHOLE = re.compile(r'(mini|fun|snack|bite|small|large|thin|thick|cocktail|raw|yield|package|bag|box|can|bottle|order|sausage|pod|kernel|cube|ball|chunk|fl oz|oz\b|cup|tbsp|tsp|\d)', re.I)
+def counted(ps, u):
+    fl = [g for l, g in ps if l.startswith('fl oz')]   # only drinks have it
+    if fl and u >= 100: return ('fl oz', fl[0], round(u / fl[0]))
+    for step, most, fits in ((1, 8, lambda l: not WHOLE.search(l)), (.25, 4, lambda l: re.match(r'cup\b', l) and not re.search('raw|miniature|ice', l)), (1, 4, lambda l: l == 'tbsp')):
+        for l, g in ps:
+            q = round(u / g / step) * step
+            if fits(l) and step <= q <= most and abs(q * g - u) <= .04 * u: return (l, g, q)
+    q = round(u / 28.35 * 2) / 2
+    return ('oz', 28.35, q) if abs(q * 28.35 - u) <= .04 * u else ('g', 1, round(u / 5) * 5 if u >= 20 else round(u, 1))
 FDROP = re.compile(r'NS as|baby ?food|infant|toddler|human|as ingredient|for use (on|with)|school|no added fat|fat added|made with (butter|margarine|oil|animal|cooking spray)|cooked with|reduced sodium|low sodium|lower sodium|Gerber|Enfamil|Similac|frozen meal|usda|industrial', re.I)
 def ftidy(n):
     n = re.sub(r', NFS\b|\bNFS\b,? ?', '', n)
@@ -110,7 +122,7 @@ def put(k, name, n, ps, alias=''):
     if not all(x in n for x in KEYS[:4]) or name.lower() in seen: return
     seen.add(name.lower())
     ps = [x for x in ps if x[1] >= 0.1]
-    out.append('\t'.join([k, name.replace('\t', ' ')] + [num(n[x]) if x in n else '' for x in KEYS] + ['|'.join(f'{l}~{num(g)}' for l, g in ps), alias]))
+    out.append('\t'.join([k, name.replace('\t', ' ')] + [num(n[x]) if x in n else '' for x in KEYS] + ['|'.join('~'.join([l, f'{g:g}' if q and l == 'oz' else num(g)] + [f'{x:g}' for x in q if x != 1]) for l, g, *q in ps), alias]))
 for k, name, first, alias in common: put(k, name, nut.get(k, {}), portions(port.get(k, []), first), alias)
 for k, name, first, alias in dishes: put(k, name, nut.get(k, {}), fportions(k, first), alias)
 for name, label, alias, parts in mixes:
