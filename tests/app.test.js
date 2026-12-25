@@ -83,6 +83,12 @@ describe('logging food', () => {
     await app.tap('[data-group="0"]'); await app.tap('#mWhen [data-v="n"]'); expect(app.get('S.log[0].meal')).toBe('n'); await app.tap('#mWhen [data-v="n"]'); expect(app.get('S.log[0].meal')).toBe('');
     expect(app.get("hydrate({ log: [{ date: today(), at: '25:00', meal: 'zz' }] }).log[0]")).toMatchObject({ at: '', meal: '' });
   });
+  test('You links to the FMF Fitness App, in its own window', async () => {
+    const app = await ready(); await app.go('#you'); const a = app.$('#fmf'); expect(a.href).toBe('https://jsquared6.github.io/fmf-program/'); expect(a.target).toBe('_blank'); expect(a.rel).toBe('noopener');
+  });
+  test('regression (found by the soak test): a wheel still rolling when the sheet changes does nothing', async () => {
+    const app = await ready(); await add(app); await app.tap('#aMealW .at'); const w = app.$('#aMealD [data-w="m"]'); app.get('closeSheet()'); await sleep(5); const was = w.getAttribute('aria-valuenow'); w.scrollTop = 48 * ((+was + 7) % 60); w.dispatchEvent(new app.w.Event('scroll')); expect(w.getAttribute('aria-valuenow')).toBe(was); expect(app.errors).toEqual([]);
+  });
   test('turning the wheel keeps the ticks on what was just added', async () => {
     const app = await ready(); await quick(app, 'Toast', 200); await add(app, 'b'); await app.tap('[data-quick="0"]'); await app.tap('#aMealW .at'); await app.tap('#aMealD [data-w="m"] [data-i="17"]'); await app.tap('[data-quick="0"]'); expect(app.get('S.log.length')).toBe(1);
   });

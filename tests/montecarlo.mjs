@@ -10,7 +10,7 @@ const app = await boot({ hash: '#today' }), w = app.w;
 let now = new Date(w.eval('new Date().getFullYear()'), 0, 5, 12).getTime(); const RD = w.Date; w.Date = class extends RD { constructor(...x) { x.length ? super(...x) : super(now); } static now() { return now; } };
 w.eval(fs.readFileSync(new URL('./monkey.js', import.meta.url), 'utf8')); w.eval('save = () => {}; askPersist = () => {}');
 const mc = w.eval(`({ start(p, kg) { S = BLANK(); Object.assign(S.profile, p); putBody(today(), { kg }); const t = planFor(S.profile, trendKg()); if (t) setTarget(t, 'plan'); return t; },
-  eat(kcal) { S.log.push({ id: uid(), date: today(), meal: 'l', name: 'x', key: '', q: 1, unit: '', ug: null, n: [kcal, null, null, null, null, null, null, null] }); }, weigh(kg) { putBody(today(), { kg }); },
+  eat(kcal) { S.log.push({ id: uid(), date: today(), at: '', meal: 'l', name: 'x', key: '', q: 1, unit: '', ug: null, n: [kcal, null, null, null, null, null, null, null] }); }, weigh(kg) { putBody(today(), { kg }); },
   week(accept) { const l = learnBurn(), o = checkinOffer(); if (!o) return { l }; if (accept) takeCheckin(o); S.settings.checkin = today(); return { l, o }; },
   target: () => targetOn(today()), trend: () => trendKg(), low: cm => healthyLow(cm), floor: p => floorKcal(p), check: () => stateFaults() })`);
 const bad = [], errAll = [], bias = [], errFirst = [], jumps = [], pace = [], trendErr = []; let offers = 0, reached = 0, under = 0, floored = 0, simDays = 0; const t0 = Date.now();

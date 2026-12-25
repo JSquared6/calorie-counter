@@ -32,7 +32,7 @@ for r in rows('WEIGHT.txt'):
     label = label if amt == 1 else f'{amt:g} {label}'
     port.setdefault(r[0], []).append((label.replace('~', ' ').replace('|', ' '), g))
 
-DROP = re.compile(r'infant formula|babyfood|New Zealand|Australian|trimmed to 1/[48]"|, (choice|select|prime)(,|$)|USDA commodity|mechanically|Alaska Native|Apache|Navajo|Hopi|Northern Plains|Shoshone|industrial|, enhanced|imported, |variety meats and by-products', re.I)
+DROP = re.compile(r'(boiled|baked|frozen).*, drained, with salt$|infant formula|babyfood|New Zealand|Australian|trimmed to 1/[48]"|, (choice|select|prime)(,|$)|USDA commodity|mechanically|Alaska Native|Apache|Navajo|Hopi|Northern Plains|Shoshone|industrial|, enhanced|imported, |variety meats and by-products', re.I)
 CUT = [r'broilers? or fryers, ', r'separable lean and fat, ', r'trimmed to 0" fat, ', r'all grades, ', r'mature seeds, ', r', commercially prepared', r'^Cereals ready-to-eat, ',
        r', with added vitamin A and vitamin D', r', with added vitamin D', r' \(may have been previously frozen\)', r'^Beverages, ', r'^Snacks, ', r'^Candies, ', r'^Nuts, ', r'^Seeds, ',
        r'^Spices, ', r'^Crustaceans, ', r'^Mollusks, ', r'^Fish, ', r'^Alcoholic beverage, ', r', all commercial varieties', r', enriched, with calcium propionate', r', dry heat', r'^Fast foods?, ']

@@ -52,7 +52,7 @@ function wireWhen(id, fn) {
     const at = whenVal(id) || atNow(), h = +at.slice(0, 2); Object.assign(pos, H12 ? { h: h % 12, p: h >= 12 ? 1 : 0 } : { h }, { m: +at.slice(3) }); wheels.forEach(w => { mark(w); w.scrollTop = pos[w.dataset.w] * ROW; }); read();
   });
   wheels.forEach(w => {
-    w.addEventListener('scroll', () => { if (!dial.hidden) turn(w, Math.round(w.scrollTop / ROW)); });
+    w.addEventListener('scroll', () => { if (w.isConnected && !dial.hidden) turn(w, Math.round(w.scrollTop / ROW)); });
     w.addEventListener('click', e => { if (e.target.dataset.i) spin(w, +e.target.dataset.i); });
     w.addEventListener('keydown', e => { const by = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (by) { e.preventDefault(); spin(w, pos[w.dataset.w] + by); } });
   });
