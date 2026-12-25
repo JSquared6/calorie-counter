@@ -81,7 +81,7 @@ const nutFields = (n, count) => `<div class="g2">${LABEL.slice(0, count).map(([k
 function readNut(count) {
   const n = NUTS.map(() => null);
   for (let i = 0; i < count; i++) { const v = readNum($('#n_' + LABEL[i][0]).value); if (v == null) continue; if (!inLim(v, i === 0 ? 'kcal' : i === 7 ? 'na' : 'g')) return `Check ${LABEL[i][1].toLowerCase()}`; n[i] = r2(v); }
-  if (n[0] == null) { if (n[1] == null && n[2] == null && n[3] == null) return 'Enter the calories'; n[0] = Math.round((n[1] || 0) * 4 + (n[2] || 0) * 4 + (n[3] || 0) * 9); }
+  if (n[0] == null) { if (n[1] == null && n[2] == null && n[3] == null) return 'Enter the calories'; n[0] = Math.round((n[1] || 0) * 4 + (n[2] || 0) * 4 + (n[3] || 0) * 9); if (!nutsFit(n)) return 'Those grams add up to too much. Check them.'; }
   return n;
 }
 function quickSheet(entry, copy) {

@@ -108,6 +108,17 @@ describe('barcodes', () => {
     expect(r({ product: { product_name: 'kJ only', nutriments: { 'energy-kj_100g': 418.4 } } }).n[0]).toBe(100);
     for (const j of [null, {}, { status: 0 }, { product: 5 }, { product: { product_name: 'x' } }, { product: { product_name: '', nutriments: { 'energy-kcal_100g': 5 } } }, { product: { product_name: 'x', nutriments: { 'energy-kcal_100g': 5000 } } }, { product: { product_name: 'x', nutriments: { 'energy-kcal_100g': -1 } } }]) expect(r(j)).toBe(null);
   });
+  test('regression (found on live data and by fuzzing): grams of sodium listed as milligrams, a brand said twice, and objects where numbers should be', async () => {
+    const app = await ready(); const r = (n, brand = 'Cheerios') => { app.w.__j = { product: { product_name: 'Cheerios', brands: brand, nutriments: n } }; return app.get('readProduct(__j)'); };
+    const c = r({ 'energy-kcal_100g': 39, sodium_100g: 12.676 }); expect(c.n[7]).toBe(null); expect(c.name).toBe('Cheerios'); expect(r({ 'energy-kcal_100g': { toString: null } })).toBe(null); expect(r({ 'energy-kcal_100g': [5] })).toBe(null);
+  });
+  test('regression (found by the long soak): a closed sheet leaves no form behind to be read or sent later', async () => {
+    const app = await ready(); await app.go('#you'); app.$('#yAbout').click(); await sleep(20); expect(app.$('#ySheet')).toBeTruthy(); app.get('closeSheet()'); await sleep(20); expect(app.$('#ySheet')).toBe(null); expect(app.$('#yFt')).toBe(null);
+    app.$('#yAbout').click(); await sleep(20); app.get("S.settings.units = 'metric'"); expect(app.get('saveAbout(false)')).toBe('');
+  });
+  test('regression (found by the deep fuzzing): grams that add up past the calorie limit are refused, not lost later', async () => {
+    const app = await ready(); app.get('quickSheet()'); app.$('#n_p').value = '1900'; app.$('#n_c').value = '1990'; app.$('#n_f').value = '1990'; expect(typeof app.get('readNut(4)')).toBe('string');
+  });
   test('scan, check, save; the next scan of it needs no network', async () => {
     const app = await ready(); let calls = 0; app.w.AbortController = globalThis.AbortController;
     app.w.fetch = async u => { calls++; expect(u).toMatch(/^https:\/\/world\.openfoodfacts\.org\/api\/v2\/product\/3017620422003\?/); return { ok: true, status: 200, json: async () => old }; };
@@ -156,6 +167,10 @@ describe('the plan', () => {
     const app = await ready(); app.get(month(2000, -0.5) + 'render()'); expect(app.$('#ciGo')).toBeTruthy(); await app.tap('#ciGo'); await app.tap('#ciNo'); expect(app.get('targetOn(today()).kcal')).toBe(1600); expect(app.get('checkinOffer()')).toBe(null);
     app.get("S.settings.checkin = addDays(today(), -7); checkinSheet()"); await app.tap('#ciYes'); expect(app.get('targetOn(today())')).toMatchObject({ by: 'checkin' }); expect(app.get('S.profile.burn')).toBeLessThan(2550); expect(app.get("targetOn(today()).kcal - 1600")).toBeLessThanOrEqual(300); expect(app.get("targetOn(addDays(today(), -1)).kcal")).toBe(1600);
   });
+  test('regression (found by the Monte Carlo): reaching the goal weight settles on keeping it, in steps', async () => {
+    const app = await ready(); app.get(month(1500, -0.5) + 'S.profile.goalKg = 79;'); const o = app.get('checkinOffer()'); expect(o.next).toMatchObject({ reached: true, goal: 'keep' }); expect(o.next.kcal - o.cur.kcal).toBeLessThanOrEqual(250);
+    app.get('takeCheckin(checkinOffer())'); expect(app.get('S.profile')).toMatchObject({ goal: 'keep', goalKg: null });
+  });
   test('half-logged days are left out of the average', async () => {
     const app = await ready(); app.get(month(2000, 0) + "S.log.find(e => e.date === addDays(today(), -3)).n[0] = 300;"); expect(app.get('learnBurn().eaten')).toBe(2000);
   });
@@ -196,6 +211,11 @@ describe('saved data', () => {
     const app = await ready(), real = app.w.Storage.prototype.setItem; app.w.Storage.prototype.setItem = () => { throw new app.w.DOMException('full', 'QuotaExceededError'); };
     app.get("DB._db = DB.db; DB.db = { transaction() { throw new DOMException('full', 'QuotaExceededError'); } }"); await quick(app, 'x', 1); await sleep(250); expect(app.$('#saveWarnT').textContent).toMatch(/out of space/);
     await app.tap('#saveWarnGo'); await sleep(50); expect(app.urls.clicks.at(-1).download).toMatch(/calorie-counter-backup-.*\.json$/); app.w.Storage.prototype.setItem = real; app.get('DB.db = DB._db'); await app.flush(); expect(app.$('#saveWarn').hidden).toBe(true);
+  });
+  test('years of data leave the small shared store to the other apps on this address, and still reload', async () => {
+    const idb = new IDBFactory(), a = await ready({ idb }); await quick(a, 'small', 1); await a.flush(); expect(a.lsDump()['calorie-counter-state']).toBeTruthy();
+    a.get("for (let i = 0; i < 14000; i++) S.log.push({ id: 'k' + i, date: addDays(today(), -(i % 900)), meal: 'l', name: 'Something with a longer name', key: '', q: 1, unit: 'serving', ug: null, n: [100, 1, 2, 3, 4, 5, 6, 7] })"); await a.flush(); await sleep(200); expect(a.lsDump()['calorie-counter-state']).toBeUndefined(); expect(a.$('#saveWarn').hidden).toBe(true);
+    const b = await start({ idb, ls: a.lsDump() }); expect(b.get('S.log.length')).toBe(14001);
   });
   test('backup → restore on a fresh device is exact, and can be undone', async () => {
     const a = await ready(); await quick(a, 'one', 1); a.get("S.foods.push({ id: 'z', kind: 'meal', name: 'M', serving: '1 serving', g: null, n: [1,2,3,4,5,6,7,8], items: ['a'], code: '', src: '' })"); await a.flush(); const before = a.snapshot(); a.get('exportData()'); await sleep(30); const text = await a.exported();

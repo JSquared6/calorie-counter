@@ -34,6 +34,7 @@ function slopeWords(s) {
 }
 
 /* ---------- targets ---------- */
+const STEP = 250;       // the most a weekly check-in moves the burn or the target
 const KCAL_KG = 7700;   // energy in a kilogram of body weight, the usual 3,500 kcal per pound
 const ACTIVITY = { sit: [1.2, 'Mostly sitting', 'Desk job, little exercise'], light: [1.375, 'Lightly active', 'On your feet some, or 1–3 workouts a week'], mod: [1.55, 'Active', '3–5 workouts a week'], very: [1.725, 'Very active', 'Hard training most days, or a physical job'] };
 const GOALS = { lose: 'Lose weight', keep: 'Stay where I am', gain: 'Gain weight' };
@@ -46,21 +47,23 @@ const restKcal = (p, kg) => 10 * kg + 6.25 * p.cm - 5 * ageOf(p) + (p.sex === 'M
 // Calories burned a day: the learned number once there is one, else the formula. null when the profile is too empty.
 function burnOf(p, kg) { if (p.burn) return p.burn; return kg && p.cm && ageOf(p) ? restKcal(p, kg) * ACTIVITY[p.activity][0] : null; }
 // { kcal, p, c, f, burn, why, note } or null.
-function planFor(p, kg, burn = burnOf(p, kg)) {
+// near: a check-in's current target, which a new one may only move away from in steps, except when safety asks for more.
+function planFor(p, kg, burn = burnOf(p, kg), near = null) {
   if (!burn || !kg) return null;
-  let goal = p.goal, note = '';
-  if (goal !== 'keep' && ageOf(p) != null && ageOf(p) < 18) { goal = 'keep'; note = 'Under 18, this app only plans for staying steady. A doctor or dietitian can help with more.'; }
-  if (goal === 'lose' && p.cm && kg <= healthyLow(p.cm)) { goal = 'keep'; note = 'You are already at the low end of the healthy range for your height, so this plan keeps you steady.'; }
-  if (p.goalKg && ((goal === 'lose' && kg <= p.goalKg) || (goal === 'gain' && kg >= p.goalKg))) { goal = 'keep'; note = 'You’ve reached your goal weight, so this plan keeps you there.'; }
+  let goal = p.goal, note = '', safety = false, reached = false;
+  if (goal !== 'keep' && ageOf(p) != null && ageOf(p) < 18) { goal = 'keep'; safety = true; note = 'Under 18, this app only plans for staying steady. A doctor or dietitian can help with more.'; }
+  if (goal === 'lose' && p.cm && kg <= healthyLow(p.cm)) { goal = 'keep'; safety = true; note = 'You are already at the low end of the healthy range for your height, so this plan keeps you steady.'; }
+  if (p.goalKg && ((goal === 'lose' && kg <= p.goalKg) || (goal === 'gain' && kg >= p.goalKg))) { goal = 'keep'; reached = true; note = 'You’ve reached your goal weight, so this plan keeps you there.'; }
   let diff = goal === 'keep' ? 0 : p.pace / 100 * kg * KCAL_KG / 7;
   diff = Math.min(diff, goal === 'lose' ? 750 : 400);
   let kcal = goal === 'lose' ? burn - diff : burn + diff;
+  if (near && !safety) kcal = Math.max(near - STEP, Math.min(near + STEP, kcal));
   if (kcal < floorKcal(p)) { kcal = floorKcal(p); if (!note) note = `Set to ${fmt(floorKcal(p))}, the lowest target this app suggests. Expect a gentler pace.`; }
   kcal = Math.round(kcal / 10) * 10;
   // protein: 1.8 g per kg (FMF's book: 1.6 to 2.2), on a frame-sized weight so it stays sensible at higher weights
   const frame = p.cm ? Math.min(kg, 27 * (p.cm / 100) ** 2) : kg;
   const pr = Math.round(Math.min(1.8 * frame, kcal * 0.35 / 4) / 5) * 5, f = Math.round(kcal * 0.3 / 9), c = Math.max(0, Math.round((kcal - pr * 4 - f * 9) / 4));
-  return { kcal, p: pr, c, f, burn: Math.round(burn / 10) * 10, goal, note };
+  return { kcal, p: pr, c, f, burn: Math.round(burn / 10) * 10, goal, note, safety, reached };
 }
 // The target that held on a day: the newest one set on or before it, else the first ever set.
 function targetOn(d) { let t = null; for (const x of S.targets) if (x.date <= d) t = x; return t || S.targets[0] || null; }
@@ -88,7 +91,9 @@ function learnBurn() {
   if (!(raw >= 1000 && raw <= 6500)) return { ready: false, n, w, odd: true };
   return { ready: true, n, w, eaten, slope: s, est };
 }
-const STEP = 250;
+// Accepting it. Reaching the goal weight changes the goal itself to staying there; otherwise a little water weight
+// would flip the plan between losing and keeping every other week.
+function takeCheckin(o) { S.profile.burn = o.l.use; if (o.next.reached) Object.assign(S.profile, { goal: 'keep', goalKg: null }); setTarget(o.next, 'checkin'); }
 // The weekly check-in: offered at most every 7 days, only for a real change, and never applied without a tap.
 function checkinOffer() {
   const last = S.settings.checkin, cur = targetOn(today()); if (cur && cur.by === 'own') return null;   // their own number stays theirs
@@ -96,6 +101,6 @@ function checkinOffer() {
   const l = learnBurn(); if (!l.ready) return null;
   // The target moves in steps: one odd fortnight can't swing it by hundreds of calories. The next check-in goes further if it's real.
   const before = burnOf(S.profile, trendKg()); l.use = before ? Math.round(Math.max(before - STEP, Math.min(before + STEP, l.est)) / 10) * 10 : l.est;
-  const next = planFor(S.profile, trendKg(), l.use); if (!next || (cur && Math.abs(next.kcal - cur.kcal) < 50)) return null;
+  const next = planFor(S.profile, trendKg(), l.use, cur && cur.kcal); if (!next || (cur && Math.abs(next.kcal - cur.kcal) < 50)) return null;
   return { l, next, cur };
 }

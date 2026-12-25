@@ -74,11 +74,11 @@ function historySheet() {
 /* ---------- the weekly check-in ---------- */
 function checkinSheet() {
   const o = checkinOffer(); if (!o) return toast('Nothing to change this week'); const { l, next, cur } = o, up = cur && next.kcal > cur.kcal;
-  sheet('Weekly check-in', `<p>You ate about <b>${fmt(l.eaten)}</b> calories a day, and your weight is ${esc(slopeWords(l.slope).toLowerCase())}. That puts what you burn near <b>${fmt(l.est)}</b> a day.${l.use !== l.est ? ' Targets move in small steps, so this is the first one.' : ''}</p>
+  sheet('Weekly check-in', `<p>You ate about <b>${fmt(l.eaten)}</b> calories a day, and your weight is ${esc(slopeWords(l.slope).toLowerCase())}. That puts what you burn near <b>${fmt(l.est)}</b> a day.${l.use !== l.est || Math.abs(next.kcal - (cur ? cur.kcal : next.kcal)) === STEP ? ' Targets move in small steps, so this is the first one.' : ''}</p>
     <div class="sum"><b>${fmt(next.kcal)}</b> cal a day<span>${cur ? `${fmt(Math.abs(next.kcal - cur.kcal))} ${up ? 'more' : 'less'} than now · ` : ''}${fmt(next.p)} g protein · ${fmt(next.c)} g carbs · ${fmt(next.f)} g fat</span></div>
     ${next.note ? `<p class="muted">${esc(next.note)}</p>` : ''}<button class="btn primary" id="ciYes">Use ${fmt(next.kcal)}</button><button class="btn plain" id="ciNo">Keep ${cur ? fmt(cur.kcal) : 'things as they are'}</button>
     <p class="muted center">Both are good answers. This comes back in a week.</p>`, { onClose: render });
   const done = () => { S.settings.checkin = today(); save(); closeSheet(); };
-  $('#ciYes').addEventListener('click', () => { S.profile.burn = l.use; setTarget(next, 'checkin'); Sfx.triad(); Haptic.win(); done(); toast(`Your target is now ${fmt(next.kcal)}`); });
+  $('#ciYes').addEventListener('click', () => { takeCheckin(o); Sfx.triad(); Haptic.win(); done(); toast(`Your target is now ${fmt(next.kcal)}`); });
   $('#ciNo').addEventListener('click', () => { done(); toast('Kept as it is'); });
 }

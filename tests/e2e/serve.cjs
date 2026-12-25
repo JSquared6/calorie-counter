@@ -19,7 +19,7 @@ module.exports = async (args = []) => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   st.base = `http://127.0.0.1:${srv.address().port}${REPO}`; st.b = await chromium.launch({ executablePath: CHROME, headless: true, args }); st.repo = REPO;
   st.stop = async () => { await st.b.close(); srv.close(); };
-  st.watch = p => { const e = []; p.on('pageerror', x => e.push(x.message)); p.on('console', m => m.type() === 'error' && !/404 \(Not Found\)|ERR_FAILED/.test(m.text()) && e.push(m.text().slice(0, 200))); return e; };
+  st.watch = p => { const e = []; p.on('pageerror', x => e.push(x.message + ' ' + String(x.stack).split('\n').slice(1, 5).map(l => l.trim().replace(/http.*\//, '')).join(' < '))); p.on('console', m => m.type() === 'error' && !/404 \(Not Found\)|ERR_FAILED/.test(m.text()) && e.push(m.text().slice(0, 200))); return e; };
   st.ready = p => p.waitForFunction(() => typeof loaded !== 'undefined' && loaded && document.querySelector('#view').children.length > 0, null, { timeout: 15000 });
   return st;
 };

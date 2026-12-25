@@ -11,7 +11,7 @@ let now = new Date(w.eval('new Date().getFullYear()'), 0, 5, 12).getTime(); cons
 w.eval(fs.readFileSync(new URL('./monkey.js', import.meta.url), 'utf8')); w.eval('save = () => {}; askPersist = () => {}');
 const mc = w.eval(`({ start(p, kg) { S = BLANK(); Object.assign(S.profile, p); putBody(today(), { kg }); const t = planFor(S.profile, trendKg()); if (t) setTarget(t, 'plan'); return t; },
   eat(kcal) { S.log.push({ id: uid(), date: today(), meal: 'l', name: 'x', key: '', q: 1, unit: '', ug: null, n: [kcal, null, null, null, null, null, null, null] }); }, weigh(kg) { putBody(today(), { kg }); },
-  week(accept) { const l = learnBurn(), o = checkinOffer(); if (!o) return { l }; if (accept) { S.profile.burn = o.l.use; setTarget(o.next, 'checkin'); } S.settings.checkin = today(); return { l, o }; },
+  week(accept) { const l = learnBurn(), o = checkinOffer(); if (!o) return { l }; if (accept) takeCheckin(o); S.settings.checkin = today(); return { l, o }; },
   target: () => targetOn(today()), trend: () => trendKg(), low: cm => healthyLow(cm), floor: p => floorKcal(p), check: () => stateFaults() })`);
 const bad = [], errAll = [], bias = [], errFirst = [], jumps = [], pace = [], trendErr = []; let offers = 0, reached = 0, under = 0, floored = 0, simDays = 0; const t0 = Date.now();
 const fault = (i, d, m) => { if (bad.length < 20) bad.push(`person ${i}, day ${d}: ${m}`); };
@@ -30,7 +30,7 @@ for (let i = 0; i < people; i++) {
     if (d % 7 === 6) {
       const cur = mc.target(), { l, o } = mc.week(accepts), seen = tdee(kg) * counts;   // what the app can learn: burn in the user's own way of counting
       if (l.ready) { const e = l.est - seen; bias.push(e); errAll.push(Math.abs(e)); if (first) { errFirst.push(Math.abs(e)); first = false; } if (!isFinite(l.est)) fault(i, d, 'burn is not a number'); }
-      if (o) { offers++; jumps.push(Math.abs(o.next.kcal - cur.kcal)); const diff = o.l.use - o.next.kcal; if (Math.abs(o.next.kcal - cur.kcal) > 900) fault(i, d, `target jumped ${cur.kcal} → ${o.next.kcal}`); if (diff > 760) fault(i, d, `deficit of ${diff}`); if (diff > 10 && (age < 18 || mc.trend() <= mc.low(cm))) { under++; fault(i, d, `deficit of ${diff} for someone ${age < 18 ? 'under 18' : 'at a low weight'}`); } if (diff < -410 && o.next.kcal > mc.floor(p)) fault(i, d, `surplus of ${-diff}`); }
+      if (o) { offers++; jumps.push(Math.abs(o.next.kcal - cur.kcal)); const diff = o.l.use - o.next.kcal; if (Math.abs(o.next.kcal - cur.kcal) > 260 && !o.next.safety) fault(i, d, `target jumped ${cur.kcal} → ${o.next.kcal}`); if (diff > 760) fault(i, d, `deficit of ${diff}`); if (diff > 10 && (age < 18 || mc.trend() <= mc.low(cm))) { under++; fault(i, d, `deficit of ${diff} for someone ${age < 18 ? 'under 18' : 'at a low weight'}`); } if (diff < -410 && o.next.kcal > mc.floor(p) && Math.abs(o.next.kcal - cur.kcal) < 240) fault(i, d, `surplus of ${-diff}`); }
       const tr = mc.trend(); trendErr.push(Math.abs(tr - kg)); if (last != null && accepts && goal === 'lose' && !p.goalKg && d > 60 && age >= 18 && tr > mc.low(cm) * 1.05) { if (mc.target().kcal > mc.floor(p) + 50) pace.push((last - tr) / tr * 100 / p.pace); else floored++; } last = tr; if (p.goalKg && Math.abs(tr - p.goalKg) < 1) reached++;
     }
   }

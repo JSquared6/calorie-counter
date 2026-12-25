@@ -134,6 +134,7 @@ let loaded = false;   // true once the saved data has been read (js/main.js). No
 
 /* ======================= STORAGE: IndexedDB, with a localStorage mirror ======================= */
 // Database name, version and store are frozen once you ship: renaming them strands every user's data.
+const MIRROR_MAX = 1.5e6;   // characters
 const DB = {
   db: null, bc: null,
   // IndexedDB can be missing or blocked (private browsing, locked-down profiles). The app then runs on the mirror.
@@ -162,17 +163,21 @@ const DB = {
   // Resolves true once at least one store holds it, and reports trouble to saveTrouble().
   set(k, v) {
     let lsOk = true, lsErr = null, json = '';
-    try { json = JSON.stringify(v); localStorage.setItem(`${APP_ID}-${k}`, json); } catch (e) { lsOk = false; lsErr = e; }
+    const mirror = () => { try { localStorage.setItem(`${APP_ID}-${k}`, json); lsOk = true; } catch (e) { lsOk = false; lsErr = e; } };
+    try { json = JSON.stringify(v); } catch (e) { saveTrouble(false, e, null); return Promise.resolve(false); }
+    // localStorage holds about 5 MB for every app on this origin together. After a couple of years of logging, the copy
+    // there would crowd out the others (the FMF Program lives here too), so only the database keeps the record.
+    if (DB.db && json.length > MIRROR_MAX) { lsOk = false; try { localStorage.removeItem(`${APP_ID}-${k}`); } catch (e) { } } else mirror();
     if (!DB.db) { saveTrouble(lsOk, lsErr, null); return Promise.resolve(lsOk); }
     return new Promise(res => {
       let settled = false;
-      const end = (ok, err) => { if (settled) return; settled = true; saveTrouble(ok, lsErr, err); res(ok); };
+      const end = (ok, err) => { if (settled) return; settled = true; if (!ok) { mirror(); ok = lsOk; } saveTrouble(ok, lsErr, err); res(ok); };
       try {
         const tx = DB.db.transaction('kv', 'readwrite');
         tx.objectStore('kv').put(v, k);   // the store makes its own copy
         tx.oncomplete = () => end(true, null);
-        tx.onerror = tx.onabort = () => end(lsOk, tx.error || new Error('write failed'));
-      } catch (e) { end(lsOk, e); }
+        tx.onerror = tx.onabort = () => end(false, tx.error || new Error('write failed'));
+      } catch (e) { end(false, e); }
     });
   },
   // A spare copy under its own key (the data from before an import, for Undo). Resolves true if stored.

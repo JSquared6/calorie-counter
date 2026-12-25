@@ -11,7 +11,7 @@ const aboutForm = (weight) => { const p = S.profile, i = p.cm ? Math.round(p.cm 
 // Checks everything first, then saves. Returns a message when something needs fixing, else ''.
 function saveAbout(weight, need) {
   const born = readNum($('#yBorn').value), yr = new Date().getFullYear(); let cm;
-  if (isUS()) { const f = readNum($('#yFt').value), i = readNum($('#yIn').value); cm = f == null && i == null ? null : ((f || 0) * 12 + (i || 0)) * IN; } else cm = readNum($('#yCm').value);
+  if ($('#yFt')) { const f = readNum($('#yFt').value), i = readNum($('#yIn').value); cm = f == null && i == null ? null : ((f || 0) * 12 + (i || 0)) * IN; } else cm = readNum($('#yCm').value);
   const kg = weight ? fromW(readNum($('#yKg').value)) : null;
   if (born != null && !(Number.isInteger(born) && born >= 1900 && born <= yr - 13)) return Number.isInteger(born) && born > yr - 13 && born <= yr ? 'This app is for ages 13 and up' : 'Check the year you were born';
   if (cm != null && !inLim(cm, 'cm')) return 'Check your height'; if (kg != null && !inLim(kg, 'kg')) return `Check your weight in ${wU()}`;

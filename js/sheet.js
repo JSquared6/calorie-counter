@@ -15,7 +15,8 @@ function sheet(title, body, { onClose, back } = {}) {
   if (!d.open) d.showModal(); return b;
 }
 function closeSheet() { const d = sheetEl(); if (d.open) d.close(); }
-sheetEl().addEventListener('close', () => { document.body.append($('#toast')); const f = sheetGone; sheetGone = null; if (f) f(); updSync(); });
+sheetEl().addEventListener('close', () => { if (!sheetEl().open) $('#sheetBody').replaceChildren();   // a closed form must not answer for one on screen with the same field names
+  document.body.append($('#toast')); const f = sheetGone; sheetGone = null; if (f) f(); updSync(); });
 sheetEl().addEventListener('click', e => { if (e.target === sheetEl()) closeSheet(); });   // a tap outside
 // Drag the sheet's top edge down to close it.
 (() => {
