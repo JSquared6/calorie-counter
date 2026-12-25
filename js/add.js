@@ -104,7 +104,7 @@ function portionSheet(key, entry) {
     const n = now(); if (!n) return toast('Enter an amount, like 1 or 1.5'); if (!nutsFit(n)) return toast('That’s a lot of food. Check the amount.'); const meal = segVal('pMeal'), at = whenVal('pMeal'), u = units[ui];
     if (entry) { S.log = S.log.map(e => e.id === entry.id ? { ...e, meal, at, q: read(), unit: u.label, ug: u.ug, n } : e); save(); }
     else { logFood(addTo.date, meal, f, read(), u, at); askPersist(); }
-    Sfx.click(); Haptic.tap(); if (entry) closeSheet(); else { addText = ''; addSheet(addTo.date, meal, at); } toast(entry ? 'Saved' : addedTo(meal, at));
+    Sfx.click(); Haptic.tap(); if (entry) closeSheet(); else { addText = ''; Object.assign(addTo, { meal, at }); backToAdd(); } toast(entry ? 'Saved' : addedTo(meal, at));
   });
   if (entry) wireEnds('pDel', entry.id);
   if (f.own) $('#pEdit').addEventListener('click', () => foodSheet(f.own.id)); scale(); draw();

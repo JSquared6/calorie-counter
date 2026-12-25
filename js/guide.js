@@ -11,14 +11,14 @@ const GUIDE = [
   ['Change anything', 'Tap a food to edit it. Swipe it to the left to duplicate or delete it, and Undo brings it back. Your log stays on this phone, so save a backup now and then, under <b>You</b>.',
     '<div class="g-row"><span>Banana</span><span class="num">105</span><b>Duplicate</b><b class="del">Delete</b></div>'],
 ];
-let afterSetup = null;   // the words for the calm moment at the end of a first run; null when opened from You
+let afterSetup = null, guideFrom = '#today';   // the words for the calm moment at the end of a first run, and where the last page leads
 SCREENS.howto = () => {
   const i = Math.max(1, Math.min(GUIDE.length, +route.args[0] || 1)), [title, words, pic] = GUIDE[i - 1], last = i === GUIDE.length;
   return `<div class="welcome stack"><div class="dots" role="img" aria-label="Page ${i} of ${GUIDE.length}">${GUIDE.map((_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('')}</div><div class="demo tile" aria-hidden="true">${pic}</div><h1 class="title">${title}</h1><p class="lead">${words}</p>
-    <div class="wfoot"><button class="btn primary" id="gNext">${last ? (afterSetup == null ? 'Done' : 'Start') : 'Next'}</button>${last ? '' : '<button type="button" class="linkbtn" id="gSkip">Skip</button>'}</div></div>`;
+    <div class="wfoot"><button class="btn primary" id="gNext">${last ? (guideFrom === '#you' ? 'Done' : 'Start') : 'Next'}</button>${last ? '' : '<button type="button" class="linkbtn" id="gSkip">Skip</button>'}</div></div>`;
 };
 AFTER.howto = () => {
-  const i = Math.max(1, Math.min(GUIDE.length, +route.args[0] || 1)), done = () => { const m = afterSetup; afterSetup = null; go(m == null ? '#you' : '#today'); if (m != null) moment('You’re all set', m); };
+  const i = Math.max(1, Math.min(GUIDE.length, +route.args[0] || 1)), done = () => { const m = afterSetup, to = guideFrom; afterSetup = null; guideFrom = '#today'; go(to); if (m != null) moment('You’re all set', m); };
   $('#gNext').addEventListener('click', () => { Haptic.tap(); if (i < GUIDE.length) go('#howto/' + (i + 1)); else done(); }); const s = $('#gSkip'); if (s) s.addEventListener('click', done);
 };
 
@@ -33,7 +33,7 @@ function installSheet(carryOn) {
   sheet('Add it to your home screen', `<p class="muted">It opens like any other app, full screen, and works with no signal.</p>${seg('hOs', [['ios', 'iPhone'], ['android', 'Android']], isIOS() ? 'ios' : 'android', 'Your phone')}<div id="hSteps" class="stack"></div>${carryOn ? '<button type="button" class="btn" id="hGo">Not now, carry on here</button>' : ''}`);
   const draw = os => {
     $('#hSteps').innerHTML = `${os === 'android' && deferredInstall ? '<button type="button" class="btn primary" id="hInst">Install now</button><p class="muted center">Or do it yourself:</p>' : ''}<ol class="how">${HOME[os]().map(x => `<li><span>${x}</span></li>`).join('')}</ol>${os === 'ios' ? `<p class="note"><span><b>Then always open it from the home screen</b><small>The app there keeps its own log, separate from Safari. ${hasOwnWork() ? 'To bring over what you have here, save a backup under You and restore it in the app.' : 'So add it first, and set it up there.'}</small></span></p>` : '<p class="muted">In Samsung Internet, tap <b>☰</b> at the bottom right, then <b>Add page to</b>, then <b>Home screen</b>.</p>'}`;
-    const b = $('#hInst'); if (b) b.addEventListener('click', async () => { await askInstall(); closeSheet(); });
+    const b = $('#hInst'); if (b) b.addEventListener('click', async () => { await askInstall(); closeSheet(); if (carryOn) carryOn(); });
   };
   wireSeg('hOs', draw); draw(segVal('hOs')); if (carryOn) $('#hGo').addEventListener('click', () => { closeSheet(); carryOn(); });
 }

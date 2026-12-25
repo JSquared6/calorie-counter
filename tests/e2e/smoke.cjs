@@ -45,7 +45,7 @@ const path = require('path'), fs = require('fs'); const FIX = path.join(__dirnam
   await p.evaluate(() => closeSheet()); await p.waitForTimeout(100);
   await p.click('.meal-n[data-group]'); await p.click('#mFav'); await look('meal'); await p.click('[data-close]'); await p.waitForTimeout(100); await p.click('#macs'); await look('detail'); await p.click('[data-close]'); await p.waitForTimeout(100);
   for (const h of ['#progress', '#you', '#nope', '#today']) { await p.evaluate(h => { location.hash = h; }, h); await look(h); }
-  await p.evaluate(() => { location.hash = '#progress'; }); await p.waitForSelector('#weigh'); await p.click('#weigh'); await p.click('#bForm summary'); await look('weigh'); await p.click('[data-close]'); await p.evaluate(() => { location.hash = '#you'; }); await p.waitForSelector('#yTarget'); for (const s of ['#yHome', '#yAbout', '#yGoal', '#yTarget', '#yFoods']) { await p.click(s); await look(s); await p.click('[data-close]'); await p.waitForTimeout(100); }
+  await p.evaluate(() => { location.hash = '#progress'; }); await p.waitForSelector('#weigh'); await p.click('#weigh'); await p.click('#bForm summary'); await look('weigh'); await p.click('[data-close]'); await p.evaluate(() => { location.hash = '#you'; }); await p.waitForSelector('#yTarget'); await p.evaluate(() => installSheet()); await look('home screen'); await p.click('[data-close]'); await p.waitForTimeout(100); for (const s of ['#yAbout', '#yGoal', '#yTarget', '#yFoods']) { await p.click(s); await look(s); await p.click('[data-close]'); await p.waitForTimeout(100); }
   for (const r of ['#today', '#you', 'index.html', 'index.html?x=1#progress', 'some/deep/path']) { await p.goto(base + r); await p.reload(); await ready(p); }
   ok('offline: every address reloads from the device, data intact', (await p.evaluate(() => S.log.length)) === 2);
   ok('offline: 0 requests reached the server', st.hits === before, String(st.hits - before));
@@ -57,7 +57,7 @@ const path = require('path'), fs = require('fs'); const FIX = path.join(__dirnam
   // live camera, online
   await p.evaluate(() => { navigator.mediaDevices.getUserMedia = navigator.mediaDevices._g; }); await p.waitForTimeout(100); await p.click('#addBtn'); await p.click('#tScan'); await p.waitForSelector('#fForm', { timeout: 25000 }).catch(() => { });
   ok('live camera reads a barcode and looks it up', external.length === 1 && external[0].includes('/product/3017620422003?'), JSON.stringify(external) + await p.textContent('#sheet'));
-  if (external.length) { await p.click('#fForm .primary'); await p.waitForSelector('#pSave'); await p.click('#pSave'); await p.click('#aScan'); await p.waitForSelector('#pSave', { timeout: 25000 }); ok('the second scan uses the saved product, no request', external.length === 1); await p.click('[data-back]'); await p.click('[data-close]'); }
+  if (external.length) { await p.click('#fForm .primary'); await p.waitForSelector('#pSave'); await p.click('#pSave'); await p.click('#tScan'); await p.waitForSelector('#pSave', { timeout: 25000 }); ok('the second scan uses the saved product, no request', external.length === 1); await p.click('[data-back]'); await p.click('[data-close]'); }
 
   // hard barcodes in the live camera: a drawn scene stands in for the camera and, like one, gives the size it is asked for
   await p.evaluate(() => {
