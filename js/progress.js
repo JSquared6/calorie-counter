@@ -53,11 +53,19 @@ function putBody(date, o, id) {
 function bodySheet(id) {
   const cur = id && S.body.find(b => b.id === id), last = weighIns().slice(-1)[0], shown = cur || {};
   sheet(cur ? 'Edit' : 'How are you today?', `<form id="bForm" class="stack" autocomplete="off"><label class="f">Date<input type="date" id="bDate" value="${cur ? cur.date : today()}" max="${today()}"></label>
-    ${field('bKg', `Weight (${wU()})`, shown.kg != null ? String(+toW(shown.kg).toFixed(1)) : '', 'decimal', last && !cur ? `placeholder="${fmt(toW(last.kg), 1)}"` : '')}
+    <div class="amt"><input id="bKg" class="lg" type="text" inputmode="decimal" autocomplete="off" aria-label="Weight (${wU()})" value="${shown.kg != null ? +toW(shown.kg).toFixed(1) : ''}" placeholder="${last && !cur ? fmt(toW(last.kg), 1) : '—'}"><span>${wU()}</span></div>${ruler('bR', 'Weight')}
+    ${last && last.kg && !cur ? '<div class="chips"><button type="button" class="chip" id="bSame">Same as last time</button></div>' : ''}
     <details${cur && Object.keys(SIZES).some(k => cur[k] != null) ? ' open' : ''}><summary>Tape measurements and body fat</summary><p class="muted">Fill in what you like. Measure the waist at the belly button, relaxed. The same time of day each week works best.</p>${sizeFields(cur)}${field('bFat', 'Body fat (%)', shown.fat != null ? String(shown.fat) : '')}</details>
-    <button class="btn primary">Save</button></form>${cur ? '<button class="btn plain" id="bDel">Delete</button>' : ''}`, { onClose: render });
+    <button class="btn primary" id="bSave">Save</button></form>${cur ? '<button class="btn plain" id="bDel">Delete</button>' : ''}`, { onClose: render });
+  // The ruler covers 15 either side of the last weight. It moves the number only when touched, and nothing can be saved until
+  // something is filled in, so last week's weight is never logged by accident.
+  const kgIn = $('#bKg'), dial = wireRuler('bR', v => { kgIn.value = String(v); ready(); }), ready = () => { $('#bSave').disabled = !cur && !$$('#bForm input:not([type=date])').some(i => i.value.trim()); };
+  const around = v => { const ok = inLim(fromW(v), 'kg'); if (!ok) return; if (!dial.has(v)) { const c = Math.round(v); dial.scale({ lo: Math.max(1, c - 15), hi: c + 15, step: 0.1, major: 10, unit: wU() }); } $('#bR').hidden = false; dial.to(v); };
+  $('#bR').hidden = true; around(cur ? toW(cur.kg) : last ? toW(last.kg) : null); ready();
+  kgIn.addEventListener('focus', () => kgIn.select()); $('#bForm').addEventListener('input', e => { if (e.target === kgIn) around(readNum(kgIn.value)); ready(); });
+  const again = $('#bSame'); if (again) again.addEventListener('click', () => { kgIn.value = String(+toW(last.kg).toFixed(1)); Haptic.tap(); around(toW(last.kg)); ready(); });
   $('#bForm').addEventListener('submit', e => {
-    e.preventDefault(); const date = $('#bDate').value, w = readNum($('#bKg').value), fat = readNum($('#bFat').value), sz = readSizes(), kg = fromW(w);
+    e.preventDefault(); const date = $('#bDate').value, w = readNum($('#bKg').value), fat = readNum($('#bFat').value), sz = readSizes(), was = (cur || last || {}).kg, kg = was != null && w === +toW(was).toFixed(1) ? was : fromW(w);   // the same number shown means the same weight, to the gram
     if (!isDay(date) || date > today()) return toast('Pick a date up to today'); if (kg != null && !inLim(kg, 'kg')) return toast(`Check the weight in ${wU()}`); if (fat != null && !inLim(fat, 'fat')) return toast('Body fat should be between 2 and 70'); if (typeof sz === 'string') return toast(sz);
     if (kg == null && fat == null && !Object.keys(sz).length) return toast('Fill in at least one number');
     const o = { ...sz }; if (cur) { o.kg = kg; o.fat = fat; for (const k of Object.keys(SIZES)) o[k] = sz[k] ?? null; } else { if (kg != null) o.kg = kg; if (fat != null) o.fat = fat; }

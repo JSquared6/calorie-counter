@@ -9,8 +9,9 @@ const wordsOf = s => plain(s).replace(/[^a-z0-9%]+/g, ' ').trim();
 const findable = (name, also = '') => ({ find: ` ${wordsOf(name)} `, alt: also ? ` ${wordsOf(also)} ` : '', also });
 function foodsAll() {
   if (FOODS) return FOODS;
-  FOODS = FOODS_TEXT.split('\n').map((l, i) => {
-    const a = l.split('\t'), f = { key: 'u:' + a[0], name: a[1], n: a.slice(2, 10).map(x => x === '' ? null : +x), ports: a[10] || '', i, common: i < FOODS_COMMON, ...findable(a[1], a[11]) };
+  const cols = FOODS_TEXT.split('\t').map(c => c.split('\n'));   // the list is kept column by column
+  FOODS = cols[0].map((_, i) => {
+    const a = cols.map(c => c[i]), f = { key: 'u:' + a[0], name: a[1], n: a.slice(2, 10).map(x => x === '' ? null : +x), ports: a[10] || '', i, common: i < FOODS_COMMON, ...findable(a[1], a[11]) };
     BY_ID.set(f.key, f); return f;
   });
   return FOODS;
@@ -67,7 +68,7 @@ function favorites() { const used = new Map(); S.log.forEach((e, i) => { if (e.k
 function usualFoods(meal, max = 25) {
   const from = addDays(today(), -90), t = today(), m = new Map();
   for (const e of S.log) {
-    if (e.date < from) continue;
+    if (e.date < from || (!e.key && e.name === 'Quick calories')) continue;   // a bare number says nothing about what it was
     const k = e.key || 'q:' + e.name + e.n[0]; let r = m.get(k); if (!r) m.set(k, r = { e, score: 0 });
     if (e.date >= r.e.date) r.e = e;
     r.score += (meal && e.meal === meal ? 3 : 1) * Math.exp(-Math.max(0, dayGap(e.date, t)) / 21);

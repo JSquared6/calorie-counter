@@ -8,8 +8,8 @@ afterEach(() => { apps.forEach(a => a.close()); apps = []; });
 const start = async o => { const a = await boot(o); apps.push(a); return a; };
 const ready = async o => { const a = await start(o); a.get("S.settings.welcomed = true; go('#today'); render()"); await sleep(10); return a; };
 const profile = "Object.assign(S.profile, { sex: 'F', born: new Date().getFullYear() - 36, cm: 167.6, activity: 'light', goal: 'lose', pace: 0.5 });";
-// opens Add food with a meal picked, the way a person does
-const add = async (app, meal) => { await app.tap('#addBtn'); if (meal) await app.tap(`#aMeal [data-v="${meal}"]`); };
+// + Log, Search, then a meal, the way a person does
+const add = async (app, meal) => { await app.tap('#addBtn'); await app.tap('#tFind'); if (meal) await app.tap(`#aMeal [data-v="${meal}"]`); };
 const quick = async (app, name, kcal) => { await add(app, 'b'); await app.tap('#aQuickN'); app.fill('#qName', name); app.fill('#n_kcal', String(kcal)); await app.submit('#qForm'); };
 
 describe('first run', () => {
@@ -21,7 +21,7 @@ describe('first run', () => {
     await app.submit('#wForm'); await sleep(20);
     app.fill('#gKg', '150'); await app.submit('#wForm'); await sleep(20);
     app.fill('#b_waist', '34'); await app.submit('#wForm'); await sleep(20);
-    await app.submit('#wForm'); await sleep(20);
+    await app.submit('#wForm'); await sleep(20); expect(app.w.location.hash).toBe('#howto/1'); for (let i = 0; i < 3; i++) { await app.tap('#gNext'); await sleep(20); }
     expect(app.w.location.hash).toBe('#today');
     const s = app.snapshot();
     expect(s.profile).toMatchObject({ name: 'Sam', sex: 'F', goal: 'lose' });
@@ -30,8 +30,19 @@ describe('first run', () => {
     expect(app.errors).toEqual([]);
   });
   test('it can be skipped, and does not come back', async () => {
-    const idb = new IDBFactory(), a = await start({ idb }); await a.tap('#wSkip'); await sleep(20); await a.flush(); expect(a.w.location.hash).toBe('#today');
+    const idb = new IDBFactory(), a = await start({ idb }); await a.tap('#wSkip'); await sleep(20); await a.tap('#gSkip'); await sleep(20); await a.flush(); expect(a.w.location.hash).toBe('#today');
     const b = await start({ idb, ls: a.lsDump() }); expect(b.w.location.hash).toBe('#today');
+  });
+  const phone = ua => ({ before: w => Object.defineProperty(w.navigator, 'userAgent', { configurable: true, value: ua }) });
+  test('on a phone the home screen steps come before setup, for the right phone, and can be passed', async () => {
+    for (const [ua, re, not] of [['Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)', /Safari.*Share.*Add to Home Screen.*Open as Web App.*separate from Safari/, /Samsung/], ['Mozilla/5.0 (Linux; Android 16) Chrome/140', /Chrome.*Add to Home screen.*Install.*Samsung Internet/, /Safari/]]) {
+      const app = await start(phone(ua)); await app.submit('#wForm'); expect(app.w.location.hash).toBe('#welcome'); const t = () => app.$('#hSteps').textContent; expect(t()).toMatch(re); expect(t()).not.toMatch(not);
+      await app.tap('#hOs [aria-pressed=false]'); expect(t()).toMatch(not); await app.tap('#hGo'); await sleep(20); expect(app.w.location.hash).toBe('#welcome/1'); expect(app.errors).toEqual([]);
+    }
+  });
+  test('opened from the home screen, setup starts at once; the steps and the walkthrough can be read again under You', async () => {
+    const app = await start({ before: w => { phone('iPhone').before(w); w.navigator.standalone = true; } }); await app.submit('#wForm'); await sleep(20); expect(app.w.location.hash).toBe('#welcome/1');
+    const b = await ready(phone('Android')); await b.go('#you'); await b.tap('#yHome'); expect(b.$('#hSteps').textContent).toMatch(/Install/); expect(b.$('#hGo')).toBe(null); b.get('closeSheet()'); await b.tap('#yHow'); await sleep(20); expect(b.w.location.hash).toBe('#howto/1'); await b.tap('#gSkip'); await sleep(20); expect(b.w.location.hash).toBe('#you'); expect(b.$('#moment').hidden).toBe(true);
   });
   test('missing or impossible answers get a plain message and save nothing', async () => {
     const app = await start({ hash: '#welcome/1' });
@@ -76,7 +87,7 @@ describe('logging food', () => {
   test('the time is scrolled in, the meal is never guessed, and both survive a reload', async () => {
     const app = await ready(); await add(app); expect(app.$('#aMeal [aria-pressed=true]')).toBe(null); expect(app.get("whenVal('aMeal')")).toBe(app.get('atNow()'));
     const spin = async (w, i) => { const e = app.$(`#aMealD [data-w="${w}"]`); e.scrollTop = i * 48; e.dispatchEvent(new app.w.Event('scroll')); await sleep(2); };
-    await app.tap('#aMealW .at'); await spin('h', 8); await spin('m', 5); await spin('p', 1); expect(app.get("whenVal('aMeal')")).toBe('20:05'); expect(app.$('#aMeal [aria-pressed=true]')).toBe(null); expect(app.$('#aMealW .at').textContent).toMatch(/8:05\sPM/);
+    await app.tap('#aMealT'); await spin('h', 8); await spin('m', 5); await spin('p', 1); expect(app.get("whenVal('aMeal')")).toBe('20:05'); expect(app.$('#aMeal [aria-pressed=true]')).toBe(null); expect(app.$('#aMealT').textContent).toMatch(/8:05\sPM/);
     await spin('h', 0); expect(app.get("whenVal('aMeal')")).toBe('12:05'); await spin('p', 0); expect(app.get("whenVal('aMeal')")).toBe('00:05'); await spin('h', 7); await spin('m', 59);
     await app.tap('#aQuickN'); app.fill('#n_kcal', '100'); await app.submit('#qForm'); expect(app.get('S.log[0]')).toMatchObject({ at: '07:59', meal: '' }); expect(app.get('hydrate(S).log[0]')).toMatchObject({ at: '07:59', meal: '' });
     // the meal is given afterwards, from the heading; a second tap clears it
@@ -84,9 +95,9 @@ describe('logging food', () => {
     expect(app.get("hydrate({ log: [{ date: today(), at: '25:00', meal: 'zz' }] }).log[0]")).toMatchObject({ at: '', meal: '' });
   });
   test('regression (found in review): opening the time wheels sets nothing, and a time can be left blank', async () => {
-    const app = await ready(); await quick(app, 'Toast', 200); app.get("S.log[0].at = ''; render()"); await app.tap('[data-group="0"]'); await app.tap('#mWhenW .at'); expect(app.get('S.log[0].at')).toBe(''); await app.tap('#mWhenW .at'); expect(app.get('S.log[0].at')).toBe('');
-    await app.tap('#mWhenW .at'); await app.tap('#mWhenW .use'); expect(app.get('S.log[0].at')).toMatch(/^\d\d:\d\d$/); expect(app.$('#mWhenW .use').textContent).toBe('Leave the time blank');
-    await app.tap('#mWhenW .use'); expect(app.get('S.log[0].at')).toBe(''); expect(app.$('#mWhenD').hidden).toBe(true); expect(app.$('#mWhenW .at').textContent).toMatch(/Set a time/);
+    const app = await ready(); await quick(app, 'Toast', 200); app.get("S.log[0].at = ''; render()"); await app.tap('[data-group="0"]'); await app.tap('#mWhenT'); expect(app.get('S.log[0].at')).toBe(''); await app.tap('#mWhenT'); expect(app.get('S.log[0].at')).toBe('');
+    await app.tap('#mWhenT'); await app.tap('#mWhenD .use'); expect(app.get('S.log[0].at')).toMatch(/^\d\d:\d\d$/); expect(app.$('#mWhenD .use').textContent).toBe('Leave the time blank');
+    await app.tap('#mWhenD .use'); expect(app.get('S.log[0].at')).toBe(''); expect(app.$('#mWhenD').hidden).toBe(true); expect(app.$('#mWhenT').textContent).toMatch(/Set a time/);
   });
   test('regression (found in review): food added to an earlier day does not get the time it is now', async () => {
     const app = await ready(); await app.go('#today/' + app.get('addDays(today(), -1)')); await add(app); expect(app.get("whenVal('aMeal')")).toBe('');
@@ -120,10 +131,10 @@ describe('logging food', () => {
     const app = await ready(); await app.go('#you'); const a = app.$('#fmf'); expect(a.href).toBe('https://jsquared6.github.io/fmf-program/'); expect(a.target).toBe('_blank'); expect(a.rel).toBe('noopener');
   });
   test('regression (found by the soak test): a wheel still rolling when the sheet changes does nothing', async () => {
-    const app = await ready(); await add(app); await app.tap('#aMealW .at'); const w = app.$('#aMealD [data-w="m"]'); app.get('closeSheet()'); await sleep(5); const was = w.getAttribute('aria-valuenow'); w.scrollTop = 48 * ((+was + 7) % 60); w.dispatchEvent(new app.w.Event('scroll')); expect(w.getAttribute('aria-valuenow')).toBe(was); expect(app.errors).toEqual([]);
+    const app = await ready(); await add(app); await app.tap('#aMealT'); const w = app.$('#aMealD [data-w="m"]'); app.get('closeSheet()'); await sleep(5); const was = w.getAttribute('aria-valuenow'); w.scrollTop = 48 * ((+was + 7) % 60); w.dispatchEvent(new app.w.Event('scroll')); expect(w.getAttribute('aria-valuenow')).toBe(was); expect(app.errors).toEqual([]);
   });
   test('turning the wheel keeps the ticks on what was just added', async () => {
-    const app = await ready(); await quick(app, 'Toast', 200); await add(app, 'b'); await app.tap('[data-quick="0"]'); await app.tap('#aMealW .at'); await app.tap('#aMealD [data-w="m"] [data-i="17"]'); await app.tap('[data-quick="0"]'); expect(app.get('S.log.length')).toBe(1);
+    const app = await ready(); await quick(app, 'Toast', 200); await add(app, 'b'); await app.tap('[data-quick="0"]'); await app.tap('#aMealT'); await app.tap('#aMealD [data-w="m"] [data-i="17"]'); await app.tap('[data-quick="0"]'); expect(app.get('S.log.length')).toBe(1);
   });
   test('the day runs by time: one meal within half an hour is one group, and old entries without a time keep their place', async () => {
     const app = await ready(); app.get("for (const [at, meal, name] of [['18:30', 'n', 'F'], ['08:20', 'b', 'B'], ['08:00', 'b', 'A'], ['09:10', 'b', 'C'], ['08:10', 's', 'S'], ['', 'l', 'L'], ['', '', 'Z']]) S.log.push({ id: uid(), date: today(), at, meal, name, key: '', q: 1, unit: '', ug: null, n: [1, null, null, null, null, null, null, null] }); render()");
@@ -134,10 +145,10 @@ describe('logging food', () => {
       return hydrate({ schemaVersion: 1, log: [e, { ...e, id: id + '1', meal: 'n' }, { ...e, id: id + '2', date: addDays(today(), -1) }, { ...e, id: 'x' }, null] }).log; })()`);
     expect(r.map(e => e.at)).toEqual(['08:07', '', '', '']); expect(r[0]).toMatchObject({ meal: 'b', name: 'Egg', q: 2, unit: 'large', n: [143, 1, 2, 3, 4, 5, 6, 7] }); expect(r[1].meal).toBe('n');
   });
-  test('favorites: made from a meal already eaten, in their own tab, added with one tap', async () => {
-    const app = await ready(); await quick(app, 'Oats', 300); await quick(app, 'Coffee', 50); await add(app); await app.tap('#aTab [data-v="f"]'); expect(app.$('#aList').textContent).toMatch(/again and again/);
+  test('favorites: made from a meal already eaten, in their own list, added with one tap', async () => {
+    const app = await ready(); await quick(app, 'Oats', 300); await quick(app, 'Coffee', 50); await app.tap('#addBtn'); await app.tap('#tFav'); expect(app.$('#aList').textContent).toMatch(/again and again/);
     await app.tap('#aFav'); await app.tap('#sheet [data-i="0"]'); app.fill('#mName', 'Morning'); await app.submit('#mSave'); expect(app.get('favorites().map(f => [f.name, f.n[0]])')).toEqual([['Morning', 350]]);
-    await add(app, 's'); expect(app.$('#aList').textContent).toMatch(/Morning/); await app.tap('[data-quick="0"]'); expect(app.get('S.log.at(-1)')).toMatchObject({ name: 'Morning', meal: 's' }); await app.tap('#aTab [data-v="u"]');
+    await add(app, 's'); expect(app.$('#aList').textContent).toMatch(/Morning/); await app.tap('[data-quick="0"]'); expect(app.get('S.log.at(-1)')).toMatchObject({ name: 'Morning', meal: 's' });
   });
   test('portion maths: 2 large eggs, then the same food in grams', async () => {
     const app = await ready();
@@ -151,8 +162,8 @@ describe('logging food', () => {
   });
   test('add from search, change the amount, edit it, delete it', async () => {
     const app = await ready();
-    await add(app, 'l'); app.fill('#aQ', 'banana'); await app.tap('[data-open="0"]'); await app.tap('#pMore'); await app.tap('#pSave'); app.get('closeSheet()'); await sleep(5);
-    expect(app.get('S.log.length')).toBe(1); expect(app.get('S.log[0]')).toMatchObject({ meal: 'l', q: 1.5, name: 'Banana' });
+    await add(app, 'l'); app.fill('#aQ', 'banana'); await app.tap('[data-open="0"]'); app.$('#pR').dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await app.tap('#pSave'); app.get('closeSheet()'); await sleep(5);
+    expect(app.get('S.log.length')).toBe(1); expect(app.get('S.log[0]')).toMatchObject({ meal: 'l', q: 1.25, name: 'Banana' });
     await app.tap('.food'); app.fill('#pQ', '2'); await app.tap('#pSave'); await sleep(5);
     expect(app.get('S.log[0].q')).toBe(2); expect(app.get('S.log[0].n[0]')).toBeCloseTo(210, 0);
     await app.tap('.food'); await app.tap('#pDel'); expect(app.get('S.log.length')).toBe(0); expect(app.toast()).toMatch(/Deleted/);
@@ -180,10 +191,67 @@ describe('logging food', () => {
   });
   test('saved text is escaped everywhere it renders', async () => {
     const app = await ready(); const evil = '<img src=x onerror=alert(1)>"\'&';
-    await quick(app, evil, 100); expect(app.$('#view img')).toBe(null); expect(app.$('.food b').textContent).toBe(evil);
+    await quick(app, evil, 100); expect(app.$('#view img')).toBe(null); expect(app.$('.food b').textContent).toBe(evil); await app.tap('#addBtn'); expect(app.$('#tList b').textContent).toBe(evil); expect(app.$('#sheet img')).toBe(null); await app.tap('[data-open="0"]'); expect(app.$('#sheet img')).toBe(null); app.get('closeSheet()'); await app.tap('[data-group="0"]'); expect(app.$('#sheet img')).toBe(null); app.get('closeSheet()');
     app.get(`S.profile.name = ${JSON.stringify(evil)}; S.foods.push({ id: 'a', kind: 'food', name: ${JSON.stringify(evil)}, serving: ${JSON.stringify(evil)}, g: 10, n: [1,1,1,1,1,1,1,1], items: [], code: '', src: '' })`);
     await app.go('#you'); expect(app.$('#view img')).toBe(null); await app.tap('#yFoods'); expect(app.$('#sheet img')).toBe(null); await app.tap('[data-f="a"]'); expect(app.$('#sheet img')).toBe(null);
     app.get("addTo = { date: today(), meal: 'b' }; portionSheet('c:a')"); expect(app.$('#sheet img')).toBe(null);
+  });
+});
+
+describe('the tray, the ruler and the swipe', () => {
+  const drag = async (app, id, i) => { const e = app.$(id); e.scrollLeft = i * 12; e.dispatchEvent(new app.w.Event('scroll')); await sleep(2); };
+  const entry = (name, x = {}) => `S.log.push({ id: ${JSON.stringify(name)}, date: today(), at: '08:00', meal: 'b', name: ${JSON.stringify(name)}, key: '', q: 1, unit: '', ug: null, n: [100, 5, null, null, null, null, null, null], ...${JSON.stringify(x)} });`;
+  test('+ Log opens the tray with nothing chosen for the user', async () => {
+    const app = await ready(); await app.tap('#addBtn'); expect(app.$('#sheet').classList.contains('tray')).toBe(true); expect(app.$('#tMeal [aria-pressed=true]')).toBe(null); expect(app.get("whenVal('tMeal')")).toBe(app.get('atNow()'));
+    await app.tap('#tMeal [data-v="l"]'); await app.tap('#tFind'); expect(app.get("segVal('aMeal')")).toBe('l'); expect(app.w.document.activeElement.id).toBe('aQ'); expect(app.$('#sheet').classList.contains('tray')).toBe(false);
+    await app.tap('#aMeal [data-v="l"]'); expect(app.$('#aMeal [aria-pressed=true]')).toBe(null);   // a second tap clears it
+  });
+  test('the chips grow one entry, Undo takes back the last tap only, and a new meal starts a new entry', async () => {
+    const app = await ready(), tap = i => app.tap(`#tBump [data-b="${i}"]`); await app.tap('#addBtn'); await tap(0); await tap(1); await tap(2);
+    expect(app.get('S.log.length')).toBe(1); expect(app.get('S.log[0]')).toMatchObject({ name: 'Quick calories', meal: '', key: '', q: 1 }); expect(app.get('S.log[0].n.slice(0, 2)')).toEqual([390, 10]);
+    await app.tap('#undo'); expect(app.get('S.log[0].n.slice(0, 2)')).toEqual([350, null]); await app.tap('#tMeal [data-v="s"]'); await tap(0); expect(app.get('S.log.map(e => [e.meal, e.n[0]])')).toEqual([['', 350], ['s', 100]]);
+    await app.tap('#undo'); expect(app.get('S.log.length')).toBe(1); expect(app.get('hydrate(S).log[0].n')).toEqual(app.get('S.log[0].n'));
+  });
+  test('regression (found in review): an amount chosen from the tray leads back to the tray', async () => {
+    const app = await ready(); app.get("logFood(today(), '', foodOf('u:01123'), 1, foodOf('u:01123').units[0], '08:00')"); await app.tap('#addBtn'); await app.tap('#tList [data-open="0"]'); await app.tap('#pMeal [data-v="l"]'); await app.tap('#pSave'); expect(app.get('S.log.length')).toBe(2); expect(app.$('#sheet').classList.contains('tray')).toBe(true); expect(app.get("segVal('tMeal')")).toBe('l');
+  });
+  test('regression (found in review): the ruler reaches every target the form accepts', async () => {
+    const app = await ready(); app.get("setTarget({ kcal: 8000, p: 1, c: 1, f: 1 }, 'own'); targetSheet()"); app.$('#tR').dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); expect(app.$('#tK').value).toBe('7975');
+  });
+  test('regression (found in review): installing during setup carries on; a reload in the walkthrough still ends on Today; a computer gets no phone steps', async () => {
+    const app = await ready(); let on = 0; app.w.__on = () => on++; app.get("deferredInstall = { prompt() { }, userChoice: Promise.resolve() }; installSheet(__on)"); await app.tap('#hInst'); await sleep(10); expect(on).toBe(1);
+    await app.go('#howto/3'); await app.tap('#gNext'); await sleep(20); expect(app.w.location.hash).toBe('#today'); await app.go('#you'); expect(app.$('#yHome')).toBe(null);
+  });
+  test('a bare number is not offered as a usual food; a named one is', async () => {
+    const app = await ready(); app.get(entry('Quick calories') + entry('Dinner out')); expect(app.get("usualFoods('').map(e => e.name)")).toEqual(['Dinner out']);
+  });
+  test('the ruler sets the amount, a typed one is kept exactly, and the button says the total', async () => {
+    const app = await ready(); await add(app); app.get("portionSheet('u:01123')"); expect(app.$('#pQ').value).toBe('1'); await drag(app, '#pR', 7); expect(app.$('#pQ').value).toBe('2'); expect(app.$('#pSave').textContent).toBe('Add · 143 cal');
+    app.fill('#pQ', '0.33'); await sleep(5); app.$('#pR').dispatchEvent(new app.w.Event('scroll')); expect(app.$('#pQ').value).toBe('0.33'); expect(app.$('#pSave').textContent).toMatch(/· 24 cal/);
+    const u = app.$('#pU'); u.value = [...u.options].find(o => o.textContent === 'g').value; u.dispatchEvent(new app.w.Event('change', { bubbles: true })); await app.tap('#pX [data-q="100"]'); expect(app.$('#pQ').value).toBe('100'); await drag(app, '#pR', 20); expect(app.$('#pQ').value).toBe('105');
+    app.$('#pR').dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); expect(app.$('#pQ').value).toBe('100'); expect(app.$('#pR').getAttribute('aria-valuetext')).toBe('100 g'); await app.tap('#pSave'); expect(app.get('S.log[0]')).toMatchObject({ q: 100, unit: 'g' });
+  });
+  test('behind a row: Duplicate adds the same again, Delete takes it out, and each can be undone', async () => {
+    const app = await ready(); app.get(entry('A') + entry('B', { meal: '' }) + 'render()'); const before = app.snapshot().log;
+    await app.tap('[data-dup="B"]'); expect(app.get('S.log.map(e => [e.name, e.date === today(), e.meal])').filter(x => x[0] === 'B')).toEqual([['B', true, ''], ['B', true, '']]); { const [a, b] = app.snapshot().log.filter(e => e.name === 'B'); expect(b).toEqual({ ...a, id: b.id }); expect(b.id).not.toBe(a.id); } await app.tap('#undo'); expect(app.snapshot().log).toEqual(before);
+    await app.tap('[data-del="A"]'); expect(app.get('S.log.map(e => e.name)')).toEqual(['B']); await app.tap('#undo'); expect(app.snapshot().log).toEqual(before);
+    // the same two are in the edit sheet, for anyone who never swipes
+    await app.tap('[data-e="A"]'); await app.tap('#eDup'); expect(app.get('S.log.length')).toBe(3);
+  });
+  test('scrolling a row open never deletes; a tap on an open row closes it instead of editing', async () => {
+    const app = await ready(); app.get(entry('A') + 'render()'); const w = app.$('.sw'); w.scrollLeft = 900; w.dispatchEvent(new app.w.Event('scroll')); await sleep(5); expect(app.get('S.log.length')).toBe(1); await app.tap('[data-e="A"]'); expect(w.scrollLeft).toBe(0); expect(app.$('#sheet').open).toBe(false); await app.tap('[data-e="A"]'); expect(app.$('#sheet').open).toBe(true);
+  });
+  test('"Add food here" keeps the card’s day, time and meal', async () => {
+    const app = await ready(); app.get(entry('A') + 'render()'); await app.tap('[data-group="0"]'); await app.tap('#mAdd'); expect(app.get('({ ...addTo })')).toEqual({ date: app.get('today()'), meal: 'b', at: '08:00' });
+  });
+  test('weight: nothing is saved from an untouched ruler; "Same as last time" and a drag both count', async () => {
+    const app = await ready(); app.get("putBody(addDays(today(), -1), { kg: 80 }); bodySheet()"); expect(app.$('#bSave').disabled).toBe(true); await app.submit('#bForm'); expect(app.get('S.body.length')).toBe(1);
+    await app.tap('#bSame'); expect(app.$('#bSave').disabled).toBe(false); await app.submit('#bForm'); expect(app.get('S.body.map(b => b.kg)')).toEqual([80, 80]);
+    app.get("S.settings.units = 'metric'; S.body.pop(); bodySheet()"); app.$('#bR').dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); expect(app.$('#bKg').value).toBe('79.9'); await app.submit('#bForm'); expect(app.get('S.body.at(-1).kg')).toBe(79.9);
+  });
+  test('the calorie target turns in steps of 25, and the arc stops full when the day goes over', async () => {
+    const app = await ready(); app.get(`${profile} putBody(today(), { kg: 76 }); setTarget({ kcal: 2000, p: 100, c: 200, f: 60 }, 'own'); targetSheet()`); app.$('#tR').dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); expect(app.$('#tK').value).toBe('2025');
+    app.get("closeSheet(); " + entry('Feast', { n: [5000, 900, 1, 1, null, null, null, null] }) + 'render()'); expect(app.$('#hero .arc .v').style.strokeDasharray).toMatch(/^100 /); for (const e of app.w.document.querySelectorAll('#view .v')) expect(parseFloat(e.style.strokeDasharray)).toBeLessThanOrEqual(100); expect(app.$('#hero').textContent).toMatch(/over target/);
   });
 });
 
@@ -298,7 +366,7 @@ describe('weigh-ins and progress', () => {
     app.get("S.settings.units = 'metric'; render()"); expect(app.$('.huge').textContent).toMatch(/80 kg/); expect(app.get('S.body[0].kg')).toBe(80);
   });
   test('every screen renders empty and full, in every range, with no NaN', async () => {
-    const app = await ready(); const look = async () => { for (const r of [28, 84, 365]) { app.get(`range = ${r}`); for (const h of ['#today', '#progress', '#you', '#welcome/0', '#welcome/1', '#welcome/2', '#welcome/3', '#welcome/4']) { await app.go(h); app.get('render()'); expect(app.$('#crashReload')).toBe(null); expect(app.$('#view').innerHTML).not.toMatch(/NaN|Infinity|undefined|\[object/); } } };
+    const app = await ready(); const look = async () => { for (const r of [28, 84, 365]) { app.get(`range = ${r}`); for (const h of ['#today', '#progress', '#you', '#welcome/0', '#welcome/1', '#welcome/2', '#welcome/3', '#welcome/4', '#howto/1', '#howto/2', '#howto/3']) { await app.go(h); app.get('render()'); expect(app.$('#crashReload')).toBe(null); expect(app.$('#view').innerHTML).not.toMatch(/NaN|Infinity|undefined|\[object/); } } };
     await look(); app.get(`${profile} for (let i = 400; i >= 0; i -= 2) { putBody(addDays(today(), -i), { kg: 80 + Math.sin(i), waist: 90 }); S.log.push({ id: uid(), date: addDays(today(), -i), meal: 'l', name: 'x', key: '', q: 1, unit: '', ug: null, n: [1800, 90, null, 50, null, null, null, null] }); } replan()`); await look(); expect(app.errors).toEqual([]);
   });
 });
@@ -345,7 +413,7 @@ describe('saved data', () => {
 describe('calm moments', () => {
   test('setup and a saved meal each get one, with the name escaped', async () => {
     const app = await ready(), m = () => app.$('#moment').hidden ? '' : app.$('#moment').textContent;
-    expect(m()).toBe(''); app.get(`${profile} putBody(today(), { kg: 76 }); S.settings.welcomed = false`); await app.go('#welcome/4'); await app.submit('#wForm'); expect(m()).toMatch(/all set.*calories a day/);
+    expect(m()).toBe(''); app.get(`${profile} putBody(today(), { kg: 76 }); S.settings.welcomed = false`); await app.go('#welcome/4'); await app.submit('#wForm'); await sleep(20); expect(m()).toBe(''); await app.tap('#gSkip'); expect(m()).toMatch(/all set.*calories a day/);
     await quick(app, 'Oats', 300); await app.tap('[data-group="0"]'); await app.tap('#mFav'); app.fill('#mName', '<b>Usual</b>'); await app.submit('#mSave'); expect(m()).toMatch(/<b>Usual<\/b> saved/);
   });
 });

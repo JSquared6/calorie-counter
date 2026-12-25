@@ -7,11 +7,14 @@ const AFTER = {};     // name → wiring after render
 
 const sheetEl = () => $('#sheet');
 let sheetGone = null;   // runs once when the sheet closes, however it closes
-function sheet(title, body, { onClose, back } = {}) {
+// at: { id, at } puts the time in the header, with its wheels under it. tray: the small floating panel + Log opens.
+function sheet(title, body, { onClose, back, at, tray } = {}) {
   const d = sheetEl(), old = $('#sheetBody'), b = old.cloneNode(false); old.replaceWith(b);   // a fresh body: old handlers go with it
-  b.innerHTML = `<div class="sheet-h">${back ? '<button type="button" class="ic" data-back aria-label="Back">‹</button>' : ''}<h2>${esc(title)}</h2><button type="button" class="ic" data-close aria-label="Close">✕</button></div>${body}`;
+  d.classList.toggle('tray', !!tray); d.setAttribute('aria-label', title);
+  b.innerHTML = tray ? body : `<div class="sheet-h">${back ? '<button type="button" class="ic" data-back aria-label="Back">‹</button>' : ''}<h2>${esc(title)}</h2>${at ? timeChip(at.id, at.at) : ''}${at && back ? '' : '<button type="button" class="ic" data-close aria-label="Close">✕</button>'}</div>${at ? timeWheels(at.id) : ''}${body}`;
   paint(b); b.scrollTop = 0; if (onClose !== undefined) sheetGone = onClose;
-  $('[data-close]', b).addEventListener('click', closeSheet); if (back) $('[data-back]', b).addEventListener('click', back);
+  $$('[data-close]', b).forEach(x => x.addEventListener('click', closeSheet)); if (back) $('[data-back]', b).addEventListener('click', back);
+  if (!$('#undo')) $('#toast').classList.remove('on');   // the last sheet's message would cover this one
   if (!d.open) d.showModal(); return b;
 }
 function closeSheet() { const d = sheetEl(); if (d.open) d.close(); }
@@ -31,22 +34,29 @@ function confirmTap(btn, label, fn) {
   const was = btn.textContent; btn.dataset.armed = '1'; btn.textContent = label;
   setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = was; } }, 3000);
 }
-// Rows of choices that act like radio buttons. Read the value back with segVal().
-const seg = (id, opts, cur, label) => `<div class="seg" id="${id}" role="group" aria-label="${esc(label)}">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(v) === String(cur)}">${esc(l)}</button>`).join('')}</div>`;
-function wireSeg(id, fn) { const el = $('#' + id); el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); Haptic.tap(); if (fn) fn(b.dataset.v); }); }
+// Rows of choices that act like radio buttons, with a highlight that slides between them. Read the value back with segVal().
+const seg = (id, opts, cur, label) => `<div class="seg" id="${id}" role="group" aria-label="${esc(label)}" data-n="${opts.length}" data-i="${opts.findIndex(([v]) => String(v) === String(cur))}"><i class="thumb" aria-hidden="true"></i>${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(v) === String(cur)}">${esc(l)}</button>`).join('')}</div>`;
+// Presses one choice (or none). The first choice fades in where it is: sliding there from another would look like a change of mind.
+function press(el, b) {
+  const l = $$('button', el), i = l.indexOf(b); l.forEach(x => x.setAttribute('aria-pressed', x === b)); if (!el.dataset.n) return;
+  if (i >= 0) { el.style.setProperty('--i', i); if (el.dataset.i === '-1') void el.offsetWidth; } el.dataset.i = i;
+}
+function wireSeg(id, fn) { const el = $('#' + id); el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press(el, b); Haptic.tap(); if (fn) fn(b.dataset.v); }); }
 const segVal = id => { const b = $(`#${id} [aria-pressed=true]`); return b ? b.dataset.v : ''; };
-/* When it was eaten, and which meal it was. The row shows the time; a tap opens wheels to scroll: the hour, the minutes, and
-   AM or PM on phones that use them. Opening them sets nothing: only a turn, or the button under them, does. The meal is the user's to say, and can stay unsaid. */
+/* When it was eaten, and which meal it was. The chip shows the time; a tap opens wheels to scroll: the hour, the minutes, and
+   AM or PM on phones that use them. Opening them sets nothing: only a turn, or the button under them, does. The meal is the user's to say, and can stay unsaid. For one id: the chip is #idT,
+   the wheels #idD, the meals #id. */
 const ROW = 48, H12 = (() => { try { return new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 !== false; } catch (e) { return true; } })();
 const WHEELS = { h: ['Hour', H12 ? ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'] : Array.from({ length: 24 }, (_, i) => pad(i))], m: ['Minutes', Array.from({ length: 60 }, (_, i) => pad(i))], ...(H12 ? { p: ['AM or PM', ['AM', 'PM']] } : {}) };
-const whenRow = (id, at, meal) => `<div class="when" id="${id}W" data-at="${esc(at)}"><button type="button" class="at" aria-expanded="false" aria-controls="${id}D"><span>Eaten at</span><b>${esc(fmtAt(at) || 'Set a time')}</b></button>
-  <div class="wheels" id="${id}D" hidden>${Object.entries(WHEELS).map(([k, [name, l]]) => `<div class="wheel" data-w="${k}" tabindex="0" role="spinbutton" aria-label="${name}" aria-valuemin="0" aria-valuemax="${l.length - 1}">${l.map((x, i) => `<span data-i="${i}">${x}</span>`).join('')}</div>`).join('')}<button type="button" class="linkbtn use"></button></div>${seg(id, Object.entries(MEALS), meal, 'Which meal')}</div>`;
+const timeChip = (id, at) => `<button type="button" class="at" id="${id}T" data-at="${esc(at)}" aria-expanded="false" aria-controls="${id}D"><span class="vh">Eaten at</span><b>${esc(fmtAt(at) || 'Set a time')}</b></button>`;
+const timeWheels = id => `<div class="wheels" id="${id}D" hidden>${Object.entries(WHEELS).map(([k, [name, l]]) => `<div class="wheel" data-w="${k}" tabindex="0" role="spinbutton" aria-label="${name}" aria-valuemin="0" aria-valuemax="${l.length - 1}">${l.map((x, i) => `<span data-i="${i}">${x}</span>`).join('')}</div>`).join('')}<button type="button" class="linkbtn use"></button></div>`;
+const mealRow = (id, meal) => seg(id, Object.entries(MEALS), meal, 'Which meal');
 function wireWhen(id, fn) {
-  const box = $(`#${id}W`), btn = $('.at', box), dial = $('.wheels', box), wheels = $$('.wheel', box), tell = () => { if (fn) fn(segVal(id), whenVal(id)); };
+  const btn = $(`#${id}T`), dial = $(`#${id}D`), wheels = $$('.wheel', dial), tell = () => { if (fn) fn(segVal(id), whenVal(id)); };
   const pos = { h: 0, m: 0, p: 0 }, mark = w => { const k = w.dataset.w; $$('span', w).forEach((x, i) => x.classList.toggle('on', i === pos[k])); w.setAttribute('aria-valuenow', pos[k]); w.setAttribute('aria-valuetext', WHEELS[k][1][pos[k]]); };
-  const use = $('.use', box), name = () => { $('b', btn).textContent = fmtAt(box.dataset.at) || 'Set a time'; use.textContent = box.dataset.at ? 'Leave the time blank' : 'Use this time'; };
-  const put = at => { if (at === box.dataset.at) return; box.dataset.at = at; name(); tell(); }, read = () => put(`${pad(pos.h + (H12 ? pos.p * 12 : 0))}:${pad(pos.m)}`); name();
-  use.addEventListener('click', () => { Haptic.tap(); if (!box.dataset.at) return read(); btn.click(); put(''); btn.focus(); });
+  const use = $('.use', dial), name = () => { $('b', btn).textContent = fmtAt(btn.dataset.at) || 'Set a time'; use.textContent = btn.dataset.at ? 'Leave the time blank' : 'Use this time'; };
+  const put = at => { if (at === btn.dataset.at) return; btn.dataset.at = at; name(); tell(); }, read = () => put(`${pad(pos.h + (H12 ? pos.p * 12 : 0))}:${pad(pos.m)}`); name();
+  use.addEventListener('click', () => { Haptic.tap(); if (!btn.dataset.at) return read(); btn.click(); put(''); btn.focus(); });
   const turn = (w, i) => { const k = w.dataset.w; i = Math.max(0, Math.min(WHEELS[k][1].length - 1, i)); if (i === pos[k]) return; pos[k] = i; mark(w); Haptic.tap(); read(); };
   const spin = (w, i) => { turn(w, i); w.scrollTop = pos[w.dataset.w] * ROW; };
   btn.addEventListener('click', () => {
@@ -59,9 +69,9 @@ function wireWhen(id, fn) {
     w.addEventListener('keydown', e => { const by = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (by) { e.preventDefault(); spin(w, pos[w.dataset.w] + by); } });
   });
   // a second tap on the chosen meal clears it
-  const el = $('#' + id); el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; $$('button', el).forEach(x => x.setAttribute('aria-pressed', on && x === b)); Haptic.tap(); tell(); });
+  const el = $('#' + id); el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press(el, b.getAttribute('aria-pressed') === 'true' ? null : b); Haptic.tap(); tell(); });
 }
-const whenVal = id => { const v = $(`#${id}W`).dataset.at; return isAt(v) ? v : ''; };
+const whenVal = id => { const v = $(`#${id}T`).dataset.at; return isAt(v) ? v : ''; };
 const field = (id, label, val, mode = 'decimal', extra = '') => `<label class="f">${label}<input id="${id}" type="text" inputmode="${mode}" autocomplete="off" value="${esc(val ?? '')}" ${extra}></label>`;
 
 /* ---------- charts: plain SVG, one quiet line or a row of soft bars ---------- */

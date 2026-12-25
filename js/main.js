@@ -14,7 +14,7 @@ let shown = '';
 function render() {
   parseRoute(); if (!loaded) return;
   $$('.tabbar a').forEach(a => a.dataset.tab === route.name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  $('.tabbar').hidden = route.name === 'welcome';
+  $('.tabbar').hidden = ['welcome', 'howto'].includes(route.name);
   const old = $('#view'), v = old.cloneNode(false); v.className = 's-' + route.name; old.replaceWith(v);
   try { v.innerHTML = SCREENS[route.name](); paint(v); if (AFTER[route.name]) AFTER[route.name](v); }
   catch (e) {
@@ -26,7 +26,7 @@ function render() {
 }
 addEventListener('hashchange', () => { closeSheet(); render(); });
 // Today starts at the time it is now. For another day that would be a guess, so it starts blank.
-$('#addBtn').addEventListener('click', () => { const d = route.name === 'today' ? dayArg() : today(); addSheet(d, '', d === today() ? atNow() : ''); });
+$('#addBtn').addEventListener('click', () => { const d = route.name === 'today' ? dayArg() : today(); traySheet(d, '', d === today() ? atNow() : ''); });
 // System / Light / Dark. The phone's status bar follows the choice too.
 const BAR = { light: '#F8F7F4', dark: '#0E1110' };
 function applyTheme() {
