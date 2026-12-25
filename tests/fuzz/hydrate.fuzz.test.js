@@ -14,7 +14,7 @@ const day = fc.oneof({ weight: 4, arbitrary: fc.integer({ min: 0, max: 400 }).ma
 const num = (min, max) => fc.oneof({ weight: 4, arbitrary: fc.double({ min, max, noNaN: true }) }, { weight: 1, arbitrary: nasty });
 const some = r => fc.record(r, { requiredKeys: [] }), n8 = fc.oneof(fc.array(num(0, 3000), { minLength: 0, maxLength: 9 }), nasty), of = (...v) => fc.oneof(fc.constantFrom(...v), nasty);
 const state = some({
-  schemaVersion: of(1), log: fc.array(some({ id: nasty, date: day, meal: of('b', 'l', 'n', 's'), name: nasty, key: of('u:01123', 'u:99999', 'c:a', ''), q: num(0, 50), unit: of('g', 'large', ''), ug: num(0, 500), n: n8 }), { maxLength: 12 }),
+  schemaVersion: of(1, 2), log: fc.array(some({ id: nasty, date: day, at: of('08:15', '23:59', '24:00', '', '٣:00'), meal: of('b', 'l', 'n', 's', ''), name: nasty, key: of('u:01123', 'u:99999', 'c:a', ''), q: num(0, 50), unit: of('g', 'large', ''), ug: num(0, 500), n: n8 }), { maxLength: 12 }),
   body: fc.array(some({ id: nasty, date: day, kg: num(20, 400), fat: num(2, 70), waist: num(10, 300), neck: nasty }), { maxLength: 12 }), targets: fc.array(some({ date: day, kcal: num(800, 6000), p: num(0, 300), c: nasty, f: nasty, by: of('plan', 'own') }), { maxLength: 5 }),
   foods: fc.array(some({ id: of('a', 'b'), kind: of('food', 'meal'), name: nasty, serving: nasty, g: num(0, 500), n: n8, items: nasty, code: of('3017620422003'), src: of('off') }), { maxLength: 6 }),
   profile: some({ name: nasty, sex: of('M', 'F', ''), born: of(1980, 2010, 1901), cm: num(90, 250), activity: of('sit', 'very'), goal: of('lose', 'keep', 'gain'), pace: of(0.25, 0.5, 0.75), goalKg: num(20, 400), burn: num(800, 8000) }),

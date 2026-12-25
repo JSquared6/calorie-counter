@@ -8,7 +8,9 @@ afterEach(() => { apps.forEach(a => a.close()); apps = []; });
 const start = async o => { const a = await boot(o); apps.push(a); return a; };
 const ready = async o => { const a = await start(o); a.get("S.settings.welcomed = true; go('#today'); render()"); await sleep(10); return a; };
 const profile = "Object.assign(S.profile, { sex: 'F', born: new Date().getFullYear() - 36, cm: 167.6, activity: 'light', goal: 'lose', pace: 0.5 });";
-const quick = async (app, name, kcal) => { await app.tap('[data-add="b"]'); await app.tap('#aQuickN'); app.fill('#qName', name); app.fill('#n_kcal', String(kcal)); await app.submit('#qForm'); };
+// opens Add food with a meal picked, the way a person does
+const add = async (app, meal) => { await app.tap('#addBtn'); if (meal) await app.tap(`#aMeal [data-v="${meal}"]`); };
+const quick = async (app, name, kcal) => { await add(app, 'b'); await app.tap('#aQuickN'); app.fill('#qName', name); app.fill('#n_kcal', String(kcal)); await app.submit('#qForm'); };
 
 describe('first run', () => {
   test('welcome steps build a profile, a first weigh-in, measurements and a target', async () => {
@@ -52,7 +54,7 @@ describe('logging food', () => {
     for (const [q, re] of [['sushi', /^Sushi/], ['avocado toast', /^Avocado toast/], ['diet coke', /^Diet cola/], ['chiken', /^Chicken/], ['salad', /^Garden salad/], ['burger', /^Hamburger/], ['taco', /^Taco/], ['coffee with milk', /^Coffee with milk/], ['ham', /^Ham,/], ['peas', /^Peas/], ['jam', /^Jam$/], ['brownies', /^Brownie/], ['cookies', /cookie/i], ['fries', /^French fries/],
       ['omlette', /^Omelet/], ['brocolli', /^Broccoli/], ['yogourt', /yogurt/i], ['cheese burger', /^Cheeseburger/], ['2 eggs', /^Egg/], ['a cup of rice', /^White rice/], ['80/20 beef', /80\/20/], ['1% milk', /^Milk, 1%/], ['prawns', /shrimp/i], ['spag bol', /spaghetti/i], ['aubergine', /eggplant/i], ['mac and cheese', /^Mac/], ['nutella', /chocolate spread/i], ['pb&j', /peanut butter/i]]) first(q, re);
     expect(app.get("!!searchFoods('sushi').near")).toBe(false); expect(app.get("searchFoods('brocolli chedder soup').near")).toBe(true); expect(names('brocolli chedder soup', 12).join()).toMatch(/broccoli/i);
-    await app.tap('[data-add="l"]'); app.fill('#aQ', 'brocolli chedder soup'); expect(app.$('#aList').textContent).toMatch(/No exact match/);
+    await add(app, 'l'); app.fill('#aQ', 'brocolli chedder soup'); expect(app.$('#aList').textContent).toMatch(/No exact match/);
     app.fill('#aQ', 'zzzz'); expect(app.$('#aList').textContent).toMatch(/Nothing called/);
   });
   test('regression (found by the second score): one usual portion of a meal has the calories its name promises', async () => {
@@ -64,12 +66,39 @@ describe('logging food', () => {
   test('Undo: a deleted entry goes back to its place, and "Same as yesterday" comes off as one', async () => {
     const app = await ready(), foods = () => app.w.document.querySelectorAll('.food'); for (const [n, k] of [['A', 1], ['B', 2], ['C', 3]]) await quick(app, n, k); const before = app.snapshot().log;
     foods()[1].click(); await sleep(10); await app.tap('#qDel'); expect(app.get("S.log.map(e => e.name).join('')")).toBe('AC'); await app.tap('#undo'); expect(app.snapshot().log).toEqual(before); expect(foods().length).toBe(3); expect(app.$('#undo')).toBe(null);
-    app.get('S.log.forEach(e => { e.date = addDays(today(), -1); }); render()'); await app.tap('[data-add="b"]'); await app.tap('#aSame'); expect(app.get('S.log.length')).toBe(6); await app.tap('#undo'); expect(app.get('S.log.length')).toBe(3); expect(app.get('dayLog(today()).length')).toBe(0);
-    await app.go('#today/' + app.get('addDays(today(), -1)')); await app.tap('[data-meal="b"]'); await app.tap('#mCopy'); expect(app.get('dayLog(today()).length')).toBe(3); await app.tap('#undo'); expect(app.get('dayLog(today()).length')).toBe(0);
+    app.get('S.log.forEach(e => { e.date = addDays(today(), -1); }); render()'); await add(app, 'b'); await app.tap('#aSame'); expect(app.get('S.log.length')).toBe(6); await app.tap('#undo'); expect(app.get('S.log.length')).toBe(3); expect(app.get('dayLog(today()).length')).toBe(0);
+    await app.go('#today/' + app.get('addDays(today(), -1)')); await app.tap('[data-group="0"]'); await app.tap('#mCopy'); expect(app.get('dayLog(today()).length')).toBe(3); await app.tap('#undo'); expect(app.get('dayLog(today()).length')).toBe(0);
     app.get('putBody(today(), { kg: 80 }); bodySheet(S.body[0].id)'); await app.tap('#bDel'); await app.tap('#bDel'); expect(app.get('S.body.length')).toBe(0); await app.tap('#undo'); expect(app.get('S.body[0].kg')).toBe(80);
   });
   test('a plain message has no Undo, and a new message replaces an old Undo', async () => {
     const app = await ready(); app.get("toast('x', () => { S.log = []; })"); expect(app.$('#undo')).toBeTruthy(); app.get("toast('y')"); expect(app.$('#undo')).toBe(null); expect(app.$('#toast').classList.contains('act')).toBe(false);
+  });
+  test('the time is scrolled in, the meal is never guessed, and both survive a reload', async () => {
+    const app = await ready(); await add(app); expect(app.$('#aMeal [aria-pressed=true]')).toBe(null); expect(app.get("whenVal('aMeal')")).toBe(app.get('atNow()'));
+    const spin = async (w, i) => { const e = app.$(`#aMealD [data-w="${w}"]`); e.scrollTop = i * 48; e.dispatchEvent(new app.w.Event('scroll')); await sleep(2); };
+    await app.tap('#aMealW .at'); await spin('h', 8); await spin('m', 5); await spin('p', 1); expect(app.get("whenVal('aMeal')")).toBe('20:05'); expect(app.$('#aMeal [aria-pressed=true]')).toBe(null); expect(app.$('#aMealW .at').textContent).toMatch(/8:05\sPM/);
+    await spin('h', 0); expect(app.get("whenVal('aMeal')")).toBe('12:05'); await spin('p', 0); expect(app.get("whenVal('aMeal')")).toBe('00:05'); await spin('h', 7); await spin('m', 59);
+    await app.tap('#aQuickN'); app.fill('#n_kcal', '100'); await app.submit('#qForm'); expect(app.get('S.log[0]')).toMatchObject({ at: '07:59', meal: '' }); expect(app.get('hydrate(S).log[0]')).toMatchObject({ at: '07:59', meal: '' });
+    // the meal is given afterwards, from the heading; a second tap clears it
+    await app.tap('[data-group="0"]'); await app.tap('#mWhen [data-v="n"]'); expect(app.get('S.log[0].meal')).toBe('n'); await app.tap('#mWhen [data-v="n"]'); expect(app.get('S.log[0].meal')).toBe('');
+    expect(app.get("hydrate({ log: [{ date: today(), at: '25:00', meal: 'zz' }] }).log[0]")).toMatchObject({ at: '', meal: '' });
+  });
+  test('turning the wheel keeps the ticks on what was just added', async () => {
+    const app = await ready(); await quick(app, 'Toast', 200); await add(app, 'b'); await app.tap('[data-quick="0"]'); await app.tap('#aMealW .at'); await app.tap('#aMealD [data-w="m"] [data-i="17"]'); await app.tap('[data-quick="0"]'); expect(app.get('S.log.length')).toBe(1);
+  });
+  test('the day runs by time: one meal within half an hour is one group, and old entries without a time keep their place', async () => {
+    const app = await ready(); app.get("for (const [at, meal, name] of [['18:30', 'n', 'F'], ['08:20', 'b', 'B'], ['08:00', 'b', 'A'], ['09:10', 'b', 'C'], ['08:10', 's', 'S'], ['', 'l', 'L'], ['', '', 'Z']]) S.log.push({ id: uid(), date: today(), at, meal, name, key: '', q: 1, unit: '', ug: null, n: [1, null, null, null, null, null, null, null] }); render()");
+    expect(app.get("dayGroups(today()).map(g => g.list.map(e => e.name).join('')).join()")).toBe('AB,S,C,L,F,Z'); expect(app.$('.meals').textContent).toMatch(/8:00\sAMBreakfast/);
+  });
+  test('entries from v0.1.0 keep everything, and get the time they were logged only when it fits', async () => {
+    const app = await ready(), r = app.get(`(() => { const t = new Date(); t.setHours(8, 7, 0, 0); const id = t.getTime().toString(36) + 'abcd', e = { id, date: today(), meal: 'b', name: 'Egg', key: 'u:01123', q: 2, unit: 'large', ug: 50, n: [143, 1, 2, 3, 4, 5, 6, 7] };
+      return hydrate({ schemaVersion: 1, log: [e, { ...e, id: id + '1', meal: 'n' }, { ...e, id: id + '2', date: addDays(today(), -1) }, { ...e, id: 'x' }, null] }).log; })()`);
+    expect(r.map(e => e.at)).toEqual(['08:07', '', '', '']); expect(r[0]).toMatchObject({ meal: 'b', name: 'Egg', q: 2, unit: 'large', n: [143, 1, 2, 3, 4, 5, 6, 7] }); expect(r[1].meal).toBe('n');
+  });
+  test('favorites: made from a meal already eaten, in their own tab, added with one tap', async () => {
+    const app = await ready(); await quick(app, 'Oats', 300); await quick(app, 'Coffee', 50); await add(app); await app.tap('#aTab [data-v="f"]'); expect(app.$('#aList').textContent).toMatch(/again and again/);
+    await app.tap('#aFav'); await app.tap('#sheet [data-i="0"]'); app.fill('#mName', 'Morning'); await app.submit('#mSave'); expect(app.get('favorites().map(f => [f.name, f.n[0]])')).toEqual([['Morning', 350]]);
+    await add(app, 's'); expect(app.$('#aList').textContent).toMatch(/Morning/); await app.tap('[data-quick="0"]'); expect(app.get('S.log.at(-1)')).toMatchObject({ name: 'Morning', meal: 's' }); await app.tap('#aTab [data-v="u"]');
   });
   test('portion maths: 2 large eggs, then the same food in grams', async () => {
     const app = await ready();
@@ -83,32 +112,32 @@ describe('logging food', () => {
   });
   test('add from search, change the amount, edit it, delete it', async () => {
     const app = await ready();
-    await app.tap('[data-add="l"]'); app.fill('#aQ', 'banana'); await app.tap('[data-open="0"]'); await app.tap('#pMore'); await app.tap('#pSave'); app.get('closeSheet()'); await sleep(5);
+    await add(app, 'l'); app.fill('#aQ', 'banana'); await app.tap('[data-open="0"]'); await app.tap('#pMore'); await app.tap('#pSave'); app.get('closeSheet()'); await sleep(5);
     expect(app.get('S.log.length')).toBe(1); expect(app.get('S.log[0]')).toMatchObject({ meal: 'l', q: 1.5, name: 'Banana' });
     await app.tap('.food'); app.fill('#pQ', '2'); await app.tap('#pSave'); await sleep(5);
     expect(app.get('S.log[0].q')).toBe(2); expect(app.get('S.log[0].n[0]')).toBeCloseTo(210, 0);
     await app.tap('.food'); await app.tap('#pDel'); expect(app.get('S.log.length')).toBe(0); expect(app.toast()).toMatch(/Deleted/);
   });
   test('regression (found by fuzzing): an amount too big to keep is refused, not saved and then lost on reload', async () => {
-    const app = await ready(); await app.tap('[data-add="l"]'); app.fill('#aQ', 'banana'); await app.tap('[data-open="0"]'); app.fill('#pQ', '9000'); await app.tap('#pSave'); expect(app.toast()).toMatch(/a lot of food/); expect(app.get('S.log.length')).toBe(0);
+    const app = await ready(); await add(app, 'l'); app.fill('#aQ', 'banana'); await app.tap('[data-open="0"]'); app.fill('#pQ', '9000'); await app.tap('#pSave'); expect(app.toast()).toMatch(/a lot of food/); expect(app.get('S.log.length')).toBe(0);
   });
   test('one tap adds a usual food, a second tap takes it back, and a double tap leaves nothing behind', async () => {
     const app = await ready(); await quick(app, 'Toast', 200);
-    await app.tap('[data-add="b"]'); await app.tap('[data-quick="0"]'); expect(app.get('S.log.length')).toBe(2);
+    await add(app, 'b'); await app.tap('[data-quick="0"]'); expect(app.get('S.log.length')).toBe(2);
     await app.tap('[data-quick="0"]'); expect(app.get('S.log.length')).toBe(1);
   });
   test('quick calories: grams alone are added up; nonsense is refused', async () => {
-    const app = await ready(); await app.tap('[data-add="s"]'); await app.tap('#aQuickN');
+    const app = await ready(); await add(app, 's'); await app.tap('#aQuickN');
     await app.submit('#qForm'); expect(app.toast()).toMatch(/Enter the calories/);
     app.fill('#n_kcal', 'lots'); await app.submit('#qForm'); expect(app.toast()).toMatch(/Check calories/);
     app.fill('#n_kcal', ''); app.fill('#n_p', '10'); app.fill('#n_f', '10'); await app.submit('#qForm'); expect(app.get('S.log[0].n[0]')).toBe(130);
   });
   test('save a meal, add it, copy yesterday', async () => {
     const app = await ready(); await quick(app, 'Oats', 300); await quick(app, 'Coffee', 50);
-    await app.tap('[data-meal="b"]'); app.fill('#mName', 'Usual breakfast'); await app.submit('#mSave');
+    await app.tap('[data-group="0"]'); await app.tap('#mFav'); app.fill('#mName', 'Usual breakfast'); await app.submit('#mSave');
     expect(app.get('S.foods[0]')).toMatchObject({ kind: 'meal', name: 'Usual breakfast' }); expect(app.get('S.foods[0].n[0]')).toBe(350);
     app.get('S.log.forEach(e => { e.date = addDays(today(), -1); }); render()');
-    await app.tap('[data-add="b"]'); await app.tap('#aSame'); expect(app.get('dayTotal(today())[0]')).toBe(350);
+    await add(app, 'b'); await app.tap('#aSame'); expect(app.get('dayTotal(today())[0]')).toBe(350);
   });
   test('saved text is escaped everywhere it renders', async () => {
     const app = await ready(); const evil = '<img src=x onerror=alert(1)>"\'&';
@@ -146,7 +175,7 @@ describe('barcodes', () => {
   test('scan, check, save; the next scan of it needs no network', async () => {
     const app = await ready(); let calls = 0; app.w.AbortController = globalThis.AbortController;
     app.w.fetch = async u => { calls++; expect(u).toMatch(/^https:\/\/world\.openfoodfacts\.org\/api\/v2\/product\/3017620422003\?/); return { ok: true, status: 200, json: async () => old }; };
-    await app.tap('[data-add="b"]'); app.get("lookUp('3017620422003')"); await sleep(30);
+    await add(app, 'b'); app.get("lookUp('3017620422003')"); await sleep(30);
     expect(app.$('#fName').value).toBe('Hazel spread, Brand'); await app.submit('#fForm'); await app.tap('#pSave');
     expect(app.get('S.foods[0]')).toMatchObject({ code: '3017620422003', src: 'off', g: 15 }); expect(app.get('S.log[0].n[0]')).toBeCloseTo(80.85, 1);
     app.get("lookUp('3017620422003')"); await sleep(20); expect(calls).toBe(1); expect(app.$('#pSave')).toBeTruthy(); expect(app.$('#sheet').textContent).toMatch(/Open Database License/);
@@ -158,9 +187,19 @@ describe('barcodes', () => {
     }
     app.fill('#fName', 'Crackers'); app.fill('#n_kcal', '70'); await app.submit('#fForm'); expect(app.get('S.foods[0].code')).toBe('96385074'); expect(app.errors).toEqual([]);
   });
+  test('short codes on cans (UPC-E) become the full number, and an EAN-8 stays what it is', async () => {
+    const app = await ready(); const c = (t, f) => app.get(`cleanCode(${JSON.stringify(t)}, ${JSON.stringify(f || '')})`);
+    expect(c('04252614')).toBe('0042100005264'); expect(c('01234565', 'UPC-E')).toBe('0012345000065'); expect(c('01234565', 'upc_e')).toBe('0012345000065'); expect(c('96385074')).toBe('96385074'); expect(c('04252615')).toBe('');
+  });
+  test('regression (found on the first phone): the camera is asked for full HD, focus and zoom, on the lens that can focus', async () => {
+    const app = await ready(), asked = [], set = []; let stopped = 0;
+    const cam = (id, focusMode) => ({ getTracks: () => [{ stop() { stopped++; } }], getVideoTracks: () => [{ getCapabilities: () => ({ focusMode, zoom: { min: 1, max: 8 } }), getSettings: () => ({ deviceId: id }), applyConstraints: async x => { set.push(id + JSON.stringify(x.advanced[0])); } }] });
+    Object.defineProperty(app.w.navigator, 'mediaDevices', { configurable: true, value: { enumerateDevices: async () => [{ kind: 'videoinput', deviceId: 'wide', label: 'camera2 2, facing back' }, { kind: 'videoinput', deviceId: 'main', label: 'camera2 0, facing back' }], getUserMedia: async c => { asked.push(c.video); return c.video.deviceId ? cam('main', ['continuous', 'manual']) : cam('wide', ['manual']); } } });
+    await app.get('openCamera()'); expect(asked[0]).toMatchObject({ facingMode: 'environment', width: { ideal: 1920 } }); expect(asked[1].deviceId.exact).toBe('main'); expect(stopped).toBe(1); expect(set).toEqual(['main{"focusMode":"continuous"}', 'main{"zoom":2}']);
+  });
   test('leaving before the camera answers still turns it off', async () => {
     const app = await ready(); let stopped = 0, give; Object.defineProperty(app.w.navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: () => new Promise(r => { give = r; }) } });
-    await app.tap('[data-add="b"]'); await app.tap('#aScan'); app.get('closeSheet()'); give({ getTracks: () => [{ stop() { stopped++; } }] }); await sleep(20); expect(stopped).toBe(1);
+    await add(app, 'b'); await app.tap('#aScan'); app.get('closeSheet()'); give({ getTracks: () => [{ stop() { stopped++; } }] }); await sleep(20); expect(stopped).toBe(1);
   });
 });
 
@@ -268,13 +307,13 @@ describe('calm moments', () => {
   test('setup and a saved meal each get one, with the name escaped', async () => {
     const app = await ready(), m = () => app.$('#moment').hidden ? '' : app.$('#moment').textContent;
     expect(m()).toBe(''); app.get(`${profile} putBody(today(), { kg: 76 }); S.settings.welcomed = false`); await app.go('#welcome/4'); await app.submit('#wForm'); expect(m()).toMatch(/all set.*calories a day/);
-    await quick(app, 'Oats', 300); await app.tap('[data-meal="b"]'); app.fill('#mName', '<b>Usual</b>'); await app.submit('#mSave'); expect(m()).toMatch(/<b>Usual<\/b> saved/);
+    await quick(app, 'Oats', 300); await app.tap('[data-group="0"]'); await app.tap('#mFav'); app.fill('#mName', '<b>Usual</b>'); await app.submit('#mSave'); expect(m()).toMatch(/<b>Usual<\/b> saved/);
   });
 });
 
 describe('the shell', () => {
   test('unknown routes go to today; the theme choice sets the page and the status bar', async () => {
-    const app = await ready(); await app.go('#nope/at/all'); expect(app.w.location.hash).toBe('#today'); await app.go('#you'); await app.tap('#pTheme [data-v="dark"]'); expect(app.w.document.documentElement.dataset.theme).toBe('dark'); expect([...app.w.document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)).toEqual(['#151713', '#151713']);
+    const app = await ready(); await app.go('#nope/at/all'); expect(app.w.location.hash).toBe('#today'); await app.go('#you'); await app.tap('#pTheme [data-v="dark"]'); expect(app.w.document.documentElement.dataset.theme).toBe('dark'); expect([...app.w.document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)).toEqual(['#0E1110', '#0E1110']);
   });
   test('storage names never touch the FMF Program, which shares the origin', async () => {
     const app = await ready(); await quick(app, 'x', 1); await app.flush(); expect(Object.keys(app.lsDump()).every(k => k.startsWith('calorie-counter-'))).toBe(true); expect(app.get('APP_ID').startsWith('fmf-')).toBe(false);

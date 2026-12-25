@@ -25,9 +25,9 @@ function render() {
   if (shown !== route.name) { shown = route.name; scrollTo(0, 0); } updSync();
 }
 addEventListener('hashchange', () => { closeSheet(); render(); });
-$('#addBtn').addEventListener('click', () => addSheet(route.name === 'today' ? dayArg() : today(), mealNow()));
+$('#addBtn').addEventListener('click', () => addSheet(route.name === 'today' ? dayArg() : today(), '', atNow()));
 // System / Light / Dark. The phone's status bar follows the choice too.
-const BAR = { light: '#F7F3EB', dark: '#151713' };
+const BAR = { light: '#F8F7F4', dark: '#0E1110' };
 function applyTheme() {
   const t = S.settings.theme, r = document.documentElement; if (t === 'system') r.removeAttribute('data-theme'); else r.dataset.theme = t;
   $$('meta[name=theme-color]').forEach(m => { m.content = BAR[t === 'system' ? (/dark/.test(m.media) ? 'dark' : 'light') : t]; });
