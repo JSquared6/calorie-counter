@@ -1,7 +1,7 @@
 /* Service worker: precaches every app file so the app runs with no signal after the first open.
    Bump VERSION with APP_VERSION (js/core.js) on every release, or installed devices keep the old files. */
 const APP_ID = 'calorie-counter';                  // same as APP_ID in js/core.js
-const VERSION = APP_ID + '-v0.3.0';
+const VERSION = APP_ID + '-v0.3.1';
 const LARGE = APP_ID + '-large-v1';            // optional big files (PDFs, media): cached on first use, not precached
 // install is all-or-nothing (cache.addAll): a missing file here means the update never installs;
 // a file missing from here works online and breaks offline. check.sh compares this list with the folder.
@@ -10,7 +10,7 @@ const ASSETS = [
   'js/core.js', 'js/foods-data.js', 'js/foods.js', 'js/plan.js', 'js/sound.js', 'js/sheet.js', 'js/dials.js', 'js/backup.js', 'js/release.js',
   'js/today.js', 'js/scan.js', 'js/add.js', 'js/progress.js', 'js/you.js', 'js/guide.js', 'js/welcome.js', 'js/main.js',
   'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm', 'vendor/zxing-LICENSE.txt',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
+  'icons/gauge-192.png', 'icons/gauge-512.png', 'icons/gauge-maskable-512.png', 'icons/gauge-apple-180.png',
 ];
 
 self.addEventListener('install', e => {
