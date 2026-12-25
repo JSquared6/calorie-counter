@@ -332,6 +332,7 @@ describe('the plan', () => {
   test('regression (found by the Monte Carlo): someone at a low healthy weight, or under 18, is never held below what they burn, whatever the goal', async () => {
     const app = await ready(); const at = (p, kg, near) => app.get(`planFor(Object.assign({}, S.profile, ${JSON.stringify({ born: new Date().getFullYear() - 36, cm: 170, activity: 'light', pace: 0.5, burn: 2050, ...p })}), ${kg}, 2050, ${near})`).kcal;
     for (const goal of ['keep', 'gain', 'lose']) { expect(at({ goal }, 52, 1500)).toBeGreaterThanOrEqual(2050); expect(at({ goal, born: new Date().getFullYear() - 16 }, 70, 1500)).toBeGreaterThanOrEqual(2050); }
+    expect(app.get("planFor(Object.assign({}, S.profile, { cm: 170, born: 1990, goal: 'gain', burn: 2050 }), 52, 2050, 1500).safety")).toBe(true);
     expect(at({ goal: 'keep' }, 70, 1500)).toBe(1750);   // everyone else still moves in steps
   });
   test('Mifflin-St Jeor by hand: 80 kg, 170 cm, 36, male, light = 2,320', async () => {

@@ -1,6 +1,7 @@
 // Soak test: a clumsy user hammers the app in a real browser for a while, over a year of data, with reloads, airplane
 // mode, full app hides and the calendar moving on. It fails on any error, crash card, invalid record, lost entry or leak.
 //   node tests/e2e/soak.cjs [minutes=1] [seed=1]
+// Start over is left to the other tests: here it would throw away the year of data.
 const fs = require('fs'), path = require('path'); const min = Number(process.argv[2]) || 1, seed = Number(process.argv[3]) || 1, log = process.env.SOAK_LOG;
 (async () => {
   const st = await require('./serve.cjs')(['--js-flags=--expose-gc']), { b, base, ready } = st, ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, acceptDownloads: true }), p = await ctx.newPage(), errs = st.watch(p), say = m => { console.log(m); if (log) fs.appendFileSync(log, m + '\n'); };
@@ -18,7 +19,7 @@ const fs = require('fs'), path = require('path'); const min = Number(process.arg
   const t0 = Date.now(), end = t0 + min * 60e3, every = Math.max(10e3, min * 60e3 / 30), ms = []; let next = t0, acts = 0, loads = 0, days = 0, offl = false, sinceLoad = [], fail = '';
   try {
     for (let k = 1; Date.now() < end && !fail; k++) {
-      acts += await p.evaluate(() => monkey(rng, 40).length); fail = await p.evaluate(() => stateFaults()); if (errs.length) fail = 'errors: ' + errs.slice(0, 3).join(' | ');
+      acts += await p.evaluate(() => monkey(rng, 40, '#clGo').length); fail = await p.evaluate(() => stateFaults()); if (errs.length) fail = 'errors: ' + errs.slice(0, 3).join(' | ');
       if (k % 25 === 0) { offl = !offl; await ctx.setOffline(offl); }
       if (k % 40 === 0) { days++; await p.evaluate(() => { sessionStorage.setItem('soak-days', Number(sessionStorage.getItem('soak-days') || 0) + 1); }); }
       if (k % 150 === 0) { // close and reopen: everything must come back exactly
@@ -27,7 +28,7 @@ const fs = require('fs'), path = require('path'); const min = Number(process.arg
     }
   } catch (e) { fail = e.message.slice(0, 1500); }
   // a long unbroken session is where a leak shows: 3,000 more actions with no reload
-  if (!fail) { await ctx.setOffline(false); const a = await measure(); for (let i = 0; i < 75 && !fail; i++) { await p.evaluate(() => monkey(rng, 40)); fail = await p.evaluate(() => stateFaults()); } const z = await measure(); say(`one unbroken session of 3,000 actions: ${a.mb.toFixed(1)} → ${z.mb.toFixed(1)} MB, ${a.nodes} → ${z.nodes} nodes, ${a.listeners} → ${z.listeners} listeners`); if (z.mb > a.mb * 1.3 + 3 || z.nodes > a.nodes * 1.5 + 400 || z.listeners > a.listeners * 1.5 + 60) fail = 'memory grew'; if (errs.length) fail = errs.join(' | '); }
+  if (!fail) { await ctx.setOffline(false); const a = await measure(); for (let i = 0; i < 75 && !fail; i++) { await p.evaluate(() => monkey(rng, 40, '#clGo')); fail = await p.evaluate(() => stateFaults()); } const z = await measure(); say(`one unbroken session of 3,000 actions: ${a.mb.toFixed(1)} → ${z.mb.toFixed(1)} MB, ${a.nodes} → ${z.nodes} nodes, ${a.listeners} → ${z.listeners} listeners`); if (z.mb > a.mb * 1.3 + 3 || z.nodes > a.nodes * 1.5 + 400 || z.listeners > a.listeners * 1.5 + 60) fail = 'memory grew'; if (errs.length) fail = errs.join(' | '); }
   const f = ms[0], l = ms[ms.length - 1]; if (!fail && l && l.mb > f.mb * 1.4 + 5) fail = `heap ${f.mb} → ${l.mb} MB`;
   say(fail ? 'FAIL ' + fail : `PASS soak: ${((Date.now() - t0) / 60e3).toFixed(1)} minutes, ${acts.toLocaleString('en-US')} actions, reopened ${loads} times, no errors, no lost data, no leak`); await st.stop(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('FAIL', e); process.exit(1); });

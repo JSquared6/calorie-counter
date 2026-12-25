@@ -58,7 +58,7 @@ function planFor(p, kg, burn = burnOf(p, kg), near = null) {
   diff = Math.min(diff, goal === 'lose' ? 750 : 400);
   let kcal = goal === 'lose' ? burn - diff : burn + diff;
   if (near && !safety) kcal = Math.max(near - STEP, Math.min(near + STEP, kcal));
-  if (young || low) kcal = Math.max(kcal, burn);   // the step can't hold these below what they burn, whatever the goal
+  if ((young || low) && kcal < burn) { kcal = burn; safety = true; }   // the step can't hold these below what they burn, whatever the goal
   if (kcal < floorKcal(p)) { kcal = floorKcal(p); if (!note) note = `Set to ${fmt(floorKcal(p))}, the lowest target this app suggests. Expect a gentler pace.`; }
   kcal = Math.round(kcal / 10) * 10;
   // protein: 1.8 g per kg (FMF's book: 1.6 to 2.2), on a frame-sized weight so it stays sensible at higher weights
