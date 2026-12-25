@@ -262,8 +262,10 @@ describe('the tray, the ruler and the swipe', () => {
   test('"Same as yesterday" is in the tray: one meal or the whole day, at the times it was eaten, and each comes off again', async () => {
     const app = await ready(); app.get("(() => { const f = foodOf('u:01123'), y = addDays(today(), -1); logFood(y, 'b', f, 2, f.units[0], '07:30'); logFood(y, 'n', f, 1, f.units[0], '18:45'); logFood(y, 'n', f, 1, f.units[0], '18:50'); render(); })()");
     const got = () => app.get("dayLog(today()).map(e => [e.at, e.meal, e.q])"); await app.tap('#addBtn'); expect(app.$('#tWhich').textContent).toBe('Which meal?'); await app.tap('#tSame'); expect(app.$('#sheet').querySelectorAll('[data-g]').length).toBe(2);
-    await app.tap('[data-g="0"]'); expect(got()).toEqual([['07:30', 'b', 2]]); await app.tap('[data-g="0"]'); expect(got()).toEqual([]); await app.tap('[data-g="0"]');
+    await app.tap('[data-g="0"]'); expect(got()).toEqual([['07:30', 'b', 2]]); await app.tap('[data-g="0"]'); expect(got()).toEqual([]);
+    await app.tap('[data-g="1"]'); expect(got().length).toBe(2); await app.tap('#undo'); expect(got()).toEqual([]); expect(app.$('[data-g="1"]').getAttribute('aria-pressed')).toBe('false'); await app.tap('[data-g="0"]');
     await app.tap('#sAll'); expect(got()).toEqual([['07:30', 'b', 2], ['18:45', 'n', 1], ['18:50', 'n', 1]]); await app.tap('#undo'); expect(got()).toEqual([['07:30', 'b', 2]]);
+    await app.tap('#addBtn'); await app.tap('#tSame'); await app.tap('[data-g="1"]'); app.get('closeSheet()'); await sleep(20); await app.tap('#undo'); expect(got()).toEqual([['07:30', 'b', 2]]);   // Undo still works once the sheet is closed
   });
   test('a bar on Progress tells its day by tap or arrow key, and opens it', async () => {
     const app = await ready(); app.get("(() => { const f = foodOf('u:01123'); for (let i = 1; i < 5; i++) logFood(addDays(today(), -i), '', f, 2, f.units[0], '08:00'); go('#progress'); })()"); await sleep(30);
@@ -274,6 +276,7 @@ describe('the tray, the ruler and the swipe', () => {
     const app = await ready(), fill = f => app.get(`(() => { S.log = []; for (let i = 1; i <= 42; i++) { const d = addDays(today(), -i), w = [0, 6].includes(asDate(d).getDay()); S.log.push({ id: uid(), date: d, at: '', meal: '', name: 'Dinner out', key: '', q: 1, unit: '', ug: null, n: [${f}, null, null, null, null, null, null, null] }); } return habitWords(); })()`);
     expect(app.get('habitWords()')).toBe(''); expect(fill('w ? 2300 : 1900 + i % 3 * 40')).toMatch(/about \d+ calories more a day on weekends|Your days are steady/); expect(fill('1500 + (i * 577) % 1400')).toBe('');
     expect(fill('w ? 2600 : 1600 + i % 3 * 40')).toMatch(/more a day on weekends than on weekdays/);
+    app.get("S.log = S.log.flatMap((e, j) => [{ ...e, meal: 'n', n: [900, ...e.n.slice(1)] }, { ...e, id: uid(), meal: 'b', n: [200 + ((j + 1) * 7 % 10) * 80, ...e.n.slice(1)] }])"); expect(app.get('habitWords()')).toMatch(/^Dinner is your biggest meal, with about 6\d%/);
     expect(fill('i % 4 ? 2000 + i % 3 * 20 : 500')).toBe('');   // someone who fasts often isn't told their days are steady
   });
   test('+ Log opens the tray with nothing chosen for the user', async () => {

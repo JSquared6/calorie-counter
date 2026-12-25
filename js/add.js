@@ -55,11 +55,11 @@ const sameAs = date => `Same as ${date === today() ? 'yesterday' : 'the day befo
 function sameSheet() {
   const { date } = addTo, all = dayGroups(addDays(date, -1)), added = new Map();   // card → the ids it added
   const b = sheet(sameAs(date), `<div>${all.map((g, i) => `<div class="pick"><span class="pick-t"><b>${esc(groupName(g))}</b><small>${esc(g.list.map(e => e.name).join(', ').slice(0, 90))} · ${fmt(sumN(g.list.map(e => e.n))[0])} cal</small></span><button type="button" class="ic plus" data-g="${i}" aria-pressed="false" aria-label="Add ${esc(groupName(g))}">+</button></div>`).join('')}</div>${all.length > 1 ? '<button type="button" class="btn" id="sAll">Add the whole day</button>' : ''}`, { back: backToAdd, onClose: render });
-  const copy = l => l.map(e => relog(e, date, e.meal).id), mark = (i, on) => { const k = $(`[data-g="${i}"]`, b); k.classList.toggle('on', on); k.setAttribute('aria-pressed', on); k.textContent = on ? '✓' : '+'; };
+  const copy = l => l.map(e => relog(e, date, e.meal).id), mark = (i, on) => { const k = $(`[data-g="${i}"]`, b); if (!k) return; k.classList.toggle('on', on); k.setAttribute('aria-pressed', on); k.textContent = on ? '✓' : '+'; };
   b.addEventListener('click', e => {
-    const k = e.target.closest('[data-g]'); if (!k) return; const i = +k.dataset.g, had = added.get(i); Haptic.tap();
-    if (had) { S.log = S.log.filter(x => !had.includes(x.id)); added.delete(i); save(); } else { added.set(i, copy(all[i].list)); askPersist(); Sfx.click(); }
-    mark(i, !had); toast(had ? 'Taken back' : `${groupName(all[i])} added`);
+    const k = e.target.closest('[data-g]'); if (!k) return; const i = +k.dataset.g, had = added.get(i); if (!had) Haptic.tap();
+    const off = () => { const ids = added.get(i) || []; S.log = S.log.filter(x => !ids.includes(x.id)); added.delete(i); mark(i, false); afterUndo('Taken back'); };
+    if (had) return off(); added.set(i, copy(all[i].list)); askPersist(); Sfx.click(); mark(i, true); toast(`${groupName(all[i])} added`, off);
   });
   if (all.length > 1) $('#sAll').addEventListener('click', () => { const ids = all.flatMap((g, i) => added.has(i) ? [] : copy(g.list)); if (!ids.length) return closeSheet(); askPersist(); Sfx.click(); Haptic.tap(); closeSheet(); toast('The whole day added', () => dropAgain(ids)); });
 }
