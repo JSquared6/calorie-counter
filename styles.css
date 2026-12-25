@@ -54,14 +54,14 @@ details:not(.tile){display:grid}details>*+*{margin-top:12px}
 .meal-n b{font-weight:650;white-space:nowrap}.meal-n i{font:400 15px var(--f-b);color:var(--text-muted);flex:1}.first{padding:10px 0}.first .plus{font-style:normal;padding:0 8px}
 .when{display:grid;gap:10px}.at{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 16px;border-radius:14px;background:var(--bg-elevated);color:var(--text-muted)}.at b{color:var(--text-primary);font-weight:650}
 /* three rows show; the middle one is chosen. ROW in js/sheet.js is the 48px row height. */
-.wheels{position:relative;display:flex;justify-content:center;gap:8px;height:144px}.wheels::before{content:"";position:absolute;inset:48px 0;border-radius:14px;background:var(--bg-elevated)}
+.wheels{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.wheels::before{content:"";position:absolute;inset:48px 0 auto;height:48px;border-radius:14px;background:var(--bg-elevated)}.use{flex:0 0 100%;min-height:48px}
 .wheel{position:relative;width:76px;height:144px;padding:48px 0;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border-radius:14px}.wheel::-webkit-scrollbar{display:none}
 .wheel span{display:grid;place-items:center;height:48px;scroll-snap-align:center;font:500 20px var(--f-d);color:var(--text-muted);cursor:pointer}.wheel .on{color:var(--text-primary);font-weight:650;font-size:23px}
 .inset{background:var(--bg-elevated)}.inset input{background:var(--bg-surface)}.wide-btn{width:100%;margin-top:12px}
 .food{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:6px 0;text-align:left}
 .meals .food{padding-right:44px}.t{display:grid;min-width:0}.t b,.pick-t b{font-weight:500;overflow-wrap:anywhere}.num{white-space:nowrap;color:var(--text-muted)}
 .note{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:12px 16px;border-radius:var(--r);background:var(--accent-soft);color:var(--text-primary);text-align:left;text-decoration:none}
-.note span{display:grid;gap:2px;min-width:0}.note b{font-weight:650}.note i{font-style:normal;font-size:22px;color:var(--accent-primary)}.note.quiet{background:none}.note small{color:var(--text-primary);opacity:.85}.note.quiet small{color:var(--text-muted);opacity:1}
+.note span{display:grid;gap:2px;min-width:0}.note b{font-weight:650}.note i{font-style:normal;font-size:22px;color:var(--text-muted)}.note.quiet{background:none}.note small{color:var(--text-primary);opacity:.85}.note.quiet small{color:var(--text-muted);opacity:1}
 
 /* ---------- controls ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--bg-elevated);color:var(--text-primary);border-radius:14px;padding:12px 18px;font:600 16px/1.2 var(--f-b);text-align:center;cursor:pointer;position:relative}

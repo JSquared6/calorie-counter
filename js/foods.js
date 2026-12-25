@@ -70,7 +70,7 @@ function usualFoods(meal, max = 25) {
     if (e.date < from) continue;
     const k = e.key || 'q:' + e.name + e.n[0]; let r = m.get(k); if (!r) m.set(k, r = { e, score: 0 });
     if (e.date >= r.e.date) r.e = e;
-    r.score += (e.meal === meal ? 3 : 1) * Math.exp(-Math.max(0, dayGap(e.date, t)) / 21);
+    r.score += (meal && e.meal === meal ? 3 : 1) * Math.exp(-Math.max(0, dayGap(e.date, t)) / 21);
   }
   return [...m.values()].sort((a, b) => b.score - a.score).slice(0, max).map(r => r.e);
 }

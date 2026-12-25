@@ -40,7 +40,7 @@ async function readOwn(c) {
 }
 async function readPhone(c) {
   const p = await phoneReader(); if (!p) return '';
-  try { return nearest((await p.detect(c)).map(x => ({ code: cleanCode(x.rawValue, x.format), x: x.boundingBox.x + x.boundingBox.width / 2, y: x.boundingBox.y + x.boundingBox.height / 2 })), c.width, c.height); } catch (e) { phoneP = Promise.resolve(null); return ''; }
+  try { return nearest((await within(p.detect(c), 3000)).map(x => ({ code: cleanCode(x.rawValue, x.format), x: x.boundingBox.x + x.boundingBox.width / 2, y: x.boundingBox.y + x.boundingBox.height / 2 })), c.width, c.height); } catch (e) { phoneP = Promise.resolve(null); return ''; }
 }
 // Everything there is, for a still picture: the phone's reader, ours, and ours again for a barcode lying at a slant.
 const readAll = async c => await readPhone(c) || await readOwn(c) || await readOwn(turned(c));
@@ -68,7 +68,7 @@ async function openCamera() {
   } catch (e) { }
   return s;
 }
-const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+let within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 function scanSheet() {
   let stream = null, live = true, timer = 0;
   const stop = () => { live = false; clearTimeout(timer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
@@ -88,7 +88,7 @@ function scanSheet() {
       const s = await openCamera(); if (!live) return s.getTracks().forEach(t => t.stop());
       stream = s; const v = $('#camV'), track = s.getVideoTracks()[0]; v.srcObject = s; await v.play().catch(() => { }); say('Point at the barcode, any way up');
       // still: a full-size photo from the running camera every few seconds, the picture "Take a photo" would give without leaving the app
-      const phone = await phoneReader(), t0 = performance.now(); let n = 0, short = '', still = typeof ImageCapture === 'function' && track.getCapabilities && track.getCapabilities().focusMode ? new ImageCapture(track) : null, nextStill = t0 + 2500;
+      const phone = await phoneReader(), t0 = performance.now(); let n = 0, short = '', still = typeof ImageCapture === 'function' ? new ImageCapture(track) : null, nextStill = t0 + 2500;
       // An 8-digit code has little to check itself with, so in moving video it has to be read twice.
       const sure = c => { if (!c || c.length > 8 || c === short) return c; short = c; return ''; };
       const tick = async () => {
@@ -98,7 +98,7 @@ function scanSheet() {
             const box = $('#cam'), shape = box.clientWidth / box.clientHeight || 1, c = middle(v, v.videoWidth, v.videoHeight, shape, 1600), now = performance.now(), k = n++ % 3;
             let code = await readPhone(c);
             // Ours takes turns: as it is, a little smaller (which steadies noise and unlucky pixel edges), then turned for a slant.
-            if (!code) code = await readOwn(k === 0 ? c : k === 1 ? middle(c, c.width, c.height, shape, Math.max(c.width, c.height) * .72) : turned(c));
+            if (!code) code = await readOwn(k === 0 ? c : k === 1 ? middle(c, c.width, c.height, shape, Math.max(c.width, c.height) * .72) : turned(c)).catch(async e => { if (!await phoneReader()) throw e; return ''; });   // the phone's reader can carry on without ours
             code = sure(code);
             if (!code && still && live && now > nextStill) { try { code = await readPhoto(await within(still.takePhoto(), 4000), shape); } catch (e) { still = null; } nextStill = performance.now() + 3500; }
             if (code) return found(code); if (!live) return;

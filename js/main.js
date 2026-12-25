@@ -25,7 +25,8 @@ function render() {
   if (shown !== route.name) { shown = route.name; scrollTo(0, 0); } updSync();
 }
 addEventListener('hashchange', () => { closeSheet(); render(); });
-$('#addBtn').addEventListener('click', () => addSheet(route.name === 'today' ? dayArg() : today(), '', atNow()));
+// Today starts at the time it is now. For another day that would be a guess, so it starts blank.
+$('#addBtn').addEventListener('click', () => { const d = route.name === 'today' ? dayArg() : today(); addSheet(d, '', d === today() ? atNow() : ''); });
 // System / Light / Dark. The phone's status bar follows the choice too.
 const BAR = { light: '#F8F7F4', dark: '#0E1110' };
 function applyTheme() {

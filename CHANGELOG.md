@@ -4,7 +4,7 @@ Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together
 
 ## v0.2.0: After the first day on a phone
 - Scanning works from the live camera: full HD, continuous focus, a 2× zoom, the main back camera, and the phone's own barcode reader where there is one. It reads a barcode any way up, picks the one in the middle, and takes a full-size still by itself when video isn't enough. Short codes on cans (UPC-E) are understood.
-- The day is listed by the time you ate. Scroll to the hour, then the minutes, then say which meal it was, or leave it. Entries from v0.1.0 are kept, with a time where one is known.
+- The day is listed by the time you ate. Scroll to the hour, then the minutes, then say which meal it was. Either can be left blank. Entries from v0.1.0 are kept, with a time where one is known.
 - Favorites: save any meal from its heading or from "New favorite", and find them in their own tab when adding food.
 - Turned sideways, the app uses the width: the camera sits beside its controls, and Today has two columns.
 - You has a button for the FMF Fitness App.

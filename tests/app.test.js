@@ -83,6 +83,21 @@ describe('logging food', () => {
     await app.tap('[data-group="0"]'); await app.tap('#mWhen [data-v="n"]'); expect(app.get('S.log[0].meal')).toBe('n'); await app.tap('#mWhen [data-v="n"]'); expect(app.get('S.log[0].meal')).toBe('');
     expect(app.get("hydrate({ log: [{ date: today(), at: '25:00', meal: 'zz' }] }).log[0]")).toMatchObject({ at: '', meal: '' });
   });
+  test('regression (found in review): opening the time wheels sets nothing, and a time can be left blank', async () => {
+    const app = await ready(); await quick(app, 'Toast', 200); app.get("S.log[0].at = ''; render()"); await app.tap('[data-group="0"]'); await app.tap('#mWhenW .at'); expect(app.get('S.log[0].at')).toBe(''); await app.tap('#mWhenW .at'); expect(app.get('S.log[0].at')).toBe('');
+    await app.tap('#mWhenW .at'); await app.tap('#mWhenW .use'); expect(app.get('S.log[0].at')).toMatch(/^\d\d:\d\d$/); expect(app.$('#mWhenW .use').textContent).toBe('Leave the time blank');
+    await app.tap('#mWhenW .use'); expect(app.get('S.log[0].at')).toBe(''); expect(app.$('#mWhenD').hidden).toBe(true); expect(app.$('#mWhenW .at').textContent).toMatch(/Set a time/);
+  });
+  test('regression (found in review): food added to an earlier day does not get the time it is now', async () => {
+    const app = await ready(); await app.go('#today/' + app.get('addDays(today(), -1)')); await add(app); expect(app.get("whenVal('aMeal')")).toBe('');
+  });
+  test('regression (found in review): with no meal picked, foods without a meal are not favoured', async () => {
+    const app = await ready(); app.get("for (const [name, meal] of [['Often', 'b'], ['Often', 'b'], ['Once', '']]) S.log.push({ id: uid(), date: today(), at: '', meal, name, key: '', q: 1, unit: '', ug: null, n: [name === 'Often' ? 1 : 2, null, null, null, null, null, null, null] })"); expect(app.get("usualFoods('').map(e => e.name)")).toEqual(['Often', 'Once']);
+  });
+  test('regression (found in review): a phone reader that never answers is dropped, and the scan goes on', async () => {
+    const app = await ready(); app.get("within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms / 100))]); phoneP = Promise.resolve({ detect: () => new Promise(() => { }) })");
+    expect(await Promise.race([app.get('readPhone({ width: 9, height: 9 })'), sleep(500).then(() => 'stuck')])).toBe(''); expect(await app.get('phoneReader()')).toBe(null);
+  });
   test('You links to the FMF Fitness App, in its own window', async () => {
     const app = await ready(); await app.go('#you'); const a = app.$('#fmf'); expect(a.href).toBe('https://jsquared6.github.io/fmf-program/'); expect(a.target).toBe('_blank'); expect(a.rel).toBe('noopener');
   });
