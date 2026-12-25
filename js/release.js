@@ -33,7 +33,7 @@ $('#saveWarn').addEventListener('click', e => {
 /* ---------- updates: a new version waits, and never interrupts the user mid-task ---------- */
 // busy(): true while the user is in the middle of something a reload would break. Extend it for your app
 // (an open form, a running session...). The banner shows only when it's false; tapping it applies the update.
-const busy = () => !!(($('#sheet') && $('#sheet').open) || route.name === 'welcome');
+const busy = () => !!(($('#sheet') && $('#sheet').open) || ['welcome', 'howto'].includes(route.name));
 let swReg = null, updateRequested = false, updPending = false, updLater = false, updTick = null;
 function updSync() {
   const b = $('#updBanner'); if (!b) return;
@@ -74,6 +74,7 @@ $('#updX').addEventListener('click', () => { updLater = true; updSync(); toast('
 /* ---------- what's new: shown once after every update, and any time from You ---------- */
 // Newest first, in plain words, for the person using the app. Every release adds one (a test checks).
 const NEWS = [
+  { v: '0.3.0', what: ['A calmer Today: an open arc, three small rings, and a card for each time you ate.', 'One + Log button. Tap +100 cal for a quick guess, or add a usual food with one tap.', 'Drag a ruler to set an amount, your weight or your target. Typing still works.', 'Swipe a food to the left to duplicate or delete it.', 'A short walkthrough, and steps for adding the app to your home screen, both in You.', 'A smaller download.'] },
   { v: '0.2.0', what: ['Scanning reads barcodes from the live camera, any way up.', 'Your day runs by the time you ate. Scroll to a time, then say which meal it was.', 'Favorites: save a meal you have often and add it with one tap.', 'It looks right with the phone turned sideways.', 'Fresh sage green colours.', 'A button for the FMF Fitness App, and one to check for updates, both in You.'] },
   { v: '0.1.0', what: ['The first version: your food, a daily target, barcodes, weight and progress.'] },
 ];
@@ -85,7 +86,7 @@ function newsOnce(known) {
   const l = NEWS.filter(n => verNum(n.v) > verNum(from)); if (l.length) newsSheet(l);
 }
 
-/* ---------- install: Chrome/Android get a real prompt; iPhone Safari needs Share → Add to Home Screen ---------- */
+/* ---------- install: Chrome/Android get a real prompt; everyone else gets the steps (js/guide.js) ---------- */
 let deferredInstall = null;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 // iPadOS reports itself as a Mac: a "Mac" with a touch screen is an iPad.
@@ -98,15 +99,16 @@ function installBanner() {
   const d = S.settings.installDismissed; if (d && (Date.now() - new Date(d).getTime()) < 14 * 864e5) return '';
   const x = '<button class="x" data-dismiss aria-label="Dismiss">✕</button>';
   if (deferredInstall) return `<div class="banner tile" id="instBanner"><div class="t"><b>Install the app</b><span>Full screen, works with no signal.</span></div><button class="btn small primary" data-inst>Install</button>${x}</div>`;
-  if (isIOS()) return `<div class="banner tile" id="instBanner"><div class="t"><b>Add it to your home screen</b>
-    <span class="steps"><span>1. Tap <svg viewBox="0 0 24 24" aria-label="the Share icon" role="img"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Share in Safari</span><span>2. Tap <b>Add to Home Screen</b></span></span></div>${x}</div>`;
+  if (onPhone()) return `<div class="banner tile" id="instBanner"><div class="t"><b>Add it to your home screen</b><span>Full screen, works with no signal.</span></div><button class="btn small primary" data-how>Show me</button>${x}</div>`;
   return '';
 }
+async function askInstall() { const d = deferredInstall; if (!d) return; d.prompt(); try { await d.userChoice; } catch (x) { } deferredInstall = null; render(); }
 function wireInstallBanner() {
   const b = $('#instBanner'); if (!b) return;
-  b.addEventListener('click', async e => {
+  b.addEventListener('click', e => {
     if (e.target.closest('[data-dismiss]')) { S.settings.installDismissed = today(); save(); b.remove(); }
-    else if (e.target.closest('[data-inst]') && deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (x) { } deferredInstall = null; render(); }
+    else if (e.target.closest('[data-how]')) installSheet();
+    else if (e.target.closest('[data-inst]')) askInstall();
   });
 }
 

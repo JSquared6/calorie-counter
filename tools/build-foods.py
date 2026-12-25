@@ -123,8 +123,8 @@ everyday = len(out); used = {r[0] for r in common + dishes}
 rest = [(k, tidy(r[2]), portions(port.get(k, []), '')) for k, r in names.items() if k not in used and r[1] != '0300' and not DROP.search(r[2])]
 rest += [(k, ftidy(n), fportions(k, '')) for k, n in fname.items() if k not in used and len(n) <= 66 and not FDROP.search(n)]
 for k, name, ps in sorted(rest, key=lambda x: (len(x[1]), x[1])): put(k, name, nut.get(k, {}), ps)
-text = '\n'.join(l.rstrip('\t') for l in out)
+text = '\t'.join('\n'.join(c) for c in zip(*(l.split('\t') for l in out), strict=True))   # column by column: gzip packs like with like, a fifth smaller
 with open(os.path.join(here, '..', 'js', 'foods-data.js'), 'w', encoding='utf-8') as f:
-    f.write('/* The built-in food list. Made by tools/build-foods.py from two public domain USDA databases (Standard Reference 28 and FNDDS 2017-2018).\n   Per 100 g: kcal, protein, carbs, fat, fibre, sugar, saturated fat, sodium (mg); then portions, then other names. Do not edit by hand. */\n')
+    f.write('/* The built-in food list. Made by tools/build-foods.py from two public domain USDA databases (Standard Reference 28 and FNDDS 2017-2018).\n   Per 100 g: kcal, protein, carbs, fat, fibre, sugar, saturated fat, sodium (mg); then portions, then other names. Kept column by column\n   (all the ids, then all the names, and so on), which makes the download a fifth smaller. Do not edit by hand. */\n')
     f.write(f"'use strict';\nconst FOODS_COMMON = {everyday};\nconst FOODS_TEXT = {json.dumps(text, ensure_ascii=False)};\n")
 print(len(out), 'foods,', everyday, 'everyday,', len(text.encode()) // 1024, 'KB')

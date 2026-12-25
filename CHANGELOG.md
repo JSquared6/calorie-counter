@@ -2,6 +2,15 @@
 
 Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.3.0: Quieter, and easier to use with one thumb
+- One "+ Log" button in a floating bar opens a small tray: +100 cal, +250 cal and +10 g protein, your three most usual foods, and Scan, Favorites, Quick and Search. Repeated taps on a chip grow one entry.
+- A ruler sets the amount: drag it, tap a tick, or type the number. The button shows the total before you add. The ruler also sets your weight and your calorie target.
+- Today shows an open arc and three small rings. Each time you ate is a card. Swipe a row for Duplicate and Delete, or find both by tapping the row. Delete can be undone.
+- Tap a card's heading to add more food at that time.
+- A short walkthrough after setup, and steps for adding the app to the home screen on iPhone and Android. Both are under You.
+- "Same as last time" in the weigh-in. A weight that isn't changed is kept to the gram.
+- The first download is about 80 KB smaller. Every food and number in the list is the same.
+
 ## v0.2.0: After the first day on a phone
 - Scanning works from the live camera: full HD, continuous focus, a 2× zoom, the main back camera, and the phone's own barcode reader where there is one. It reads a barcode any way up, picks the one in the middle, and takes a full-size still by itself when video isn't enough. Short codes on cans (UPC-E) are understood.
 - The day is listed by the time you ate. Scroll to the hour, then the minutes, then say which meal it was. Either can be left blank. Entries from v0.1.0 are kept, with a time where one is known.

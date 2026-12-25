@@ -7,7 +7,7 @@
 // It must never start with "fmf-": the FMF Program's service worker deletes every old cache whose name starts that way.
 const APP_ID = 'calorie-counter';
 const APP_NAME = 'FMF Calories';
-const APP_VERSION = '0.2.0';   // bump together with VERSION in sw.js, once per release
+const APP_VERSION = '0.3.0';   // bump together with VERSION in sw.js, once per release
 const SCHEMA_VERSION = 2;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
 
 /* ======================= HELPERS ======================= */
@@ -54,9 +54,10 @@ function moment(title, sub) {
   $('b', m).textContent = title; $('small', m).textContent = sub || ''; void m.offsetWidth; m.hidden = false; momentT = setTimeout(() => { m.hidden = true; }, 2400);
 }
 // CSP blocks style="" attributes. Computed styling goes in data- attributes and paint() applies them through the CSSOM.
-//   data-pct="40" → width 40%   data-c="#aabbcc" → a colour (hex only)
+//   data-dash="40" → 40% of a line with pathLength 100   data-n, data-i → a pill row's size and place   data-c="#aabbcc" → a colour (hex only)
 function paint(root = document) {
-  $$('[data-pct]', root).forEach(el => { const n = +el.dataset.pct; if (isFinite(n)) el.style.width = Math.max(0, Math.min(100, n)) + '%'; });
+  $$('[data-dash]', root).forEach(el => { const n = Math.max(0, Math.min(100, +el.dataset.dash || 0)); el.style.strokeDasharray = `${n} 200`; el.style.opacity = n ? 1 : 0; });
+  $$('.seg[data-n]', root).forEach(el => { el.style.setProperty('--n', el.dataset.n); el.style.setProperty('--i', Math.max(0, +el.dataset.i)); });
   $$('[data-c]', root).forEach(el => { if (/^#[0-9a-f]{3,8}$/i.test(el.dataset.c)) el.style.setProperty('--c', el.dataset.c); });
 }
 
