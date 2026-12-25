@@ -8,7 +8,7 @@
 const APP_ID = 'calorie-counter';
 const APP_NAME = 'FMF Calories';
 const APP_VERSION = '0.3.0';   // bump together with VERSION in sw.js, once per release
-const SCHEMA_VERSION = 2;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
+const SCHEMA_VERSION = 3;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
 
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__"
@@ -91,6 +91,9 @@ const MIGRATIONS = {
   // 2 added the time eaten, and made the meal optional. An id starts with the moment it was logged, so an entry logged on its
   // own day, at an hour that suits its meal, gets that time. Any other keeps no time: better none than a wrong one.
   1: d => { const suits = at => { const h = minsOf(at) / 60; return h < 10.5 ? 'b' : h < 15 ? 'l' : h >= 17 && h < 21.5 ? 'n' : 's'; }; for (const e of Array.isArray(d.log) ? d.log : []) { if (!e || typeof e !== 'object' || own(e, 'at') || typeof e.id !== 'string' || !/^[0-9a-z]{12}/.test(e.id)) continue; const t = new Date(parseInt(e.id.slice(0, 8), 36)); if (`${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}` === e.date && suits(atOf(t)) === e.meal) e.at = atOf(t); } return d; },
+  // 3 added goalSet. Losing used to be the goal before anyone chose it, so with no target built on it and no goal weight it
+  // wasn't a choice: those people start at maintaining until they answer. Someone with a target keeps it, and is asked once.
+  2: d => { const p = d.profile, had = Array.isArray(d.targets) && d.targets.length > 0; if (p && typeof p === 'object' && !Array.isArray(p) && !had) { if (p.goal === 'lose' && !p.goalKg) p.goal = 'keep'; else p.goalSet = p.goal === 'lose' || p.goal === 'gain'; } return d; },
 };
 // The version a file says it has. Only a number or a string of one counts: turning a hostile object into a number throws.
 const schemaOf = v => (typeof v === 'number' || typeof v === 'string') && Number.isInteger(+v) && +v > 0 ? +v : 1;

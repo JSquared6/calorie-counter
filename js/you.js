@@ -30,7 +30,8 @@ const paceForm = g => { const p = S.profile, same = g === p.goal, l = pacesFor(g
 function goalWords(goal, pace, goalKg) {
   const kg = trendKg(), t = planFor({ ...S.profile, goal, pace, goalKg: null }, kg); if (!t) return goal === 'keep' ? 'No pace to pick. Your target will match what you burn.' : '';
   if (t.goal === 'keep') return t.note || `About ${fmt(t.kcal)} calories a day, the same as you burn. Your weight can still move a little from day to day.`;
-  const wk = Math.abs(t.burn - t.kcal) * 7 / KCAL_KG, right = goal === 'lose' ? t.kcal < t.burn && goalKg < kg : t.kcal > t.burn && goalKg > kg, w = Math.abs(kg - goalKg) / wk;
+  if (goal === 'lose' && t.kcal >= t.burn - 20) return `About ${fmt(t.kcal)} calories a day. That’s the lowest target this app suggests, and about what you burn, so your weight may not go down.`;
+  const wk = Math.abs(t.burn - t.kcal) * 7 / KCAL_KG, right = goal === 'lose' ? goalKg < kg : goalKg > kg, w = Math.abs(kg - goalKg) / wk;
   const when = w > 208 ? '' : w > 26 ? `${Math.round(w / 4.345)} months` : w < 1.5 ? 'a week' : `${Math.round(w)} weeks`;
   return `About ${fmt(t.kcal)} calories a day, ${goal === 'lose' ? 'down' : 'up'} around ${fmt(toW(wk), 1)} ${wU()} a week.${goalKg && right && when ? ` That’s ${fmtW(goalKg)} in about ${when}.` : ''}${t.note ? ' ' + t.note : ''}`;
 }
@@ -92,7 +93,7 @@ const wireAbout = () => { wireSeg('ySex'); wireSeg('yAct'); };
 // then: what to open next, once it's saved.
 function formSheet(title, body, wire, fn, then) {
   sheet(title, `<form id="ySheet" class="stack" autocomplete="off">${body}<button class="btn primary">Save</button></form>`, { onClose: render }); wire();
-  $('#ySheet').addEventListener('submit', e => { e.preventDefault(); const m = fn(); if (m) return toast(m); const n = replan(), t = targetOn(today()); Sfx.click(); Haptic.tap(); closeSheet(); if (then) then(); toast(n || (t && t.by === 'own' ? `Saved. Your own target of ${fmt(t.kcal)} stays.` : 'Saved')); });
+  $('#ySheet').addEventListener('submit', e => { e.preventDefault(); const m = fn(); if (m) return toast(m); const n = replan(), t = targetOn(today()); Sfx.click(); Haptic.tap(); if (then) sheetGone = () => { render(); then(); }; closeSheet(); toast(n || (t && t.by === 'own' ? `Saved. Your own target of ${fmt(t.kcal)} stays.` : 'Saved')); });
 }
 function targetSheet() {
   const t = targetOn(today()), plan = planFor(S.profile, trendKg()), v = k => t ? String(Math.round(t[k])) : '';

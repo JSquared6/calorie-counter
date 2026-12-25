@@ -73,8 +73,19 @@ describe('lose, maintain or gain', () => {
     const app = await ready(); await app.go('#you'); expect(app.$('#yGoal').textContent).toMatch(/Not set/); app.get('putBody(today(), { kg: 76 })'); await app.tap('#yAbout'); app.fill('#yBorn', '1990'); app.fill('#yFt', '5'); app.fill('#yIn', '6'); await app.submit('#ySheet'); await sleep(10);
     expect(app.$('#sheet').textContent).toMatch(/What would you like to do/); const p = app.get('planFor(S.profile, trendKg())'); expect(p.kcal).toBe(p.burn); await app.tap('#gGoal [data-v="lose"]'); await app.submit('#ySheet'); expect(app.get('targetOn(today()).kcal')).toBeLessThan(p.burn);
   });
+  test('regression (found in review): an old record that never chose starts at maintaining; one that chose keeps it', async () => {
+    const app = await ready(), h = (p, t = []) => app.get(`hydrate(${JSON.stringify({ schemaVersion: 2, profile: p, targets: t })}).profile`);
+    expect(h({ goal: 'lose', pace: 0.5 })).toMatchObject({ goal: 'keep', goalSet: false }); expect(h({ goal: 'gain' })).toMatchObject({ goal: 'gain', goalSet: true }); expect(h({ goal: 'lose', goalKg: 70 })).toMatchObject({ goal: 'lose', goalKg: 70, goalSet: true });
+    expect(h({ goal: 'lose' }, [{ date: '2026-12-01', kcal: 1600, by: 'plan' }])).toMatchObject({ goal: 'lose', goalSet: false }); expect(app.get("hydrate({ schemaVersion: 2, profile: 'x' }).profile.goal")).toBe('keep');
+  });
+  test('regression (found in review): losing never promises a loss when the lowest target is what they burn', async () => {
+    const app = await ready(); app.get("Object.assign(S.profile, { sex: 'M', born: new Date().getFullYear() - 75, cm: 160, activity: 'sit' }); putBody(today(), { kg: 52 })"); expect(app.get('planFor({ ...S.profile, goal: "lose" }, 52).kcal >= burnOf(S.profile, 52)')).toBe(true); expect(app.get("goalWords('lose', 0.5, 50)")).toMatch(/may not go down/);
+  });
+  test('regression (found in review): going back into setup moves the target with the answer', async () => {
+    const app = await ready(); app.get(`${profile} S.profile.goalSet = true; putBody(today(), { kg: 76 }); replan()`); await app.go('#welcome/1'); await app.tap('#gGoal [data-v="keep"]'); await app.submit('#wForm'); expect(app.get('targetOn(today()).kcal')).toBe(app.get('planFor(S.profile, trendKg()).burn'));
+  });
   test('people set up on an earlier version are asked once, after what’s new; closing it keeps their plan', async () => {
-    const idb = new IDBFactory(), a = await ready({ idb }); a.get(`${profile} putBody(today(), { kg: 76 }); replan(); delete S.profile.goalSet; S.settings.seen = '0.2.0'`); const was = a.get('targetOn(today()).kcal'); await a.flush();
+    const idb = new IDBFactory(), a = await ready({ idb }); a.get(`${profile} putBody(today(), { kg: 76 }); replan(); delete S.profile.goalSet; S.schemaVersion = 2; S.settings.seen = '0.2.0'`); const was = a.get('targetOn(today()).kcal'); await a.flush();
     const b = await start({ idb, ls: a.lsDump() }); expect(b.$('#sheet').textContent).toMatch(/What’s new/); await b.tap('#newsOk'); await sleep(10); expect(b.$('#sheet').textContent).toMatch(/What would you like to do/); expect(b.$('#gGoal [aria-pressed=true]').dataset.v).toBe('lose');
     await b.tap('[data-close]'); await b.flush(); expect(b.get('targetOn(today()).kcal')).toBe(was); expect(b.get('S.profile.goal')).toBe('lose');
     const c = await start({ idb, ls: b.lsDump() }); expect(c.$('#sheet').open).toBeFalsy(); expect(c.errors).toEqual([]);

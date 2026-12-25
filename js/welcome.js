@@ -25,7 +25,7 @@ AFTER.welcome = () => {
   $('#wForm').addEventListener('submit', e => {
     e.preventDefault(); Haptic.tap();
     if (s === 0 && onPhone() && !isStandalone()) return installSheet(() => next(1));   // first, because on an iPhone the home screen app starts with an empty log
-    if (s >= 1 && s <= 3) { const m = s === 1 ? setGoal(segVal('gGoal')) : s === 2 ? saveAbout(true, true) : savePace(S.profile.goal); if (m) return toast(m); }
+    if (s >= 1 && s <= 3) { const m = s === 1 ? setGoal(segVal('gGoal')) : s === 2 ? saveAbout(true, true) : savePace(S.profile.goal); if (m) return toast(m); if (S.targets.length) replan(); }   // coming back to setup later: the target follows the answer
     if (s === 4) { const z = readSizes(); if (typeof z === 'string') return toast(z); if (Object.keys(z).length) putBody(today(), z); }
     if (s < STEPS) return next(stepsNow().find(x => x > s) || s + 1); const p = planFor(S.profile, trendKg()); if (p) { setTarget(p, 'plan'); Sfx.triad(); Haptic.win(); } finish(); afterSetup = p ? `${fmt(p.kcal)} calories a day, to start` : 'Add your first food whenever you like'; go('#howto/1');
   });
