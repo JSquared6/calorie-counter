@@ -10,7 +10,7 @@ const ASSETS = [
   'js/core.js', 'js/foods-data.js', 'js/foods.js', 'js/plan.js', 'js/sound.js', 'js/sheet.js', 'js/dials.js', 'js/backup.js', 'js/release.js',
   'js/today.js', 'js/scan.js', 'js/add.js', 'js/progress.js', 'js/you.js', 'js/guide.js', 'js/welcome.js', 'js/main.js',
   'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm', 'vendor/zxing-LICENSE.txt',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
+  'icons/gauge-192.png', 'icons/gauge-512.png', 'icons/gauge-maskable-512.png', 'icons/gauge-apple-180.png',
 ];
 
 self.addEventListener('install', e => {
