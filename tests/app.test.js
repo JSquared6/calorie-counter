@@ -268,6 +268,23 @@ describe('barcodes', () => {
     expect(r({ product: { product_name: 'kJ only', nutriments: { 'energy-kj_100g': 418.4 } } }).n[0]).toBe(100);
     for (const j of [null, {}, { status: 0 }, { product: 5 }, { product: { product_name: 'x' } }, { product: { product_name: '', nutriments: { 'energy-kcal_100g': 5 } } }, { product: { product_name: 'x', nutriments: { 'energy-kcal_100g': 5000 } } }, { product: { product_name: 'x', nutriments: { 'energy-kcal_100g': -1 } } }]) expect(r(j)).toBe(null);
   });
+  // a real record: a 355 ml can whose label numbers (10 calories, 3 g carbs) were typed in as if they were for 100 g
+  const can = { product: { product_name: 'Energy drink', serving_size: '1 can (355 ml)', serving_quantity: 355, nutriments: { 'energy-kcal_100g': 10, 'energy-kj_100g': 14.37, proteins_100g: 0, carbohydrates_100g: 3, fat_100g: 0, sugars_100g: 0, sodium_100g: 0.0507 } } };
+  test('regression (reported by the owner): label numbers entered as "per 100 g" are not multiplied by the serving', async () => {
+    const app = await ready(); const r = (n, sq) => { app.w.__j = { product: { product_name: 'x', serving_quantity: sq, nutriments: n } }; return app.get('readProduct(__j)'); };
+    app.w.__j = can; const f = app.get('readProduct(__j)'); expect(f.n.slice(0, 4)).toEqual([10, 0, 3, 0]); expect(f.n[7]).toBeCloseTo(180, 0); expect(f.alt[0]).toBeCloseTo(35.5, 1);
+    // records that agree with themselves are left alone, big and small servings alike
+    expect(r({ 'energy-kcal_100g': 42, 'energy-kj_100g': 176, carbohydrates_100g: 10.6 }, 355).n[0]).toBeCloseTo(149.1, 1); expect(r({ 'energy-kcal_100g': 539, 'energy-kj_100g': 2255, fat_100g: 30.9 }, 15).n[0]).toBeCloseTo(80.85, 1);
+    // a wrong kilojoule number that doesn't fit the serving changes nothing; calories alone can be per serving while the grams are per 100
+    expect(r({ 'energy-kcal_100g': 42, 'energy-kj_100g': 42 }, 355).n[0]).toBeCloseTo(149.1, 1);
+    const m = r({ 'energy-kcal_100g': 150, 'energy-kj_100g': 176, carbohydrates_100g: 10.6 }, 355); expect(m.n[0]).toBe(150); expect(m.n[2]).toBeCloseTo(37.63, 1);
+  });
+  test('the label form offers the other reading of a scanned product, and swaps back', async () => {
+    const app = await ready(); app.w.AbortController = globalThis.AbortController; app.w.fetch = async () => ({ ok: true, status: 200, json: async () => old });
+    app.get("lookUp('3017620422003')"); await sleep(30); expect(+app.$('#n_kcal').value).toBeCloseTo(80.85, 1); expect(app.$('#fAlt').textContent).toBe('Try 539 calories');
+    await app.tap('#fAlt'); expect(app.$('#n_kcal').value).toBe('539'); expect(app.$('#fAlt').textContent).toBe('Try 81 calories'); await app.tap('#fAlt'); expect(+app.$('#n_kcal').value).toBeCloseTo(80.85, 1);
+    await app.tap('#fAlt'); await app.submit('#fForm'); expect(app.get('S.foods[0].n[0]')).toBe(539); expect(app.get("'alt' in S.foods[0]")).toBe(false);
+  });
   test('regression (found on live data and by fuzzing): grams of sodium listed as milligrams, a brand said twice, and objects where numbers should be', async () => {
     const app = await ready(); const r = (n, brand = 'Cheerios') => { app.w.__j = { product: { product_name: 'Cheerios', brands: brand, nutriments: n } }; return app.get('readProduct(__j)'); };
     const c = r({ 'energy-kcal_100g': 39, sodium_100g: 12.676 }); expect(c.n[7]).toBe(null); expect(c.name).toBe('Cheerios'); expect(r({ 'energy-kcal_100g': { toString: null } })).toBe(null); expect(r({ 'energy-kcal_100g': [5] })).toBe(null);
@@ -312,6 +329,11 @@ describe('barcodes', () => {
 
 describe('the plan', () => {
   const plan = (app, p, kg) => app.get(`planFor(Object.assign({}, S.profile, ${JSON.stringify({ born: new Date().getFullYear() - 36, cm: 170, activity: 'light', goal: 'lose', pace: 0.5, ...p })}), ${kg})`);
+  test('regression (found by the Monte Carlo): someone at a low healthy weight, or under 18, is never held below what they burn, whatever the goal', async () => {
+    const app = await ready(); const at = (p, kg, near) => app.get(`planFor(Object.assign({}, S.profile, ${JSON.stringify({ born: new Date().getFullYear() - 36, cm: 170, activity: 'light', pace: 0.5, burn: 2050, ...p })}), ${kg}, 2050, ${near})`).kcal;
+    for (const goal of ['keep', 'gain', 'lose']) { expect(at({ goal }, 52, 1500)).toBeGreaterThanOrEqual(2050); expect(at({ goal, born: new Date().getFullYear() - 16 }, 70, 1500)).toBeGreaterThanOrEqual(2050); }
+    expect(at({ goal: 'keep' }, 70, 1500)).toBe(1750);   // everyone else still moves in steps
+  });
   test('Mifflin-St Jeor by hand: 80 kg, 170 cm, 36, male, light = 2,320', async () => {
     const app = await ready(); expect(plan(app, { sex: 'M', goal: 'keep' }, 80).kcal).toBe(2320);   // (800 + 1062.5 − 180 + 5) × 1.375 = 2320.3
   });
@@ -427,5 +449,20 @@ describe('the shell', () => {
   });
   test('sound and vibration are safe no-ops when the device has none', async () => {
     const app = await ready(); app.w.dispatchEvent(new app.w.Event('pointerdown')); app.w.AudioContext = class { constructor() { throw new Error('no'); } }; app.get('Sfx.ctx = null'); app.w.dispatchEvent(new app.w.Event('pointerdown')); expect(() => app.get('Sfx.click(); Sfx.triad(); Haptic.tap(); Haptic.win()')).not.toThrow();
+  });
+});
+
+describe('start over', () => {
+  test('clears everything on this device but other apps, opens setup, and can be undone at once', async () => {
+    const app = await ready(); app.w.localStorage.setItem('other-app-state', 'theirs'); app.get(profile); app.get("S.settings.theme = 'dark'; applyTheme()"); await quick(app, 'mine', 200); await app.flush();
+    await app.importText(app.get('backupText()')); expect(app.get('undoDate()')).toBeTruthy(); const before = app.snapshot();
+    await app.go('#you'); await app.tap('#yClear'); await app.tap('#clGo'); expect(app.get('S.log.length')).toBe(1);   // one tap isn't enough
+    await app.tap('#clGo'); await sleep(80); expect(app.w.location.hash).toBe('#welcome'); expect(app.get('S.log.length + S.foods.length + S.targets.length')).toBe(0); expect(app.w.document.documentElement.dataset.theme).toBe(undefined);
+    expect(JSON.stringify(app.lsDump())).not.toMatch(/mine/); expect(await app.get("DB.get('preimport')")).toBe(null); expect((await app.get("DB.get('state')")).log).toEqual([]); expect(app.w.localStorage.getItem('other-app-state')).toBe('theirs');
+    const again = await start({ idb: app.idb, ls: app.lsDump() }); expect(again.w.location.hash).toBe('#welcome'); const fresh = again.snapshot(); fresh.settings.seen = ''; expect(fresh).toEqual(app.snapshot());
+    await app.tap('#undo'); await sleep(80); expect(app.snapshot()).toEqual(before); expect(app.w.location.hash).toBe('#today'); expect(app.errors).toEqual([]);
+  });
+  test('when the device can’t save, nothing is cleared', async () => {
+    const app = await ready(); await quick(app, 'mine', 200); await app.flush(); app.get('DB.set = async () => false'); await app.get('clearAll()'); expect(app.get('S.log.length')).toBe(1); expect(app.toast()).toMatch(/Nothing was changed/);
   });
 });

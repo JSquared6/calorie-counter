@@ -54,6 +54,13 @@ async function undoImport() {
   if (!(await flush())) { S = cur; return toast("Can't save on this device right now. Nothing was changed."); }
   clearUndo(); applyTheme(); toast('Import undone'); render();
 }
+// Start over: back to an empty record and setup. Nothing old stays in storage; only this moment's Undo still has it.
+async function clearAll() {
+  flush(); const prev = S; S = BLANK();
+  if (!(await flush())) { S = prev; return toast("Can't save on this device right now. Nothing was changed."); }
+  clearUndo(); applyTheme(); closeSheet(); go('#welcome');
+  toast('Everything is cleared', async () => { const now = S; S = prev; if (!(await flush())) { S = now; return toast("Can't save on this device right now. Nothing was changed."); } applyTheme(); toast('Your data is back'); go('#today'); });
+}
 // Remind once there's something to lose: every 30 days, or after 100 new entries.
 function backupDue() {
   if (S.log.length + S.body.length < 5) return false;

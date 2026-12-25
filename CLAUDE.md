@@ -16,6 +16,7 @@ Classic scripts sharing one global scope, loaded in this order. A new file goes 
 | `js/dials.js` | The calorie arc, the macro rings, and the ruler that sets an amount |
 | `js/guide.js` | The walkthrough after setup, and the home screen steps for iPhone and Android |
 | `js/sheet.js` | The bottom sheet, choices, charts, and `SCREENS` / `AFTER` |
+| `js/bars.js` | A second barcode reader, for codes bent round cans. Runs as a Worker from `js/scan.js`, so it is in `ASSETS` but not `index.html` |
 | `js/today.js` `add.js` `scan.js` `progress.js` `you.js` `welcome.js` | The screens |
 | `js/backup.js` `release.js` `sound.js` | Backup, updates and install, sound and vibration |
 | `js/main.js` | Router, theme, start-up. Loads last |

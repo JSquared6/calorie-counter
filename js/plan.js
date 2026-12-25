@@ -50,14 +50,15 @@ function burnOf(p, kg) { if (p.burn) return p.burn; return kg && p.cm && ageOf(p
 // near: a check-in's current target, which a new one may only move away from in steps, except when safety asks for more.
 function planFor(p, kg, burn = burnOf(p, kg), near = null) {
   if (!burn || !kg) return null;
-  let goal = p.goal, note = '', safety = false, reached = false;
-  if (goal !== 'keep' && ageOf(p) != null && ageOf(p) < 18) { goal = 'keep'; safety = true; note = 'Under 18, this app only plans for staying steady. A doctor or dietitian can help with more.'; }
-  if (goal === 'lose' && p.cm && kg <= healthyLow(p.cm)) { goal = 'keep'; safety = true; note = 'You are already at the low end of the healthy range for your height, so this plan keeps you steady.'; }
+  let goal = p.goal, note = '', safety = false, reached = false; const young = ageOf(p) != null && ageOf(p) < 18, low = p.cm && kg <= healthyLow(p.cm);
+  if (goal !== 'keep' && young) { goal = 'keep'; safety = true; note = 'Under 18, this app only plans for staying steady. A doctor or dietitian can help with more.'; }
+  if (goal === 'lose' && low) { goal = 'keep'; safety = true; note = 'You are already at the low end of the healthy range for your height, so this plan keeps you steady.'; }
   if (p.goalKg && ((goal === 'lose' && kg <= p.goalKg) || (goal === 'gain' && kg >= p.goalKg))) { goal = 'keep'; reached = true; note = 'You’ve reached your goal weight, so this plan keeps you there.'; }
   let diff = goal === 'keep' ? 0 : p.pace / 100 * kg * KCAL_KG / 7;
   diff = Math.min(diff, goal === 'lose' ? 750 : 400);
   let kcal = goal === 'lose' ? burn - diff : burn + diff;
   if (near && !safety) kcal = Math.max(near - STEP, Math.min(near + STEP, kcal));
+  if (young || low) kcal = Math.max(kcal, burn);   // the step can't hold these below what they burn, whatever the goal
   if (kcal < floorKcal(p)) { kcal = floorKcal(p); if (!note) note = `Set to ${fmt(floorKcal(p))}, the lowest target this app suggests. Expect a gentler pace.`; }
   kcal = Math.round(kcal / 10) * 10;
   // protein: 1.8 g per kg (FMF's book: 1.6 to 2.2), on a frame-sized weight so it stays sensible at higher weights
