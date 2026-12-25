@@ -1,0 +1,220 @@
+// Unit and screen tests. Each regression test names the bug it guards. Add one per bug fixed.
+import { describe, test, expect, afterEach } from 'vitest';
+import { IDBFactory } from 'fake-indexeddb';
+import { boot, sleep, screen } from './harness.js';
+
+let apps = [];
+afterEach(() => { apps.forEach(a => a.close()); apps = []; });
+const start = async o => { const a = await boot(o); apps.push(a); return a; };
+const ready = async o => { const a = await start(o); a.get("S.settings.welcomed = true; go('#today'); render()"); await sleep(10); return a; };
+const profile = "Object.assign(S.profile, { sex: 'F', born: new Date().getFullYear() - 36, cm: 167.6, activity: 'light', goal: 'lose', pace: 0.5 });";
+const quick = async (app, name, kcal) => { await app.tap('[data-add="b"]'); await app.tap('#aQuickN'); app.fill('#qName', name); app.fill('#n_kcal', String(kcal)); await app.submit('#qForm'); };
+
+describe('first run', () => {
+  test('welcome steps build a profile, a first weigh-in, measurements and a target', async () => {
+    const app = await start();
+    expect(app.w.location.hash).toBe('#welcome');
+    await app.submit('#wForm'); await sleep(20);
+    app.fill('#yName', 'Sam'); await app.tap('#ySex [data-v="F"]'); app.fill('#yBorn', String(new Date().getFullYear() - 36)); app.fill('#yFt', '5'); app.fill('#yIn', '6'); app.fill('#yKg', '168');
+    await app.submit('#wForm'); await sleep(20);
+    app.fill('#gKg', '150'); await app.submit('#wForm'); await sleep(20);
+    app.fill('#b_waist', '34'); await app.submit('#wForm'); await sleep(20);
+    await app.submit('#wForm'); await sleep(20);
+    expect(app.w.location.hash).toBe('#today');
+    const s = app.snapshot();
+    expect(s.profile).toMatchObject({ name: 'Sam', sex: 'F', goal: 'lose' });
+    expect(s.body).toHaveLength(1); expect(s.body[0].kg).toBeCloseTo(76.2, 1); expect(s.body[0].waist).toBeCloseTo(86.36, 2);
+    expect(s.targets).toHaveLength(1); expect(s.targets[0].kcal).toBeGreaterThan(1400); expect(s.targets[0].kcal).toBeLessThan(1800);
+    expect(app.errors).toEqual([]);
+  });
+  test('it can be skipped, and does not come back', async () => {
+    const idb = new IDBFactory(), a = await start({ idb }); await a.tap('#wSkip'); await sleep(20); await a.flush(); expect(a.w.location.hash).toBe('#today');
+    const b = await start({ idb, ls: a.lsDump() }); expect(b.w.location.hash).toBe('#today');
+  });
+  test('missing or impossible answers get a plain message and save nothing', async () => {
+    const app = await start({ hash: '#welcome/1' });
+    await app.submit('#wForm'); expect(app.toast()).toMatch(/birth year, height and weight/);
+    app.fill('#yBorn', String(new Date().getFullYear() - 5)); await app.submit('#wForm'); expect(app.toast()).toMatch(/13 and up/);
+    app.fill('#yBorn', '1990'); app.fill('#yFt', '50'); app.fill('#yKg', '168'); await app.submit('#wForm'); expect(app.toast()).toMatch(/height/);
+    expect(app.get('S.body.length')).toBe(0); expect(app.get('S.profile.born')).toBe(null);
+  });
+});
+
+describe('logging food', () => {
+  test('search finds everyday foods first', async () => {
+    const app = await ready(); const first = q => app.get(`searchFoods(${JSON.stringify(q)})[0].name`);
+    expect(first('egg')).toBe('Egg, whole'); expect(first('eggs')).toBe('Egg, whole'); expect(first('rice')).toBe('White rice, cooked'); expect(first('pasta')).toBe('Pasta, cooked');
+    expect(first('banana')).toBe('Banana'); expect(first('tomatoes')).toBe('Tomato'); expect(first('blueberry')).toBe('Blueberries'); expect(first('chicken breast')).toMatch(/cooked, no skin/); expect(first('milk')).toBe('Milk, whole');
+    expect(app.get("searchFoods('zzzz').length")).toBe(0); expect(app.get("searchFoods('***').length")).toBe(0);
+  });
+  test('portion maths: 2 large eggs, then the same food in grams', async () => {
+    const app = await ready();
+    expect(app.get("(() => { const f = foodOf('u:01123'); return f.per(2, f.units[0]); })()")[0]).toBeCloseTo(143, 0);
+    expect(app.get("(() => { const f = foodOf('u:01123'); return f.per(100, f.units.find(u => u.label === 'g')); })()")[0]).toBeCloseTo(143, 0);
+  });
+  test('every built-in food has a usable first portion, finite numbers and a unique key', async () => {
+    const app = await ready();
+    expect(app.get("foodsAll().filter(x => { const f = foodOf(x.key), n = f && f.per(1, f.units[0]); return !f || !n || !(n[0] >= 0) || n.some(v => v != null && !isFinite(v)) || !f.units.every(u => u.ug > 0) || new Set(f.units.map(u => u.label)).size !== f.units.length; }).map(x => x.name)")).toEqual([]);
+    expect(app.get('new Set(foodsAll().map(f => f.key)).size === foodsAll().length')).toBe(true);
+  });
+  test('add from search, change the amount, edit it, delete it', async () => {
+    const app = await ready();
+    await app.tap('[data-add="l"]'); app.fill('#aQ', 'banana'); await app.tap('[data-open="0"]'); await app.tap('#pMore'); await app.tap('#pSave'); app.get('closeSheet()'); await sleep(5);
+    expect(app.get('S.log.length')).toBe(1); expect(app.get('S.log[0]')).toMatchObject({ meal: 'l', q: 1.5, name: 'Banana' });
+    await app.tap('.food'); app.fill('#pQ', '2'); await app.tap('#pSave'); await sleep(5);
+    expect(app.get('S.log[0].q')).toBe(2); expect(app.get('S.log[0].n[0]')).toBeCloseTo(210, 0);
+    await app.tap('.food'); await app.tap('#pDel'); expect(app.get('S.log.length')).toBe(1); await app.tap('#pDel'); expect(app.get('S.log.length')).toBe(0);
+  });
+  test('regression (found by fuzzing): an amount too big to keep is refused, not saved and then lost on reload', async () => {
+    const app = await ready(); await app.tap('[data-add="l"]'); app.fill('#aQ', 'banana'); await app.tap('[data-open="0"]'); app.fill('#pQ', '9000'); await app.tap('#pSave'); expect(app.toast()).toMatch(/a lot of food/); expect(app.get('S.log.length')).toBe(0);
+  });
+  test('one tap adds a usual food, a second tap takes it back, and a double tap leaves nothing behind', async () => {
+    const app = await ready(); await quick(app, 'Toast', 200);
+    await app.tap('[data-add="b"]'); await app.tap('[data-quick="0"]'); expect(app.get('S.log.length')).toBe(2);
+    await app.tap('[data-quick="0"]'); expect(app.get('S.log.length')).toBe(1);
+  });
+  test('quick calories: grams alone are added up; nonsense is refused', async () => {
+    const app = await ready(); await app.tap('[data-add="s"]'); await app.tap('#aQuickN');
+    await app.submit('#qForm'); expect(app.toast()).toMatch(/Enter the calories/);
+    app.fill('#n_kcal', 'lots'); await app.submit('#qForm'); expect(app.toast()).toMatch(/Check calories/);
+    app.fill('#n_kcal', ''); app.fill('#n_p', '10'); app.fill('#n_f', '10'); await app.submit('#qForm'); expect(app.get('S.log[0].n[0]')).toBe(130);
+  });
+  test('save a meal, add it, copy yesterday', async () => {
+    const app = await ready(); await quick(app, 'Oats', 300); await quick(app, 'Coffee', 50);
+    await app.tap('[data-meal="b"]'); app.fill('#mName', 'Usual breakfast'); await app.submit('#mSave');
+    expect(app.get('S.foods[0]')).toMatchObject({ kind: 'meal', name: 'Usual breakfast' }); expect(app.get('S.foods[0].n[0]')).toBe(350);
+    app.get('S.log.forEach(e => { e.date = addDays(today(), -1); }); render()');
+    await app.tap('[data-add="b"]'); await app.tap('#aSame'); expect(app.get('dayTotal(today())[0]')).toBe(350);
+  });
+  test('saved text is escaped everywhere it renders', async () => {
+    const app = await ready(); const evil = '<img src=x onerror=alert(1)>"\'&';
+    await quick(app, evil, 100); expect(app.$('#view img')).toBe(null); expect(app.$('.food b').textContent).toBe(evil);
+    app.get(`S.profile.name = ${JSON.stringify(evil)}; S.foods.push({ id: 'a', kind: 'food', name: ${JSON.stringify(evil)}, serving: ${JSON.stringify(evil)}, g: 10, n: [1,1,1,1,1,1,1,1], items: [], code: '', src: '' })`);
+    await app.go('#you'); expect(app.$('#view img')).toBe(null); await app.tap('#yFoods'); expect(app.$('#sheet img')).toBe(null); await app.tap('[data-f="a"]'); expect(app.$('#sheet img')).toBe(null);
+    app.get("addTo = { date: today(), meal: 'b' }; portionSheet('c:a')"); expect(app.$('#sheet img')).toBe(null);
+  });
+});
+
+describe('barcodes', () => {
+  test('check digits: typos are caught, UPC-A and its 13-digit form are one product', async () => {
+    const app = await ready(); const c = t => app.get(`cleanCode(${JSON.stringify(t)})`);
+    expect(c('3017620422003')).toBe('3017620422003'); expect(c('3017620422004')).toBe(''); expect(c('036000291452')).toBe('0036000291452'); expect(c('0036000291452')).toBe('0036000291452'); expect(c('96385074')).toBe('96385074'); expect(c('abc')).toBe('');
+  });
+  const old = { product: { product_name: 'Hazel spread', brands: 'Brand, Other', serving_size: '15 g', serving_quantity: '15', nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9, sugars_100g: 56.3, 'saturated-fat_100g': 10.6, sodium_100g: 0.0428 } } };
+  test('reads both Open Food Facts shapes, and refuses junk', async () => {
+    const app = await ready(); const r = j => { app.w.__j = j; return app.get('readProduct(__j)'); };
+    const a = r(old); expect(a).toMatchObject({ name: 'Hazel spread, Brand', serving: '15 g', g: 15 }); expect(a.n[0]).toBeCloseTo(80.85, 2); expect(a.n[7]).toBeCloseTo(6.42, 2);
+    expect(r({ product: { product_name: 'New', nutrition: { aggregated_set: { nutrients: { 'energy-kcal': { value: 200 }, proteins: { value: 5 } } } } } })).toMatchObject({ g: 100, n: [200, 5, null, null, null, null, null, null] });
+    expect(r({ product: { product_name: 'kJ only', nutriments: { 'energy-kj_100g': 418.4 } } }).n[0]).toBe(100);
+    for (const j of [null, {}, { status: 0 }, { product: 5 }, { product: { product_name: 'x' } }, { product: { product_name: '', nutriments: { 'energy-kcal_100g': 5 } } }, { product: { product_name: 'x', nutriments: { 'energy-kcal_100g': 5000 } } }, { product: { product_name: 'x', nutriments: { 'energy-kcal_100g': -1 } } }]) expect(r(j)).toBe(null);
+  });
+  test('scan, check, save; the next scan of it needs no network', async () => {
+    const app = await ready(); let calls = 0; app.w.AbortController = globalThis.AbortController;
+    app.w.fetch = async u => { calls++; expect(u).toMatch(/^https:\/\/world\.openfoodfacts\.org\/api\/v2\/product\/3017620422003\?/); return { ok: true, status: 200, json: async () => old }; };
+    await app.tap('[data-add="b"]'); app.get("lookUp('3017620422003')"); await sleep(30);
+    expect(app.$('#fName').value).toBe('Hazel spread, Brand'); await app.submit('#fForm'); await app.tap('#pSave');
+    expect(app.get('S.foods[0]')).toMatchObject({ code: '3017620422003', src: 'off', g: 15 }); expect(app.get('S.log[0].n[0]')).toBeCloseTo(80.85, 1);
+    app.get("lookUp('3017620422003')"); await sleep(20); expect(calls).toBe(1); expect(app.$('#pSave')).toBeTruthy(); expect(app.$('#sheet').textContent).toMatch(/Open Database License/);
+  });
+  test('no signal, not found, busy: always the label form, saved under the barcode', async () => {
+    const app = await ready(); app.w.AbortController = globalThis.AbortController;
+    for (const f of [async () => { throw new Error('offline'); }, async () => ({ ok: false, status: 404, json: async () => ({ status: 0 }) }), async () => ({ ok: false, status: 429 })]) {
+      app.w.fetch = f; app.get("addSheet(today(), 'b'); lookUp('96385074')"); await sleep(30); expect(app.$('#fForm')).toBeTruthy(); expect(app.$('#sheet').textContent).toMatch(/saved under this barcode/);
+    }
+    app.fill('#fName', 'Crackers'); app.fill('#n_kcal', '70'); await app.submit('#fForm'); expect(app.get('S.foods[0].code')).toBe('96385074'); expect(app.errors).toEqual([]);
+  });
+  test('leaving before the camera answers still turns it off', async () => {
+    const app = await ready(); let stopped = 0, give; Object.defineProperty(app.w.navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: () => new Promise(r => { give = r; }) } });
+    await app.tap('[data-add="b"]'); await app.tap('#aScan'); app.get('closeSheet()'); give({ getTracks: () => [{ stop() { stopped++; } }] }); await sleep(20); expect(stopped).toBe(1);
+  });
+});
+
+describe('the plan', () => {
+  const plan = (app, p, kg) => app.get(`planFor(Object.assign({}, S.profile, ${JSON.stringify({ born: new Date().getFullYear() - 36, cm: 170, activity: 'light', goal: 'lose', pace: 0.5, ...p })}), ${kg})`);
+  test('Mifflin-St Jeor by hand: 80 kg, 170 cm, 36, male, light = 2,320', async () => {
+    const app = await ready(); expect(plan(app, { sex: 'M', goal: 'keep' }, 80).kcal).toBe(2320);   // (800 + 1062.5 − 180 + 5) × 1.375 = 2320.3
+  });
+  test('never below the floor, never a deficit under 18 or at a low weight, never more than 750 off', async () => {
+    const app = await ready();
+    expect(plan(app, { sex: 'F', cm: 150, pace: 0.75, activity: 'sit' }, 48).kcal).toBeGreaterThanOrEqual(1200);
+    const teen = plan(app, { sex: 'M', born: new Date().getFullYear() - 15 }, 80); expect(teen.goal).toBe('keep'); expect(teen.kcal).toBe(teen.burn);
+    expect(plan(app, { sex: 'F' }, 52).goal).toBe('keep');
+    const big = plan(app, { sex: 'M', pace: 0.75 }, 200); expect(big.burn - big.kcal).toBeLessThanOrEqual(760);
+  });
+  test('a goal weight below the healthy range is refused', async () => {
+    const app = await ready(); app.get(`${profile} putBody(today(), { kg: 70 }); go('#you')`); await sleep(20); await app.tap('#yGoal'); app.fill('#gKg', '100'); await app.submit('#ySheet'); expect(app.toast()).toMatch(/below the healthy range/); expect(app.get('S.profile.goalKg')).toBe(null);
+  });
+  test('your own target stays when the profile changes; a suggested one moves', async () => {
+    const app = await ready(); app.get(`${profile} putBody(today(), { kg: 76 }); replan()`); const a = app.get('targetOn(today()).kcal'); app.get("S.profile.activity = 'very'; replan()"); expect(app.get('targetOn(today()).kcal')).toBeGreaterThan(a);
+    app.get("setTarget({ kcal: 1900, p: 100, c: 200, f: 60 }, 'own'); S.profile.activity = 'sit'; replan()"); expect(app.get('targetOn(today()).kcal')).toBe(1900); expect(app.get('checkinOffer()')).toBe(null);
+  });
+  const month = (eat, perWeek) => `${profile} setTarget({ kcal: 1600, p: 130, c: 150, f: 50 }, 'plan'); S.targets[0].date = addDays(today(), -40); for (let i = 28; i >= 0; i--) { const d = addDays(today(), -i); if (i) S.log.push({ id: uid(), date: d, meal: 'b', name: 'x', key: '', q: 1, unit: '', ug: null, n: [${eat}, 0, 0, 0, 0, 0, 0, 0] }); S.body.push({ ...Object.fromEntries(['fat', ...Object.keys(SIZES)].map(k => [k, null])), id: uid(), date: d, kg: 80 + ${perWeek} / 7 * (28 - i) }); }`;
+  test('burn from the log: eating 2,000 and losing 0.5 kg a week means about 2,550', async () => {
+    const app = await ready(); app.get(month(2000, -0.5)); expect(app.get('learnBurn()')).toMatchObject({ ready: true }); expect(Math.abs(app.get('learnBurn().est') - 2550)).toBeLessThanOrEqual(10);
+  });
+  test('check-in: offered, declined, quiet for a week; accepted, it changes the target', async () => {
+    const app = await ready(); app.get(month(2000, -0.5) + 'render()'); expect(app.$('#ciGo')).toBeTruthy(); await app.tap('#ciGo'); await app.tap('#ciNo'); expect(app.get('targetOn(today()).kcal')).toBe(1600); expect(app.get('checkinOffer()')).toBe(null);
+    app.get("S.settings.checkin = addDays(today(), -7); checkinSheet()"); await app.tap('#ciYes'); expect(app.get('targetOn(today())')).toMatchObject({ by: 'checkin' }); expect(app.get('S.profile.burn')).toBeLessThan(2550); expect(app.get("targetOn(today()).kcal - 1600")).toBeLessThanOrEqual(300); expect(app.get("targetOn(addDays(today(), -1)).kcal")).toBe(1600);
+  });
+  test('half-logged days are left out of the average', async () => {
+    const app = await ready(); app.get(month(2000, 0) + "S.log.find(e => e.date === addDays(today(), -3)).n[0] = 300;"); expect(app.get('learnBurn().eaten')).toBe(2000);
+  });
+});
+
+describe('weigh-ins and progress', () => {
+  test('two weigh-ins on one day stay one record, and a tape measurement keeps the weight', async () => {
+    const app = await ready(); await app.go('#progress'); await app.tap('#weigh'); app.fill('#bKg', '170'); await app.submit('#bForm'); app.get('bodySheet()'); app.fill('#b_waist', '34'); await app.submit('#bForm');
+    expect(app.get('S.body.length')).toBe(1); expect(app.get('S.body[0].kg')).toBeCloseTo(77.11, 2); expect(app.get('S.body[0].waist')).toBeCloseTo(86.36, 2);
+    app.get('bodySheet(S.body[0].id)'); app.fill('#bKg', ''); await app.submit('#bForm'); expect(app.get('S.body[0].kg')).toBe(null);
+  });
+  test('switching units changes what shows, never what is stored', async () => {
+    const app = await ready(); app.get('putBody(today(), { kg: 80 })'); await app.go('#progress'); expect(app.$('.huge').textContent).toMatch(/176\.4 lb/);
+    app.get("S.settings.units = 'metric'; render()"); expect(app.$('.huge').textContent).toMatch(/80 kg/); expect(app.get('S.body[0].kg')).toBe(80);
+  });
+  test('every screen renders empty and full, in every range, with no NaN', async () => {
+    const app = await ready(); const look = async () => { for (const r of [28, 84, 365]) { app.get(`range = ${r}`); for (const h of ['#today', '#progress', '#you', '#welcome/0', '#welcome/1', '#welcome/2', '#welcome/3', '#welcome/4']) { await app.go(h); app.get('render()'); expect(app.$('#crashReload')).toBe(null); expect(app.$('#view').innerHTML).not.toMatch(/NaN|Infinity|undefined|\[object/); } } };
+    await look(); app.get(`${profile} for (let i = 400; i >= 0; i -= 2) { putBody(addDays(today(), -i), { kg: 80 + Math.sin(i), waist: 90 }); S.log.push({ id: uid(), date: addDays(today(), -i), meal: 'l', name: 'x', key: '', q: 1, unit: '', ug: null, n: [1800, 90, null, 50, null, null, null, null] }); } replan()`); await look(); expect(app.errors).toEqual([]);
+  });
+});
+
+describe('saved data', () => {
+  test('everything survives a reload', async () => {
+    const idb = new IDBFactory(), a = await ready({ idb }); await quick(a, 'first', 125);
+    a.get(`${profile} putBody(today(), { kg: 76, waist: 80 }); replan(); Object.assign(S.settings, { sound: false, theme: 'light', show: 'eaten', units: 'metric', checkin: today() }); S.foods.push({ id: 'z', kind: 'food', name: 'Bar', serving: '1 bar', g: 40, n: [1,2,3,4,5,6,7,8], items: [], code: '3017620422003', src: 'off' }); save()`);
+    await a.flush(); const before = a.snapshot(), ls = a.lsDump(); a.close(); apps = apps.filter(x => x !== a);
+    const b = await start({ idb, ls }); expect(b.snapshot()).toEqual(before);   // a field missing from hydrate() would vanish here
+  });
+  test('regression: hiding the app while it is still opening must not write the empty record over the real one', async () => {
+    const app = await ready(); await quick(app, 'precious', 125); await app.flush(); const key = 'calorie-counter-state', saved = app.lsDump()[key];
+    const p = boot({ ls: { [key]: saved }, before: w => { const real = w.IDBKeyRange; void real; setTimeout(() => { }, 0); w.__early = () => { w.dispatchEvent(new w.Event('pagehide')); }; Object.defineProperty(w, 'indexedDB', { configurable: true, get() { w.__early(); return undefined; }, set() { } }); } });
+    const b = await p; apps.push(b); expect(b.get('S.log.map(e => e.name)')).toEqual(['precious']); expect(JSON.parse(b.lsDump()[key]).log).toHaveLength(1);
+  });
+  test('backgrounding saves at once', async () => {
+    const app = await ready(), scr = screen(app); await quick(app, 'typed then locked', 100); scr.lock(); expect(JSON.parse(app.lsDump()['calorie-counter-state']).log[0].name).toBe('typed then locked');
+  });
+  test('storage full: plain-words warning, backup still works, clears when saving recovers', async () => {
+    const app = await ready(), real = app.w.Storage.prototype.setItem; app.w.Storage.prototype.setItem = () => { throw new app.w.DOMException('full', 'QuotaExceededError'); };
+    app.get("DB._db = DB.db; DB.db = { transaction() { throw new DOMException('full', 'QuotaExceededError'); } }"); await quick(app, 'x', 1); await sleep(250); expect(app.$('#saveWarnT').textContent).toMatch(/out of space/);
+    await app.tap('#saveWarnGo'); await sleep(50); expect(app.urls.clicks.at(-1).download).toMatch(/calorie-counter-backup-.*\.json$/); app.w.Storage.prototype.setItem = real; app.get('DB.db = DB._db'); await app.flush(); expect(app.$('#saveWarn').hidden).toBe(true);
+  });
+  test('backup → restore on a fresh device is exact, and can be undone', async () => {
+    const a = await ready(); await quick(a, 'one', 1); a.get("S.foods.push({ id: 'z', kind: 'meal', name: 'M', serving: '1 serving', g: null, n: [1,2,3,4,5,6,7,8], items: ['a'], code: '', src: '' })"); await a.flush(); const before = a.snapshot(); a.get('exportData()'); await sleep(30); const text = await a.exported();
+    const b = await ready(); await quick(b, 'mine', 2); expect(await b.importText(text)).toBe('Backup restored'); expect(b.snapshot().log).toEqual(before.log); expect(b.snapshot().foods).toEqual(before.foods); await b.get('undoImport()'); await sleep(100); expect(b.get('S.log.map(e => e.name)')).toEqual(['mine']);
+  });
+  test('broken, foreign and newer files are refused, and nothing changes', async () => {
+    const app = await ready(); await quick(app, 'keep me', 5); await app.flush(); app.get('exportData()'); await sleep(30); const good = await app.exported(), j = JSON.parse(good), before = app.snapshot().log;
+    for (const c of [good.slice(0, good.length / 2), '', '\u0000garbage', '[]', JSON.stringify({ ...j, app: 'fmf-program' }), JSON.stringify({ ...j, data: 'nope' }), JSON.stringify({ ...j, schemaVersion: 999 }), JSON.stringify({ ...j, data: { ...j.data, schemaVersion: 999 } })]) { expect(await app.importText(c)).not.toBe('Backup restored'); expect(app.snapshot().log).toEqual(before); }
+  });
+});
+
+describe('the shell', () => {
+  test('unknown routes go to today; the theme choice sets the page and the status bar', async () => {
+    const app = await ready(); await app.go('#nope/at/all'); expect(app.w.location.hash).toBe('#today'); await app.go('#you'); await app.tap('#pTheme [data-v="dark"]'); expect(app.w.document.documentElement.dataset.theme).toBe('dark'); expect([...app.w.document.querySelectorAll('meta[name=theme-color]')].map(m => m.content)).toEqual(['#151713', '#151713']);
+  });
+  test('storage names never touch the FMF Program, which shares the origin', async () => {
+    const app = await ready(); await quick(app, 'x', 1); await app.flush(); expect(Object.keys(app.lsDump()).every(k => k.startsWith('calorie-counter-'))).toBe(true); expect(app.get('APP_ID').startsWith('fmf-')).toBe(false);
+  });
+  test('sound and vibration are safe no-ops when the device has none', async () => {
+    const app = await ready(); app.w.dispatchEvent(new app.w.Event('pointerdown')); app.w.AudioContext = class { constructor() { throw new Error('no'); } }; app.get('Sfx.ctx = null'); app.w.dispatchEvent(new app.w.Event('pointerdown')); expect(() => app.get('Sfx.click(); Sfx.triad(); Haptic.tap(); Haptic.win()')).not.toThrow();
+  });
+});

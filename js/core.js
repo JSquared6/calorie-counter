@@ -1,0 +1,229 @@
+/* Core: config, helpers, the saved-data shape (schema, migrations, validation) and storage. Loads first. */
+'use strict';
+
+/* ======================= CONFIG ======================= */
+// Prefix for every storage key, cache, database and channel. Every repo on username.github.io shares ONE origin,
+// so localStorage, IndexedDB and Cache Storage are shared with your other apps there: a unique prefix keeps them apart.
+// It must never start with "fmf-": the FMF Program's service worker deletes every old cache whose name starts that way.
+const APP_ID = 'calorie-counter';
+const APP_NAME = 'FMF Calories';
+const APP_VERSION = '0.1.0';   // bump together with VERSION in sw.js, once per release
+const SCHEMA_VERSION = 1;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
+
+/* ======================= HELPERS ======================= */
+const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__"
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+// Everything from saved or imported data goes through esc() before it touches innerHTML. A backup file is untrusted input.
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const isDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(new Date(v + 'T00:00:00'));
+const addDays = (d, n) => { const [y, m, dd] = d.split('-').map(Number), x = new Date(y, m - 1, dd + n); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
+const dayNum = d => { const [y, m, dd] = d.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, dd) / 864e5); };
+const dayGap = (a, b) => dayNum(b) - dayNum(a);
+const asDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd); };
+const shortDay = d => asDate(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const dayName = d => d === today() ? 'Today' : d === addDays(today(), -1) ? 'Yesterday' : asDate(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+// Every number on screen goes through fmt(), so NaN or Infinity can never show.
+const fmt = (v, dp = 0) => typeof v === 'number' && isFinite(v) ? (+v.toFixed(dp) || 0).toLocaleString('en-US', { maximumFractionDigits: dp }) : '—';
+// Reads what someone typed: "1,200", "1200", "12.5" or "12,5". null when blank, NaN when it isn't a number.
+function readNum(v) {
+  v = String(v ?? '').trim(); if (!v) return null;
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(v)) v = v.replace(/,/g, '');
+  v = v.replace(',', '.'); return /^\d*\.?\d+$|^\d+\.$/.test(v) ? +v : NaN;
+}
+let toastT;
+// An open sheet sits above the whole page, so the toast moves inside it to stay visible.
+function toast(msg) { const t = $('#toast'), d = $('#sheet'); if (!t) return; const home = d && d.open ? d : document.body; if (t.parentNode !== home) home.append(t); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+// CSP blocks style="" attributes. Computed styling goes in data- attributes and paint() applies them through the CSSOM.
+//   data-pct="40" → width 40%   data-c="#aabbcc" → a colour (hex only)
+function paint(root = document) {
+  $$('[data-pct]', root).forEach(el => { const n = +el.dataset.pct; if (isFinite(n)) el.style.width = Math.max(0, Math.min(100, n)) + '%'; });
+  $$('[data-c]', root).forEach(el => { if (/^#[0-9a-f]{3,8}$/i.test(el.dataset.c)) el.style.setProperty('--c', el.dataset.c); });
+}
+
+/* ======================= SAVED DATA ======================= */
+// One record, separate top-level branches. History (what the user logged) never shares a branch with settings,
+// so resetting preferences can't touch history, and backups stay readable.
+// Weights are kilograms and lengths centimetres, whatever units are shown.
+const MEALS = { b: 'Breakfast', l: 'Lunch', n: 'Dinner', s: 'Snacks' };
+const NUTS = ['kcal', 'p', 'c', 'f', 'fib', 'sug', 'sat', 'na'];   // the order of every nutrient list: kcal, grams, and sodium in mg
+const SIZES = { waist: 'Waist', hips: 'Hips', chest: 'Chest', arm: 'Upper arm', thigh: 'Thigh', neck: 'Neck' };   // cm
+const LIMITS = { kg: [20, 400], cm: [90, 250], size: [10, 300], fat: [2, 70], kcal: [0, 20000], g: [0, 5000], na: [0, 100000], q: [0.01, 10000] };
+const inLim = (v, k) => typeof v === 'number' && isFinite(v) && v >= LIMITS[k][0] && v <= LIMITS[k][1];
+// True when a nutrient list is within what a reload keeps. Anything bigger is a typo, so say so instead of losing it later.
+const nutsFit = n => n.every((v, i) => v == null || inLim(v, i === 0 ? 'kcal' : i === 7 ? 'na' : 'g'));
+const BLANK = () => ({
+  schemaVersion: SCHEMA_VERSION,
+  // --- history ---
+  log: [],       // { id, date, meal: b|l|n|s, name, key: 'u:id' built-in | 'c:id' own | '', q, unit, ug: grams per unit | null, n: [8 totals] }
+  body: [],      // { id, date, kg | null, fat: % | null, waist, hips, chest, arm, thigh, neck: cm | null }
+  targets: [],   // { date, kcal, p, c, f, by: 'plan' | 'checkin' | 'own' }: each holds from its date until the next one
+  // --- the user's own foods and saved meals ---
+  foods: [],     // { id, kind: 'food' | 'meal', name, serving, g: grams per serving | null, n: [8 per serving], items: [names],
+                 //   code: barcode digits | '', src: 'off' when the numbers came from Open Food Facts }
+  // --- profile: all optional ---
+  profile: { name: '', sex: '', born: null, cm: null, activity: 'light', goal: 'lose', pace: 0.5, goalKg: null, burn: null },
+  // --- settings ---
+  settings: { units: 'us', theme: 'system', sound: true, show: 'left', welcomed: false, checkin: '', installDismissed: '', lastBackup: '', entriesAtBackup: 0 },
+});
+// MIGRATIONS[n] upgrades data from schema n to n+1. Only add or reshape fields; never drop the user's history.
+const MIGRATIONS = {
+  // 1: d => { d.settings = Object.assign({ newFlag: false }, d.settings); return d; },
+};
+function migrate(d) {
+  let v = Number.isInteger(+d.schemaVersion) && +d.schemaVersion > 0 ? +d.schemaVersion : 1;
+  while (v < SCHEMA_VERSION && MIGRATIONS[v]) { try { d = MIGRATIONS[v](d) || d; } catch (e) { } v++; d.schemaVersion = v; }
+  return d;
+}
+// The only door into S. Builds a fresh BLANK() and copies in each known field after checking it, so a damaged,
+// hand-edited or hostile backup can't crash a screen. A field that isn't listed here is dropped: add every new
+// field to BLANK() AND here (the "settings survive a reload" test catches a forgotten one).
+function hydrate(d) {
+  const b = BLANK();
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return b;
+  // Deep copy, without prototype-polluting keys. The slow key-by-key pass runs only when such a word is in there at all:
+  // on years of data it made opening the app take a second longer on a slow phone. Every string is capped below by str().
+  const text = JSON.stringify(d);
+  d = migrate(/__proto__|constructor|prototype|\\u/.test(text) ? JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v) : JSON.parse(text));
+  const fin = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi;
+  const str = (v, max, def = '') => typeof v === 'string' ? v.slice(0, max) : def;
+  const bool = (v, def) => typeof v === 'boolean' ? v : def;
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const list = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object' && !Array.isArray(x));
+  const lim = (v, k) => inLim(v, k) ? v : null;
+  const nuts = v => NUTS.map((k, i) => lim(Array.isArray(v) ? v[i] : null, i === 0 ? 'kcal' : k === 'na' ? 'na' : 'g'));
+  const pick = (v, all, def) => all.includes(v) ? v : def;
+  const ids = new Set(), id = v => { let x = str(v, 40); if (!x || ids.has(x)) x = uid(); ids.add(x); return x; };   // ids are unique: edits and deletes act by id
+  // history
+  b.log = list(d.log).filter(e => isDay(e.date)).slice(0, 300000).map(e => ({ id: id(e.id), date: e.date, meal: pick(e.meal, Object.keys(MEALS), 's'), name: str(e.name, 160), key: /^[uc]:[\w-]{1,40}$/.test(e.key) ? e.key : '',
+    q: lim(e.q, 'q') ?? 1, unit: str(e.unit, 60), ug: fin(e.ug, 0.01, 5000) ? e.ug : null, n: nuts(e.n) }));
+  b.body = list(d.body).filter(e => isDay(e.date)).slice(0, 20000).map(e => ({ id: id(e.id), date: e.date, kg: lim(e.kg, 'kg'), fat: lim(e.fat, 'fat'), ...Object.fromEntries(Object.keys(SIZES).map(k => [k, lim(e[k], 'size')])) }))
+    .filter(e => ['kg', 'fat', ...Object.keys(SIZES)].some(k => e[k] != null));
+  const byDate = new Map(); list(d.targets).filter(t => isDay(t.date) && fin(t.kcal, 800, 20000)).slice(0, 5000).forEach(t => byDate.set(t.date, { date: t.date, kcal: t.kcal, p: lim(t.p, 'g') ?? 0, c: lim(t.c, 'g') ?? 0, f: lim(t.f, 'g') ?? 0, by: pick(t.by, ['plan', 'checkin', 'own'], 'own') }));
+  b.targets = [...byDate.values()].sort((x, y) => x.date < y.date ? -1 : 1);
+  b.foods = list(d.foods).slice(0, 5000).map(f => ({ id: id(f.id), kind: pick(f.kind, ['food', 'meal'], 'food'), name: str(f.name, 160, 'Food') || 'Food', serving: str(f.serving, 60) || '1 serving', g: fin(f.g, 0.01, 5000) ? f.g : null, n: nuts(f.n),
+    items: (Array.isArray(f.items) ? f.items : []).filter(x => typeof x === 'string').slice(0, 60).map(x => x.slice(0, 160)), code: typeof f.code === 'string' && /^\d{6,14}$/.test(f.code) ? f.code : '', src: f.src === 'off' ? 'off' : '' }));
+  // profile
+  const p = obj(d.profile), bp = b.profile;
+  bp.name = str(p.name, 40);
+  bp.sex = pick(p.sex, ['M', 'F'], '');
+  bp.born = Number.isInteger(p.born) && p.born >= 1900 && p.born <= new Date().getFullYear() ? p.born : null;
+  bp.cm = lim(p.cm, 'cm');
+  bp.activity = pick(p.activity, ['sit', 'light', 'mod', 'very'], 'light');
+  bp.goal = pick(p.goal, ['lose', 'keep', 'gain'], 'lose');
+  bp.pace = pick(p.pace, [0.25, 0.5, 0.75], 0.5);
+  bp.goalKg = lim(p.goalKg, 'kg');
+  bp.burn = fin(p.burn, 800, 8000) ? p.burn : null;
+  // settings: wrong type → default; fixed choices whitelisted; numbers range-checked
+  const s = obj(d.settings), st = b.settings;
+  st.units = pick(s.units, ['us', 'metric'], 'us');
+  st.theme = pick(s.theme, ['system', 'dark', 'light'], 'system');
+  st.sound = bool(s.sound, true);
+  st.show = pick(s.show, ['left', 'eaten'], 'left');
+  st.welcomed = bool(s.welcomed, false);
+  for (const k of ['checkin', 'installDismissed', 'lastBackup']) st[k] = isDay(s[k]) ? s[k] : '';
+  st.entriesAtBackup = Number.isInteger(s.entriesAtBackup) && s.entriesAtBackup >= 0 ? s.entriesAtBackup : 0;
+  if (fin(d._saved, 0, 8.64e15)) b._saved = d._saved;
+  return b;
+}
+let S = BLANK();
+let loaded = false;   // true once the saved data has been read (js/main.js). Nothing is written before that.
+
+/* ======================= STORAGE: IndexedDB, with a localStorage mirror ======================= */
+// Database name, version and store are frozen once you ship: renaming them strands every user's data.
+const DB = {
+  db: null, bc: null,
+  // IndexedDB can be missing or blocked (private browsing, locked-down profiles). The app then runs on the mirror.
+  open() {
+    return new Promise(res => {
+      const done = () => res(); const guard = setTimeout(done, 2500);   // never hang start-up on a stuck open
+      try {
+        if (!window.indexedDB) { clearTimeout(guard); return done(); }
+        const rq = indexedDB.open(APP_ID, 1);
+        rq.onupgradeneeded = () => { try { rq.result.createObjectStore('kv'); } catch (e) { } };
+        rq.onsuccess = () => { clearTimeout(guard); DB.db = rq.result; DB.db.onversionchange = () => { try { DB.db.close(); } catch (e) { } DB.db = null; }; done(); };
+        rq.onerror = rq.onblocked = () => { clearTimeout(guard); DB.db = null; done(); };
+      } catch (e) { clearTimeout(guard); done(); }
+    });
+  },
+  // Reads both copies and returns whichever was saved last.
+  get(k) {
+    let ls = null; try { ls = JSON.parse(localStorage.getItem(`${APP_ID}-${k}`)); } catch (e) { ls = null; }
+    return new Promise(res => {
+      if (!DB.db) { res(ls); return; }
+      const pick = idb => res(!idb ? ls : !ls ? idb : ((ls._saved || 0) > (idb._saved || 0) ? ls : idb));
+      try { const rq = DB.db.transaction('kv').objectStore('kv').get(k); rq.onsuccess = () => pick(rq.result ?? null); rq.onerror = () => pick(null); } catch (e) { pick(null); }
+    });
+  },
+  // Writes both copies, each all-or-nothing, so a failed write leaves the last good copy instead of half-written data.
+  // Resolves true once at least one store holds it, and reports trouble to saveTrouble().
+  set(k, v) {
+    let lsOk = true, lsErr = null, json = '';
+    try { json = JSON.stringify(v); localStorage.setItem(`${APP_ID}-${k}`, json); } catch (e) { lsOk = false; lsErr = e; }
+    if (!DB.db) { saveTrouble(lsOk, lsErr, null); return Promise.resolve(lsOk); }
+    return new Promise(res => {
+      let settled = false;
+      const end = (ok, err) => { if (settled) return; settled = true; saveTrouble(ok, lsErr, err); res(ok); };
+      try {
+        const tx = DB.db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(v, k);   // the store makes its own copy
+        tx.oncomplete = () => end(true, null);
+        tx.onerror = tx.onabort = () => end(lsOk, tx.error || new Error('write failed'));
+      } catch (e) { end(lsOk, e); }
+    });
+  },
+  // A spare copy under its own key (the data from before an import, for Undo). Resolves true if stored.
+  keep(k, v) {
+    return new Promise(res => {
+      const ls = () => { try { localStorage.setItem(`${APP_ID}-${k}`, JSON.stringify(v)); res(true); } catch (e) { res(false); } };
+      if (!DB.db) return ls();
+      try { const tx = DB.db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(JSON.parse(JSON.stringify(v)), k); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = ls; } catch (e) { ls(); }
+    });
+  },
+  drop(k) {
+    try { localStorage.removeItem(`${APP_ID}-${k}`); } catch (e) { }
+    try { if (DB.db) DB.db.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch (e) { }
+  },
+};
+// Out of space. Browsers name it differently: Chrome/Safari QuotaExceededError (code 22), old Firefox NS_ERROR_DOM_QUOTA_REACHED (1014).
+const isQuota = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+// Nothing stored → urgent warning. Stored only in the small mirror because IndexedDB is full → early warning. Fine → clear.
+function saveTrouble(saved, lsErr, idbErr) {
+  if (typeof SaveWarn !== 'object') return;
+  if (!saved) SaveWarn.show(isQuota(lsErr) || isQuota(idbErr) ? 'full' : 'failed');
+  else if (isQuota(idbErr)) SaveWarn.show('low');
+  else SaveWarn.ok();
+}
+
+/* ======================= SAVING ======================= */
+// Ask the browser not to evict our data, after the user's first real work (not at launch: Firefox shows a prompt,
+// and browsers grant it more readily after real use). Override hasOwnWork() to match your app.
+let persistAsked = false;
+const hasOwnWork = () => S.log.length > 0 || S.body.length > 0;
+async function askPersist() {
+  if (persistAsked) return; persistAsked = true;
+  try { if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch (e) { }
+}
+let saveT = null;
+// Writes are batched for 150 ms, and flushed at once when the app is hidden or closed: a frozen background tab
+// may never run the timer, so nothing typed is lost to a locked screen.
+function save() { if (!loaded) return; clearTimeout(saveT); saveT = setTimeout(flush, 150); }
+function flush() {
+  // Closing or hiding the app while it is still opening must not write the empty record over the real one.
+  if (!loaded) return Promise.resolve(false);
+  clearTimeout(saveT); saveT = null; S._saved = Date.now();
+  if (!persistAsked && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) { try { if (hasOwnWork()) askPersist(); } catch (e) { } }
+  const p = DB.set('state', S); p.then(ok => { if (ok && DB.bc) try { DB.bc.postMessage('saved'); } catch (e) { } });
+  return p;
+}
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+async function storageStatus() {
+  const out = { persisted: 'Unknown on this browser', use: 'Unknown on this browser' };
+  try { if (navigator.storage && navigator.storage.persisted) out.persisted = (await navigator.storage.persisted()) ? "Yes. The browser won't clear it to make room." : 'Not yet. Keep backing up.'; } catch (e) { }
+  try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e.usage != null && e.quota) out.use = `${(e.usage / 1e6).toFixed(1)} MB of ${(e.quota / 1e6).toFixed(0)} MB`; } } catch (e) { }
+  return out;
+}

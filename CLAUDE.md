@@ -1,0 +1,33 @@
+# CLAUDE.md
+
+**FMF Calories**: an offline-first calorie counter. A static site, no build step, no server, on GitHub Pages at `jsquared6.github.io/calorie-counter/`. Built from `offline-pwa-starter`; design and nutrition rules come from the FMF Program.
+
+Load the `offline-pwa-core` and `mobile-tactile-ux` skills before editing app files. They come from `offline-pwa-starter` (`./install-skills.sh`).
+
+## Layout
+Classic scripts sharing one global scope, loaded in this order. A new file goes in `index.html` before `js/main.js` **and** in `ASSETS` in `sw.js`.
+
+| Path | What it is |
+| --- | --- |
+| `js/core.js` | Names and versions, helpers, the saved shape (`BLANK`, `hydrate`, `MIGRATIONS`, `LIMITS`), storage, `save()` |
+| `js/foods-data.js` | The built-in food list. Generated: `tools/build-foods.py` and `tools/common-foods.tsv` |
+| `js/foods.js` | Search, portions, the log |
+| `js/plan.js` | Units, weight trend, targets, learned burn, the weekly check-in |
+| `js/sheet.js` | The bottom sheet, choices, charts, and `SCREENS` / `AFTER` |
+| `js/today.js` `add.js` `scan.js` `progress.js` `you.js` `welcome.js` | The screens |
+| `js/backup.js` `release.js` `sound.js` | Backup, updates and install, sound and vibration |
+| `js/main.js` | Router, theme, start-up. Loads last |
+| `vendor/` | zxing-wasm 3.1.9, self-hosted barcode reader |
+
+## Rules
+1. **`APP_ID` never starts with `fmf-`.** The FMF Program shares the origin, and its service worker deletes old `fmf-` caches. `APP_ID` is frozen once released.
+2. **One outside request only:** the Open Food Facts lookup in `js/scan.js`, after the user scans. `tools/check.sh` allows that host in `connect-src` and nothing else.
+3. **Weights are stored in kg, lengths in cm,** whatever is shown. Nutrients are lists of eight in the order of `NUTS`; unknown is `null`, never 0.
+4. **Nothing is written before `loaded` is true.** Otherwise closing the app while it opens saves an empty record over the real one.
+5. **What's on screen must survive a reload:** check typed values against `LIMITS` before saving (`stateFaults()` in `tests/monkey.js` catches it).
+6. **Safe targets:** never suggest under 1,200 (women) or 1,500; no deficit under 18 or at a low healthy weight; at most 750 a day; check-ins move the burn by at most 250. The Monte Carlo test holds these.
+7. **Look:** minimal and cozy. One accent colour, no red or green for eating over or under, plain and kind words, no streaks to break. Colours only through the tokens in `styles.css`.
+8. New saved fields go in `BLANK()` and `hydrate()`. After release, a changed shape bumps `SCHEMA_VERSION` with a migration.
+9. No inline styles or scripts: use classes, or `data-pct` with `paint()`.
+10. Every bug fixed gets a test that fails without the fix.
+11. **Before a release:** bump `APP_VERSION` and `VERSION` together, add a `CHANGELOG.md` entry, run `npm run gate -- --full`, and get the owner's go-ahead: `main` is the live site.

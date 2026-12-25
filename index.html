@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Strict CSP. Two deliberate exceptions, both for barcodes: 'wasm-unsafe-eval' runs the reader in vendor/, and
+     connect-src allows Open Food Facts, asked only when the user scans a new product (js/scan.js). Nothing else loads from another site, no inline script or style. Don't add 'unsafe-inline' or a CDN:
+     use classes, data- attributes (paint() in js/core.js) or el.style from JS instead. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://world.openfoodfacts.org; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>FMF Calories</title>
+<meta name="description" content="A quiet, offline calorie counter. Everything stays on your phone.">
+<meta name="theme-color" content="#151713" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F3EB" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<!-- iPhone: full screen from the home screen. black-translucent draws under the status bar, so the header pads by safe-area-inset-top. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FMF Calories">
+<!-- Every path is relative (no leading /), so the app works at username.github.io/any-repo-name/. -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="view" tabindex="-1"></main>
+
+<nav class="tabbar" aria-label="Main" hidden>
+  <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0zM9 4c-1 1.2 1 2 0 3.5M14 4c-1 1.2 1 2 0 3.5"/></svg>Today</a>
+  <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/></svg>Progress</a>
+  <a href="#you" data-tab="you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"/></svg>You</a>
+  <button id="addBtn" aria-label="Add food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</nav>
+
+<dialog id="sheet" aria-label="Details"><div id="sheetBody"></div></dialog>
+<!-- Floating bars: hidden until needed. -->
+<div id="updBanner" hidden role="status"><button id="updGo"><span class="dot" aria-hidden="true"></span><span><b>Update ready</b> · Tap to refresh</span></button><button id="updX" aria-label="Not now">✕</button></div>
+<div id="saveWarn" hidden role="alert"><p id="saveWarnT"></p><div class="row"><button class="btn small primary" id="saveWarnGo">Save a backup</button><button class="linkbtn" id="saveWarnX">Not now</button></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Classic scripts sharing one global scope, in load order. No build step: what you see is what ships.
+     Add a new file here AND to ASSETS in sw.js (check.sh fails otherwise). -->
+<script src="js/core.js"></script>
+<script src="js/foods-data.js"></script>
+<script src="js/foods.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/release.js"></script>
+<script src="js/today.js"></script>
+<script src="js/scan.js"></script>
+<script src="js/add.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/you.js"></script>
+<script src="js/welcome.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
