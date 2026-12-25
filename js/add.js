@@ -35,7 +35,7 @@ function addSheet(date, meal, at, keep) {
     const o = e.target.closest('[data-open]'), k = e.target.closest('[data-quick]');
     if (k) {
       const i = +k.dataset.quick, had = added.get(i);
-      if (had) { S.log = S.log.filter(x => x.id !== had.id); added.delete(i); save(); } else { added.set(i, rows[i].add()); askPersist(); Sfx.click(); }
+      if (had) { S.log = S.log.filter(x => x.id !== had.id); added.delete(i); save(); } else { const e = rows[i].add(); if (!e) { portionSheet(rows[i].key); return toast('That’s a lot of food. Check the amount.'); } added.set(i, e); askPersist(); Sfx.click(); }
       Haptic.tap(); const on = added.has(i); k.classList.toggle('on', on); k.setAttribute('aria-pressed', on); k.setAttribute('aria-label', `${on ? 'Added' : 'Add'} ${rows[i].name}`); k.textContent = on ? '✓' : '+';
       toast(on ? addedTo(addTo.meal, addTo.at) : 'Taken back');
     } else if (o) { const r = rows[+o.dataset.open]; if (r.key && foodOf(r.key)) portionSheet(r.key); else if (r.entry) quickSheet(r.entry, true); }

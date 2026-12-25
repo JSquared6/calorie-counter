@@ -51,6 +51,7 @@ SCREENS.you = () => {
     <h2 class="sec">Your data</h2><section class="tile wide stack"><p class="muted">Everything stays on this device. There’s no account, so a backup file is your only other copy.${st.lastBackup ? ` Last backup: ${esc(shortDay(st.lastBackup))}.` : ''}</p>
       <div class="g2"><button class="btn" id="exp">Save backup</button><label class="btn">Restore<input type="file" id="imp" accept=".json,application/json" class="vh"></label></div>
       ${u ? `<p class="muted">Restored on ${esc(shortDay(u))}. <button class="linkbtn" id="undoImp">Undo that</button></p>` : ''}</section>
+    <h2 class="sec">App</h2><section class="tile wide list">${row('yNews', `Version ${esc(APP_VERSION)}`, 'What’s new')}${updPending ? row('yUpd', '<b>Update available</b>', 'Tap to install') : row('yUpd', 'Check for updates', '')}</section>
     <details class="tile wide"><summary>About this app</summary><p class="muted">${esc(APP_NAME)} ${esc(APP_VERSION)}. Targets are estimates for healthy adults, not medical advice. If you’re pregnant, have a health condition, or counting starts to feel bad, talk to a doctor or dietitian.</p>
       <p class="muted">Food values: USDA National Nutrient Database SR28 and FNDDS 2017–2018, public domain. ${OFF_CREDIT} Scanning a new barcode sends only that number to Open Food Facts. Barcode reader: zxing-wasm, MIT licence.</p>
       <p class="muted">Protected from clean-up: <span id="stPersist">…</span><br>Space used: <span id="stUse">…</span></p><button class="linkbtn" id="reset">Reload app files (keeps your data)</button></details>`;
@@ -61,7 +62,7 @@ AFTER.you = v => {
   $('#yGoal').addEventListener('click', () => formSheet('Goal', goalForm(), wireGoal, saveGoal));
   $('#yTarget').addEventListener('click', targetSheet); $('#yFoods').addEventListener('click', foodsSheet);
   wireSeg('pUnits', x => { set('units', x); render(); }); wireSeg('pTheme', x => { set('theme', x); applyTheme(); }); $('#pSound').addEventListener('change', e => { set('sound', e.target.checked); Sfx.click(); });
-  $('#exp').addEventListener('click', exportData); $('#imp').addEventListener('change', importData); const u = $('#undoImp'); if (u) u.addEventListener('click', undoImport); $('#reset').addEventListener('click', resetCache);
+  $('#exp').addEventListener('click', exportData); $('#imp').addEventListener('change', importData); const u = $('#undoImp'); if (u) u.addEventListener('click', undoImport); $('#reset').addEventListener('click', resetCache); $('#yUpd').addEventListener('click', checkUpdate); $('#yNews').addEventListener('click', () => newsSheet());
   storageStatus().then(s => { if (!v.isConnected) return; $('#stPersist', v).textContent = s.persisted; $('#stUse', v).textContent = s.use; });
 };
 const wireAbout = () => { wireSeg('ySex'); wireSeg('yAct'); };

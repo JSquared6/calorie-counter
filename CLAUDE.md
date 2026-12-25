@@ -31,4 +31,4 @@ Classic scripts sharing one global scope, loaded in this order. A new file goes 
 9. Anything a person can delete or add in bulk gets an Undo: `toast(message, undo)`. `moment()` is only for setup, a saved meal and a new target.
 10. No inline styles or scripts: use classes, or `data-pct` with `paint()`.
 11. Every bug fixed gets a test that fails without the fix.
-12. **Before a release:** bump `APP_VERSION` and `VERSION` together, add a `CHANGELOG.md` entry, run `npm run gate -- --full`, and get the owner's go-ahead: `main` is the live site. Every change that goes live has its own version, git tag (`vX.Y.Z`) and GitHub release. To bring one back, restore its files and release them under a new number.
+12. **Before a release:** bump `APP_VERSION` and `VERSION` together, add a `CHANGELOG.md` entry and a plain-words `NEWS` entry in `js/release.js` (people see it after updating), run `npm run gate -- --full`, and get the owner's go-ahead: `main` is the live site. Every change that goes live has its own version, git tag (`vX.Y.Z`) and GitHub release. To bring one back, restore its files and release them under a new number.

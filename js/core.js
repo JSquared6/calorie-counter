@@ -16,7 +16,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 // Everything from saved or imported data goes through esc() before it touches innerHTML. A backup file is untrusted input.
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+// The moment, then four characters that count up from a random start: two made in the same millisecond never match.
+let uidN = Math.floor(Math.random() * 36 ** 4);
+const uid = () => Date.now().toString(36) + (uidN = (uidN + 1) % 36 ** 4).toString(36).padStart(4, '0');
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const isDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(new Date(v + 'T00:00:00'));
@@ -81,7 +83,7 @@ const BLANK = () => ({
   // --- profile: all optional ---
   profile: { name: '', sex: '', born: null, cm: null, activity: 'light', goal: 'lose', pace: 0.5, goalKg: null, burn: null },
   // --- settings ---
-  settings: { units: 'us', theme: 'system', sound: true, show: 'left', welcomed: false, checkin: '', installDismissed: '', lastBackup: '', entriesAtBackup: 0 },
+  settings: { units: 'us', theme: 'system', sound: true, show: 'left', welcomed: false, checkin: '', installDismissed: '', lastBackup: '', entriesAtBackup: 0, seen: '' },
 });
 // MIGRATIONS[n] upgrades data from schema n to n+1. Only add or reshape fields; never drop the user's history.
 const MIGRATIONS = {
@@ -143,6 +145,7 @@ function hydrate(d) {
   st.show = pick(s.show, ['left', 'eaten'], 'left');
   st.welcomed = bool(s.welcomed, false);
   for (const k of ['checkin', 'installDismissed', 'lastBackup']) st[k] = isDay(s[k]) ? s[k] : '';
+  st.seen = typeof s.seen === 'string' && /^\d{1,3}(\.\d{1,3}){2}$/.test(s.seen) ? s.seen : '';   // the version whose news was last shown
   st.entriesAtBackup = Number.isInteger(s.entriesAtBackup) && s.entriesAtBackup >= 0 ? s.entriesAtBackup : 0;
   if (fin(d._saved, 0, 8.64e15)) b._saved = d._saved;
   return b;

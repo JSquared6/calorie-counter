@@ -79,7 +79,8 @@ const path = require('path'), fs = require('fs'); const FIX = path.join(__dirnam
   // an update waits while a sheet is open, then applies on tap with data kept
   const n = await p.evaluate(() => S.log.length); await p.click('#addBtn'); st.swv = 'next'; await p.evaluate(() => swReg.update()); await p.waitForFunction(() => swReg && swReg.waiting, null, { timeout: 15000 }); await p.waitForTimeout(2300);
   const vis = () => p.evaluate(() => { const e = document.querySelector('#updBanner'); return !e.hidden && e.getClientRects().length > 0; }); ok('update waits while a sheet is open', !(await vis())); await p.click('[data-close]'); await p.waitForTimeout(2300); ok('then the banner shows', await vis());
-  await Promise.all([p.waitForEvent('load', { timeout: 15000 }), p.click('#updGo')]); await ready(p); const keys = await p.evaluate(async () => (await caches.keys()).join()); ok('tapping it applies the update and keeps the data', /-next/.test(keys) && !/v0\.2\.0(,|$)/.test(keys) && (await p.evaluate(() => S.log.length)) === n, keys);
+  ok('the banner says so in plain words', /Update available/.test(await p.textContent('#updGo'))); await p.click('#updX'); await p.evaluate(() => go('#you')); await p.waitForSelector('#yUpd'); ok('put off, the update still waits on You', !(await vis()) && /Update available/.test(await p.textContent('#yUpd')));
+  await Promise.all([p.waitForEvent('load', { timeout: 15000 }), p.click('#yUpd')]); await ready(p); const keys = await p.evaluate(async () => (await caches.keys()).join()); ok('tapping it applies the update and keeps the data', /-next/.test(keys) && !/v0\.2\.0(,|$)/.test(keys) && (await p.evaluate(() => S.log.length)) === n, keys);
   ok('no requests to any other site', !external.some(x => x.startsWith('OTHER')), external.join()); ok('no console or page errors', !errs.length, errs.slice(0, 4).join(' | '));
 
   // less motion: the moment still shows, without moving

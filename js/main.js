@@ -46,6 +46,6 @@ async function reloadFromDB() { const d = await DB.get('state'); if (d && (d._sa
   S = d ? hydrate(d) : BLANK(); loaded = true;
   try { DB.bc = new BroadcastChannel(APP_ID); DB.bc.onmessage = e => { if (e.data === 'saved') reloadFromDB(); }; } catch (e) { }
   addEventListener('storage', e => { if (e.key === `${APP_ID}-state`) reloadFromDB(); });
-  applyTheme(); if (!S.settings.welcomed && !hasOwnWork() && !/^#welcome/.test(location.hash)) history.replaceState(null, '', '#welcome'); render();
+  const known = S.settings.welcomed || hasOwnWork(); applyTheme(); if (!known && !/^#welcome/.test(location.hash)) history.replaceState(null, '', '#welcome'); render(); newsOnce(known);
   registerSW();
 })();

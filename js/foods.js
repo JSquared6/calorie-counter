@@ -42,7 +42,7 @@ const amountText = (q, unit) => !unit ? '' : /^(\d|half)/.test(unit) ? (q === 1 
 const dayLog = d => S.log.filter(e => e.date === d);
 const dayTotal = d => sumN(dayLog(d).map(e => e.n));
 function logFood(date, meal, food, q, u, at = '') {
-  const e = { id: uid(), date, at, meal, name: food.name, key: food.key, q, unit: u.label, ug: u.ug, n: food.per(q, u) };
+  const e = { id: uid(), date, at, meal, name: food.name, key: food.key, q, unit: u.label, ug: u.ug, n: food.per(q, u) }; if (!nutsFit(e.n)) return null;   // more than a reload keeps: the caller asks for the amount
   S.log.push(e); save(); return e;
 }
 function relog(e, date, meal, at = e.at) { const c = { ...e, id: uid(), date, at, meal, n: [...e.n] }; S.log.push(c); save(); return c; }

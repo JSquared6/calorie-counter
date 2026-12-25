@@ -98,6 +98,24 @@ describe('logging food', () => {
     const app = await ready(); app.get("within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms / 100))]); phoneP = Promise.resolve({ detect: () => new Promise(() => { }) })");
     expect(await Promise.race([app.get('readPhone({ width: 9, height: 9 })'), sleep(500).then(() => 'stuck')])).toBe(''); expect(await app.get('phoneReader()')).toBe(null);
   });
+  test('regression (found by the soak test): one tap never logs more than a reload keeps', async () => {
+    const app = await ready(); app.get("S.foods.push({ id: 'big1', kind: 'food', name: 'Zzbar', serving: '1 bar', g: null, n: [100, 150, 0, 0, null, null, null, null], items: [], code: '', src: '' }); S.log.push({ id: uid(), date: today(), at: '', meal: '', name: 'Zzbar', key: 'c:big1', q: 150, unit: '1 bar', ug: null, n: [100, 1, 0, 0, null, null, null, null] })");
+    await add(app); app.fill('#aQ', 'zzbar'); await app.tap('[data-quick="0"]'); expect(app.get('S.log.length')).toBe(1); expect(app.toast()).toMatch(/Check the amount/); expect(app.$('#pQ').value).toBe('150');
+  });
+  test('regression (found by the Monte Carlo test): ids made in the same millisecond never match', async () => {
+    const app = await ready(); expect(app.get("(() => { const now = Date.now; Date.now = () => 1.8e12; const n = new Set(Array.from({ length: 20000 }, uid)).size; Date.now = now; return n; })()")).toBe(20000);
+  });
+  test('You checks for an update, and offers one that is waiting', async () => {
+    const app = await ready(); await app.go('#you'); expect(app.$('#yUpd').textContent).toMatch(/Check for updates/); app.get('swReg = { update: async () => { }, waiting: null, installing: null }'); await app.tap('#yUpd'); await sleep(10); expect(app.toast()).toMatch(/latest version/);
+    app.get("swReg = { update: async () => { throw new Error('x'); } }"); await app.tap('#yUpd'); await sleep(10); expect(app.toast()).toMatch(/Couldn’t check/);
+    app.get("window._m = ''; swReg = { waiting: { postMessage: m => { window._m = m; } } }; showUpdate()"); expect(app.$('#updBanner').hidden).toBe(false); expect(app.$('#yUpd').textContent).toMatch(/Update available/); await app.tap('#yUpd'); expect(app.get('window._m')).toBe('SKIP_WAITING');
+  });
+  test('after an update the app says what changed, once; You lists the version and its news', async () => {
+    const idb = new IDBFactory(), a = await start({ idb }); expect(a.get('NEWS[0].v')).toBe(a.get('APP_VERSION')); expect(a.$('#sheet').open).toBeFalsy(); await a.tap('#wSkip'); await a.flush();   // new here: nothing to announce
+    const b = await start({ idb, ls: a.lsDump() }); expect(b.$('#sheet').open).toBeFalsy(); b.get("S.settings.seen = ''"); b.get('save()'); await b.flush();   // as 0.1.0 leaves it
+    const c = await start({ idb, ls: b.lsDump() }); expect(c.$('#sheet').textContent).toMatch(/What’s new.*Version 0\.2\.0.*live camera/s); expect(c.$('#sheet').textContent).not.toMatch(/Version 0\.1\.0/); await c.tap('#newsOk'); await c.flush();
+    const d = await start({ idb, ls: c.lsDump() }); expect(d.$('#sheet').open).toBeFalsy(); await d.go('#you'); expect(d.$('#yNews').textContent).toMatch(/Version \d+\.\d+\.\d+/); await d.tap('#yNews'); expect(d.$('#sheet').textContent).toMatch(/Version 0\.1\.0/); expect(d.errors).toEqual([]);
+  });
   test('You links to the FMF Fitness App, in its own window', async () => {
     const app = await ready(); await app.go('#you'); const a = app.$('#fmf'); expect(a.href).toBe('https://jsquared6.github.io/fmf-program/'); expect(a.target).toBe('_blank'); expect(a.rel).toBe('noopener');
   });

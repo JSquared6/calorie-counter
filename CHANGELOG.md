@@ -7,6 +7,7 @@ Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together
 - The day is listed by the time you ate. Scroll to the hour, then the minutes, then say which meal it was. Either can be left blank. Entries from v0.1.0 are kept, with a time where one is known.
 - Favorites: save any meal from its heading or from "New favorite", and find them in their own tab when adding food.
 - Turned sideways, the app uses the width: the camera sits beside its controls, and Today has two columns.
+- When a new version is out, "Update available" shows with a button to install it. It also waits on You, where you can check for updates yourself. After an update, the app shows once what changed. You lists the version number and what's new.
 - You has a button for the FMF Fitness App.
 - New colours: warm white or deep slate with sage green, and a colour each for protein, carbs and fat.
 
