@@ -35,6 +35,33 @@ function confirmTap(btn, label, fn) {
 const seg = (id, opts, cur, label) => `<div class="seg" id="${id}" role="group" aria-label="${esc(label)}">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(v) === String(cur)}">${esc(l)}</button>`).join('')}</div>`;
 function wireSeg(id, fn) { const el = $('#' + id); el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); Haptic.tap(); if (fn) fn(b.dataset.v); }); }
 const segVal = id => { const b = $(`#${id} [aria-pressed=true]`); return b ? b.dataset.v : ''; };
+/* When it was eaten, and which meal it was. The row shows the time; a tap opens wheels to scroll: the hour, the minutes, and
+   AM or PM on phones that use them. Opening them sets nothing: only a turn, or the button under them, does. The meal is the user's to say, and can stay unsaid. */
+const ROW = 48, H12 = (() => { try { return new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 !== false; } catch (e) { return true; } })();
+const WHEELS = { h: ['Hour', H12 ? ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'] : Array.from({ length: 24 }, (_, i) => pad(i))], m: ['Minutes', Array.from({ length: 60 }, (_, i) => pad(i))], ...(H12 ? { p: ['AM or PM', ['AM', 'PM']] } : {}) };
+const whenRow = (id, at, meal) => `<div class="when" id="${id}W" data-at="${esc(at)}"><button type="button" class="at" aria-expanded="false" aria-controls="${id}D"><span>Eaten at</span><b>${esc(fmtAt(at) || 'Set a time')}</b></button>
+  <div class="wheels" id="${id}D" hidden>${Object.entries(WHEELS).map(([k, [name, l]]) => `<div class="wheel" data-w="${k}" tabindex="0" role="spinbutton" aria-label="${name}" aria-valuemin="0" aria-valuemax="${l.length - 1}">${l.map((x, i) => `<span data-i="${i}">${x}</span>`).join('')}</div>`).join('')}<button type="button" class="linkbtn use"></button></div>${seg(id, Object.entries(MEALS), meal, 'Which meal')}</div>`;
+function wireWhen(id, fn) {
+  const box = $(`#${id}W`), btn = $('.at', box), dial = $('.wheels', box), wheels = $$('.wheel', box), tell = () => { if (fn) fn(segVal(id), whenVal(id)); };
+  const pos = { h: 0, m: 0, p: 0 }, mark = w => { const k = w.dataset.w; $$('span', w).forEach((x, i) => x.classList.toggle('on', i === pos[k])); w.setAttribute('aria-valuenow', pos[k]); w.setAttribute('aria-valuetext', WHEELS[k][1][pos[k]]); };
+  const use = $('.use', box), name = () => { $('b', btn).textContent = fmtAt(box.dataset.at) || 'Set a time'; use.textContent = box.dataset.at ? 'Leave the time blank' : 'Use this time'; };
+  const put = at => { if (at === box.dataset.at) return; box.dataset.at = at; name(); tell(); }, read = () => put(`${pad(pos.h + (H12 ? pos.p * 12 : 0))}:${pad(pos.m)}`); name();
+  use.addEventListener('click', () => { Haptic.tap(); if (!box.dataset.at) return read(); btn.click(); put(''); btn.focus(); });
+  const turn = (w, i) => { const k = w.dataset.w; i = Math.max(0, Math.min(WHEELS[k][1].length - 1, i)); if (i === pos[k]) return; pos[k] = i; mark(w); Haptic.tap(); read(); };
+  const spin = (w, i) => { turn(w, i); w.scrollTop = pos[w.dataset.w] * ROW; };
+  btn.addEventListener('click', () => {
+    dial.hidden = !dial.hidden; btn.setAttribute('aria-expanded', !dial.hidden); Haptic.tap(); if (dial.hidden) return;
+    const at = whenVal(id) || atNow(), h = +at.slice(0, 2); Object.assign(pos, H12 ? { h: h % 12, p: h >= 12 ? 1 : 0 } : { h }, { m: +at.slice(3) }); wheels.forEach(w => { mark(w); w.scrollTop = pos[w.dataset.w] * ROW; });
+  });
+  wheels.forEach(w => {
+    w.addEventListener('scroll', () => { if (w.isConnected && !dial.hidden) turn(w, Math.round(w.scrollTop / ROW)); });
+    w.addEventListener('click', e => { if (e.target.dataset.i) spin(w, +e.target.dataset.i); });
+    w.addEventListener('keydown', e => { const by = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (by) { e.preventDefault(); spin(w, pos[w.dataset.w] + by); } });
+  });
+  // a second tap on the chosen meal clears it
+  const el = $('#' + id); el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; $$('button', el).forEach(x => x.setAttribute('aria-pressed', on && x === b)); Haptic.tap(); tell(); });
+}
+const whenVal = id => { const v = $(`#${id}W`).dataset.at; return isAt(v) ? v : ''; };
 const field = (id, label, val, mode = 'decimal', extra = '') => `<label class="f">${label}<input id="${id}" type="text" inputmode="${mode}" autocomplete="off" value="${esc(val ?? '')}" ${extra}></label>`;
 
 /* ---------- charts: plain SVG, one quiet line or a row of soft bars ---------- */

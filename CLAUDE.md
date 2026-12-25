@@ -26,9 +26,9 @@ Classic scripts sharing one global scope, loaded in this order. A new file goes 
 4. **Nothing is written before `loaded` is true.** Otherwise closing the app while it opens saves an empty record over the real one.
 5. **What's on screen must survive a reload:** check typed values against `LIMITS` before saving (`stateFaults()` in `tests/monkey.js` catches it).
 6. **Safe targets:** never suggest under 1,200 (women) or 1,500; no deficit under 18 or at a low healthy weight; at most 750 a day; check-ins move the burn by at most 250. The Monte Carlo test holds these.
-7. **Look:** minimal and cozy. One accent colour, no red or green for eating over or under, plain and kind words, no streaks to break. Colours only through the tokens in `styles.css`.
-8. New saved fields go in `BLANK()` and `hydrate()`. After release, a changed shape bumps `SCHEMA_VERSION` with a migration.
+7. **Look:** minimal and cozy. One accent colour (sage green) plus one each for protein, carbs and fat (bars only, never text). No colour change for eating over or under, plain and kind words, no streaks to break. Colours only through the tokens in `styles.css`.
+8. The day is grouped by the time eaten (`dayGroups`). Time and meal are the user's to give: never suggest a meal, and both can stay blank. New saved fields go in `BLANK()` and `hydrate()`. After release, a changed shape bumps `SCHEMA_VERSION` with a migration.
 9. Anything a person can delete or add in bulk gets an Undo: `toast(message, undo)`. `moment()` is only for setup, a saved meal and a new target.
 10. No inline styles or scripts: use classes, or `data-pct` with `paint()`.
 11. Every bug fixed gets a test that fails without the fix.
-12. **Before a release:** bump `APP_VERSION` and `VERSION` together, add a `CHANGELOG.md` entry, run `npm run gate -- --full`, and get the owner's go-ahead: `main` is the live site.
+12. **Before a release:** bump `APP_VERSION` and `VERSION` together, add a `CHANGELOG.md` entry and a plain-words `NEWS` entry in `js/release.js` (people see it after updating), run `npm run gate -- --full`, and get the owner's go-ahead: `main` is the live site. Every change that goes live has its own version, git tag (`vX.Y.Z`) and GitHub release. To bring one back, restore its files and release them under a new number.

@@ -1,4 +1,4 @@
-/* Barcode scanning. The reader (vendor/) ships with the app and works with no signal. Only the first lookup of a new
+/* Barcode scanning. Our reader (vendor/) ships with the app and works with no signal. Only the first lookup of a new
    product needs one: it asks Open Food Facts for the numbers, the user checks them, and the product is then saved on
    the phone. This lookup is the app's one request to another site. It sends the barcode and nothing about the user. */
 'use strict';
@@ -7,10 +7,12 @@ const OFF_CREDIT = 'Product data from <a href="https://world.openfoodfacts.org" 
 const offUrl = code => `https://world.openfoodfacts.org/api/v2/product/${code}?fields=product_name,brands,serving_size,serving_quantity,nutriments,nutrition`;   // check:allow (user-started lookup)
 
 // Digits only, with a valid check digit. 12-digit UPC-A and its 13-digit form with a leading 0 are one product.
-function cleanCode(t) {
-  t = String(t).replace(/\D/g, ''); if (![8, 12, 13, 14].includes(t.length)) return '';
-  const d = t.split('').map(Number), chk = d.pop(), s = d.reverse().reduce((a, x, i) => a + x * (i % 2 ? 1 : 3), 0);
-  if ((10 - s % 10) % 10 !== chk) return ''; return t.length === 12 ? '0' + t : t.length === 14 && t[0] === '0' ? t.slice(1) : t;
+// UPC-E is the short code on cans: six digits that stand for a full UPC-A, so it is written out in full first.
+const okCheck = t => { const d = t.split('').map(Number), chk = d.pop(), s = d.reverse().reduce((a, x, i) => a + x * (i % 2 ? 1 : 3), 0); return (10 - s % 10) % 10 === chk; };
+function fromUpcE(t) { if (!/^[01]\d{7}$/.test(t)) return ''; const [n, a, b, c, d, e, f, k] = t; return n + (f < '3' ? a + b + f + '0000' + c + d + e : f === '3' ? a + b + c + '00000' + d + e : f === '4' ? a + b + c + d + '00000' + e : a + b + c + d + e + '0000' + f) + k; }
+function cleanCode(t, format = '') {
+  t = String(t).replace(/\D/g, ''); const short = t.length === 8 && (/upc.?e/i.test(format) || !okCheck(t)) ? fromUpcE(t) : ''; if (short) t = short;
+  if (![8, 12, 13, 14].includes(t.length) || !okCheck(t)) return ''; return t.length === 12 ? '0' + t : t.length === 14 && t[0] === '0' ? t.slice(1) : t;
 }
 let readerP = null;
 function loadReader() {
@@ -20,34 +22,92 @@ function loadReader() {
     s.onerror = () => no(new Error('reader')); document.head.append(s);
   }).catch(e => { readerP = null; throw e; }));
 }
-async function readCode(img) {
-  const z = await loadReader(), r = await z.readBarcodes(img, { formats: ['EAN13', 'EAN8', 'UPCA', 'UPCE'], tryHarder: true, maxNumberOfSymbols: 1 });
-  for (const x of r) { const c = cleanCode(x.text); if (c) return c; } return '';
+// Android's own barcode reader copes with blur, glare and any angle far better, so it goes first where the browser has it.
+let phoneP = null;
+const phoneReader = () => phoneP || (phoneP = (async () => { try { const f = (await BarcodeDetector.getSupportedFormats()).filter(x => ['ean_13', 'ean_8', 'upc_a', 'upc_e'].includes(x)); return f.includes('ean_13') ? new BarcodeDetector({ formats: f }) : null; } catch (e) { return null; } })());
+const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
+// Copies the middle of a picture, cut to the shape of the box on screen, at up to max pixels. Only what the user sees is read.
+function middle(src, w, h, shape, max) {
+  const cw = Math.min(w, h * shape), ch = cw / shape, k = Math.min(1, max / Math.max(cw, ch)), c = canvasOf(cw * k, ch * k);
+  c.getContext('2d', { willReadFrequently: true }).drawImage(src, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, c.width, c.height); return c;
 }
+function turned(src) { const c = canvasOf(src.width, src.height), x = c.getContext('2d', { willReadFrequently: true }); x.translate(c.width / 2, c.height / 2); x.rotate(Math.PI / 4); x.drawImage(src, -c.width / 2, -c.height / 2); return c; }
+// With several barcodes in view, the one nearest the middle is the one being pointed at.
+function nearest(l, w, h) { return l.filter(x => x.code).sort((a, b) => Math.hypot(a.x - w / 2, a.y - h / 2) - Math.hypot(b.x - w / 2, b.y - h / 2)).map(x => x.code)[0] || ''; }
+async function readOwn(c) {
+  const z = await loadReader(), r = await z.readBarcodes(c.getContext('2d').getImageData(0, 0, c.width, c.height), { formats: ['EAN13', 'EAN8', 'UPCA', 'UPCE'], tryHarder: true, maxNumberOfSymbols: 8 });
+  return nearest(r.map(x => ({ code: cleanCode(x.text, x.format), x: (x.position.topLeft.x + x.position.bottomRight.x) / 2, y: (x.position.topLeft.y + x.position.bottomRight.y) / 2 })), c.width, c.height);
+}
+async function readPhone(c) {
+  const p = await phoneReader(); if (!p) return '';
+  try { return nearest((await within(p.detect(c), 3000)).map(x => ({ code: cleanCode(x.rawValue, x.format), x: x.boundingBox.x + x.boundingBox.width / 2, y: x.boundingBox.y + x.boundingBox.height / 2 })), c.width, c.height); } catch (e) { phoneP = Promise.resolve(null); return ''; }
+}
+// Everything there is, for a still picture: the phone's reader, ours, and ours again for a barcode lying at a slant.
+const readAll = async c => await readPhone(c) || await readOwn(c) || await readOwn(turned(c));
+async function readPhoto(blob, shape) {
+  const b = await createImageBitmap(blob), s = shape || b.width / b.height;
+  try { return await readAll(middle(b, b.width, b.height, s, 2600)) || (b.width * b.height > 1e6 ? await readAll(middle(b, b.width, b.height, s, 1200)) : ''); } finally { b.close(); }
+}
+/* The live camera. Three things decide whether a barcode can be read: enough pixels across it, focus, and which lens the
+   browser picked. So it asks for full HD, continuous focus and a 2× zoom (the phone is then held far enough away to
+   focus), and moves to the main back camera when the one it was given can't focus. */
+async function openCamera() {
+  const ask = more => navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, ...more }, audio: false });
+  const caps = s => { try { return s.getVideoTracks()[0].getCapabilities() || {}; } catch (e) { return {}; } }, focuses = c => (c.focusMode || []).includes('continuous');
+  let s = await ask({ facingMode: 'environment' });
+  try {
+    if (caps(s).focusMode && !focuses(caps(s))) {
+      const now = s.getVideoTracks()[0].getSettings().deviceId, main = (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === 'videoinput' && d.deviceId !== now && /\b0, facing back/i.test(d.label));
+      if (main) { s.getTracks().forEach(t => t.stop()); s = await ask({ deviceId: { exact: main.deviceId } }).catch(() => ask({ facingMode: 'environment' })); }
+    }
+  } catch (e) { }
+  try {   // the camera works without any of this
+    const t = s.getVideoTracks()[0], c = caps(s), set = x => within(t.applyConstraints({ advanced: [x] }), 1500).catch(() => { });
+    if (focuses(c)) await set({ focusMode: 'continuous' });
+    if (c.zoom && c.zoom.max > 1) await set({ zoom: Math.min(2, c.zoom.max) });
+  } catch (e) { }
+  return s;
+}
+let within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 function scanSheet() {
   let stream = null, live = true, timer = 0;
   const stop = () => { live = false; clearTimeout(timer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
   const leave = () => { stop(); backToAdd(); };
-  sheet('Scan a barcode', `<div class="cam" id="cam"><video id="camV" playsinline muted autoplay></video><i aria-hidden="true"></i></div><p class="muted center" id="camT" role="status">Opening the camera…</p>
+  sheet('Scan a barcode', `<div class="scan"><div class="cam" id="cam"><video id="camV" playsinline muted autoplay></video><i aria-hidden="true"></i></div><div class="stack"><p class="muted center" id="camT" role="status">Opening the camera…</p>
     <label class="btn">Take a photo instead<input type="file" id="camF" accept="image/*" capture="environment" class="vh"></label>
-    <form id="camN" class="find" autocomplete="off"><input id="camC" type="text" inputmode="numeric" maxlength="18" placeholder="Or type the number" aria-label="Barcode number"><button class="btn">Look up</button></form>`, { back: leave, onClose: () => { stop(); render(); } });
-  const say = t => { const e = $('#camT'); if (e) e.textContent = t; }, found = c => { if (!live) return; stop(); Sfx.click(); Haptic.tap(); lookUp(c); };
+    <form id="camN" class="find" autocomplete="off"><input id="camC" type="text" inputmode="numeric" maxlength="18" placeholder="Or type the number" aria-label="Barcode number"><button class="btn">Look up</button></form><small class="center" id="camD" hidden></small></div></div>`, { back: leave, onClose: () => { stop(); render(); } });
+  const say = t => { const e = $('#camT'); if (e && e.textContent !== t) e.textContent = t; }, found = c => { if (!live) return; stop(); Sfx.click(); Haptic.tap(); lookUp(c); };
   $('#camF').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return; say('Reading the photo…');
-    try { const c = await readCode(f); if (c) found(c); else say('No barcode found. Try again with it flat, sharp and filling the photo.'); } catch (x) { say('That photo couldn’t be read. Type the number instead.'); }
+    try { const c = await readPhoto(f); if (c) found(c); else say('No barcode found. Try again with it flat, sharp and filling the photo.'); } catch (x) { say('That photo couldn’t be read. Type the number instead.'); }
   });
   $('#camN').addEventListener('submit', e => { e.preventDefault(); const c = cleanCode($('#camC').value); if (c) found(c); else toast('That number doesn’t look right. Check it and try again.'); });
   (async () => {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('none');
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-      if (!live) return s.getTracks().forEach(t => t.stop());
-      stream = s; const v = $('#camV'); v.srcObject = s; await v.play().catch(() => { }); say('Hold the barcode inside the frame');
-      const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+      const s = await openCamera(); if (!live) return s.getTracks().forEach(t => t.stop());
+      stream = s; const v = $('#camV'), track = s.getVideoTracks()[0]; v.srcObject = s; await v.play().catch(() => { }); say('Point at the barcode, any way up');
+      // still: a full-size photo from the running camera every few seconds, the picture "Take a photo" would give without leaving the app
+      const phone = await phoneReader(), t0 = performance.now(); let n = 0, short = '', still = typeof ImageCapture === 'function' ? new ImageCapture(track) : null, nextStill = t0 + 2500;
+      // An 8-digit code has little to check itself with, so in moving video it has to be read twice.
+      const sure = c => { if (!c || c.length > 8 || c === short) return c; short = c; return ''; };
       const tick = async () => {
         if (!live) return;
-        try { if (v.videoWidth && !document.hidden) { cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0); const c = await readCode(cx.getImageData(0, 0, cv.width, cv.height)); if (c) return found(c); } } catch (e) { say('The scanner couldn’t start. Type the number instead.'); return; }
-        timer = setTimeout(tick, 160);
+        try {
+          if (v.videoWidth && !document.hidden) {
+            const box = $('#cam'), shape = box.clientWidth / box.clientHeight || 1, c = middle(v, v.videoWidth, v.videoHeight, shape, 1600), now = performance.now(), k = n++ % 3;
+            let code = await readPhone(c);
+            // Ours takes turns: as it is, a little smaller (which steadies noise and unlucky pixel edges), then turned for a slant.
+            if (!code) code = await readOwn(k === 0 ? c : k === 1 ? middle(c, c.width, c.height, shape, Math.max(c.width, c.height) * .72) : turned(c)).catch(async e => { if (!await phoneReader()) throw e; return ''; });   // the phone's reader can carry on without ours
+            code = sure(code);
+            if (!code && still && live && now > nextStill) { try { code = await readPhoto(await within(still.takePhoto(), 4000), shape); } catch (e) { still = null; } nextStill = performance.now() + 3500; }
+            if (code) return found(code); if (!live) return;
+            const wait = now - t0; if (wait > 6000) say(wait > 14000 ? 'Still looking. A photo can work better in poor light.' : 'Hold it about a hand away, and tilt it if it shines');
+            // Says what the camera is really doing, so a screenshot of a scan that won't work explains itself.
+            if (wait > 14000 && $('#camD').hidden) { const st = track.getSettings ? track.getSettings() : {}; $('#camD').textContent = `Camera ${v.videoWidth} × ${v.videoHeight}, zoom ${fmt(st.zoom || 1, 1)}×, focus ${st.focusMode || 'unknown'}, ${phone ? 'phone reader' : 'built-in reader'}${still ? ', stills' : ''}`; $('#camD').hidden = false; }
+          }
+        } catch (e) { say('The scanner couldn’t start. Type the number instead.'); return; }
+        timer = setTimeout(tick, 120);
       }; tick();
     } catch (e) { if (!live) return; const c = $('#cam'); if (c) c.hidden = true; say('No camera here, or it isn’t allowed. Take a photo or type the number.'); }
   })();

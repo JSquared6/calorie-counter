@@ -10,8 +10,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>FMF Calories</title>
 <meta name="description" content="A quiet, offline calorie counter. Everything stays on your phone.">
-<meta name="theme-color" content="#151713" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F7F3EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="dark light">
 <!-- iPhone: full screen from the home screen. black-translucent draws under the status bar, so the header pads by safe-area-inset-top. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,7 +36,7 @@
 
 <dialog id="sheet" aria-label="Details"><div id="sheetBody"></div></dialog>
 <!-- Floating bars: hidden until needed. -->
-<div id="updBanner" hidden role="status"><button id="updGo"><span class="dot" aria-hidden="true"></span><span><b>Update ready</b> · Tap to refresh</span></button><button id="updX" aria-label="Not now">✕</button></div>
+<div id="updBanner" hidden role="status"><button id="updGo"><span class="dot" aria-hidden="true"></span><span><b>Update available</b> · Tap to install</span></button><button id="updX" aria-label="Not now">✕</button></div>
 <div id="saveWarn" hidden role="alert"><p id="saveWarnT"></p><div class="row"><button class="btn small primary" id="saveWarnGo">Save a backup</button><button class="linkbtn" id="saveWarnX">Not now</button></div></div>
 <div id="moment" hidden role="status"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="1"/><path d="M15 25l6.5 6.5L34 18" pathLength="1"/></svg><b></b><small></small></div>
 <div id="toast" role="status" aria-live="polite"></div>

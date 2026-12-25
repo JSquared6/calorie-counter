@@ -40,7 +40,7 @@ function updSync() {
   const warn = $('#saveWarn');
   b.hidden = !(updPending && !updLater && !busy() && !(warn && !warn.hidden));
 }
-function showUpdate() { updPending = true; updSync(); if (!updTick) updTick = setInterval(updSync, 2000); }   // catches the moment the task ends
+function showUpdate() { updPending = true; updSync(); if (route.name === 'you' && !busy()) render(); if (!updTick) updTick = setInterval(updSync, 2000); }   // catches the moment the task ends
 async function registerSW() {
   if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
   try {
@@ -55,12 +55,35 @@ async function registerSW() {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!updateRequested) return; updateRequested = false; flush(); location.reload(); });
   } catch (e) { }
 }
-$('#updGo').addEventListener('click', () => {
+function applyUpdate() {
   if (busy()) { updSync(); return; }   // something started since the banner appeared: wait
   flush(); updateRequested = true;
   if (swReg && swReg.waiting) swReg.waiting.postMessage('SKIP_WAITING'); else location.reload();
-});
-$('#updX').addEventListener('click', () => { updLater = true; updSync(); toast('The update installs the next time the app is fully closed and reopened.'); });
+}
+$('#updGo').addEventListener('click', applyUpdate);
+// The row on You: installs a version that is waiting, also after "Not now", or looks for one.
+async function checkUpdate() {
+  if (updPending) return applyUpdate();
+  if (navigator.onLine === false) return toast('No signal. Try again when you’re online.');
+  toast('Looking for an update…');
+  try { await swReg.update(); } catch (e) { return toast('Couldn’t check just now. Try again later.'); }
+  if (!updPending) toast(swReg.installing || swReg.waiting ? 'Getting the update. A button shows when it’s ready.' : 'You have the latest version');
+}
+$('#updX').addEventListener('click', () => { updLater = true; updSync(); toast('You can install it any time from You.'); if (route.name === 'you') render(); });
+
+/* ---------- what's new: shown once after every update, and any time from You ---------- */
+// Newest first, in plain words, for the person using the app. Every release adds one (a test checks).
+const NEWS = [
+  { v: '0.2.0', what: ['Scanning reads barcodes from the live camera, any way up.', 'Your day runs by the time you ate. Scroll to a time, then say which meal it was.', 'Favorites: save a meal you have often and add it with one tap.', 'It looks right with the phone turned sideways.', 'Fresh sage green colours.', 'A button for the FMF Fitness App, and one to check for updates, both in You.'] },
+  { v: '0.1.0', what: ['The first version: your food, a daily target, barcodes, weight and progress.'] },
+];
+const verNum = v => v.split('.').reduce((a, x) => a * 1000 + +x, 0);
+function newsSheet(list = NEWS) { sheet('What’s new', list.map(n => `<section class="stack"><p class="eyebrow">Version ${esc(n.v)}</p><ul class="news">${n.what.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('') + '<button class="btn primary" id="newsOk">OK</button>', { onClose: render }); $('#newsOk').addEventListener('click', closeSheet); }
+// Someone who skipped versions sees them all. Someone new sees nothing: it's all new. 0.1.0 didn't keep a version.
+function newsOnce(known) {
+  const st = S.settings, from = st.seen || '0.1.0'; if (st.seen === APP_VERSION) return; st.seen = APP_VERSION; if (!known) return; save();
+  const l = NEWS.filter(n => verNum(n.v) > verNum(from)); if (l.length) newsSheet(l);
+}
 
 /* ---------- install: Chrome/Android get a real prompt; iPhone Safari needs Share → Add to Home Screen ---------- */
 let deferredInstall = null;

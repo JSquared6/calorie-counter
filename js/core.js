@@ -7,8 +7,8 @@
 // It must never start with "fmf-": the FMF Program's service worker deletes every old cache whose name starts that way.
 const APP_ID = 'calorie-counter';
 const APP_NAME = 'FMF Calories';
-const APP_VERSION = '0.1.0';   // bump together with VERSION in sw.js, once per release
-const SCHEMA_VERSION = 1;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
+const APP_VERSION = '0.2.0';   // bump together with VERSION in sw.js, once per release
+const SCHEMA_VERSION = 2;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
 
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__"
@@ -16,7 +16,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 // Everything from saved or imported data goes through esc() before it touches innerHTML. A backup file is untrusted input.
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+// The moment, then four characters that count up from a random start: two made in the same millisecond never match.
+let uidN = Math.floor(Math.random() * 36 ** 4);
+const uid = () => Date.now().toString(36) + (uidN = (uidN + 1) % 36 ** 4).toString(36).padStart(4, '0');
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const isDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(new Date(v + 'T00:00:00'));
@@ -26,6 +28,10 @@ const dayGap = (a, b) => dayNum(b) - dayNum(a);
 const asDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd); };
 const shortDay = d => asDate(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const dayName = d => d === today() ? 'Today' : d === addDays(today(), -1) ? 'Yesterday' : asDate(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+// The time something was eaten: "08:15", or "" when nobody said. Shown the way the phone shows times.
+const isAt = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const atOf = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`, atNow = () => atOf(new Date()), minsOf = at => +at.slice(0, 2) * 60 + +at.slice(3);
+const fmtAt = at => isAt(at) ? new Date(2000, 0, 1, +at.slice(0, 2), +at.slice(3)).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
 // Every number on screen goes through fmt(), so NaN or Infinity can never show.
 const fmt = (v, dp = 0) => typeof v === 'number' && isFinite(v) ? (+v.toFixed(dp) || 0).toLocaleString('en-US', { maximumFractionDigits: dp }) : '—';
 // Reads what someone typed: "1,200", "1200", "12.5" or "12,5". null when blank, NaN when it isn't a number.
@@ -58,7 +64,7 @@ function paint(root = document) {
 // One record, separate top-level branches. History (what the user logged) never shares a branch with settings,
 // so resetting preferences can't touch history, and backups stay readable.
 // Weights are kilograms and lengths centimetres, whatever units are shown.
-const MEALS = { b: 'Breakfast', l: 'Lunch', n: 'Dinner', s: 'Snacks' };
+const MEALS = { b: 'Breakfast', l: 'Lunch', n: 'Dinner', s: 'Snack' };
 const NUTS = ['kcal', 'p', 'c', 'f', 'fib', 'sug', 'sat', 'na'];   // the order of every nutrient list: kcal, grams, and sodium in mg
 const SIZES = { waist: 'Waist', hips: 'Hips', chest: 'Chest', arm: 'Upper arm', thigh: 'Thigh', neck: 'Neck' };   // cm
 const LIMITS = { kg: [20, 400], cm: [90, 250], size: [10, 300], fat: [2, 70], kcal: [0, 20000], g: [0, 5000], na: [0, 100000], q: [0.01, 10000] };
@@ -68,7 +74,7 @@ const nutsFit = n => n.every((v, i) => v == null || inLim(v, i === 0 ? 'kcal' : 
 const BLANK = () => ({
   schemaVersion: SCHEMA_VERSION,
   // --- history ---
-  log: [],       // { id, date, meal: b|l|n|s, name, key: 'u:id' built-in | 'c:id' own | '', q, unit, ug: grams per unit | null, n: [8 totals] }
+  log: [],       // { id, date, at: 'HH:MM' eaten | '', meal: b|l|n|s | '' not said, name, key: 'u:id' built-in | 'c:id' own | '', q, unit, ug: grams per unit | null, n: [8 totals] }
   body: [],      // { id, date, kg | null, fat: % | null, waist, hips, chest, arm, thigh, neck: cm | null }
   targets: [],   // { date, kcal, p, c, f, by: 'plan' | 'checkin' | 'own' }: each holds from its date until the next one
   // --- the user's own foods and saved meals ---
@@ -77,11 +83,13 @@ const BLANK = () => ({
   // --- profile: all optional ---
   profile: { name: '', sex: '', born: null, cm: null, activity: 'light', goal: 'lose', pace: 0.5, goalKg: null, burn: null },
   // --- settings ---
-  settings: { units: 'us', theme: 'system', sound: true, show: 'left', welcomed: false, checkin: '', installDismissed: '', lastBackup: '', entriesAtBackup: 0 },
+  settings: { units: 'us', theme: 'system', sound: true, show: 'left', welcomed: false, checkin: '', installDismissed: '', lastBackup: '', entriesAtBackup: 0, seen: '' },
 });
 // MIGRATIONS[n] upgrades data from schema n to n+1. Only add or reshape fields; never drop the user's history.
 const MIGRATIONS = {
-  // 1: d => { d.settings = Object.assign({ newFlag: false }, d.settings); return d; },
+  // 2 added the time eaten, and made the meal optional. An id starts with the moment it was logged, so an entry logged on its
+  // own day, at an hour that suits its meal, gets that time. Any other keeps no time: better none than a wrong one.
+  1: d => { const suits = at => { const h = minsOf(at) / 60; return h < 10.5 ? 'b' : h < 15 ? 'l' : h >= 17 && h < 21.5 ? 'n' : 's'; }; for (const e of Array.isArray(d.log) ? d.log : []) { if (!e || typeof e !== 'object' || own(e, 'at') || typeof e.id !== 'string' || !/^[0-9a-z]{12}/.test(e.id)) continue; const t = new Date(parseInt(e.id.slice(0, 8), 36)); if (`${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}` === e.date && suits(atOf(t)) === e.meal) e.at = atOf(t); } return d; },
 };
 // The version a file says it has. Only a number or a string of one counts: turning a hostile object into a number throws.
 const schemaOf = v => (typeof v === 'number' || typeof v === 'string') && Number.isInteger(+v) && +v > 0 ? +v : 1;
@@ -110,7 +118,7 @@ function hydrate(d) {
   const pick = (v, all, def) => all.includes(v) ? v : def;
   const ids = new Set(), id = v => { let x = str(v, 40); if (!x || ids.has(x)) x = uid(); ids.add(x); return x; };   // ids are unique: edits and deletes act by id
   // history
-  b.log = list(d.log).filter(e => isDay(e.date)).slice(0, 300000).map(e => ({ id: id(e.id), date: e.date, meal: pick(e.meal, Object.keys(MEALS), 's'), name: str(e.name, 160), key: /^[uc]:[\w-]{1,40}$/.test(e.key) ? e.key : '',
+  b.log = list(d.log).filter(e => isDay(e.date)).slice(0, 300000).map(e => ({ id: id(e.id), date: e.date, at: isAt(e.at) ? e.at : '', meal: pick(e.meal, Object.keys(MEALS), ''), name: str(e.name, 160), key: /^[uc]:[\w-]{1,40}$/.test(e.key) ? e.key : '',
     q: lim(e.q, 'q') ?? 1, unit: str(e.unit, 60), ug: fin(e.ug, 0.01, 5000) ? e.ug : null, n: nuts(e.n) }));
   b.body = list(d.body).filter(e => isDay(e.date)).slice(0, 20000).map(e => ({ id: id(e.id), date: e.date, kg: lim(e.kg, 'kg'), fat: lim(e.fat, 'fat'), ...Object.fromEntries(Object.keys(SIZES).map(k => [k, lim(e[k], 'size')])) }))
     .filter(e => ['kg', 'fat', ...Object.keys(SIZES)].some(k => e[k] != null));
@@ -137,6 +145,7 @@ function hydrate(d) {
   st.show = pick(s.show, ['left', 'eaten'], 'left');
   st.welcomed = bool(s.welcomed, false);
   for (const k of ['checkin', 'installDismissed', 'lastBackup']) st[k] = isDay(s[k]) ? s[k] : '';
+  st.seen = typeof s.seen === 'string' && /^\d{1,3}(\.\d{1,3}){2}$/.test(s.seen) ? s.seen : '';   // the version whose news was last shown
   st.entriesAtBackup = Number.isInteger(s.entriesAtBackup) && s.entriesAtBackup >= 0 ? s.entriesAtBackup : 0;
   if (fin(d._saved, 0, 8.64e15)) b._saved = d._saved;
   return b;

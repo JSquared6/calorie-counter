@@ -4,7 +4,7 @@
   const NASTY = ['', ' ', '0', '-5', '1e9', 'NaN', '1,200', '12,5', '0.5', '2', '150', '1990', '70.5', '99999999999', '<img src=x onerror=alert(1)>', '"\'&', '🍜🍜', 'egg', 'chicken breast', 'a'.repeat(400), '../..', '%00', '٣'];
   // 'NaN' goes only into number fields, so NaN on screen is always a real fault and never someone's food name
   const HASH = ['#today', '#progress', '#you', '#welcome', '#welcome/1', '#welcome/2', '#welcome/3', '#welcome/4', '#welcome/99', '#today/2026-02-30', '#today/2020-01-01', '#__proto__', '#constructor', '#%E0%A4%A'];
-  const SKIP = '#reset,#exp,#saveWarnGo,#bkGo,#crashReload,#updGo,input[type=file]';
+  const SKIP = '#reset,#exp,#saveWarnGo,#bkGo,#crashReload,#updGo,#yUpd,input[type=file]';
   window.monkey = (rnd, steps) => {
     const did = [], pick = l => l[Math.floor(rnd() * l.length)];
     for (let i = 0; i < steps; i++) {

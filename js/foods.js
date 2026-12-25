@@ -41,11 +41,26 @@ const amountText = (q, unit) => !unit ? '' : /^(\d|half)/.test(unit) ? (q === 1 
 /* ---------- the log ---------- */
 const dayLog = d => S.log.filter(e => e.date === d);
 const dayTotal = d => sumN(dayLog(d).map(e => e.n));
-function logFood(date, meal, food, q, u) {
-  const e = { id: uid(), date, meal, name: food.name, key: food.key, q, unit: u.label, ug: u.ug, n: food.per(q, u) };
+function logFood(date, meal, food, q, u, at = '') {
+  const e = { id: uid(), date, at, meal, name: food.name, key: food.key, q, unit: u.label, ug: u.ug, n: food.per(q, u) }; if (!nutsFit(e.n)) return null;   // more than a reload keeps: the caller asks for the amount
   S.log.push(e); save(); return e;
 }
-function relog(e, date, meal) { const c = { ...e, id: uid(), date, meal, n: [...e.n] }; S.log.push(c); save(); return c; }
+function relog(e, date, meal, at = e.at) { const c = { ...e, id: uid(), date, at, meal, n: [...e.n] }; S.log.push(c); save(); return c; }
+
+// A day as it was eaten: entries of one meal within half an hour of each other sit together, in order of time. Entries with
+// no time sit where that meal usually falls, or last.
+const USUAL_AT = { b: '08:00', l: '12:30', s: '15:30', n: '18:30', '': '23:59' };
+function dayGroups(d) {
+  const out = [], when = e => minsOf(e.at || USUAL_AT[e.meal]);
+  for (const e of dayLog(d).map((e, i) => [when(e), i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])) {
+    const g = out.findLast(g => g.meal === e.meal && !g.at === !e.at && when(e) - g.from <= 30); if (g) g.list.push(e); else out.push({ meal: e.meal, at: e.at, from: when(e), list: [e] });
+  }
+  return out;
+}
+
+const groupName = g => [fmtAt(g.at), MEALS[g.meal]].filter(Boolean).join(', ') || 'No time set';
+// Saved meals are the user's favorites. The ones used last come first.
+function favorites() { const used = new Map(); S.log.forEach((e, i) => { if (e.key) used.set(e.key, i); }); return S.foods.filter(f => f.kind === 'meal').map((f, i) => [used.get('c:' + f.id) ?? -1, i, f]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(x => x[2]); }
 
 // What this person usually eats: frequent and recent foods, with the last amount they used. Foods eaten at this
 // meal before count three times as much, so breakfast opens with breakfast.
@@ -55,7 +70,7 @@ function usualFoods(meal, max = 25) {
     if (e.date < from) continue;
     const k = e.key || 'q:' + e.name + e.n[0]; let r = m.get(k); if (!r) m.set(k, r = { e, score: 0 });
     if (e.date >= r.e.date) r.e = e;
-    r.score += (e.meal === meal ? 3 : 1) * Math.exp(-Math.max(0, dayGap(e.date, t)) / 21);
+    r.score += (meal && e.meal === meal ? 3 : 1) * Math.exp(-Math.max(0, dayGap(e.date, t)) / 21);
   }
   return [...m.values()].sort((a, b) => b.score - a.score).slice(0, max).map(r => r.e);
 }

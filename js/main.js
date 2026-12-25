@@ -25,9 +25,10 @@ function render() {
   if (shown !== route.name) { shown = route.name; scrollTo(0, 0); } updSync();
 }
 addEventListener('hashchange', () => { closeSheet(); render(); });
-$('#addBtn').addEventListener('click', () => addSheet(route.name === 'today' ? dayArg() : today(), mealNow()));
+// Today starts at the time it is now. For another day that would be a guess, so it starts blank.
+$('#addBtn').addEventListener('click', () => { const d = route.name === 'today' ? dayArg() : today(); addSheet(d, '', d === today() ? atNow() : ''); });
 // System / Light / Dark. The phone's status bar follows the choice too.
-const BAR = { light: '#F7F3EB', dark: '#151713' };
+const BAR = { light: '#F8F7F4', dark: '#0E1110' };
 function applyTheme() {
   const t = S.settings.theme, r = document.documentElement; if (t === 'system') r.removeAttribute('data-theme'); else r.dataset.theme = t;
   $$('meta[name=theme-color]').forEach(m => { m.content = BAR[t === 'system' ? (/dark/.test(m.media) ? 'dark' : 'light') : t]; });
@@ -45,6 +46,6 @@ async function reloadFromDB() { const d = await DB.get('state'); if (d && (d._sa
   S = d ? hydrate(d) : BLANK(); loaded = true;
   try { DB.bc = new BroadcastChannel(APP_ID); DB.bc.onmessage = e => { if (e.data === 'saved') reloadFromDB(); }; } catch (e) { }
   addEventListener('storage', e => { if (e.key === `${APP_ID}-state`) reloadFromDB(); });
-  applyTheme(); if (!S.settings.welcomed && !hasOwnWork() && !/^#welcome/.test(location.hash)) history.replaceState(null, '', '#welcome'); render();
+  const known = S.settings.welcomed || hasOwnWork(); applyTheme(); if (!known && !/^#welcome/.test(location.hash)) history.replaceState(null, '', '#welcome'); render(); newsOnce(known);
   registerSW();
 })();
