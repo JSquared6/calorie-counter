@@ -9,6 +9,7 @@ Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together
 - Tap a card's heading to add more food at that time.
 - A short walkthrough after setup, and steps for adding the app to the home screen on iPhone and Android. Both are under You.
 - "Same as last time" in the weigh-in. A weight that isn't changed is kept to the gram.
+- The bowl picture is gone from Today and the welcome screen.
 - The first download is about 80 KB smaller. Every food and number in the list is the same.
 
 ## v0.2.0: After the first day on a phone

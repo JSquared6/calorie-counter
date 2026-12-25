@@ -118,7 +118,7 @@ input:focus{outline:none;border-color:var(--accent-primary);box-shadow:0 0 0 1px
 
 /* ---------- welcome ---------- */
 .welcome{min-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 60px);align-content:start;grid-auto-rows:max-content}
-.welcome .title{padding:12px 0 0}.mark{border-radius:26px;justify-self:center;margin:24px 0}.wfoot{display:grid;gap:18px;justify-items:center;padding-top:12px}.wfoot .btn{width:100%}main.s-welcome{padding-bottom:calc(24px + var(--safe-b))}
+.welcome .title{padding:12px 0 0}.wfoot{display:grid;gap:18px;justify-items:center;padding-top:12px}.wfoot .btn{width:100%}main.s-welcome{padding-bottom:calc(24px + var(--safe-b))}
 .dots{display:flex;gap:6px;padding-top:10px}.dots i{flex:1;height:4px;border-radius:9px;background:var(--bg-elevated)}.dots i.on{background:var(--accent-primary)}
 main.s-howto{padding-bottom:calc(24px + var(--safe-b))}.lead{color:var(--text-muted);font-size:17px}.lead b{color:var(--text-primary);font-weight:650}
 .demo{display:grid;gap:18px;justify-items:center;align-content:center;min-height:200px;padding:24px 20px;margin-top:8px;overflow:hidden}.demo>*{max-width:100%}.demo .chip{display:grid;place-items:center;padding:4px 16px}.logpill{display:grid;place-items:center;min-width:120px;height:52px;padding:0 22px;border-radius:999px;background:var(--accent-primary);color:var(--accent-fg);font:650 17px var(--f-b)}

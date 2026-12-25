@@ -6,7 +6,7 @@ SCREENS.welcome = () => {
   const s = Math.max(0, Math.min(STEPS, +route.args[0] || 0));
   const dots = s ? `<div class="dots" role="img" aria-label="Step ${s} of ${STEPS}">${Array.from({ length: STEPS }, (_, i) => `<i class="${i < s ? 'on' : ''}"></i>`).join('')}</div>` : '';
   const wrap = (title, sub, body, btn, skip) => `<form id="wForm" class="welcome stack" autocomplete="off">${dots}<h1 class="title">${title}</h1><p class="muted">${sub}</p>${body}<div class="wfoot"><button class="btn primary">${btn}</button><button type="button" class="linkbtn" id="wSkip">${skip}</button></div></form>`;
-  if (s === 0) return wrap('Hello there', 'A quiet place to keep track of what you eat. No account, no ads, and your log stays on your phone.', `<img class="mark" src="icons/icon-192.png" alt="" width="96" height="96"><div class="f"><span>I measure in</span>${seg('wUnits', [['us', 'Pounds, inches'], ['metric', 'Kilos, cm']], S.settings.units, 'Units')}</div>`, 'Get started', 'Skip setup');
+  if (s === 0) return wrap('Hello there', 'A quiet place to keep track of what you eat. No account, no ads, and your log stays on your phone.', `<div class="f"><span>I measure in</span>${seg('wUnits', [['us', 'Pounds, inches'], ['metric', 'Kilos, cm']], S.settings.units, 'Units')}</div>`, 'Get started', 'Skip setup');
   if (s === 1) return wrap('About you', 'This gives a first estimate of what your body burns in a day.', aboutForm(true), 'Next', 'Skip setup');
   if (s === 2) return wrap('What are you after?', 'You can change this any time.', goalForm(), 'Next', 'Skip setup');
   if (s === 3) return wrap('Measurements', 'Optional. A tape often shows change before the scale does.', sizeFields(S.body.find(b => b.date === today())), 'Next', 'Not now');
