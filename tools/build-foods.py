@@ -45,6 +45,7 @@ def tidy(n):
 # Portions a person would pick: "medium", one whole thing, a slice, a cup, then ounces. The first one is what the app starts with.
 def portions(ps, first):
     out, used = [], set()
+    if any('without flavor packet' in l for l, g in ps): ps = [(l, g) for l, g in ps if l != 'packet']   # that "packet" is the seasoning alone
     if first: out.append((first.split('~')[0], float(first.split('~')[1]))); used.add(out[0][0])
     fixed = []
     for l, g in ps:

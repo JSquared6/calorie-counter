@@ -55,6 +55,12 @@ describe('logging food', () => {
     await app.tap('[data-add="l"]'); app.fill('#aQ', 'brocolli chedder soup'); expect(app.$('#aList').textContent).toMatch(/No exact match/);
     app.fill('#aQ', 'zzzz'); expect(app.$('#aList').textContent).toMatch(/Nothing called/);
   });
+  test('regression (found by the second score): one usual portion of a meal has the calories its name promises', async () => {
+    const app = await ready(), one = q => app.get(`(() => { const h = searchFoods(${JSON.stringify(q)})[0], f = foodOf(h.key); return [h.name, Math.round(f.per(1, f.units[0])[0])]; })()`);
+    for (const [q, lo, hi] of [['ramen', 320, 450], ['instant ramen', 320, 450], ['cup noodles', 240, 340], ['tonkotsu ramen', 450, 800], ['butter chicken', 300, 500], ['chicken tikka masala', 300, 500], ['vegetarian chili', 200, 350], ['falafel', 130, 220], ['gyoza', 120, 300], ['elote', 150, 300], ['taco', 180, 320], ['bibimbap', 300, 700], ['egg mcmuffin', 270, 330], ['clif bar', 220, 270], ['cheesecake', 300, 500], ['burrito bowl', 500, 800], ['steak', 200, 400], ['pizza', 200, 700], ['caesar salad with dressing', 200, 400], ['big mac', 500, 600]]) { const [n, k] = one(q); expect(k, `${q} → ${n}`).toBeGreaterThanOrEqual(lo); expect(k, `${q} → ${n}`).toBeLessThanOrEqual(hi); }
+    expect(app.get("foodsAll().filter(f => /ramen noodle.*dry/i.test(f.name)).every(f => foodOf(f.key).per(1, foodOf(f.key).units[0])[0] > 100)")).toBe(true);
+    expect(one('beyond burger')[0]).not.toMatch(/^Veggie burger patty/);
+  });
   test('Undo: a deleted entry goes back to its place, and "Same as yesterday" comes off as one', async () => {
     const app = await ready(), foods = () => app.w.document.querySelectorAll('.food'); for (const [n, k] of [['A', 1], ['B', 2], ['C', 3]]) await quick(app, n, k); const before = app.snapshot().log;
     foods()[1].click(); await sleep(10); await app.tap('#qDel'); expect(app.get("S.log.map(e => e.name).join('')")).toBe('AC'); await app.tap('#undo'); expect(app.snapshot().log).toEqual(before); expect(foods().length).toBe(3); expect(app.$('#undo')).toBe(null);

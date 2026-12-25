@@ -19,14 +19,14 @@
 1099788	Big Mac, McDonald’s		
 1099769	Quarter Pounder, McDonald’s		
 1099803	Whopper, Burger King		
-1101887	Taco with meat		beef taco;taco;tacos;ground beef taco
-1101897	Taco with chicken		
-1101899	Taco with fish		
-1101890	Soft taco with meat		
+1101887	Taco with meat	taco~115	beef taco;taco;tacos;ground beef taco
+1101897	Taco with chicken	taco~98	
+1101899	Taco with fish	taco~104	
+1101890	Soft taco with meat	taco~131	
 1101855	Burrito with meat and beans		beef burrito;burrito;burritos
 1101862	Burrito, chicken		
 1101869	Burrito, bean		
-1101860	Burrito with meat, beans and rice		burrito bowl
+1101860	Burrito with meat, beans and rice		
 1100233	Omelet		omelette;egg omelet
 1100242	Omelet with cheese		scrambled eggs with cheese;cheesy eggs;cheese omelette;egg and cheese omelet
 1101950	Quesadilla, chicken		
@@ -49,35 +49,34 @@
 1102182	Lo mein		chow mein;noodle stir fry
 1102190	Pad Thai with chicken		
 1100099	Pho		vietnamese noodle soup;pho bo
-1102568	Ramen, instant noodle soup		instant ramen;cup noodles;ramen noodles;ramen
-1102335	Bibimbap		
-1099666	General Tso’s chicken		general tsos;general tao
+1102335	Bibimbap	bowl~450	
+1099666	General Tso’s chicken	cup~146	general tsos;general tao
 1099252	Orange chicken		
-1099668	Kung pao chicken		
-1099599	Beef and broccoli		
-1099612	Beef stir fry with vegetables		stir fry;stirfry
+1099668	Kung pao chicken	cup~162	
+1099599	Beef and broccoli	cup~217	
+1099612	Beef stir fry with vegetables	cup~162	stir fry;stirfry
 1099244	Sweet and sour chicken		
 1100224	Egg foo young		
 1102058	Egg roll		spring roll
-1102083	Dumplings, meat filled		potstickers;pot stickers;gyoza;dim sum;momo;dumpling
+1102065	Dumplings, steamed, meat filled	4 dumplings~148	dim sum;momo;dumpling;dumplings;gyoza;potstickers;pot stickers;steamed dumplings
+1102083	Dumplings, fried, meat filled	dumpling~97	fried dumplings;fried gyoza;pan fried dumplings
 1102572	Wonton soup		
 1100336	Egg drop soup		
 1100136	Hot and sour soup		
 1100471	Miso soup		
 1100450	Edamame		
 1103667	Kimchi		
-1099246	Chicken curry		curry;chicken tikka masala;butter chicken;tikka masala
+1099246	Chicken curry		curry
 1099247	Chicken curry with rice		curry and rice
 1099193	Beef curry		
 1103657	Vegetable curry		veggie curry
 1100445	Lentil curry (dal)		dal;daal;dhal
-1103154	Chana saag		
-1103153	Palak paneer		saag paneer
+1103154	Chana saag	cup~245	
+1103153	Palak paneer	cup~200	saag paneer
 1099366	Biryani with chicken		
 1100638	Naan		nan bread
 1100744	Roti or chapati		chapatti;chappati
 1101518	Dosa		
-1100423	Falafel		
 1102520	Tabbouleh		tabouli
 1102196	Mac and cheese		macaroni and cheese;macaroni cheese;mac n cheese;mac & cheese
 1102223	Spaghetti with meat sauce		spaghetti bolognese;spag bol;pasta bolognese;spaghetti and meatballs;spaghetti
@@ -91,7 +90,7 @@
 1101968	Cheese pizza, frozen		
 1099179	Chili with beans		chilli con carne;chili
 1099180	Chili, no beans		
-1100426	Vegetarian chili		bean chili
+1100499	Vegetarian chili	cup~254	bean chili;veggie chili;vegan chili
 1099187	Beef stroganoff		
 1099433	Shepherd’s pie		cottage pie
 1099555	Chicken pot pie		
@@ -124,7 +123,7 @@
 1098699	Pepperoni		
 1098710	Salami		
 1098697	Pastrami		
-1098168	Steak, cooked		beef steak;ribeye;filet mignon;new york strip;ny strip;rib eye;strip steak;t bone
+1098168	Steak, cooked	4 oz~113	beef steak;ribeye;filet mignon;new york strip;ny strip;rib eye;strip steak;t bone
 1098324	Pork ribs, cooked		spare ribs;bbq ribs;barbecue ribs
 1099848	Ham sandwich		
 1099849	Ham and cheese sandwich		
@@ -144,11 +143,11 @@
 1099820	Reuben sandwich		
 1099837	Gyro		doner kebab;kebab;shawarma
 1099822	Roast beef sandwich		
-1099902	Fish sandwich		filet o fish
+1099902	Fish sandwich		
 1099755	Wrap		wrap sandwich
 1100577	Peanut butter and jelly sandwich		pbj;pb&j;pb and j;pb j
 1100333	Egg and cheese biscuit		
-1100320	Sausage, egg and cheese sandwich		sausage egg mcmuffin;breakfast sandwich;egg sandwich;egg mcmuffin
+1100320	Sausage, egg and cheese sandwich		breakfast sandwich;egg sandwich
 1100325	Bacon, egg and cheese biscuit		bacon egg and cheese;bacon egg cheese
 1101500	French toast		
 1101513	Crepe		
@@ -201,7 +200,7 @@
 1097695	Fruit smoothie		smoothie;berry smoothie;banana smoothie
 1103820	Vegetable smoothie		green smoothie
 1104515	Protein shake, ready to drink		protein drink;premier protein;fairlife shake
-1101269	Protein or nutrition bar		protein bar;quest bar;clif bar;kind bar;energy bar
+1101269	Protein or nutrition bar		protein bar;energy bar
 1104305	Soda		soft drink;pop;sprite;fanta;7up;7 up;mountain dew;lemon lime soda;soda pop
 1104306	Diet soda		diet soft drink;diet pop
 1104325	Ginger ale		
@@ -228,7 +227,7 @@
 1104401	Hard cider		
 1100963	Brownie		
 1101061	Apple pie		
-1100903	Cheesecake		
+1100903	Cheesecake	slice~128	
 1100698	Cinnamon roll		cinnamon bun
 1100866	Chocolate chip muffin		
 1100864	Fruit muffin		blueberry muffin;banana muffin
@@ -263,7 +262,7 @@
 1103872	Blue cheese dressing	2 tbsp~30	
 1103887	Thousand Island dressing	2 tbsp~30	
 1103851	Pesto	tbsp~16	
-1103683	Hot sauce	tsp~5	sriracha;tabasco
+1103683	Hot sauce	tsp~5	tabasco
 1100459	Teriyaki sauce	tbsp~18	
 1100180	Gravy		
 1102707	Cranberry sauce		
@@ -315,7 +314,7 @@
 1100928	Pound cake		
 1100986	Oreo or sandwich cookie		oreo;oreos
 1099919	Corn dog		
-1103494	Corn on the cob, cooked		corn cob;elote
+1103494	Corn on the cob, cooked		corn cob;corn on the cob
 1099286	Meatballs in sauce		meatballs;meatball
 1099417	Meatloaf		meat loaf
 1099817	Meatball sub		meatball marinara sub
@@ -330,7 +329,7 @@
 1098248	Pork chop, breaded and fried		schnitzel;pork schnitzel;fried pork chop
 1098239	Pork chop, baked or grilled		pork chop;pork chops;pork
 1098389	Veal schnitzel		
-1100495	Veggie burger patty		veggie burger;vegetarian burger;garden burger;impossible burger;beyond burger;plant based burger
+1100495	Veggie burger patty		veggie burger;vegetarian burger;garden burger;plant based burger
 1100469	Black bean soup		
 1100483	Split pea soup		pea soup
 1100157	Clam chowder, New England		clam chowder;new england clam chowder

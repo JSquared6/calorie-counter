@@ -32,7 +32,7 @@
 05062	Chicken breast, raw, no skin	4 oz~113
 05098	Chicken thigh, cooked, no skin		chicken thighs
 05094	Chicken thigh, cooked, with skin
-05069	Chicken drumstick, cooked, with skin
+05069	Chicken drumstick, cooked, with skin	drumstick~105
 05103	Chicken wing, cooked, with skin
 05220	Turkey breast, cooked, no skin	3 oz~85	turkey;roast turkey
 05306	Ground turkey, cooked	3 oz~85	turkey mince;ground turkey
@@ -191,3 +191,8 @@
 08020	Corn flakes	cup~28
 08013	Cheerios	cup~28	cereal
 08148	Shredded wheat	cup~49
+16138	Falafel	3 patties~51
+06631	Sriracha	tsp~6.5	sriracha sauce
+21357	Egg McMuffin, McDonald’s	sandwich~126	egg mcmuffin
+21232	Filet-O-Fish, McDonald’s	sandwich~134	filet o fish
+25051	Clif Bar	bar~68
