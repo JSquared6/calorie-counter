@@ -16,20 +16,28 @@ SCREENS.today = () => {
   return `${installBanner()}
     <div class="dayhead"><button class="ic" data-day="${addDays(d, -1)}" aria-label="Day before">‹</button><label class="daypick"><h1>${esc(d === today() || d === addDays(today(), -1) ? dayName(d) : shortDay(d))}</h1><input type="date" id="dayIn" value="${d}" max="${today()}" aria-label="Pick a day"></label><button class="ic" data-day="${addDays(d, 1)}" aria-label="Day after"${d >= today() ? ' disabled' : ''}>›</button></div>
     <div class="week" role="group" aria-label="This week">${wk.map(x => `<button data-day="${x}"${x === d ? ' aria-current="date"' : ''} aria-label="${esc(dayName(x))}${logged.has(x) ? ', logged' : ''}"><span>${asDate(x).toLocaleDateString('en-US', { weekday: 'narrow' })}</span><i class="${logged.has(x) ? 'on' : ''}"></i></button>`).join('')}</div>
-    <button class="hero" id="hero" aria-label="${fmt(big)} ${words}. Tap to switch between left and eaten."${t ? '' : ' disabled'}>${t ? arcSvg((eaten / t.kcal * 100).toFixed(1)) : ''}<b>${fmt(big)}</b><span>${words}</span>${t ? `<small>${showLeft ? `${fmt(eaten)} eaten` : left < 0 ? `${fmt(-left)} over` : `${fmt(left)} left`} of ${fmt(t.kcal)}</small>` : ''}</button>
+    <button class="hero" id="hero" aria-label="${fmt(big)} ${words}. Tap to switch between left and eaten."${t ? '' : ' disabled'}>${t ? arcSvg((eaten / t.kcal * 100).toFixed(1)) : ''}<b${big >= 9999.5 ? ' class="long"' : ''}>${fmt(big)}</b><span>${words}</span>${t ? `<small>${showLeft ? `${fmt(eaten)} eaten` : left < 0 ? `${fmt(-left)} over` : `${fmt(left)} left`} of ${fmt(t.kcal)}</small>` : ''}</button>
     <button class="macs" id="macs" aria-label="Protein, carbs and fat. Tap for more.">${macro('Protein', n[1], t && t.p)}${macro('Carbs', n[2], t && t.c)}${macro('Fat', n[3], t && t.f)}</button>
     ${offer ? '<button class="note" id="ciGo"><span><b>Your weekly check-in is ready</b><small>See what the last few weeks say about your target.</small></span><i aria-hidden="true">›</i></button>' : ''}
     ${t ? '' : '<a class="note" href="#welcome/1"><span><b>Want a daily target?</b><small>Tell the app a little about you. It takes a minute.</small></span><i aria-hidden="true">›</i></a>'}
     <div class="meals">${meals}</div>
     ${backupDue() ? '<button class="note quiet" id="bkGo"><span><small>Your log lives only on this device. Save a backup now and then.</small></span><i aria-hidden="true">›</i></button>' : ''}`;
 };
+// After something is logged, the big number counts to its new value and the new rows settle in. Only when it is the same day, shown the same way.
+let stood = {};
+function settle(v, d) {
+  const b = $('.hero b', v), to = readNum(b.textContent), was = stood, ids = new Set(dayLog(d).map(e => e.id)), key = d + $('.hero>span', v).textContent; stood = { d, key, to, ids };
+  if (was.d !== d || !moves()) return; $$('.food[data-e]', v).forEach(e => { if (!was.ids.has(e.dataset.e)) e.parentNode.classList.add('new'); });
+  if (was.key !== key || was.to === to) return; const t0 = performance.now(); b.textContent = fmt(was.to);
+  const step = t => { if (!b.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / 500)); b.textContent = fmt(was.to + (to - was.to) * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
 let swept = [];   // where the arc and the rings stood last, so they sweep on from there
 function sweep(v) {
   const l = $$('.hero .v,.mac .v', v), was = swept; swept = l.map(e => e.style.strokeDasharray);
   l.forEach((e, i) => { const to = swept[i], from = was[i] || '0 200'; if (to === from) return; e.style.transition = 'none'; e.style.strokeDasharray = from; void e.getBoundingClientRect(); e.style.transition = ''; e.style.strokeDasharray = to; });
 }
 AFTER.today = v => {
-  const d = dayArg(); wireInstallBanner(); sweep(v);
+  const d = dayArg(); wireInstallBanner(); sweep(v); settle(v, d);
   $('#dayIn').addEventListener('change', e => { if (isDay(e.target.value)) goDay(e.target.value); });
   v.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

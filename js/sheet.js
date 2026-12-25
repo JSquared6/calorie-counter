@@ -17,11 +17,13 @@ function sheet(title, body, { onClose, back, at, tray } = {}) {
   if (!$('#undo')) $('#toast').classList.remove('on');   // the last sheet's message would cover this one
   if (!d.open) d.showModal(); return b;
 }
-// A closed form must not answer for one on screen with the same field names. Its picture stays while the sheet slides away.
+const moves = () => matchMedia('(prefers-reduced-motion:no-preference)').matches;
+// A closed form must not answer for one on screen with the same field names, or to a wheel still turning. A lifeless picture of it stays while the sheet slides away.
 function emptySheet() {
-  const b = $('#sheetBody'), gone = () => { if (b.isConnected && !sheetEl().open) b.replaceChildren(); };
-  if (!matchMedia('(prefers-reduced-motion:no-preference)').matches || !(window.CSS && CSS.supports('transition-behavior', 'allow-discrete'))) return gone();
-  b.inert = true; $$('form', b).forEach(f => { const d = document.createElement('div'); d.className = f.className; d.append(...f.childNodes); f.replaceWith(d); }); $$('[id]', b).forEach(e => e.removeAttribute('id')); setTimeout(gone, 260);
+  const b = $('#sheetBody'); if (!moves() || !(window.CSS && CSS.supports('transition-behavior', 'allow-discrete'))) return b.replaceChildren();
+  const pic = b.cloneNode(true), at = [b, ...$$('.ruler,.wheel', b)].map(e => [e.scrollTop, e.scrollLeft]); pic.inert = true;
+  $$('form', pic).forEach(f => { const d = document.createElement('div'); d.className = f.className; d.append(...f.childNodes); f.replaceWith(d); }); $$('[id]', pic).forEach(e => e.removeAttribute('id'));
+  b.replaceWith(pic); [pic, ...$$('.ruler,.wheel', pic)].forEach((e, i) => { [e.scrollTop, e.scrollLeft] = at[i]; }); setTimeout(() => { if (pic.isConnected && !sheetEl().open) pic.replaceChildren(); }, 260);
 }
 function closeSheet() { const d = sheetEl(); if (d.open) d.close(); }
 sheetEl().addEventListener('close', () => { if (!sheetEl().open) emptySheet();

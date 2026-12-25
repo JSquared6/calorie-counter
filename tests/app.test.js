@@ -240,6 +240,16 @@ describe('logging food', () => {
 describe('the tray, the ruler and the swipe', () => {
   const drag = async (app, id, i) => { const e = app.$(id); e.scrollLeft = i * 12; e.dispatchEvent(new app.w.Event('scroll')); await sleep(2); };
   const entry = (name, x = {}) => `S.log.push({ id: ${JSON.stringify(name)}, date: today(), at: '08:00', meal: 'b', name: ${JSON.stringify(name)}, key: '', q: 1, unit: '', ug: null, n: [100, 5, null, null, null, null, null, null], ...${JSON.stringify(x)} });`;
+  test('a wheel still turning, or a late tap, does nothing once its sheet is closed (found by the soak test)', async () => {
+    const app = await ready(); await app.tap('#addBtn'); await app.tap('#tMealT'); const w = app.$('.wheel'), b = app.$('#tMeal button');
+    expect(app.get("(() => { closeSheet(); return S.log.length; })()")).toBe(0); await sleep(20); w.scrollTop = 300; w.dispatchEvent(new app.w.Event('scroll')); expect(b.isConnected).toBe(false); expect(app.$('#sheetBody').querySelector('form,[id]')).toBe(null);
+  });
+  test('with motion on, the big number counts to its new value and only the new row lights up; another day just shows its own', async () => {
+    const app = await ready(); app.get("matchMedia = () => ({ matches: true, addEventListener() { } }); CSS = undefined");
+    const add = "logFood(today(), '', foodOf('u:01123'), 2, foodOf('u:01123').units[0], '08:00'); render()"; app.get("S.settings.show = 'eaten'; render(); " + add);
+    expect(app.$('.hero b').textContent).toBe('0'); expect(app.$('#hero').getAttribute('aria-label')).toMatch(/^143 /); expect(app.$('#view').querySelectorAll('.sw.new').length).toBe(1); await sleep(700); expect(app.$('.hero b').textContent).toBe('143');
+    app.get(add); expect(app.$('#view').querySelectorAll('.sw.new').length).toBe(1); app.get("go('#today/' + addDays(today(), -1))"); await sleep(30); expect(app.$('.hero b').textContent).toBe('0'); expect(app.$('#view').querySelectorAll('.sw.new').length).toBe(0);
+  });
   test('no food starts with a "typical serving": a first portion can be pictured, and oat milk is oat milk', async () => {
     const app = await ready(); expect(app.get("foodsAll().some(f => /typical/.test(f.ports))")).toBe(false);
     expect(app.get("['pizza', 'sushi', 'soup', 'oat milk'].map(q => { const f = foodOf(searchFoods(q)[0].key), u = f.units[0]; return [f.name, amountText(startQty(u), u.label), Math.round(f.per(startQty(u), u)[0])]; })")).toEqual([['Cheese pizza, from a restaurant', '1 slice', 317], ['Sushi', '6 pieces', 167], ['Soup', '1.25 cups', 72], ['Oat milk', '1 cup', 118]]);
