@@ -47,7 +47,7 @@ def tidy(n):
 def portions(ps, first):
     out, used = [], set()
     if any('without flavor packet' in l for l, g in ps): ps = [(l, g) for l, g in ps if l != 'packet']   # that "packet" is the seasoning alone
-    if first: out.append((first.split('~')[0], float(first.split('~')[1]))); used.add(out[0][0])
+    if first: f = first.split('~'); out.append((f[0], *map(float, f[1:]))); used.add(out[0][0])
     fixed = []
     for l, g in ps:
         m = re.match(r'(0\.\d+) (.+)', l)

@@ -274,6 +274,7 @@ describe('the tray, the ruler and the swipe', () => {
     const app = await ready(), fill = f => app.get(`(() => { S.log = []; for (let i = 1; i <= 42; i++) { const d = addDays(today(), -i), w = [0, 6].includes(asDate(d).getDay()); S.log.push({ id: uid(), date: d, at: '', meal: '', name: 'Dinner out', key: '', q: 1, unit: '', ug: null, n: [${f}, null, null, null, null, null, null, null] }); } return habitWords(); })()`);
     expect(app.get('habitWords()')).toBe(''); expect(fill('w ? 2300 : 1900 + i % 3 * 40')).toMatch(/about \d+ calories more a day on weekends|Your days are steady/); expect(fill('1500 + (i * 577) % 1400')).toBe('');
     expect(fill('w ? 2600 : 1600 + i % 3 * 40')).toMatch(/more a day on weekends than on weekdays/);
+    expect(fill('i % 4 ? 2000 + i % 3 * 20 : 500')).toBe('');   // someone who fasts often isn't told their days are steady
   });
   test('+ Log opens the tray with nothing chosen for the user', async () => {
     const app = await ready(); await app.tap('#addBtn'); expect(app.$('#sheet').classList.contains('tray')).toBe(true); expect(app.$('#tMeal [aria-pressed=true]')).toBe(null); expect(app.get("whenVal('tMeal')")).toBe(app.get('atNow()'));

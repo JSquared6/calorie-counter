@@ -18,16 +18,17 @@ function barsOf(days, full) {
 /* One plain sentence about how this person eats, from the last eight weeks. What is true changes slowly, so the true ones
    take turns, a week each. Only facts: never praise, blame or advice. */
 function habitWords() {
-  const full = fullDays(eatenDays(addDays(today(), -56), addDays(today(), -1))), n = full.length; if (n < 14) return '';
+  const days = eatenDays(addDays(today(), -56), addDays(today(), -1)), full = fullDays(days), n = full.length; if (n < 14) return '';
+  const most = n >= days.length * 0.9;   // with many light days left out, whether by habit or half logged, nothing is said about daily totals
   const mean = avg(full.map(d => d.kcal)), spread = l => { const m = avg(l); return avg(l.map(x => (x - m) ** 2)); }, ok = new Set(full.map(d => d.date)), log = S.log.filter(e => ok.has(e.date)), l = [];
   const [off, on] = [true, false].map(w => full.filter(d => [0, 6].includes(asDate(d.date).getDay()) === w).map(d => d.kcal));
   // said only when it is well clear of the usual ups and downs
-  if (off.length >= 4 && on.length >= 8) { const gap = avg(off) - avg(on); if (Math.abs(gap) >= 100 && Math.abs(gap) > 2 * Math.sqrt(spread(off) / off.length + spread(on) / on.length)) l.push(`You eat about ${fmt(Math.round(Math.abs(gap) / 10) * 10)} calories ${gap > 0 ? 'more' : 'less'} a day on weekends than on weekdays.`); }
+  if (most && off.length >= 4 && on.length >= 8) { const gap = avg(off) - avg(on); if (Math.abs(gap) >= 100 && Math.abs(gap) > 2 * Math.sqrt(spread(off) / off.length + spread(on) / on.length)) l.push(`You eat about ${fmt(Math.round(Math.abs(gap) / 10) * 10)} calories ${gap > 0 ? 'more' : 'less'} a day on weekends than on weekdays.`); }
   const sum = f => log.filter(f).reduce((a, e) => a + (e.n[0] || 0), 0), all = sum(() => true), top = Object.keys(MEALS).map(k => [sum(e => e.meal === k) / all, k]).sort((a, b) => b[0] - a[0]);
   if (sum(e => e.meal) > all * 0.8 && top[0][0] >= 0.3 && top[0][0] - top[1][0] >= 0.05) l.push(`${MEALS[top[0][1]]} is your biggest meal, with about ${Math.round(top[0][0] * 100)}% of the day’s calories.`);
   const seen = new Map(); for (const e of log) if (e.key) { let r = seen.get(e.key); if (!r) seen.set(e.key, r = { name: e.name, d: new Set() }); r.d.add(e.date); }
   const fav = [...seen.values()].sort((a, b) => b.d.size - a.d.size)[0]; if (fav && fav.d.size >= n / 3) l.push(`The food you have most often is ${fav.name}: ${fav.d.size} of your last ${n} logged days.`);
-  if (Math.sqrt(spread(full.map(d => d.kcal))) < mean * 0.12) l.push(`Your days are steady. Most land close to ${fmt(Math.round(mean / 10) * 10)} calories.`);
+  if (most && Math.sqrt(spread(full.map(d => d.kcal))) < mean * 0.12) l.push(`Your days are steady. Most land close to ${fmt(Math.round(mean / 10) * 10)} calories.`);
   return l.length ? l[Math.floor(dayNum(today()) / 7) % l.length] : '';
 }
 

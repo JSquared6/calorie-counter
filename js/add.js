@@ -111,7 +111,7 @@ function portionSheet(key, entry) {
   const put = v => { $('#pQ').value = String(r2(v)); draw(); }, dial = wireRuler('pR', put);
   // grams go by 5, everything else by quarters; the three chips are the amounts people reach for
   const scale = () => { const u = units[ui].label, g = u === 'g', many = units[ui].q >= 2 && units[ui].q % 1 === 0 ? units[ui].q : 0, chips = g ? [50, 100, 200] : u === 'oz' ? [2, 4, 8] : many ? [Math.ceil(many / 2), many, many * 2] : [0.5, 1, 2]; dial.scale({ lo: g ? 5 : 0.25, hi: g ? 1000 : u === 'oz' ? 32 : Math.max(12, many * 3), step: g ? 5 : 0.25, major: g ? 10 : 4, unit: u }); dial.to(read());
-    $('#pX').innerHTML = chips.map(c => `<button type="button" class="chip" data-q="${c}">${c}${g || u === 'oz' ? ' ' + u : many ? '' : '×'}</button>`).join(''); };
+    $('#pX').replaceChildren(...chips.map(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.q = c; b.textContent = c + (g || u === 'oz' ? ' ' + u : many ? '' : '×'); return b; })); };
   const draw = () => { const n = now(), v = read(); $('#pSum').textContent = n ? `${fmt(n[1])} g protein · ${fmt(n[2])} g carbs · ${fmt(n[3])} g fat` : 'Type an amount'; $('#pSave').textContent = `${entry ? 'Save' : 'Add'}${n ? ` · ${fmt(n[0])} cal` : ''}`; $$('#pX button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.q === v)); };
   $('#pX').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; Haptic.tap(); put(+b.dataset.q); dial.to(+b.dataset.q); });
   $('#pQ').addEventListener('input', () => { draw(); dial.to(read()); }); $('#pQ').addEventListener('focus', e => e.target.select());
