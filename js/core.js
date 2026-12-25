@@ -35,8 +35,18 @@ function readNum(v) {
   v = v.replace(',', '.'); return /^\d*\.?\d+$|^\d+\.$/.test(v) ? +v : NaN;
 }
 let toastT;
+// undo: a function that takes the change back. With it the toast gets a button and stays longer. The next toast replaces it.
 // An open sheet sits above the whole page, so the toast moves inside it to stay visible.
-function toast(msg) { const t = $('#toast'), d = $('#sheet'); if (!t) return; const home = d && d.open ? d : document.body; if (t.parentNode !== home) home.append(t); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(msg, undo) { const t = $('#toast'), d = $('#sheet'); if (!t) return; const home = d && d.open ? d : document.body; if (t.parentNode !== home) home.append(t); t.textContent = msg; t.classList.toggle('act', !!undo);
+  const off = () => { t.classList.remove('on', 'act'); const b = $('button', t); if (b) b.remove(); };
+  if (undo) { const b = document.createElement('button'); b.type = 'button'; b.id = 'undo'; b.textContent = 'Undo'; b.addEventListener('click', () => { off(); undo(); }); t.append(b); }
+  t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(off, undo ? 7000 : 2600); }
+// A small, calm "well done" for the few things worth it: setup finished, a meal saved, a new target. It never blocks a tap.
+let momentT;
+function moment(title, sub) {
+  const m = $('#moment'); if (!m) return; clearTimeout(momentT); $('#toast').classList.remove('on', 'act'); m.hidden = true;
+  $('b', m).textContent = title; $('small', m).textContent = sub || ''; void m.offsetWidth; m.hidden = false; momentT = setTimeout(() => { m.hidden = true; }, 2400);
+}
 // CSP blocks style="" attributes. Computed styling goes in data- attributes and paint() applies them through the CSSOM.
 //   data-pct="40" → width 40%   data-c="#aabbcc" → a colour (hex only)
 function paint(root = document) {
@@ -73,8 +83,10 @@ const BLANK = () => ({
 const MIGRATIONS = {
   // 1: d => { d.settings = Object.assign({ newFlag: false }, d.settings); return d; },
 };
+// The version a file says it has. Only a number or a string of one counts: turning a hostile object into a number throws.
+const schemaOf = v => (typeof v === 'number' || typeof v === 'string') && Number.isInteger(+v) && +v > 0 ? +v : 1;
 function migrate(d) {
-  let v = Number.isInteger(+d.schemaVersion) && +d.schemaVersion > 0 ? +d.schemaVersion : 1;
+  let v = schemaOf(d.schemaVersion);
   while (v < SCHEMA_VERSION && MIGRATIONS[v]) { try { d = MIGRATIONS[v](d) || d; } catch (e) { } v++; d.schemaVersion = v; }
   return d;
 }

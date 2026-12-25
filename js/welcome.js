@@ -23,6 +23,6 @@ AFTER.welcome = () => {
     e.preventDefault(); Haptic.tap();
     if (s === 1) { const m = saveAbout(true, true); if (m) return toast(m); } if (s === 2) { const m = saveGoal(); if (m) return toast(m); }
     if (s === 3) { const z = readSizes(); if (typeof z === 'string') return toast(z); if (Object.keys(z).length) putBody(today(), z); }
-    if (s < 4) return next(s + 1); const p = planFor(S.profile, trendKg()); if (p) { setTarget(p, 'plan'); Sfx.triad(); Haptic.win(); } finish();
+    if (s < 4) return next(s + 1); const p = planFor(S.profile, trendKg()); if (p) { setTarget(p, 'plan'); Sfx.triad(); Haptic.win(); } finish(); moment('You’re all set', p ? `${fmt(p.kcal)} calories a day, to start` : 'Add your first food whenever you like');
   });
 };

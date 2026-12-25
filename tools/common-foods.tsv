@@ -1,19 +1,19 @@
-01123	Egg, whole	large~50
-01129	Egg, hard-boiled	large~50
+01123	Egg, whole	large~50	eggs
+01129	Egg, hard-boiled	large~50	boiled egg;hard boiled egg
 01128	Egg, fried
-01132	Eggs, scrambled
+01132	Eggs, scrambled		scrambled eggs;scrambled egg
 01131	Egg, poached
 01124	Egg white
 01125	Egg yolk
-01077	Milk, whole
-01079	Milk, 2%
+01077	Milk, whole		milk;full fat milk
+01079	Milk, 2%		reduced fat milk;semi skimmed milk
 01082	Milk, 1%
 01085	Milk, skim
-01256	Greek yogurt, plain, nonfat	container~170
+01256	Greek yogurt, plain, nonfat	container~170	yogurt;fat free greek yogurt;yoghurt
 01287	Greek yogurt, plain, low fat	container~170
 01293	Greek yogurt, plain, whole milk	container~170
-01116	Yogurt, plain, whole milk	cup~245
-01009	Cheddar cheese	oz~28.35
+01116	Yogurt, plain, whole milk	cup~245	yoghurt
+01009	Cheddar cheese	oz~28.35	cheddar;cheese
 01028	Mozzarella, part skim	oz~28.35
 01026	Mozzarella, whole milk	oz~28.35
 01017	Cream cheese
@@ -23,66 +23,66 @@
 01040	Swiss cheese	oz~28.35
 01019	Feta	oz~28.35
 01159	Goat cheese, soft	oz~28.35
-01001	Butter	tbsp~14.2
-01049	Half and half	2 tbsp~30
-01053	Heavy cream	tbsp~15
+01001	Butter	tbsp~14.2	butter
+01049	Half and half	2 tbsp~30	half & half
+01053	Heavy cream	tbsp~15	whipping cream;double cream
 01056	Sour cream
-05064	Chicken breast, cooked, no skin	4 oz~113
+05064	Chicken breast, cooked, no skin	4 oz~113	chicken;grilled chicken;chicken breast;baked chicken
 05060	Chicken breast, cooked, with skin	4 oz~113
 05062	Chicken breast, raw, no skin	4 oz~113
-05098	Chicken thigh, cooked, no skin
+05098	Chicken thigh, cooked, no skin		chicken thighs
 05094	Chicken thigh, cooked, with skin
 05069	Chicken drumstick, cooked, with skin
 05103	Chicken wing, cooked, with skin
-05220	Turkey breast, cooked, no skin	3 oz~85
-05306	Ground turkey, cooked	3 oz~85
+05220	Turkey breast, cooked, no skin	3 oz~85	turkey;roast turkey
+05306	Ground turkey, cooked	3 oz~85	turkey mince;ground turkey
 07081	Turkey breast, sliced deli	slice~15
-23573	Ground beef 80/20, cooked patty	patty~85
+23573	Ground beef 80/20, cooked patty	patty~85	ground beef;beef mince;minced beef;hamburger patty
 23568	Ground beef 85/15, cooked patty	patty~85
 23563	Ground beef 90/10, cooked patty	patty~85
 23473	Ground beef 93/7, cooked patty	patty~85
-13451	Sirloin steak, cooked	4 oz~113
+13451	Sirloin steak, cooked	4 oz~113	steak;sirloin
 13948	Flank steak, cooked	4 oz~113
 10061	Pork tenderloin, cooked	4 oz~113
-10862	Bacon, cooked
-07029	Ham, sliced	2 slices~56
-15237	Salmon, Atlantic, farmed, cooked	4 oz~113
+10862	Bacon, cooked		bacon;bacon strips
+07029	Ham, sliced	2 slices~56	ham;deli ham
+15237	Salmon, Atlantic, farmed, cooked	4 oz~113	salmon;baked salmon;grilled salmon
 15086	Salmon, sockeye, cooked	4 oz~113
-15121	Tuna, light, canned in water	can, drained~165
+15121	Tuna, light, canned in water	can, drained~165	tuna;canned tuna;tinned tuna
 15126	Tuna, white, canned in water	can, drained~165
 15016	Cod, cooked	4 oz~113
 15262	Tilapia, cooked	fillet~87
-15151	Shrimp, cooked	3 oz~85
-16159	Tofu, extra firm	3 oz~85
+15151	Shrimp, cooked	3 oz~85	shrimp;prawns;prawn
+16159	Tofu, extra firm	3 oz~85	tofu
 16126	Tofu, firm	3 oz~85
 16114	Tempeh	3 oz~85
-20045	White rice, cooked
+20045	White rice, cooked		rice;steamed rice;jasmine rice;basmati rice
 20037	Brown rice, cooked
-20121	Pasta, cooked	cup~140
-20125	Pasta, whole wheat, cooked	cup~140
+20121	Pasta, cooked	cup~140	pasta;spaghetti;noodles;penne;macaroni
+20125	Pasta, whole wheat, cooked	cup~140	wholemeal pasta
 20137	Quinoa, cooked
 20029	Couscous, cooked	cup~157
-08120	Oats, dry	half cup~40
-08121	Oatmeal, cooked with water
-18069	White bread	slice~29
-18075	Whole wheat bread	slice~32
+08120	Oats, dry	half cup~40	oats;rolled oats;porridge oats
+08121	Oatmeal, cooked with water		oatmeal;porridge
+18069	White bread	slice~29	bread;white toast
+18075	Whole wheat bread	slice~32	wholemeal bread;wheat bread;brown bread;whole wheat toast;toast
 18060	Rye bread	slice~32
-18029	Sourdough or French bread	slice~50
+18029	Sourdough or French bread	slice~50	baguette;french bread
 18041	Pita, white	pita~60
-18001	Bagel, plain	bagel~105
+18001	Bagel, plain	bagel~105	bagel
 18258	English muffin, plain	muffin~57
 18239	Croissant	medium~57
-18363	Corn tortilla	tortilla~24
-18364	Flour tortilla	tortilla~48
-11674	Baked potato, with skin	medium~173
+18363	Corn tortilla	tortilla~24	tortilla
+18364	Flour tortilla	tortilla~48	tortilla;flour tortilla wrap
+11674	Baked potato, with skin	medium~173	jacket potato;baked potato;potato
 11367	Potato, boiled	medium~167
-11657	Mashed potatoes, with milk
-11508	Sweet potato, baked	medium~114
+11657	Mashed potatoes, with milk		mash;mashed potato
+11508	Sweet potato, baked	medium~114	sweet potato;yam
 21138	French fries, fast food
-09003	Apple, with skin
-09040	Banana
+09003	Apple, with skin		apple
+09040	Banana		banana
 09200	Orange	medium~131
-09316	Strawberries	cup~152
+09316	Strawberries	cup~152	strawberry
 09050	Blueberries
 09302	Raspberries	cup~123
 09042	Blackberries
@@ -95,99 +95,99 @@
 09037	Avocado	half avocado~75
 09148	Kiwi	fruit~69
 09070	Cherries	cup, whole~138
-09181	Cantaloupe	cup, cubed~160
+09181	Cantaloupe	cup, cubed~160	rockmelon
 09111	Grapefruit	half~128
-09218	Clementine or tangerine	fruit~88
+09218	Clementine or tangerine	fruit~88	mandarin;satsuma;cutie
 09298	Raisins	small box~43
 09421	Dates, Medjool
 11090	Broccoli, raw	cup~91
 11091	Broccoli, cooked	cup~156
-11124	Carrots, raw
-11457	Spinach, raw
+11124	Carrots, raw		carrot;baby carrots
+11457	Spinach, raw		spinach;baby spinach
 11458	Spinach, cooked
 11529	Tomato	medium~123
-11205	Cucumber	half cup slices~52
+11205	Cucumber	half cup slices~52	cucumbers
 11251	Lettuce, romaine	cup~47
-11333	Green pepper
-11821	Red pepper
-11282	Onion, raw
-11168	Corn, cooked
+11333	Green pepper		bell pepper;capsicum
+11821	Red pepper		bell pepper;capsicum
+11282	Onion, raw		onion
+11168	Corn, cooked		corn;sweetcorn
 11313	Peas, cooked	cup~160
-11053	Green beans, cooked
+11053	Green beans, cooked		string beans
 11135	Cauliflower, raw	cup~107
-11260	Mushrooms, raw	cup~70
-11109	Cabbage, raw	cup, shredded~70
-11143	Celery	stalk, medium~40
+11260	Mushrooms, raw	cup~70	mushroom
+11109	Cabbage, raw	cup, shredded~70	cabbage
+11143	Celery	stalk, medium~40	celery sticks
 11012	Asparagus, cooked	6 spears~90
-11477	Zucchini, raw
-11233	Kale, raw	cup~16
+11477	Zucchini, raw		courgette
+11233	Kale, raw	cup~16	kale
 11099	Brussels sprouts, cooked	cup~156
 16015	Black beans, cooked
 16033	Kidney beans, cooked
-16057	Chickpeas, cooked
-16070	Lentils, cooked
+16057	Chickpeas, cooked		garbanzo beans;garbanzos
+16070	Lentils, cooked		lentils
 16043	Pinto beans, cooked
 16158	Hummus	2 tbsp~30
-12061	Almonds	oz~28.35
+12061	Almonds	oz~28.35	almond
 12155	Walnuts	oz~28.35
 12085	Cashews, roasted	oz~28.35
 12142	Pecans	oz~28.35
 12151	Pistachios	oz~28.35
-16087	Peanuts	oz~28.35
-16098	Peanut butter	2 tbsp~32
+16087	Peanuts	oz~28.35	peanut
+16098	Peanut butter	2 tbsp~32	pb;peanutbutter
 12195	Almond butter	2 tbsp~32
 12006	Chia seeds	tbsp~12
 12036	Sunflower seeds	oz~28.35
-04053	Olive oil	tbsp~14
+04053	Olive oil	tbsp~14	evoo
 04582	Canola oil	tbsp~14
 04047	Coconut oil	tbsp~14
 04025	Mayonnaise	tbsp~13.8
 04639	Ranch dressing	2 tbsp~30
 19296	Honey	tbsp~21
-19335	Sugar	tsp~4.2
+19335	Sugar	tsp~4.2	white sugar
 19353	Maple syrup	2 tbsp~40
 19297	Jam	tbsp~20
-11935	Ketchup	tbsp~17
+11935	Ketchup	tbsp~17	catsup;tomato sauce
 02046	Mustard	tsp~5
 06164	Salsa	2 tbsp~36
-06150	Barbecue sauce
+06150	Barbecue sauce		bbq sauce
 16123	Soy sauce	tbsp~16
-06931	Pasta sauce
-14209	Coffee, black	cup~237
-14355	Tea, black	cup~237
-14400	Cola	can~368
-14416	Diet cola	can~368
-09206	Orange juice, fresh
+06931	Pasta sauce		marinara sauce;spaghetti sauce;tomato pasta sauce
+14209	Coffee, black	cup~237	coffee;black coffee;americano;brewed coffee;drip coffee
+14355	Tea, black	cup~237	tea;black tea;hot tea
+14400	Cola	can~368	coke;coca cola;pepsi;soda
+14416	Diet cola	can~368	diet coke;coke zero;coke zero sugar;diet pepsi;pepsi max;diet soda
+09206	Orange juice, fresh		oj;orange juice
 09016	Apple juice
-14003	Beer	can~355
-14006	Light beer	can~355
-14096	Red wine	glass~147
-14106	White wine	glass~147
-14037	Spirits, 80 proof	shot~42
-14091	Almond milk, unsweetened
+14003	Beer	can~355	beer;lager;ale;ipa
+14006	Light beer	can~355	bud light;lite beer
+14096	Red wine	glass~147	wine;red wine
+14106	White wine	glass~147	wine;white wine;champagne;prosecco
+14037	Spirits, 80 proof	shot~42	vodka shot;gin;rum;tequila;spirits
+14091	Almond milk, unsweetened		plant milk
 16222	Soy milk, unsweetened
-14066	Whey protein powder	scoop~32
-19411	Potato chips	oz~28.35
-19047	Pretzels	oz~28.35
+14066	Whey protein powder	scoop~32	protein powder;whey
+19411	Potato chips	oz~28.35	chips;crisps;potato crisps;lays
+19047	Pretzels	oz~28.35	pretzel
 19034	Popcorn, air-popped	cup~8
 19056	Tortilla chips	oz~28.35
-19015	Granola bar, hard	bar~25
+19015	Granola bar, hard	bar~25	granola bar;cereal bar
 19002	Beef jerky	oz~28.35
 19051	Rice cakes, brown rice
 18228	Saltine crackers	5 crackers~15
-19120	Milk chocolate
+19120	Milk chocolate		chocolate;chocolate bar;hershey bar
 19904	Dark chocolate, 70–85%	square~10
-19095	Vanilla ice cream
-18159	Chocolate chip cookie	cookie~12.9
-18255	Doughnut, glazed	doughnut~60
-18290	Pancakes	pancake~38
-18403	Waffles, frozen	waffle~33
+19095	Vanilla ice cream		ice cream
+18159	Chocolate chip cookie	cookie~12.9	cookie;cookies;choc chip cookie;biscuit
+18255	Doughnut, glazed	doughnut~60	donut;donuts;doughnut
+18290	Pancakes	pancake~38	pancake
+18403	Waffles, frozen	waffle~33	waffle
 21299	Cheese pizza, chain
-21302	Pepperoni pizza, chain
-21107	Hamburger, fast food	burger~78
+21302	Pepperoni pizza, chain		pepperoni pizza;pizza pepperoni
+21107	Hamburger, fast food	burger~78	fast food hamburger;mcdonalds hamburger
 21094	Double cheeseburger, fast food	burger~155
 21060	Bean burrito, fast food	burrito~109
-08037	Granola, homemade	half cup~61
+08037	Granola, homemade	half cup~61	granola
 08020	Corn flakes	cup~28
-08013	Cheerios	cup~28
+08013	Cheerios	cup~28	cereal
 08148	Shredded wheat	cup~49

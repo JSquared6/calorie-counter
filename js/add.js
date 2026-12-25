@@ -16,15 +16,16 @@ function addSheet(date, meal, keep) {
   const lastUse = new Map(); for (const e of S.log) if (e.key) lastUse.set(e.key, e);   // each food's last amount
   const draw = () => {
     const q = $('#aQ').value.trim(); addText = q; added.clear();
-    if (q) rows = searchFoods(q).map(h => { const f = foodOf(h.key), past = lastUse.get(h.key), u = past ? { label: past.unit, ug: past.ug } : f.units[0], n = past ? past.q : startQty(u); return { name: h.name, sub: `${amountText(n, u.label)} · ${fmt(f.per(n, u)[0])} cal`, key: h.key, add: () => logFood(date, addTo.meal, f, n, u) }; });
+    let near = false;
+    if (q) { const found = searchFoods(q); near = !!found.near; rows = found.map(h => { const f = foodOf(h.key), past = lastUse.get(h.key), u = past ? { label: past.unit, ug: past.ug } : f.units[0], n = past ? past.q : startQty(u); return { name: h.name, sub: `${amountText(n, u.label)} · ${fmt(f.per(n, u)[0])} cal`, key: h.key, add: () => logFood(date, addTo.meal, f, n, u) }; }); }
     else {
       rows = usualFoods(addTo.meal).map(e => ({ name: e.name, sub: `${e.unit ? amountText(e.q, e.unit) + ' · ' : ''}${fmt(e.n[0])} cal`, key: e.key, entry: e, add: () => relog(e, date, addTo.meal) }));
       const have = new Set(rows.map(r => r.key)); S.foods.filter(f => f.kind === 'meal' && !have.has('c:' + f.id)).slice(-6).forEach(f => { const x = foodOf('c:' + f.id); rows.push({ name: f.name, sub: `1 serving · ${fmt(f.n[0])} cal`, key: x.key, add: () => logFood(date, addTo.meal, x, 1, x.units[0]) }); });
     }
     const same = !q && empty && before.length && addTo.meal === meal ? `<button type="button" class="note" id="aSame"><span><b>Same as ${date === today() ? 'yesterday' : 'the day before'}</b><small>${esc(before.map(e => e.name).join(', ').slice(0, 90))} · ${fmt(sumN(before.map(e => e.n))[0])} cal</small></span><i aria-hidden="true">+</i></button>` : '';
-    $('#aList').innerHTML = same + (rows.length ? (q ? '' : '<p class="eyebrow">Your usual</p>') + rows.map((r, i) => foodRow(r, i, false)).join('')
+    $('#aList').innerHTML = same + (rows.length ? (q ? near ? '<p class="eyebrow">No exact match. These are close.</p>' : '' : '<p class="eyebrow">Your usual</p>') + rows.map((r, i) => foodRow(r, i, false)).join('')
       : q ? `<p class="muted">Nothing called “${esc(q)}”. Try fewer words, or add it as a new food.</p>` : '<p class="muted">Search for what you had. The foods you eat often will wait here for you.</p>');
-    const s = $('#aSame'); if (s) s.addEventListener('click', () => { before.forEach(e => relog(e, date, meal)); Sfx.click(); Haptic.tap(); closeSheet(); toast(`${MEALS[meal]} added`); });
+    const s = $('#aSame'); if (s) s.addEventListener('click', () => { const ids = before.map(e => relog(e, date, meal).id); Sfx.click(); Haptic.tap(); closeSheet(); toast(`${MEALS[meal]} added`, () => dropAgain(ids)); });
   };
   $('#aQ').addEventListener('input', draw); $('#aQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
   wireSeg('aMeal', m => { addTo.meal = m; draw(); });
@@ -68,10 +69,20 @@ function portionSheet(key, entry) {
     else { logFood(addTo.date, meal, f, read(), u); askPersist(); }
     Sfx.click(); Haptic.tap(); if (entry) closeSheet(); else { addText = ''; addSheet(addTo.date, meal); } toast(entry ? 'Saved' : `Added to ${MEALS[meal].toLowerCase()}`);
   });
-  if (entry) $('#pDel').addEventListener('click', e => confirmTap(e.target, 'Tap again to delete', () => dropEntry(entry.id)));
+  if (entry) $('#pDel').addEventListener('click', () => dropEntry(entry.id));
   if (f.own) $('#pEdit').addEventListener('click', () => foodSheet(f.own.id)); draw();
 }
-function dropEntry(id) { S.log = S.log.filter(e => e.id !== id); save(); Haptic.tap(); closeSheet(); toast('Deleted'); }
+// One tap deletes, because Undo brings it back.
+function dropEntry(id) { const back = takeOut('log', id); Haptic.tap(); closeSheet(); toast('Deleted', back); }
+const afterUndo = msg => { save(); Haptic.tap(); if (!sheetEl().open) render(); toast(msg); };
+// Removes one record from S.log, S.foods or S.body, and returns the function that puts it back where it was.
+function takeOut(list, id) {
+  const i = S[list].findIndex(x => x.id === id), x = S[list][i]; if (!x) return null;
+  S[list] = S[list].filter(y => y.id !== id); save();
+  return () => { if (!S[list].some(y => y.id === id)) S[list] = [...S[list].slice(0, i), x, ...S[list].slice(i)]; afterUndo('Put back'); };
+}
+// Takes back everything one tap added.
+function dropAgain(ids) { const s = new Set(ids); S.log = S.log.filter(e => !s.has(e.id)); afterUndo('Taken back'); }
 function entrySheet(id) { const e = S.log.find(x => x.id === id); if (!e) return; if (e.key && foodOf(e.key)) { addTo = { date: e.date, meal: e.meal }; portionSheet(e.key, e); } else quickSheet(e); }
 
 /* ---------- numbers typed by hand: quick calories, and the label form for a new food ---------- */
@@ -94,7 +105,7 @@ function quickSheet(entry, copy) {
     else S.log.push({ id: uid(), date: addTo.date, meal, name, key: '', q: 1, unit: '', ug: null, n });
     save(); askPersist(); Sfx.click(); Haptic.tap(); closeSheet(); toast(entry && !copy ? 'Saved' : `Added to ${MEALS[meal].toLowerCase()}`);
   });
-  if (entry && !copy) $('#qDel').addEventListener('click', e => confirmTap(e.target, 'Tap again to delete', () => dropEntry(entry.id)));
+  if (entry && !copy) $('#qDel').addEventListener('click', () => dropEntry(entry.id));
 }
 // A food of the user's own, copied from its label. seed fills the form from a scan: { name, serving, g, n, code, src }.
 function foodSheet(id, seed = {}, after) {
@@ -110,5 +121,5 @@ function foodSheet(id, seed = {}, after) {
     if (cur) S.foods = S.foods.map(x => x.id === f.id ? f : x); else S.foods.push(f);
     save(); askPersist(); Haptic.tap(); if (cur) { closeSheet(); toast('Saved'); } else portionSheet('c:' + f.id);
   });
-  if (cur) $('#fDel').addEventListener('click', e => confirmTap(e.target, 'Tap again to delete', () => { S.foods = S.foods.filter(f => f.id !== cur.id); save(); closeSheet(); toast('Deleted'); }));
+  if (cur) $('#fDel').addEventListener('click', e => confirmTap(e.target, 'Tap again to delete', () => { const back = takeOut('foods', cur.id); closeSheet(); toast('Deleted', back); }));
 }

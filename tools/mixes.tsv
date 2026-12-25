@@ -1,0 +1,68 @@
+Avocado toast	toast	avo toast;avocado on toast	18075*32 09037*50
+Avocado toast with egg	toast	avo toast with egg	18075*32 09037*50 01128*46
+Eggs on toast	plate	scrambled eggs on toast;egg on toast;eggs and toast	18075*64 01132*122
+Toast with butter	slice	buttered toast;toast	18075*32 01001*7
+Toast with jam	slice	jam on toast;jelly toast	18075*32 01001*5 19297*15
+Toast with peanut butter	slice	peanut butter toast;peanut butter on toast	18075*32 16098*20
+Bagel with cream cheese	bagel	bagel and cream cheese	18001*105 01017*30
+Bagel with smoked salmon and cream cheese	bagel	lox bagel;bagel and lox;salmon bagel	18001*105 01017*30 F1470*56
+Oatmeal, made with milk	bowl	porridge;oatmeal with milk;oats with milk	08120*40 01079*244
+Overnight oats with berries	jar	overnight oats	08120*40 01079*120 01256*60 12006*6 19296*7 09050*40
+Greek yogurt with berries and honey	bowl	yogurt bowl;yogurt with honey	01256*170 09050*50 19296*14
+Greek yogurt with granola	bowl	yogurt and granola;yogurt granola	01256*170 08037*30
+Corn flakes with milk	bowl	cereal with milk;bowl of cereal;cereal	08020*35 01079*180
+Smoothie bowl with granola	bowl	acai bowl	F185*250 08037*30 09040*50
+Peanut butter banana smoothie	glass	banana peanut butter smoothie	09040*118 16098*32 01079*244
+Protein shake, made with milk	shake	protein shake with milk;whey shake with milk	14066*32 01079*244
+Protein shake, made with water	shake	protein shake;protein shake with water;whey shake	14066*32 F6982*240
+Apple with peanut butter	apple	apple and peanut butter	09003*182 16098*32
+Coffee with milk	cup	coffee and milk;white coffee;cafe au lait	14209*237 01079*30
+Coffee with milk and sugar	cup	coffee milk sugar;coffee with sugar and milk	14209*237 01079*30 19335*8
+Tea with milk	cup	tea and milk;white tea with milk	14355*237 01079*30
+Tea with milk and sugar	cup	tea with sugar and milk	14355*237 01079*30 19335*8
+Garden salad with ranch	bowl	salad with ranch;salad with dressing	F5889*120 04639*30
+Garden salad with Italian dressing	bowl	salad with vinaigrette;salad with italian dressing	F5889*120 F6368*30
+Caesar salad with dressing	bowl	caesar salad	F5597*140 F6364*30
+Chicken Caesar salad with dressing	bowl	chicken caesar salad	F2180*220 F6364*30
+Caprese salad	plate	tomato mozzarella salad;tomato and mozzarella	11529*123 01026*85 04053*14
+Chicken burrito bowl	bowl	burrito bowl;chipotle bowl;chicken bowl;taco bowl	05064*113 20045*130 16015*90 06164*60 01009*28 11251*30 01056*24
+Chicken with rice and broccoli	plate	chicken and rice;chicken and broccoli;rice bowl;chicken rice bowl;meal prep	05064*113 20045*158 11091*78
+Salmon with rice	plate	salmon and rice;salmon rice bowl	15237*113 20045*158
+Salmon poke bowl	bowl	poke bowl;poke;tuna poke bowl;ahi poke	F1450*115 20045*186 09037*40 11205*50 F2940*40 16123*16 F6355*5
+Chicken stir fry with vegetables	plate	chicken stir fry;chicken stirfry	05064*113 F6115*160 16123*12
+Shrimp stir fry with vegetables	plate	shrimp stir fry;prawn stir fry	15151*113 F6115*160 16123*12
+Tofu stir fry with vegetables	plate	tofu stir fry;vegetable stir fry;veggie stir fry	16159*126 F6115*160 16123*12
+Chicken wrap	wrap	grilled chicken wrap;chicken ranch wrap	F3348*62 05064*85 11251*20 11529*30 04639*20
+Hot dog in a bun	hot dog	hot dog;hotdog;hot dog with bun	F1159*52 F3176*44 11935*15 02046*5
+Fish and chips	plate	fish n chips;fish and fries	F1243*170 F5446*150
+Turkey burger	burger	turkey burger on a bun	05306*85 F3177*50 11529*30 11251*10 11935*15
+Shakshuka	plate	eggs in tomato sauce	01123*100 06931*180 04053*9
+Hummus with pita	plate	hummus and pita;pita and hummus	16158*60 18041*60
+Chips and salsa	plate	tortilla chips and salsa;chips salsa	19056*28 06164*64
+Crackers and cheese	plate	cheese and crackers	18228*15 01009*28
+Beans on toast	plate	baked beans on toast	F2895*130 18075*64
+Oatmeal with banana	bowl	banana oatmeal;porridge with banana	08121*234 09040*118
+Pancakes with syrup	plate	pancakes and syrup;pancakes with maple syrup	18290*114 19353*40 01001*7
+Turkey sandwich, deli	sandwich	turkey and cheese sandwich;turkey cheese sandwich	18075*64 07081*60 01040*21 11251*10 04025*10
+Quinoa salad with chickpeas	bowl	quinoa salad;grain bowl;quinoa bowl;buddha bowl	20137*140 16057*60 11205*50 11529*50 01019*28 04053*9
+Bean salad	bowl	three bean salad;chickpea salad	16057*82 16033*88 11282*20 04053*14
+Tomato and cucumber salad	bowl	cucumber salad	11529*123 11205*100 11282*20 04053*9
+Pasta with pesto	bowl	pesto pasta	20121*140 F6341*32
+Chicken pasta with cream sauce	plate	chicken alfredo;chicken fettuccine alfredo	F4730*250 05064*85
+Poutine	plate	fries with gravy	F5446*150 F2670*80 01028*42
+Rice with egg	bowl	egg and rice;egg rice bowl	20045*158 01128*46
+Tuna with rice	plate	tuna and rice;tuna rice bowl	15121*113 20045*158 04025*14
+Steak with baked potato	plate	steak and potatoes;steak dinner	13451*170 11674*173 01001*7
+Chicken with mashed potatoes	plate	chicken and potatoes;chicken dinner	05064*113 11657*210 11053*62
+Chocolate milk, homemade	glass	milk and chocolate syrup	01079*244 F6441*38
+Matcha latte, sweetened	cup	matcha latte;green tea latte;matcha	01079*240 19335*8
+Rice and lentils	plate	lentils and rice;dal and rice;dal chawal	20045*158 F2935*180
+Apple slices with cheese	plate	apple and cheese;cheese and apple	09003*182 01009*28
+Hummus with carrots	plate	hummus and carrots;hummus and veggies;carrots and hummus	16158*60 11124*80
+Cheese sticks or string cheese	stick	string cheese;cheese stick;babybel	01028*28
+Pulled pork sandwich	sandwich	bbq pork sandwich	18350*52 F1734*110
+Rice cake with peanut butter	rice cake	peanut butter rice cake	19051*9 16098*16
+Peanut butter and banana sandwich	sandwich	pb and banana sandwich;peanut butter banana sandwich	18075*64 16098*32 09040*60
+Falafel wrap	wrap	falafel pita;falafel sandwich	18041*60 16138*85 16158*30 11529*40 11252*20
+Greek salad with chicken	salad	chicken greek salad;mediterranean chicken salad	F5897*200 05064*100
+Chicken Caesar wrap	wrap	caesar wrap	18364*64 05064*85 F2180*70

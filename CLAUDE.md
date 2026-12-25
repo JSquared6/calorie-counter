@@ -10,8 +10,8 @@ Classic scripts sharing one global scope, loaded in this order. A new file goes 
 | Path | What it is |
 | --- | --- |
 | `js/core.js` | Names and versions, helpers, the saved shape (`BLANK`, `hydrate`, `MIGRATIONS`, `LIMITS`), storage, `save()` |
-| `js/foods-data.js` | The built-in food list. Generated: `tools/build-foods.py` and `tools/common-foods.tsv` |
-| `js/foods.js` | Search, portions, the log |
+| `js/foods-data.js` | The built-in food list. Generated: `tools/build-foods.py` with `common-foods.tsv` (everyday names), `dishes.tsv` (prepared dishes) and `mixes.tsv` (simple meals from ingredients) |
+| `js/foods.js` | Search (other names, typos, near matches), portions, the log |
 | `js/plan.js` | Units, weight trend, targets, learned burn, the weekly check-in |
 | `js/sheet.js` | The bottom sheet, choices, charts, and `SCREENS` / `AFTER` |
 | `js/today.js` `add.js` `scan.js` `progress.js` `you.js` `welcome.js` | The screens |
@@ -28,6 +28,7 @@ Classic scripts sharing one global scope, loaded in this order. A new file goes 
 6. **Safe targets:** never suggest under 1,200 (women) or 1,500; no deficit under 18 or at a low healthy weight; at most 750 a day; check-ins move the burn by at most 250. The Monte Carlo test holds these.
 7. **Look:** minimal and cozy. One accent colour, no red or green for eating over or under, plain and kind words, no streaks to break. Colours only through the tokens in `styles.css`.
 8. New saved fields go in `BLANK()` and `hydrate()`. After release, a changed shape bumps `SCHEMA_VERSION` with a migration.
-9. No inline styles or scripts: use classes, or `data-pct` with `paint()`.
-10. Every bug fixed gets a test that fails without the fix.
-11. **Before a release:** bump `APP_VERSION` and `VERSION` together, add a `CHANGELOG.md` entry, run `npm run gate -- --full`, and get the owner's go-ahead: `main` is the live site.
+9. Anything a person can delete or add in bulk gets an Undo: `toast(message, undo)`. `moment()` is only for setup, a saved meal and a new target.
+10. No inline styles or scripts: use classes, or `data-pct` with `paint()`.
+11. Every bug fixed gets a test that fails without the fix.
+12. **Before a release:** bump `APP_VERSION` and `VERSION` together, add a `CHANGELOG.md` entry, run `npm run gate -- --full`, and get the owner's go-ahead: `main` is the live site.

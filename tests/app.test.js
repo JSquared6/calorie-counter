@@ -47,6 +47,24 @@ describe('logging food', () => {
     expect(first('banana')).toBe('Banana'); expect(first('tomatoes')).toBe('Tomato'); expect(first('blueberry')).toBe('Blueberries'); expect(first('chicken breast')).toMatch(/cooked, no skin/); expect(first('milk')).toBe('Milk, whole');
     expect(app.get("searchFoods('zzzz').length")).toBe(0); expect(app.get("searchFoods('***').length")).toBe(0);
   });
+  test('search in people’s own words: dishes, other names, typos, amounts, and near matches', async () => {
+    const app = await ready(), names = (q, n = 3) => app.get(`searchFoods(${JSON.stringify(q)}).slice(0, ${n}).map(h => h.name)`), first = (q, re) => expect(names(q)[0], q).toMatch(re);
+    for (const [q, re] of [['sushi', /^Sushi/], ['avocado toast', /^Avocado toast/], ['diet coke', /^Diet cola/], ['chiken', /^Chicken/], ['salad', /^Garden salad/], ['burger', /^Hamburger/], ['taco', /^Taco/], ['coffee with milk', /^Coffee with milk/], ['ham', /^Ham,/], ['peas', /^Peas/], ['jam', /^Jam$/], ['brownies', /^Brownie/], ['cookies', /cookie/i], ['fries', /^French fries/],
+      ['omlette', /^Omelet/], ['brocolli', /^Broccoli/], ['yogourt', /yogurt/i], ['cheese burger', /^Cheeseburger/], ['2 eggs', /^Egg/], ['a cup of rice', /^White rice/], ['80/20 beef', /80\/20/], ['1% milk', /^Milk, 1%/], ['prawns', /shrimp/i], ['spag bol', /spaghetti/i], ['aubergine', /eggplant/i], ['mac and cheese', /^Mac/], ['nutella', /chocolate spread/i], ['pb&j', /peanut butter/i]]) first(q, re);
+    expect(app.get("!!searchFoods('sushi').near")).toBe(false); expect(app.get("searchFoods('brocolli chedder soup').near")).toBe(true); expect(names('brocolli chedder soup', 12).join()).toMatch(/broccoli/i);
+    await app.tap('[data-add="l"]'); app.fill('#aQ', 'brocolli chedder soup'); expect(app.$('#aList').textContent).toMatch(/No exact match/);
+    app.fill('#aQ', 'zzzz'); expect(app.$('#aList').textContent).toMatch(/Nothing called/);
+  });
+  test('Undo: a deleted entry goes back to its place, and "Same as yesterday" comes off as one', async () => {
+    const app = await ready(), foods = () => app.w.document.querySelectorAll('.food'); for (const [n, k] of [['A', 1], ['B', 2], ['C', 3]]) await quick(app, n, k); const before = app.snapshot().log;
+    foods()[1].click(); await sleep(10); await app.tap('#qDel'); expect(app.get("S.log.map(e => e.name).join('')")).toBe('AC'); await app.tap('#undo'); expect(app.snapshot().log).toEqual(before); expect(foods().length).toBe(3); expect(app.$('#undo')).toBe(null);
+    app.get('S.log.forEach(e => { e.date = addDays(today(), -1); }); render()'); await app.tap('[data-add="b"]'); await app.tap('#aSame'); expect(app.get('S.log.length')).toBe(6); await app.tap('#undo'); expect(app.get('S.log.length')).toBe(3); expect(app.get('dayLog(today()).length')).toBe(0);
+    await app.go('#today/' + app.get('addDays(today(), -1)')); await app.tap('[data-meal="b"]'); await app.tap('#mCopy'); expect(app.get('dayLog(today()).length')).toBe(3); await app.tap('#undo'); expect(app.get('dayLog(today()).length')).toBe(0);
+    app.get('putBody(today(), { kg: 80 }); bodySheet(S.body[0].id)'); await app.tap('#bDel'); await app.tap('#bDel'); expect(app.get('S.body.length')).toBe(0); await app.tap('#undo'); expect(app.get('S.body[0].kg')).toBe(80);
+  });
+  test('a plain message has no Undo, and a new message replaces an old Undo', async () => {
+    const app = await ready(); app.get("toast('x', () => { S.log = []; })"); expect(app.$('#undo')).toBeTruthy(); app.get("toast('y')"); expect(app.$('#undo')).toBe(null); expect(app.$('#toast').classList.contains('act')).toBe(false);
+  });
   test('portion maths: 2 large eggs, then the same food in grams', async () => {
     const app = await ready();
     expect(app.get("(() => { const f = foodOf('u:01123'); return f.per(2, f.units[0]); })()")[0]).toBeCloseTo(143, 0);
@@ -63,7 +81,7 @@ describe('logging food', () => {
     expect(app.get('S.log.length')).toBe(1); expect(app.get('S.log[0]')).toMatchObject({ meal: 'l', q: 1.5, name: 'Banana' });
     await app.tap('.food'); app.fill('#pQ', '2'); await app.tap('#pSave'); await sleep(5);
     expect(app.get('S.log[0].q')).toBe(2); expect(app.get('S.log[0].n[0]')).toBeCloseTo(210, 0);
-    await app.tap('.food'); await app.tap('#pDel'); expect(app.get('S.log.length')).toBe(1); await app.tap('#pDel'); expect(app.get('S.log.length')).toBe(0);
+    await app.tap('.food'); await app.tap('#pDel'); expect(app.get('S.log.length')).toBe(0); expect(app.toast()).toMatch(/Deleted/);
   });
   test('regression (found by fuzzing): an amount too big to keep is refused, not saved and then lost on reload', async () => {
     const app = await ready(); await app.tap('[data-add="l"]'); app.fill('#aQ', 'banana'); await app.tap('[data-open="0"]'); app.fill('#pQ', '9000'); await app.tap('#pSave'); expect(app.toast()).toMatch(/a lot of food/); expect(app.get('S.log.length')).toBe(0);
@@ -165,11 +183,20 @@ describe('the plan', () => {
   });
   test('check-in: offered, declined, quiet for a week; accepted, it changes the target', async () => {
     const app = await ready(); app.get(month(2000, -0.5) + 'render()'); expect(app.$('#ciGo')).toBeTruthy(); await app.tap('#ciGo'); await app.tap('#ciNo'); expect(app.get('targetOn(today()).kcal')).toBe(1600); expect(app.get('checkinOffer()')).toBe(null);
-    app.get("S.settings.checkin = addDays(today(), -7); checkinSheet()"); await app.tap('#ciYes'); expect(app.get('targetOn(today())')).toMatchObject({ by: 'checkin' }); expect(app.get('S.profile.burn')).toBeLessThan(2550); expect(app.get("targetOn(today()).kcal - 1600")).toBeLessThanOrEqual(300); expect(app.get("targetOn(addDays(today(), -1)).kcal")).toBe(1600);
+    app.get("S.settings.checkin = addDays(today(), -7); checkinSheet()"); await app.tap('#ciYes'); expect(app.$('#moment').hidden).toBe(false); expect(app.$('#moment').textContent).toMatch(/New target/); expect(app.get('targetOn(today())')).toMatchObject({ by: 'checkin' }); expect(app.get('S.profile.burn')).toBeLessThan(2550); expect(app.get("targetOn(today()).kcal - 1600")).toBeLessThanOrEqual(300); expect(app.get("targetOn(addDays(today(), -1)).kcal")).toBe(1600);
   });
   test('regression (found by the Monte Carlo): reaching the goal weight settles on keeping it, in steps', async () => {
     const app = await ready(); app.get(month(1500, -0.5) + 'S.profile.goalKg = 79;'); const o = app.get('checkinOffer()'); expect(o.next).toMatchObject({ reached: true, goal: 'keep' }); expect(o.next.kcal - o.cur.kcal).toBeLessThanOrEqual(250);
     app.get('takeCheckin(checkinOffer())'); expect(app.get('S.profile')).toMatchObject({ goal: 'keep', goalKg: null });
+  });
+  test('the check-in says why the target sits below what they burn', async () => {
+    const app = await ready(); app.get(month(2000, -0.5) + 'checkinSheet()'); const t = app.$('#sheet').textContent; expect(t).toMatch(/below that on purpose/); expect(t).toMatch(/brings your weight down/);
+    const w = (burn, kcal, goal) => app.get(`gapWords(${burn}, { kcal: ${kcal}, goal: '${goal}' })`); expect(w(2500, 2000, 'lose')).toMatch(/500 below.* 1 lb a week/); expect(w(2500, 2800, 'gain')).toMatch(/300 above/); expect(w(2000, 2000, 'keep')).toMatch(/matches/); expect(w(1500, 1500, 'lose')).toMatch(/as low as/);
+  });
+  test('regression (found by the first score): no check-in from old numbers after days without logging', async () => {
+    const app = await ready();
+    app.get(month(2000, -0.5)); expect(app.get('!!checkinOffer()')).toBe(true); app.get('S.log = S.log.filter(e => e.date < addDays(today(), -9))'); expect(app.get('learnBurn().ready')).toBe(true); expect(app.get('checkinOffer()')).toBe(null); await app.go('#progress'); expect(app.$('#view').textContent).toMatch(/few more days of logging/);
+    app.get('S.log = []; S.body = []; S.targets = [];' + month(2000, -0.5)); app.get('S.body = S.body.filter(b => b.date < addDays(today(), -12))'); expect(app.get('checkinOffer()')).toBe(null);
   });
   test('half-logged days are left out of the average', async () => {
     const app = await ready(); app.get(month(2000, 0) + "S.log.find(e => e.date === addDays(today(), -3)).n[0] = 300;"); expect(app.get('learnBurn().eaten')).toBe(2000);
@@ -221,9 +248,21 @@ describe('saved data', () => {
     const a = await ready(); await quick(a, 'one', 1); a.get("S.foods.push({ id: 'z', kind: 'meal', name: 'M', serving: '1 serving', g: null, n: [1,2,3,4,5,6,7,8], items: ['a'], code: '', src: '' })"); await a.flush(); const before = a.snapshot(); a.get('exportData()'); await sleep(30); const text = await a.exported();
     const b = await ready(); await quick(b, 'mine', 2); expect(await b.importText(text)).toBe('Backup restored'); expect(b.snapshot().log).toEqual(before.log); expect(b.snapshot().foods).toEqual(before.foods); await b.get('undoImport()'); await sleep(100); expect(b.get('S.log.map(e => e.name)')).toEqual(['mine']);
   });
+  test('regression (found by the deep fuzzing): a file whose version is not a number is read, not a crash', async () => {
+    const app = await ready(); await quick(app, 'keep me', 5); await app.flush(); app.get('exportData()'); await sleep(30); const j = JSON.parse(await app.exported()); j.schemaVersion = { toString: 0 }; j.data.schemaVersion = { toString: 0 };
+    expect(app.get('hydrate({ schemaVersion: { toString: 0 } }).log')).toEqual([]); expect(await app.importText(JSON.stringify(j))).toBe('Backup restored'); expect(app.errors).toEqual([]);
+  });
   test('broken, foreign and newer files are refused, and nothing changes', async () => {
     const app = await ready(); await quick(app, 'keep me', 5); await app.flush(); app.get('exportData()'); await sleep(30); const good = await app.exported(), j = JSON.parse(good), before = app.snapshot().log;
     for (const c of [good.slice(0, good.length / 2), '', '\u0000garbage', '[]', JSON.stringify({ ...j, app: 'fmf-program' }), JSON.stringify({ ...j, data: 'nope' }), JSON.stringify({ ...j, schemaVersion: 999 }), JSON.stringify({ ...j, data: { ...j.data, schemaVersion: 999 } })]) { expect(await app.importText(c)).not.toBe('Backup restored'); expect(app.snapshot().log).toEqual(before); }
+  });
+});
+
+describe('calm moments', () => {
+  test('setup and a saved meal each get one, with the name escaped', async () => {
+    const app = await ready(), m = () => app.$('#moment').hidden ? '' : app.$('#moment').textContent;
+    expect(m()).toBe(''); app.get(`${profile} putBody(today(), { kg: 76 }); S.settings.welcomed = false`); await app.go('#welcome/4'); await app.submit('#wForm'); expect(m()).toMatch(/all set.*calories a day/);
+    await quick(app, 'Oats', 300); await app.tap('[data-meal="b"]'); app.fill('#mName', '<b>Usual</b>'); await app.submit('#mSave'); expect(m()).toMatch(/<b>Usual<\/b> saved/);
   });
 });
 

@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 """Builds js/foods-data.js, the food list that ships inside the app.
 
-Source: USDA National Nutrient Database for Standard Reference, Release 28 (public domain), the ASCII files
-FOOD_DES.txt, NUT_DATA.txt and WEIGHT.txt. A copy is in github.com/alyssaq/usda-sqlite under data/.
+Two public domain USDA sources:
+  SR    National Nutrient Database for Standard Reference, Release 28: FOOD_DES.txt, NUT_DATA.txt and WEIGHT.txt
+        (a copy is in github.com/alyssaq/usda-sqlite under data/). Mostly single foods. Five-digit ids.
+  FNDDS Food and Nutrient Database for Dietary Studies 2017-2018, as the FoodData Central CSV files food.csv,
+        food_nutrient.csv and food_portion.csv (a copy is in github.com/emtee40/Open_FNDDS under app/src/main/res/raw/).
+        What people really eat: dishes, sandwiches, drinks. Seven-digit ids.
 
-    python3 tools/build-foods.py <folder with the three files>
+    python3 tools/build-foods.py <SR folder> <FNDDS folder>
 
-One line per food, tab separated:  id  name  kcal protein carbs fat fibre sugar satfat sodium(mg)  portions
-Nutrients are per 100 g. Portions are "label~grams" joined by "|". Foods in tools/common-foods.tsv come first, under
-their everyday names (and, in a third column, the usual portion as label~grams), so a plain search finds them before the long tail.
+One line per food, tab separated:  id  name  kcal protein carbs fat fibre sugar satfat sodium(mg)  portions  other names
+Nutrients are per 100 g. Portions are "label~grams" joined by "|"; other names (joined by ";") are searched, never shown.
+Everyday foods come first, so a plain search finds them before the long tail:
+  common-foods.tsv  SR id, everyday name, usual portion, other names
+  dishes.tsv        FNDDS id, everyday name, usual portion, other names
+  mixes.tsv         name, portion, other names, ingredients as id*grams (F = FNDDS id minus 1097510): simple meals neither
+                    source has, added up here from their parts
 """
-import json, os, re, sys
+import csv, json, os, re, sys
 
-src, here = sys.argv[1], os.path.dirname(os.path.abspath(__file__))
+src, fnd, here = sys.argv[1], sys.argv[2], os.path.dirname(os.path.abspath(__file__))
 rows = lambda f: ([c.strip('~') for c in l.rstrip('\r\n').split('^')] for l in open(os.path.join(src, f), encoding='latin-1'))
 KEYS = ['208', '203', '205', '204', '291', '269', '606', '307']   # kcal, protein, carbs, fat, fibre, sugar, sat fat, sodium
 nut, port = {}, {}
@@ -24,7 +32,7 @@ for r in rows('WEIGHT.txt'):
     label = label if amt == 1 else f'{amt:g} {label}'
     port.setdefault(r[0], []).append((label.replace('~', ' ').replace('|', ' '), g))
 
-DROP = re.compile(r'infant formula|babyfood|New Zealand|Australian|trimmed to 1/[48]"|, (choice|select|prime)(,|$)|USDA commodity|mechanically', re.I)
+DROP = re.compile(r'infant formula|babyfood|New Zealand|Australian|trimmed to 1/[48]"|, (choice|select|prime)(,|$)|USDA commodity|mechanically|Alaska Native|Apache|Navajo|Hopi|Northern Plains|Shoshone|industrial|, enhanced|imported, |variety meats and by-products', re.I)
 CUT = [r'broilers? or fryers, ', r'separable lean and fat, ', r'trimmed to 0" fat, ', r'all grades, ', r'mature seeds, ', r', commercially prepared', r'^Cereals ready-to-eat, ',
        r', with added vitamin A and vitamin D', r', with added vitamin D', r' \(may have been previously frozen\)', r'^Beverages, ', r'^Snacks, ', r'^Candies, ', r'^Nuts, ', r'^Seeds, ',
        r'^Spices, ', r'^Crustaceans, ', r'^Mollusks, ', r'^Fish, ', r'^Alcoholic beverage, ', r', all commercial varieties', r', enriched, with calcium propionate', r', dry heat', r'^Fast foods?, ']
@@ -59,24 +67,63 @@ def portions(ps, first):
     return out
 num = lambda v: f'{round(v, 1):g}'
 
-rows_c = [(l.rstrip('\n').split('\t') + [''])[:3] for l in open(os.path.join(here, 'common-foods.tsv')) if l.strip()]
-common = [(k, n) for k, n, _ in rows_c]; first = {k: f for k, _, f in rows_c}
+tsv = lambda f, n: [(l.rstrip('\n').split('\t') + [''] * n)[:n] for l in open(os.path.join(here, f), encoding='utf-8') if l.strip()]
 names = {r[0]: r for r in rows('FOOD_DES.txt')}
-order = [(k, n) for k, n in common]
-missing = [k for k, _ in common if k not in names]
-if missing: sys.exit(f'common-foods.tsv has ids that are not in the data: {missing}')
-picked = {k for k, _ in common}
-rest = [(k, tidy(r[2])) for k, r in names.items() if k not in picked and r[1] != '0300' and not DROP.search(r[2])]
-order += sorted(rest, key=lambda x: (len(x[1]), x[1]))
+
+# ---------- FNDDS ----------
+table = lambda f: csv.DictReader(open(os.path.join(fnd, f), encoding='utf-8'))
+fname = {f['fdc_id']: re.sub(r'\s+', ' ', f['description']).strip() for f in table('food.csv')}
+FK = {'1008': '208', '1003': '203', '1005': '205', '1004': '204', '1079': '291', '2000': '269', '1258': '606', '1093': '307'}
+for r in table('food_nutrient.csv'):
+    if r['nutrient_id'] in FK: nut.setdefault(r['fdc_id'], {})[FK[r['nutrient_id']]] = float(r['amount'])
+fport, usual = {}, {}
+for r in sorted(table('food_portion.csv'), key=lambda r: int(r['seq_num'])):
+    l, g = r['portion_description'].strip(), float(r['gram_weight'])
+    if g <= 0: continue
+    if l == 'Quantity not specified': usual[r['fdc_id']] = g; continue
+    if l.startswith('Guideline') or len(l) > 44 or re.search(r'NS (as|size)|cubic inch|surface inch|\(NFS\)', l): continue
+    l = re.sub(r', NFS$|^1 (?=\D)|\s*\([^)]*("|dia|approx|inch)[^)]*\)', '', l).replace('tablespoon', 'tbsp').replace('teaspoon', 'tsp')
+    l = re.sub(r', any size$', '', re.sub(r'^1 (?=[\d.]+ (oz|fl))', '', l)).replace('~', ' ').replace('|', ' ').strip()
+    if l and len(l) <= 40 and l not in [x for x, _ in fport.get(r['fdc_id'], [])]: fport.setdefault(r['fdc_id'], []).append((l, g))
+# The survey says how much people usually have. That amount leads, under its own label when it has one.
+def fportions(k, first):
+    ps, u = fport.get(k, []), usual.get(k); out = []
+    if first and '~' in first: out.append((first.split('~')[0], float(first.split('~')[1])))
+    elif u:
+        same = [l for l, g in ps if abs(g - u) < .6]; out.append((min(same, key=len) if same else 'typical serving', u))
+    return (out + [p for p in ps if p[0] != (out[0][0] if out else '')])[:6]
+FDROP = re.compile(r'NS as|baby ?food|infant|toddler|human|as ingredient|for use (on|with)|school|no added fat|fat added|made with (butter|margarine|oil|animal|cooking spray)|cooked with|reduced sodium|low sodium|lower sodium|Gerber|Enfamil|Similac|frozen meal|usda|industrial', re.I)
+def ftidy(n):
+    n = re.sub(r', NFS\b|\bNFS\b,? ?', '', n)
+    n = re.sub(r'^Soft drink, (cola|pepper type|ginger ale|root beer|cream soda)', lambda m: m.group(1).capitalize(), n)
+    n = re.sub(r'McDonalds\b', "McDonald's", n); n = re.sub(r"\b[A-Z][A-Z'&.]{3,}\b", lambda m: m.group(0).capitalize(), n)
+    n = n.replace('submarine sandwich', 'sub sandwich').replace('Frankfurter or hot dog', 'Hot dog').replace(' or turkey', '/turkey'); n = re.sub(r'\s+,', ',', re.sub(r'\s+', ' ', n)).strip(' ,')
+    return n[:1].upper() + n[1:]
+
+# ---------- everyday foods first, then the long tail ----------
+common, dishes, mixes = tsv('common-foods.tsv', 4), tsv('dishes.tsv', 4), tsv('mixes.tsv', 4)
+missing = [r[0] for r in common if r[0] not in names] + [r[0] for r in dishes if r[0] not in fname]
+if missing: sys.exit(f'ids that are not in the data: {missing}')
 out, seen = [], set()
-for k, name in order:
-    n = nut.get(k, {})
-    if not all(x in n for x in KEYS[:4]) or name.lower() in seen: continue
+def put(k, name, n, ps, alias=''):
+    if not all(x in n for x in KEYS[:4]) or name.lower() in seen: return
     seen.add(name.lower())
-    ps = portions(port.get(k, []), first.get(k, ''))
-    out.append('\t'.join([k, name.replace('\t', ' ')] + [num(n[x]) if x in n else '' for x in KEYS] + ['|'.join(f'{l}~{num(g)}' for l, g in ps)]))
-text = '\n'.join(out)
+    ps = [x for x in ps if x[1] >= 0.1]
+    out.append('\t'.join([k, name.replace('\t', ' ')] + [num(n[x]) if x in n else '' for x in KEYS] + ['|'.join(f'{l}~{num(g)}' for l, g in ps), alias]))
+for k, name, first, alias in common: put(k, name, nut.get(k, {}), portions(port.get(k, []), first), alias)
+for k, name, first, alias in dishes: put(k, name, nut.get(k, {}), fportions(k, first), alias)
+for name, label, alias, parts in mixes:
+    items = [(str(1097510 + int(i[1:])) if i[0] == 'F' else i, float(g)) for i, g in (p.split('*') for p in parts.split())]
+    lost = [i for i, _ in items if i not in nut]
+    if lost: sys.exit(f'{name}: no such ingredient {lost}')
+    w = sum(g for _, g in items); n = {x: sum(nut[i][x] * g for i, g in items) / w for x in KEYS if all(x in nut[i] for i, _ in items)}   # unknown in one part: unknown in the whole
+    put('m-' + re.sub(r'[^a-z]+', '-', name.lower()), name, n, [(label, w)], alias)
+everyday = len(out); used = {r[0] for r in common + dishes}
+rest = [(k, tidy(r[2]), portions(port.get(k, []), '')) for k, r in names.items() if k not in used and r[1] != '0300' and not DROP.search(r[2])]
+rest += [(k, ftidy(n), fportions(k, '')) for k, n in fname.items() if k not in used and len(n) <= 66 and not FDROP.search(n)]
+for k, name, ps in sorted(rest, key=lambda x: (len(x[1]), x[1])): put(k, name, nut.get(k, {}), ps)
+text = '\n'.join(l.rstrip('\t') for l in out)
 with open(os.path.join(here, '..', 'js', 'foods-data.js'), 'w', encoding='utf-8') as f:
-    f.write('/* The built-in food list. Made by tools/build-foods.py from the USDA National Nutrient Database, Release 28 (public domain).\n   Per 100 g: kcal, protein, carbs, fat, fibre, sugar, saturated fat, sodium (mg); then portions. Do not edit by hand. */\n')
-    f.write(f"'use strict';\nconst FOODS_COMMON = {sum(1 for l in out if l.split(chr(9))[0] in picked)};\nconst FOODS_TEXT = {json.dumps(text, ensure_ascii=False)};\n")
-print(len(out), 'foods,', len(text) // 1024, 'KB')
+    f.write('/* The built-in food list. Made by tools/build-foods.py from two public domain USDA databases (Standard Reference 28 and FNDDS 2017-2018).\n   Per 100 g: kcal, protein, carbs, fat, fibre, sugar, saturated fat, sodium (mg); then portions, then other names. Do not edit by hand. */\n')
+    f.write(f"'use strict';\nconst FOODS_COMMON = {everyday};\nconst FOODS_TEXT = {json.dumps(text, ensure_ascii=False)};\n")
+print(len(out), 'foods,', everyday, 'everyday,', len(text.encode()) // 1024, 'KB')

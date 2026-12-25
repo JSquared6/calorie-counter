@@ -89,7 +89,9 @@ function learnBurn() {
   const eaten = avg(days.map(d => d.kcal)), raw = eaten - s * KCAL_KG, before = burnOf(S.profile, kg), trust = Math.min(1, n / 28);
   const est = Math.round((before ? before + (raw - before) * trust : raw) / 10) * 10;
   if (!(raw >= 1000 && raw <= 6500)) return { ready: false, n, w, odd: true };
-  return { ready: true, n, w, eaten, slope: s, est };
+  // Old numbers say little about now: a check-in also needs recent days, so a break has to be logged past first.
+  const since = k => days.filter(d => d.date >= addDays(today(), -k)).length, seen = weighIns().filter(b => b.date <= today()).at(-1);
+  return { ready: true, n, w, eaten, slope: s, est, fresh: since(14) >= 8 && since(7) >= 3 && dayGap(seen.date, today()) <= 10 };
 }
 // Accepting it. Reaching the goal weight changes the goal itself to staying there; otherwise a little water weight
 // would flip the plan between losing and keeping every other week.
@@ -98,7 +100,7 @@ function takeCheckin(o) { S.profile.burn = o.l.use; if (o.next.reached) Object.a
 function checkinOffer() {
   const last = S.settings.checkin, cur = targetOn(today()); if (cur && cur.by === 'own') return null;   // their own number stays theirs
   if (last && dayGap(last, today()) < 7) return null;
-  const l = learnBurn(); if (!l.ready) return null;
+  const l = learnBurn(); if (!l.ready || !l.fresh) return null;
   // The target moves in steps: one odd fortnight can't swing it by hundreds of calories. The next check-in goes further if it's real.
   const before = burnOf(S.profile, trendKg()); l.use = before ? Math.round(Math.max(before - STEP, Math.min(before + STEP, l.est)) / 10) * 10 : l.est;
   const next = planFor(S.profile, trendKg(), l.use, cur && cur.kcal); if (!next || (cur && Math.abs(next.kcal - cur.kcal) < 50)) return null;

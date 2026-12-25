@@ -50,11 +50,11 @@ function mealSheet(d, k) {
   sheet(`${MEALS[k]}`, `${nutRows(n)}
     ${past ? `<button class="btn primary" id="mCopy">Copy to today</button>` : ''}
     <form id="mSave" class="stack" autocomplete="off"><p class="muted">Eat this often? Save it once and add it with one tap.</p><div class="g2">${field('mName', 'Name', '', 'text', 'maxlength="60" placeholder="Usual breakfast"')}${field('mServ', 'Servings it makes', '1')}</div><button class="btn">Save as a meal</button></form>`);
-  if (past) $('#mCopy').addEventListener('click', () => { l.forEach(e => relog(e, today(), k)); Sfx.click(); closeSheet(); go('#today'); toast(`${MEALS[k]} copied to today`); });
+  if (past) $('#mCopy').addEventListener('click', () => { const ids = l.map(e => relog(e, today(), k).id); Sfx.click(); closeSheet(); go('#today'); toast(`${MEALS[k]} copied to today`, () => dropAgain(ids)); });
   $('#mSave').addEventListener('submit', e => {
     e.preventDefault(); const name = $('#mName').value.trim().slice(0, 60), q = readNum($('#mServ').value);
     if (!name) return toast('Give the meal a name'); if (!(q >= 0.1 && q <= 100)) return toast('Servings must be a number like 1 or 4'); if (!nutsFit(timesN(n, 1 / q))) return toast('Check how many servings it makes');
     S.foods.push({ id: uid(), kind: 'meal', name, serving: '1 serving', g: null, n: timesN(n, 1 / q), items: l.map(x => x.name).slice(0, 60), code: '', src: '' });
-    save(); Sfx.triad(); Haptic.win(); closeSheet(); toast(`${name} saved. Find it when you add food.`);
+    save(); Sfx.triad(); Haptic.win(); closeSheet(); moment(`${name} saved`, 'It’s waiting when you add food');
   });
 }

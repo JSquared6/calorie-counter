@@ -49,7 +49,7 @@ SCREENS.you = () => {
       <div class="g2"><button class="btn" id="exp">Save backup</button><label class="btn">Restore<input type="file" id="imp" accept=".json,application/json" class="vh"></label></div>
       ${u ? `<p class="muted">Restored on ${esc(shortDay(u))}. <button class="linkbtn" id="undoImp">Undo that</button></p>` : ''}</section>
     <details class="tile wide"><summary>About this app</summary><p class="muted">${esc(APP_NAME)} ${esc(APP_VERSION)}. Targets are estimates for healthy adults, not medical advice. If you’re pregnant, have a health condition, or counting starts to feel bad, talk to a doctor or dietitian.</p>
-      <p class="muted">Food values: USDA National Nutrient Database SR28, public domain. ${OFF_CREDIT} Scanning a new barcode sends only that number to Open Food Facts. Barcode reader: zxing-wasm, MIT licence.</p>
+      <p class="muted">Food values: USDA National Nutrient Database SR28 and FNDDS 2017–2018, public domain. ${OFF_CREDIT} Scanning a new barcode sends only that number to Open Food Facts. Barcode reader: zxing-wasm, MIT licence.</p>
       <p class="muted">Protected from clean-up: <span id="stPersist">…</span><br>Space used: <span id="stUse">…</span></p><button class="linkbtn" id="reset">Reload app files (keeps your data)</button></details>`;
 };
 AFTER.you = v => {

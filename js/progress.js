@@ -26,7 +26,7 @@ SCREENS.progress = () => {
     <section class="tile wide"><span class="muted">Average day</span><b class="huge">${fmt(mean)}<small> cal</small></b>
       <p class="muted">${t ? `Target ${fmt(t.kcal)} · ` : ''}logged ${seven} of the last 7 days</p>${days.length ? barChart(bars, { ref: t && t.kcal, labels: spanLabels(from), name: 'Calories eaten' }) : '<p class="muted">Log a few days and they’ll show up here.</p>'}</section>
     <section class="tile wide"><span class="muted">What your body burns</span>
-      ${l.ready ? `<b class="huge">${fmt(l.est)}<small> cal a day</small></b><p class="muted">Worked out from ${l.n} days of food and ${l.w} weigh-ins. It’s an estimate, and it gets steadier each week.</p>`
+      ${l.ready ? `<b class="huge">${fmt(l.est)}<small> cal a day</small></b><p class="muted">Worked out from ${l.n} days of food and ${l.w} weigh-ins. It’s an estimate, and it gets steadier each week.${l.fresh ? '' : ' Your next check-in comes after a few more days of logging and a recent weigh-in.'}</p>`
       : `<p>${l.odd ? 'The last few weeks don’t add up yet. That usually means some food went unlogged.' : 'After about two weeks, your own logs show what you really burn.'}</p><p class="muted">So far: ${Math.min(l.n, 14)} of 14 full days, ${Math.min(l.w, 3)} of 3 weigh-ins.</p>`}</section>
     ${sizes ? `<h2 class="sec">Measurements</h2><div class="bento">${sizes}</div>` : ''}`;
 };
@@ -63,7 +63,7 @@ function bodySheet(id) {
     const o = { ...sz }; if (cur) { o.kg = kg; o.fat = fat; for (const k of Object.keys(SIZES)) o[k] = sz[k] ?? null; } else { if (kg != null) o.kg = kg; if (fat != null) o.fat = fat; }
     putBody(date, o, cur && cur.id); Sfx.click(); Haptic.tap(); closeSheet(); toast('Saved');
   });
-  if (cur) $('#bDel').addEventListener('click', e => confirmTap(e.target, 'Tap again to delete', () => { S.body = S.body.filter(b => b.id !== cur.id); save(); closeSheet(); toast('Deleted'); }));
+  if (cur) $('#bDel').addEventListener('click', e => confirmTap(e.target, 'Tap again to delete', () => { const back = takeOut('body', cur.id); closeSheet(); toast('Deleted', back); }));
 }
 function historySheet() {
   const l = [...S.body].sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 400);
@@ -72,13 +72,20 @@ function historySheet() {
 }
 
 /* ---------- the weekly check-in ---------- */
+// Why the target isn't simply what they burn: the gap between the two is what moves their weight.
+function gapWords(burn, t) {
+  const gap = burn - t.kcal, week = `about ${fmt(toW(Math.abs(gap) * 7 / KCAL_KG), 1)} ${wU()} a week`;
+  if (t.goal === 'keep') return Math.abs(gap) <= 50 ? 'You want to stay where you are, so the target matches that.' : 'You want to stay where you are, so the target is moving toward that number.';
+  if (t.goal === 'lose') return gap > 50 ? `The target is ${fmt(gap)} below that on purpose. Eating a little less than you burn is what brings your weight down, here by ${week}.` : 'To lose weight, a target sits a little below what you burn. This one is as low as it can sensibly go for now.';
+  return gap < -50 ? `The target is ${fmt(-gap)} above that on purpose. Eating a little more than you burn is what brings your weight up, here by ${week}.` : 'To gain weight, a target sits a little above what you burn. This one is on its way there.';
+}
 function checkinSheet() {
   const o = checkinOffer(); if (!o) return toast('Nothing to change this week'); const { l, next, cur } = o, up = cur && next.kcal > cur.kcal;
-  sheet('Weekly check-in', `<p>You ate about <b>${fmt(l.eaten)}</b> calories a day, and your weight is ${esc(slopeWords(l.slope).toLowerCase())}. That puts what you burn near <b>${fmt(l.est)}</b> a day.${l.use !== l.est || Math.abs(next.kcal - (cur ? cur.kcal : next.kcal)) === STEP ? ' Targets move in small steps, so this is the first one.' : ''}</p>
+  sheet('Weekly check-in', `<p>You ate about <b>${fmt(l.eaten)}</b> calories a day, and your weight is ${esc(slopeWords(l.slope).toLowerCase())}. That puts what you burn near <b>${fmt(l.est)}</b> a day.</p><p>${esc(gapWords(l.est, next))}${l.use !== l.est || Math.abs(next.kcal - (cur ? cur.kcal : next.kcal)) === STEP ? ' Targets move in small steps, so this is the first one.' : ''}</p>
     <div class="sum"><b>${fmt(next.kcal)}</b> cal a day<span>${cur ? `${fmt(Math.abs(next.kcal - cur.kcal))} ${up ? 'more' : 'less'} than now · ` : ''}${fmt(next.p)} g protein · ${fmt(next.c)} g carbs · ${fmt(next.f)} g fat</span></div>
     ${next.note ? `<p class="muted">${esc(next.note)}</p>` : ''}<button class="btn primary" id="ciYes">Use ${fmt(next.kcal)}</button><button class="btn plain" id="ciNo">Keep ${cur ? fmt(cur.kcal) : 'things as they are'}</button>
     <p class="muted center">Both are good answers. This comes back in a week.</p>`, { onClose: render });
   const done = () => { S.settings.checkin = today(); save(); closeSheet(); };
-  $('#ciYes').addEventListener('click', () => { takeCheckin(o); Sfx.triad(); Haptic.win(); done(); toast(`Your target is now ${fmt(next.kcal)}`); });
+  $('#ciYes').addEventListener('click', () => { takeCheckin(o); Sfx.triad(); Haptic.win(); done(); moment('New target set', `${fmt(next.kcal)} calories a day`); });
   $('#ciNo').addEventListener('click', () => { done(); toast('Kept as it is'); });
 }

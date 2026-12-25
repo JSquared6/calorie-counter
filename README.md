@@ -26,6 +26,6 @@ npm run montecarlo -- 2000   # simulated people over six months: are the targets
 ```
 
 ## Credits
-Food values: USDA National Nutrient Database, Release 28 (public domain). Product data: Open Food Facts, [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Barcode reader: [zxing-wasm](https://github.com/Sec-ant/zxing-wasm), MIT.
+Food values: USDA National Nutrient Database, Release 28, and FNDDS 2017-2018 (public domain). Product data: Open Food Facts, [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Barcode reader: [zxing-wasm](https://github.com/Sec-ant/zxing-wasm), MIT.
 
 Targets are estimates for healthy adults, not medical advice.

@@ -12,17 +12,25 @@ const path = require('path'), fs = require('fs'); const FIX = path.join(__dirnam
   p.on('request', r => { if (!r.url().startsWith(new URL(base).origin) && !/^(data|blob):|openfoodfacts/.test(r.url())) external.push('OTHER ' + r.url()); });
 
   // sizes and overflow on every screen and sheet the walk passes through
-  const small = [], wide = [], zoom = [];
+  const small = [], wide = [], zoom = [], tight = [];
+  // At 320 px, and at 195 px (a 390 px phone enlarged to 200%): no text outside its box, no bar button half off screen or covered.
+  const narrow = async name => { for (const w of [320, 195]) { await p.setViewportSize({ width: w, height: w === 195 ? 422 : 640 }); await p.waitForTimeout(120); const bad = await p.evaluate(() => { const sheet = document.querySelector('#sheet'), root = sheet.open ? sheet : document.body, out = [], vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', r = document.createRange();
+      for (const e of root.querySelectorAll('button,.tabbar a,.mac,.btn,.tile,.sum,h1,h2,.f,.rows div')) { if (!vis(e) || e.closest('#toast,#moment')) continue; r.selectNodeContents(e); const a = e.getBoundingClientRect(); for (const t of r.getClientRects()) if (t.width && (t.left < a.left - 1.5 || t.right > a.right + 1.5)) { out.push('spill ' + (e.id || e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 14)); break; } }
+      const texts = [...root.querySelectorAll('.mac span,.mac b')].map(e => { r.selectNodeContents(e); return r.getBoundingClientRect(); }); texts.forEach((a, i) => texts.slice(i + 1).forEach(b => { if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 3 && b.top < a.bottom - 3) out.push('macros overlap'); }));
+      for (const e of root.querySelectorAll(sheet.open ? '.sheet-h button' : '.tabbar a,#addBtn')) { if (!vis(e)) continue; const a = e.getBoundingClientRect(), h = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2); if (a.left < 0 || a.right > innerWidth + .5 || !e.contains(h)) out.push('out of reach ' + (e.id || e.textContent)); }
+      if (document.documentElement.scrollWidth > innerWidth) out.push('page is wider'); const sb = document.querySelector('#sheetBody'); if (sheet.open && sb.scrollWidth > sb.clientWidth) out.push('sheet is wider'); return [...new Set(out)]; }); bad.forEach(x => tight.push(`${w} ${name}: ${x}`)); }
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(60); };
   const look = async name => { await p.waitForTimeout(260); const r = await p.evaluate(() => { const root = document.querySelector('#sheet').open ? document.querySelector('#sheet') : document.body, vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
       return { small: [...root.querySelectorAll('button,a.note,.tabbar a,select,summary,input:not([type=checkbox]):not([type=file]),label.btn')].filter(e => vis(e) && !e.matches('.linkbtn')).map(e => { const r = e.getBoundingClientRect(); return [e.id || e.className || e.tagName, Math.round(r.width), Math.round(r.height)]; }).filter(x => x[1] < 48 || x[2] < 48),
         wide: document.documentElement.scrollWidth > innerWidth || (root.id === 'sheet' && document.querySelector('#sheetBody').scrollWidth > document.querySelector('#sheetBody').clientWidth), zoom: [...root.querySelectorAll('input:not([type=checkbox]):not([type=file]),select')].filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).length }; });
-    r.small.forEach(x => small.push(name + ':' + x)); if (r.wide) wide.push(name); if (r.zoom) zoom.push(name); };
+    r.small.forEach(x => small.push(name + ':' + x)); if (r.wide) wide.push(name); if (r.zoom) zoom.push(name); await narrow(name); };
 
   await p.goto(base); await ready(p); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller); await look('welcome');
   await ctx.setOffline(true); const before = st.hits;
   // the whole first day, in airplane mode
   await p.click('#wForm .primary'); await p.waitForSelector('#yBorn'); await look('about'); await p.click('#ySex [data-v=M]'); await p.fill('#yBorn', '1988'); await p.fill('#yFt', '5'); await p.fill('#yIn', '10'); await p.fill('#yKg', '190'); await p.click('#wForm .primary');
   await p.waitForSelector('#gKg'); await look('goal'); await p.click('#wForm .primary'); await p.waitForSelector('#b_waist'); await look('sizes'); await p.fill('#b_waist', '36'); await p.click('#wForm .primary'); await p.waitForSelector('.tall'); await look('plan'); await p.click('#wForm .primary'); await p.waitForSelector('#hero');
+  ok('a calm moment after setup, and it lets taps through', await p.evaluate(() => { const m = document.querySelector('#moment'); return !m.hidden && /all set/.test(m.textContent) && getComputedStyle(m).pointerEvents === 'none'; }));
   ok('offline: first setup gives a target', (await p.evaluate(() => S.targets[0].kcal)) > 1500);
   await look('today'); await p.click('#addBtn'); await look('add'); await p.fill('#aQ', 'oatmeal'); await look('search'); await p.click('[data-open="0"]'); await look('portion'); await p.click('#pSave'); await p.waitForSelector('#aQ'); await p.click('#aQuickN'); await look('quick'); await p.fill('#n_kcal', '250'); await p.click('#qForm .primary'); await p.waitForTimeout(200);
   ok('offline: food is found and logged', (await p.evaluate(() => S.log.length)) === 2);
@@ -42,7 +50,7 @@ const path = require('path'), fs = require('fs'); const FIX = path.join(__dirnam
   ok('live camera reads a barcode and looks it up', external.length === 1 && external[0].includes('/product/3017620422003?'), JSON.stringify(external) + await p.textContent('#sheet'));
   if (external.length) { await p.click('#fForm .primary'); await p.waitForSelector('#pSave'); await p.click('#pSave'); await p.click('#aScan'); await p.waitForSelector('#pSave', { timeout: 25000 }); ok('the second scan uses the saved product, no request', external.length === 1); await p.click('[data-close]'); }
 
-  ok('every control is at least 48×48 px', !small.length, small.slice(0, 8).join(' | ')); ok('nothing is wider than the screen', !wide.length, wide.join()); ok('every text field is 16px+ (no iOS zoom)', !zoom.length, zoom.join());
+  ok('every control is at least 48×48 px', !small.length, small.slice(0, 8).join(' | ')); ok('nothing is wider than the screen', !wide.length, wide.join()); ok('every text field is 16px+ (no iOS zoom)', !zoom.length, zoom.join()); ok('320 px, and 200% enlargement: nothing spills, overlaps or slides off', !tight.length, tight.length + ': ' + tight.slice(0, 30).join(' | '));
 
   { const rsp = await p.goto(base + 'typo/here'); await ready(p).catch(() => { }); ok('installed, wrong address: the app opens', !p.url().includes('typo') && rsp.status() !== 404); }
   // an update waits while a sheet is open, then applies on tap with data kept
@@ -50,6 +58,9 @@ const path = require('path'), fs = require('fs'); const FIX = path.join(__dirnam
   const vis = () => p.evaluate(() => { const e = document.querySelector('#updBanner'); return !e.hidden && e.getClientRects().length > 0; }); ok('update waits while a sheet is open', !(await vis())); await p.click('[data-close]'); await p.waitForTimeout(2300); ok('then the banner shows', await vis());
   await Promise.all([p.waitForEvent('load', { timeout: 15000 }), p.click('#updGo')]); await ready(p); const keys = await p.evaluate(async () => (await caches.keys()).join()); ok('tapping it applies the update and keeps the data', /-next/.test(keys) && !/v0\.1\.0(,|$)/.test(keys) && (await p.evaluate(() => S.log.length)) === n, keys);
   ok('no requests to any other site', !external.some(x => x.startsWith('OTHER')), external.join()); ok('no console or page errors', !errs.length, errs.slice(0, 4).join(' | '));
+
+  // less motion: the moment still shows, without moving
+  await p.emulateMedia({ reducedMotion: 'reduce' }); ok('reduced motion: the moment shows and stays still', await p.evaluate(() => { moment('x', 'y'); const m = document.querySelector('#moment'), c = getComputedStyle(m), t = getComputedStyle(m.querySelector('path')); return c.animationName === 'none' && +c.opacity === 1 && t.animationName === 'none' && m.getClientRects().length > 0; })); await p.emulateMedia({ reducedMotion: 'no-preference' });
 
   // contrast: every visible text against what is really behind it, both themes, WCAG AA
   for (const theme of ['light', 'dark']) { const low = []; for (const h of ['#today', '#progress', '#you']) { await p.evaluate(([t, h]) => { S.settings.theme = t; applyTheme(); location.hash = h; render(); }, [theme, h]); await p.waitForTimeout(350);

@@ -4,7 +4,6 @@
 'use strict';
 
 const BACKUP_MAX = 80e6;   // bytes: ten years of heavy logging is about 25 MB, so a real backup is never refused
-const schemaOf = v => Number.isInteger(+v) && +v > 0 ? +v : 1;
 const backupText = () => JSON.stringify({ app: APP_ID, appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION, exported: new Date().toISOString(), data: S });
 
 // Share sheet on phones (save to Files, AirDrop, email), a download everywhere else. Built from memory, so it
