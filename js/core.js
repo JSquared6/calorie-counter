@@ -82,7 +82,7 @@ const BLANK = () => ({
   foods: [],     // { id, kind: 'food' | 'meal', name, serving, g: grams per serving | null, n: [8 per serving], items: [names],
                  //   code: barcode digits | '', src: 'off' when the numbers came from Open Food Facts }
   // --- profile: all optional ---
-  profile: { name: '', sex: '', born: null, cm: null, activity: 'light', goal: 'lose', pace: 0.5, goalKg: null, burn: null },
+  profile: { name: '', sex: '', born: null, cm: null, activity: 'light', goal: 'keep', goalSet: false, pace: 0.5, goalKg: null, burn: null },   // goalSet: they have answered lose, maintain or gain
   // --- settings ---
   settings: { units: 'us', theme: 'system', sound: true, show: 'left', welcomed: false, checkin: '', installDismissed: '', lastBackup: '', entriesAtBackup: 0, seen: '' },
 });
@@ -134,7 +134,7 @@ function hydrate(d) {
   bp.born = Number.isInteger(p.born) && p.born >= 1900 && p.born <= new Date().getFullYear() ? p.born : null;
   bp.cm = lim(p.cm, 'cm');
   bp.activity = pick(p.activity, ['sit', 'light', 'mod', 'very'], 'light');
-  bp.goal = pick(p.goal, ['lose', 'keep', 'gain'], 'lose');
+  bp.goal = pick(p.goal, ['lose', 'keep', 'gain'], 'keep'); bp.goalSet = bool(p.goalSet, false);
   bp.pace = pick(p.pace, [0.25, 0.5, 0.75], 0.5);
   bp.goalKg = lim(p.goalKg, 'kg');
   bp.burn = fin(p.burn, 800, 8000) ? p.burn : null;

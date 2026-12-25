@@ -19,21 +19,44 @@ function saveAbout(weight, need) {
   Object.assign(S.profile, { name: $('#yName').value.trim().slice(0, 40), sex: segVal('ySex'), born, cm, activity: segVal('yAct') || 'light' });
   const w = weighIns().slice(-1)[0]; if (kg != null && !(w && Math.abs(w.kg - kg) < 0.03)) putBody(today(), { kg }); save(); return '';
 }
-const PACES = [[0.25, 'Gentle'], [0.5, 'Steady'], [0.75, 'Faster']];
-const goalForm = () => { const p = S.profile; return `<div class="f"><span>I’d like to</span><div class="opts" id="gGoal" role="group" aria-label="Goal">${Object.entries(GOALS).map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === p.goal}"><b>${l}</b></button>`).join('')}</div></div>
-    <div id="gMore"><div class="f"><span>At what pace?</span>${seg('gPace', PACES, p.pace, 'Pace')}<small id="gHint"></small></div>${field('gKg', `Goal weight in ${wU()} (optional)`, p.goalKg ? +toW(p.goalKg).toFixed(1) : '')}</div>`; };
-function wireGoal() {
-  const hint = () => { const g = segVal('gGoal'), kg = trendKg(); $('#gMore').hidden = g === 'keep'; $('#gHint').textContent = kg ? `About ${fmt(toW(kg * +segVal('gPace') / 100), 1)} ${wU()} a week` : ''; };
-  wireSeg('gGoal', hint); wireSeg('gPace', hint); hint();
+// The goal: one question with three answers, then pace and a goal weight, which only losing and gaining need.
+// Gaining stops at Steady: planFor() caps what it adds, so for most people a faster choice would change nothing.
+const PACES = [[0.25, 'Gentle'], [0.5, 'Steady'], [0.75, 'Faster']], pacesFor = g => g === 'gain' ? PACES.slice(0, 2) : PACES, usualPace = g => g === 'gain' ? 0.25 : 0.5;
+const goalKnown = () => S.profile.goalSet || S.targets.length > 0;   // a target is already built on it, so show it as chosen
+const goalPick = () => `<div class="opts" id="gGoal" role="group" aria-label="Goal">${Object.entries(GOALS).map(([k, [l, s]]) => `<button type="button" data-v="${k}" aria-pressed="${goalKnown() && k === S.profile.goal}"><b>${l}</b><small>${s}</small></button>`).join('')}</div>`;
+const paceForm = g => { const p = S.profile, same = g === p.goal, l = pacesFor(g), cur = same ? Math.min(p.pace, l[l.length - 1][0]) : usualPace(g);
+  return (g === 'keep' ? '' : `<div class="f"><span>At what pace?</span>${seg('gPace', l, cur, 'Pace')}</div>${field('gKg', `Goal weight in ${wU()} (optional)`, same && p.goalKg ? +toW(p.goalKg).toFixed(1) : '')}`) + '<p class="muted" id="gHint" aria-live="polite"></p>'; };
+// What the choice means in numbers, from the same planFor() that sets the target.
+function goalWords(goal, pace, goalKg) {
+  const kg = trendKg(), t = planFor({ ...S.profile, goal, pace, goalKg: null }, kg); if (!t) return goal === 'keep' ? 'No pace to pick. Your target will match what you burn.' : '';
+  if (t.goal === 'keep') return t.note || `About ${fmt(t.kcal)} calories a day, the same as you burn. Your weight can still move a little from day to day.`;
+  const wk = Math.abs(t.burn - t.kcal) * 7 / KCAL_KG, right = goal === 'lose' ? t.kcal < t.burn && goalKg < kg : t.kcal > t.burn && goalKg > kg, w = Math.abs(kg - goalKg) / wk;
+  const when = w > 208 ? '' : w > 26 ? `${Math.round(w / 4.345)} months` : w < 1.5 ? 'a week' : `${Math.round(w)} weeks`;
+  return `About ${fmt(t.kcal)} calories a day, ${goal === 'lose' ? 'down' : 'up'} around ${fmt(toW(wk), 1)} ${wU()} a week.${goalKg && right && when ? ` That’s ${fmtW(goalKg)} in about ${when}.` : ''}${t.note ? ' ' + t.note : ''}`;
 }
-function saveGoal() {
-  const goal = segVal('gGoal'), kg = trendKg(), p = S.profile; let gk = goal === 'keep' ? null : fromW(readNum($('#gKg').value));
+function wirePace(g) {
+  const hint = () => { const k = $('#gKg') ? fromW(readNum($('#gKg').value)) : null; $('#gHint').textContent = goalWords(g, g === 'keep' ? 0.5 : +segVal('gPace'), inLim(k, 'kg') ? k : null); };
+  if (g !== 'keep') { wireSeg('gPace', hint); $('#gKg').addEventListener('input', hint); } hint();
+}
+const goalForm = () => goalPick() + '<div id="gMore" class="stack"></div>';
+function wireGoal() { const more = g => { const m = $('#gMore'); m.innerHTML = g ? paceForm(g) : ''; paint(m); if (g) wirePace(g); }; wireSeg('gGoal', more); more(segVal('gGoal')); }
+// The answer alone. A new direction starts at its usual pace, and drops a goal weight that lies the other way.
+function setGoal(g) { const p = S.profile; if (!g) return 'Choose one to go on'; if (g !== p.goal) Object.assign(p, { goal: g, pace: usualPace(g), goalKg: null }); p.goalSet = true; save(); return ''; }
+function savePace(goal) {
+  const kg = trendKg(), p = S.profile; let gk = goal === 'keep' ? null : fromW(readNum($('#gKg').value));
   if (gk != null) {
     if (!inLim(gk, 'kg')) return 'Check your goal weight';
     if (p.cm && goal === 'lose' && gk < healthyLow(p.cm)) return `That’s below the healthy range for your height. The lowest this app plans for is ${fmtW(Math.ceil(healthyLow(p.cm) * 10) / 10)}.`;
     if (kg && goal === 'lose' && gk >= kg) return 'A goal weight for losing should be below your weight now'; if (kg && goal === 'gain' && gk <= kg) return 'A goal weight for gaining should be above your weight now';
   }
-  Object.assign(p, { goal, pace: +segVal('gPace'), goalKg: gk }); save(); return '';
+  Object.assign(p, { goal, goalSet: true, pace: goal === 'keep' ? p.pace : +segVal('gPace'), goalKg: gk }); save(); return '';
+}
+const saveGoal = () => { const g = segVal('gGoal'); return g ? savePace(g) : 'Choose one first'; };
+const ASK = 'What would you like to do?', goalSheet = (intro = '') => formSheet(ASK, intro + goalForm(), wireGoal, saveGoal);
+// Once, for people who set the app up when it chose losing for them. Closing it keeps what they have.
+function askGoalOnce() {
+  if (S.profile.goalSet || !S.targets.length || busy()) return; goalSheet('<p class="muted">Your daily target is built on this, so check it’s right. You can change it any time under You.</p>');
+  sheetGone = () => { S.profile.goalSet = true; save(); render(); };
 }
 // After the profile or goal changes: a fresh target, unless the user typed their own.
 function replan() { const cur = targetOn(today()), next = planFor(S.profile, trendKg()); if (!next || (cur && cur.by === 'own')) return ''; if (cur && cur.kcal === next.kcal && cur.p === next.p) return ''; setTarget(next, 'plan'); return `Your target is now ${fmt(next.kcal)}`; }
@@ -44,7 +67,7 @@ const FITNESS = '<a class="note" id="fmf" href="https://jsquared6.github.io/fmf-
 SCREENS.you = () => {
   const p = S.profile, t = targetOn(today()), st = S.settings, u = undoDate(), mine = S.foods.length, row = (id, l, v) => `<button class="line" id="${id}"><span>${l}</span><span class="muted">${v}</span><i aria-hidden="true">›</i></button>`;
   return `<h1 class="title">${p.name ? esc(p.name) : 'You'}</h1>
-    <section class="tile wide list">${row('yAbout', 'About you', p.cm ? `${ageOf(p) != null ? ageOf(p) + ' · ' : ''}${fmtH(p.cm)}` : 'Not set')}${row('yGoal', 'Goal', GOALS[p.goal] + (p.goalKg ? ` · ${fmtW(p.goalKg)}` : ''))}${row('yTarget', 'Daily target', t ? `${fmt(t.kcal)} cal` : 'Not set')}${row('yFoods', 'My foods and favorites', mine ? fmt(mine) : 'None yet')}</section>
+    <section class="tile wide list">${row('yAbout', 'About you', p.cm ? `${ageOf(p) != null ? ageOf(p) + ' · ' : ''}${fmtH(p.cm)}` : 'Not set')}${row('yGoal', 'Goal', goalKnown() ? GOALS[p.goal][0] + (p.goalKg ? ` · ${fmtW(p.goalKg)}` : '') : 'Not set')}${row('yTarget', 'Daily target', t ? `${fmt(t.kcal)} cal` : 'Not set')}${row('yFoods', 'My foods and favorites', mine ? fmt(mine) : 'None yet')}</section>
     ${FITNESS}
     <h2 class="sec">Preferences</h2><section class="tile wide stack"><div class="f"><span>Units</span>${seg('pUnits', [['us', 'Pounds, inches'], ['metric', 'Kilos, cm']], st.units, 'Units')}</div><div class="f"><span>Look</span>${seg('pTheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], st.theme, 'Look')}</div>
       <label class="tgl"><span>Soft sounds</span><input type="checkbox" id="pSound"${st.sound ? ' checked' : ''}></label></section>
@@ -58,17 +81,18 @@ SCREENS.you = () => {
 };
 AFTER.you = v => {
   const set = (k, x) => { S.settings[k] = x; save(); };
-  $('#yAbout').addEventListener('click', () => formSheet('About you', aboutForm(false), () => wireAbout(), () => saveAbout(false)));
-  $('#yGoal').addEventListener('click', () => formSheet('Goal', goalForm(), wireGoal, saveGoal));
+  $('#yAbout').addEventListener('click', () => formSheet('About you', aboutForm(false), () => wireAbout(), () => saveAbout(false), () => { if (!S.profile.goalSet) goalSheet(); }));
+  $('#yGoal').addEventListener('click', () => goalSheet());
   $('#yTarget').addEventListener('click', targetSheet); $('#yFoods').addEventListener('click', foodsSheet); $('#yHow').addEventListener('click', () => { guideFrom = '#you'; go('#howto/1'); }); const h = $('#yHome'); if (h) h.addEventListener('click', () => installSheet());
   wireSeg('pUnits', x => { set('units', x); render(); }); wireSeg('pTheme', x => { set('theme', x); applyTheme(); }); $('#pSound').addEventListener('change', e => { set('sound', e.target.checked); Sfx.click(); });
   $('#exp').addEventListener('click', exportData); $('#imp').addEventListener('change', importData); const u = $('#undoImp'); if (u) u.addEventListener('click', undoImport); $('#reset').addEventListener('click', resetCache); $('#yUpd').addEventListener('click', checkUpdate); $('#yNews').addEventListener('click', () => newsSheet());
   storageStatus().then(s => { if (!v.isConnected) return; $('#stPersist', v).textContent = s.persisted; $('#stUse', v).textContent = s.use; });
 };
 const wireAbout = () => { wireSeg('ySex'); wireSeg('yAct'); };
-function formSheet(title, body, wire, fn) {
+// then: what to open next, once it's saved.
+function formSheet(title, body, wire, fn, then) {
   sheet(title, `<form id="ySheet" class="stack" autocomplete="off">${body}<button class="btn primary">Save</button></form>`, { onClose: render }); wire();
-  $('#ySheet').addEventListener('submit', e => { e.preventDefault(); const m = fn(); if (m) return toast(m); const n = replan(); Sfx.click(); Haptic.tap(); closeSheet(); toast(n || 'Saved'); });
+  $('#ySheet').addEventListener('submit', e => { e.preventDefault(); const m = fn(); if (m) return toast(m); const n = replan(), t = targetOn(today()); Sfx.click(); Haptic.tap(); closeSheet(); if (then) then(); toast(n || (t && t.by === 'own' ? `Saved. Your own target of ${fmt(t.kcal)} stays.` : 'Saved')); });
 }
 function targetSheet() {
   const t = targetOn(today()), plan = planFor(S.profile, trendKg()), v = k => t ? String(Math.round(t[k])) : '';

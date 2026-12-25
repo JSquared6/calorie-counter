@@ -79,11 +79,11 @@ const NEWS = [
   { v: '0.1.0', what: ['The first version: your food, a daily target, barcodes, weight and progress.'] },
 ];
 const verNum = v => v.split('.').reduce((a, x) => a * 1000 + +x, 0);
-function newsSheet(list = NEWS) { sheet('What’s new', list.map(n => `<section class="stack"><p class="eyebrow">Version ${esc(n.v)}</p><ul class="news">${n.what.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('') + '<button class="btn primary" id="newsOk">OK</button>', { onClose: render }); $('#newsOk').addEventListener('click', closeSheet); }
+function newsSheet(list = NEWS, then = render) { sheet('What’s new', list.map(n => `<section class="stack"><p class="eyebrow">Version ${esc(n.v)}</p><ul class="news">${n.what.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('') + '<button class="btn primary" id="newsOk">OK</button>', { onClose: then }); $('#newsOk').addEventListener('click', closeSheet); }
 // Someone who skipped versions sees them all. Someone new sees nothing: it's all new. 0.1.0 didn't keep a version.
 function newsOnce(known) {
   const st = S.settings, from = st.seen || '0.1.0'; if (st.seen === APP_VERSION) return; st.seen = APP_VERSION; if (!known) return; save();
-  const l = NEWS.filter(n => verNum(n.v) > verNum(from)); if (l.length) newsSheet(l);
+  const l = NEWS.filter(n => verNum(n.v) > verNum(from)); if (l.length) newsSheet(l, () => { render(); askGoalOnce(); });
 }
 
 /* ---------- install: Chrome/Android get a real prompt; everyone else gets the steps (js/guide.js) ---------- */

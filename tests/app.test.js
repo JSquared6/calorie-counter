@@ -16,10 +16,10 @@ describe('first run', () => {
   test('welcome steps build a profile, a first weigh-in, measurements and a target', async () => {
     const app = await start();
     expect(app.w.location.hash).toBe('#welcome');
-    await app.submit('#wForm'); await sleep(20);
+    await app.submit('#wForm'); await sleep(20); expect(app.$('#gGoal [aria-pressed=true]')).toBe(null); await app.submit('#wForm'); expect(app.toast()).toMatch(/Choose one/); await app.tap('#gGoal [data-v="lose"]'); await app.submit('#wForm'); await sleep(20);
     app.fill('#yName', 'Sam'); await app.tap('#ySex [data-v="F"]'); app.fill('#yBorn', String(new Date().getFullYear() - 36)); app.fill('#yFt', '5'); app.fill('#yIn', '6'); app.fill('#yKg', '168');
     await app.submit('#wForm'); await sleep(20);
-    app.fill('#gKg', '150'); await app.submit('#wForm'); await sleep(20);
+    app.fill('#gKg', '150'); expect(app.$('#gHint').textContent).toMatch(/calories a day, down around 0\.8 lb a week\. That’s 150 lb in about 2\d weeks/); await app.submit('#wForm'); await sleep(20);
     app.fill('#b_waist', '34'); await app.submit('#wForm'); await sleep(20);
     await app.submit('#wForm'); await sleep(20); expect(app.w.location.hash).toBe('#howto/1'); for (let i = 0; i < 3; i++) { await app.tap('#gNext'); await sleep(20); }
     expect(app.w.location.hash).toBe('#today');
@@ -45,11 +45,39 @@ describe('first run', () => {
     const b = await ready(phone('Android')); await b.go('#you'); await b.tap('#yHome'); expect(b.$('#hSteps').textContent).toMatch(/Install/); expect(b.$('#hGo')).toBe(null); b.get('closeSheet()'); await b.tap('#yHow'); await sleep(20); expect(b.w.location.hash).toBe('#howto/1'); await b.tap('#gSkip'); await sleep(20); expect(b.w.location.hash).toBe('#you'); expect(b.$('#moment').hidden).toBe(true);
   });
   test('missing or impossible answers get a plain message and save nothing', async () => {
-    const app = await start({ hash: '#welcome/1' });
+    const app = await start({ hash: '#welcome/2' });
     await app.submit('#wForm'); expect(app.toast()).toMatch(/birth year, height and weight/);
     app.fill('#yBorn', String(new Date().getFullYear() - 5)); await app.submit('#wForm'); expect(app.toast()).toMatch(/13 and up/);
     app.fill('#yBorn', '1990'); app.fill('#yFt', '50'); app.fill('#yKg', '168'); await app.submit('#wForm'); expect(app.toast()).toMatch(/height/);
     expect(app.get('S.body.length')).toBe(0); expect(app.get('S.profile.born')).toBe(null);
+  });
+});
+
+describe('lose, maintain or gain', () => {
+  const upTo = async (app, goal) => { await app.submit('#wForm'); await sleep(20); await app.tap(`#gGoal [data-v="${goal}"]`); await app.submit('#wForm'); await sleep(20); app.fill('#yBorn', String(new Date().getFullYear() - 36)); app.fill('#yFt', '5'); app.fill('#yIn', '6'); app.fill('#yKg', '168'); await app.submit('#wForm'); await sleep(20); };
+  const last = async app => { await app.submit('#wForm'); await sleep(20); await app.submit('#wForm'); await sleep(20); };
+  test('maintaining has no pace step, and the target is what they burn', async () => {
+    const app = await start(); await upTo(app, 'keep'); expect(app.w.location.hash).toBe('#welcome/4'); expect(app.$('.dots').getAttribute('aria-label')).toBe('Step 3 of 4'); await last(app);
+    expect(app.get('S.profile')).toMatchObject({ goal: 'keep', goalSet: true, goalKg: null }); expect(app.get('S.targets[0].kcal')).toBe(app.get('planFor(S.profile, trendKg()).burn')); expect(app.errors).toEqual([]);
+  });
+  test('gaining starts gentle, offers no faster pace, and the target is above what they burn', async () => {
+    const app = await start(); await upTo(app, 'gain'); expect(app.w.location.hash).toBe('#welcome/3'); expect(app.$('#gPace [data-v="0.75"]')).toBe(null); expect(app.$('#gPace [aria-pressed=true]').dataset.v).toBe('0.25'); expect(app.$('#gHint').textContent).toMatch(/up around 0\.4 lb a week/);
+    app.fill('#gKg', '150'); await app.submit('#wForm'); expect(app.toast()).toMatch(/above your weight/); app.fill('#gKg', ''); await app.submit('#wForm'); await sleep(20); await last(app); expect(app.get('S.targets[0].kcal')).toBeGreaterThan(app.get('planFor(S.profile, trendKg()).burn'));
+  });
+  test('changing direction under You moves the target and drops the old goal weight; a typed target stays, and says so', async () => {
+    const app = await ready(); app.get(`${profile} S.profile.goalSet = true; S.profile.goalKg = 70; putBody(today(), { kg: 76 }); replan()`); await app.go('#you'); await app.tap('#yGoal'); expect(app.$('#gPace').style.getPropertyValue('--n')).toBe('3'); await app.tap('#gGoal [data-v="keep"]'); expect(app.$('#gPace')).toBe(null); expect(app.$('#gHint').textContent).toMatch(/the same as you burn/);
+    await app.submit('#ySheet'); await sleep(10); expect(app.toast()).toMatch(/target is now/); expect(app.get('S.profile')).toMatchObject({ goal: 'keep', goalKg: null }); expect(app.$('#yGoal').textContent).toMatch(/Maintain weight/);
+    app.get("setTarget({ kcal: 1900, p: 100, c: 200, f: 60 }, 'own')"); await app.tap('#yGoal'); await app.tap('#gGoal [data-v="gain"]'); await app.submit('#ySheet'); expect(app.toast()).toMatch(/own target of 1,900 stays/);
+  });
+  test('someone who skipped setup is asked once About you is filled in, and is never put on a deficit unasked', async () => {
+    const app = await ready(); await app.go('#you'); expect(app.$('#yGoal').textContent).toMatch(/Not set/); app.get('putBody(today(), { kg: 76 })'); await app.tap('#yAbout'); app.fill('#yBorn', '1990'); app.fill('#yFt', '5'); app.fill('#yIn', '6'); await app.submit('#ySheet'); await sleep(10);
+    expect(app.$('#sheet').textContent).toMatch(/What would you like to do/); const p = app.get('planFor(S.profile, trendKg())'); expect(p.kcal).toBe(p.burn); await app.tap('#gGoal [data-v="lose"]'); await app.submit('#ySheet'); expect(app.get('targetOn(today()).kcal')).toBeLessThan(p.burn);
+  });
+  test('people set up on an earlier version are asked once, after what’s new; closing it keeps their plan', async () => {
+    const idb = new IDBFactory(), a = await ready({ idb }); a.get(`${profile} putBody(today(), { kg: 76 }); replan(); delete S.profile.goalSet; S.settings.seen = '0.2.0'`); const was = a.get('targetOn(today()).kcal'); await a.flush();
+    const b = await start({ idb, ls: a.lsDump() }); expect(b.$('#sheet').textContent).toMatch(/What’s new/); await b.tap('#newsOk'); await sleep(10); expect(b.$('#sheet').textContent).toMatch(/What would you like to do/); expect(b.$('#gGoal [aria-pressed=true]').dataset.v).toBe('lose');
+    await b.tap('[data-close]'); await b.flush(); expect(b.get('targetOn(today()).kcal')).toBe(was); expect(b.get('S.profile.goal')).toBe('lose');
+    const c = await start({ idb, ls: b.lsDump() }); expect(c.$('#sheet').open).toBeFalsy(); expect(c.errors).toEqual([]);
   });
 });
 
@@ -323,7 +351,7 @@ describe('the plan', () => {
     const big = plan(app, { sex: 'M', pace: 0.75 }, 200); expect(big.burn - big.kcal).toBeLessThanOrEqual(760);
   });
   test('a goal weight below the healthy range is refused', async () => {
-    const app = await ready(); app.get(`${profile} putBody(today(), { kg: 70 }); go('#you')`); await sleep(20); await app.tap('#yGoal'); app.fill('#gKg', '100'); await app.submit('#ySheet'); expect(app.toast()).toMatch(/below the healthy range/); expect(app.get('S.profile.goalKg')).toBe(null);
+    const app = await ready(); app.get(`${profile} putBody(today(), { kg: 70 }); go('#you')`); await sleep(20); await app.tap('#yGoal'); await app.tap('#gGoal [data-v="lose"]'); app.fill('#gKg', '100'); await app.submit('#ySheet'); expect(app.toast()).toMatch(/below the healthy range/); expect(app.get('S.profile.goalKg')).toBe(null);
   });
   test('your own target stays when the profile changes; a suggested one moves', async () => {
     const app = await ready(); app.get(`${profile} putBody(today(), { kg: 76 }); replan()`); const a = app.get('targetOn(today()).kcal'); app.get("S.profile.activity = 'very'; replan()"); expect(app.get('targetOn(today()).kcal')).toBeGreaterThan(a);
@@ -413,7 +441,7 @@ describe('saved data', () => {
 describe('calm moments', () => {
   test('setup and a saved meal each get one, with the name escaped', async () => {
     const app = await ready(), m = () => app.$('#moment').hidden ? '' : app.$('#moment').textContent;
-    expect(m()).toBe(''); app.get(`${profile} putBody(today(), { kg: 76 }); S.settings.welcomed = false`); await app.go('#welcome/4'); await app.submit('#wForm'); await sleep(20); expect(m()).toBe(''); await app.tap('#gSkip'); expect(m()).toMatch(/all set.*calories a day/);
+    expect(m()).toBe(''); app.get(`${profile} putBody(today(), { kg: 76 }); S.settings.welcomed = false`); await app.go('#welcome/5'); await app.submit('#wForm'); await sleep(20); expect(m()).toBe(''); await app.tap('#gSkip'); expect(m()).toMatch(/all set.*calories a day/);
     await quick(app, 'Oats', 300); await app.tap('[data-group="0"]'); await app.tap('#mFav'); app.fill('#mName', '<b>Usual</b>'); await app.submit('#mSave'); expect(m()).toMatch(/<b>Usual<\/b> saved/);
   });
 });
