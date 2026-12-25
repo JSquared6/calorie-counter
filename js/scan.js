@@ -43,10 +43,11 @@ async function readPhone(c) {
   try { return nearest((await within(p.detect(c), 3000)).map(x => ({ code: cleanCode(x.rawValue, x.format), x: x.boundingBox.x + x.boundingBox.width / 2, y: x.boundingBox.y + x.boundingBox.height / 2 })), c.width, c.height); } catch (e) { phoneP = Promise.resolve(null); return ''; }
 }
 // The second reader (js/bars.js), for a code bent round a can or a little blurred. It takes its time, so it works beside the page.
-let barsW = null, barsN = 0; const barsAsk = new Map();
+let barsW = null, barsN = 0, barsBad = 0; const barsAsk = new Map();
 function readBent(c) {
+  if (barsBad > 2) return Promise.resolve(null);
   try {
-    if (!barsW) { barsW = new Worker('js/bars.js'); barsW.onmessage = e => { const f = barsAsk.get(e.data.id); barsAsk.delete(e.data.id); if (f) f(e.data.hit); }; barsW.onerror = () => { for (const f of barsAsk.values()) f(null); barsAsk.clear(); }; }
+    if (!barsW) { barsW = new Worker('js/bars.js'); barsW.onmessage = e => { const f = barsAsk.get(e.data.id); barsAsk.delete(e.data.id); if (f) f(e.data.hit); }; barsW.onerror = () => { barsBad++; barsW.terminate(); barsW = null; for (const f of barsAsk.values()) f(null); barsAsk.clear(); }; }
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, grey = new Float32Array(c.width * c.height); for (let i = 0, k = 0; k < grey.length; i += 4, k++) grey[k] = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
     const id = ++barsN; return within(new Promise(ok => { barsAsk.set(id, ok); barsW.postMessage({ id, grey, w: c.width, h: c.height }, [grey.buffer]); }), 8000).catch(() => { barsAsk.delete(id); return null; });
   } catch (e) { return Promise.resolve(null); }
@@ -57,7 +58,10 @@ const readAll = async c => await readPhone(c) || await readOwn(c) || await readO
 async function bentPhoto(b, s) { const at = max => readBent(middle(b, b.width, b.height, s, max)), x = await at(1000); if (x && x.sure) return cleanCode(x.code); const y = await at(1500); return y && (y.sure || (x && x.code === y.code)) ? cleanCode(y.code) : ''; }
 async function readPhoto(blob, shape) {
   const b = await createImageBitmap(blob), s = shape || b.width / b.height;
-  try { return await readAll(middle(b, b.width, b.height, s, 2600)) || (b.width * b.height > 1e6 ? await readAll(middle(b, b.width, b.height, s, 1200)) : '') || await bentPhoto(b, s); } finally { b.close(); }
+  try {
+    let c = '', bad = null; try { c = await readAll(middle(b, b.width, b.height, s, 2600)) || (b.width * b.height > 1e6 ? await readAll(middle(b, b.width, b.height, s, 1200)) : ''); } catch (e) { bad = e; }
+    c = c || await bentPhoto(b, s); if (!c && bad) throw bad; return c;
+  } finally { b.close(); }
 }
 /* The live camera. Three things decide whether a barcode can be read: enough pixels across it, focus, and which lens the
    browser picked. So it asks for full HD, continuous focus and a 2× zoom (the phone is then held far enough away to
@@ -103,7 +107,8 @@ function scanSheet() {
       // An 8-digit code has little to check itself with, so in moving video it has to be read twice.
       const sure = c => { if (!c || c.length > 8 || c === short) return c; short = c; return ''; };
       // The second reader works on its own while the video goes on. Only the barcode being pointed at counts, and one it isn't sure of has to come twice.
-      const tryBent = c => { bent = true; readBent(c).then(r => { bent = false; if (!live || !r || Math.hypot(r.x - c.width / 2, r.y - c.height / 2) > Math.min(c.width, c.height) * .35) return; const code = cleanCode(r.code); if (r.sure || code === seenBent) found(code); else seenBent = code; }); };
+      const tryBent = c => { const at = performance.now(); bent = true; readBent(c).then(r => { bent = false; if (!live || !r || performance.now() - at > 1500 ||   // too late: the camera may point at something else by now
+         Math.hypot(r.x - c.width / 2, r.y - c.height / 2) > Math.min(c.width, c.height) * .35) return; const code = cleanCode(r.code); if (r.sure || code === seenBent) found(code); else seenBent = code; }); };
       const tick = async () => {
         if (!live) return;
         try {

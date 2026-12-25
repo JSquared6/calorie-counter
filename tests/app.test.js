@@ -462,6 +462,13 @@ describe('start over', () => {
     const again = await start({ idb: app.idb, ls: app.lsDump() }); expect(again.w.location.hash).toBe('#welcome'); const fresh = again.snapshot(); fresh.settings.seen = ''; expect(fresh).toEqual(app.snapshot());
     await app.tap('#undo'); await sleep(80); expect(app.snapshot()).toEqual(before); expect(app.w.location.hash).toBe('#today'); expect(app.errors).toEqual([]);
   });
+  test('regression (found in review): a third tap keeps the Undo, a slow save or a late restore can’t bring the data back, and other tabs let go of theirs', async () => {
+    const app = await ready(); await quick(app, 'mine', 200); await app.flush(); const text = app.get('backupText()'); app.w.__set = app.get('DB.set'); app.w.__log = [];
+    app.get("DB.set = async (k, v) => { const n = v.log.length; await new Promise(r => setTimeout(r, n ? 60 : 5)); __log.push(n); return __set.call(DB, k, v); }");
+    const slow = app.importText(text); app.get('clearAll(); clearAll()'); await slow; await sleep(150); expect(app.w.__log.at(-1)).toBe(0); expect(app.get('S.log.length')).toBe(0); expect(app.w.location.hash).toBe('#welcome');
+    app.$('#undo').click(); await sleep(150); expect(app.get('S.log.length')).toBe(1);
+    const tab = await ready(); await quick(tab, 'old', 5); if (tab.get('!!DB.bc')) { tab.get("DB.bc.onmessage({ data: 'cleared' })"); expect(tab.get('S.log.length')).toBe(0); }
+  });
   test('when the device can’t save, nothing is cleared', async () => {
     const app = await ready(); await quick(app, 'mine', 200); await app.flush(); app.get('DB.set = async () => false'); await app.get('clearAll()'); expect(app.get('S.log.length')).toBe(1); expect(app.toast()).toMatch(/Nothing was changed/);
   });

@@ -23,22 +23,24 @@ async function exportData() {
 // Importing replaces everything. Nothing changes unless the whole file checks out AND the new data is safely saved;
 // the data from before is kept so the import can be undone.
 const NOT_OURS = `That file isn't a ${APP_NAME} backup`;
+let swapping = false, cleared = 0;   // one replacement of the whole record at a time, and none that began before a clear
 function importData(e) {
   const input = e.target, f = input.files && input.files[0]; input.value = '';   // cleared now, so the same file can be picked again
   if (!f) return;
   if (f.size > BACKUP_MAX) return toast('That file is too big to be a backup');
-  const r = new FileReader();
+  const r = new FileReader(), era = cleared;
   r.onload = async () => {
+    if (swapping || era !== cleared) return;
     let j, next;
     try { j = JSON.parse(r.result); if (!j || typeof j !== 'object' || j.app !== APP_ID || !j.data || typeof j.data !== 'object' || Array.isArray(j.data)) throw 0; }
     catch (err) { return toast(NOT_OURS); }
     // A newer version may have saved fields this one doesn't know. Importing would silently drop them: refuse instead.
     if (Math.max(schemaOf(j.data.schemaVersion), schemaOf(j.schemaVersion)) > SCHEMA_VERSION) return toast('This backup came from a newer version of the app. Update the app, then import it again.');
     try { next = hydrate(j.data); } catch (err) { return toast(NOT_OURS); }
-    flush();
+    swapping = true; flush();
     const prev = S, kept = await DB.keep('preimport', prev);
-    S = next;
-    if (!(await flush())) { S = prev; if (kept) DB.drop('preimport'); return toast("Can't save the backup on this device. Nothing was changed."); }
+    S = next; const ok = await flush(); swapping = false;
+    if (!ok) { S = prev; if (kept) DB.drop('preimport'); return toast("Can't save the backup on this device. Nothing was changed."); }
     try { if (kept) localStorage.setItem(`${APP_ID}-undo-import`, today()); else localStorage.removeItem(`${APP_ID}-undo-import`); } catch (x) { }
     persistAsked = false; askPersist(); applyTheme(); toast('Backup restored'); go('#today');
   };
@@ -56,8 +58,11 @@ async function undoImport() {
 }
 // Start over: back to an empty record and setup. Nothing old stays in storage; only this moment's Undo still has it.
 async function clearAll() {
-  flush(); const prev = S; S = BLANK();
-  if (!(await flush())) { S = prev; return toast("Can't save on this device right now. Nothing was changed."); }
+  if (swapping) return; swapping = true; cleared++;
+  await flush();   // finished first, so a slow or failed save of the old record can't land on top of the empty one
+  const prev = S; if (DB.bc) try { DB.bc.postMessage('cleared'); } catch (e) { }
+  S = BLANK(); const ok = await flush(); swapping = false;
+  if (!ok) { S = prev; if (DB.bc) try { DB.bc.postMessage('saved'); } catch (e) { } return toast("Can't save on this device right now. Nothing was changed."); }
   clearUndo(); applyTheme(); closeSheet(); go('#welcome');
   toast('Everything is cleared', async () => { const now = S; S = prev; if (!(await flush())) { S = now; return toast("Can't save on this device right now. Nothing was changed."); } applyTheme(); toast('Your data is back'); go('#today'); });
 }
