@@ -2,6 +2,17 @@
 
 Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.4.0: Lose, maintain or gain
+- Setup opens by asking whether you want to lose, maintain or gain weight, with nothing chosen in advance. Pace and goal weight come after About you, and only for losing or gaining.
+- The pace step shows the calories, the weekly change and roughly when a goal weight would be reached. Gaining starts at Gentle.
+- Until the question is answered, the plan is for maintaining. People already set up are asked once after updating; closing the question keeps their plan.
+- Changing the goal while using your own target says that the target stays.
+- The saved data is now version 3. Backups from earlier versions still restore.
+
+## v0.3.1: A new app icon
+- The rice bowl icon is replaced by one drawn from the FMF Program logo: the X in a crosshair, with the ring filling up like the calorie arc.
+- Android updates the home screen icon by itself, which can take a few days. An iPhone keeps the icon it had when the app was added.
+
 ## v0.3.0: Quieter, and easier to use with one thumb
 - One "+ Log" button in a floating bar opens a small tray: +100 cal, +250 cal and +10 g protein, your three most usual foods, and Scan, Favorites, Quick and Search. Repeated taps on a chip grow one entry.
 - A ruler sets the amount: drag it, tap a tick, or type the number. The button shows the total before you add. The ruler also sets your weight and your calorie target.

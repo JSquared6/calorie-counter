@@ -19,6 +19,7 @@ Classic scripts sharing one global scope, loaded in this order. A new file goes 
 | `js/today.js` `add.js` `scan.js` `progress.js` `you.js` `welcome.js` | The screens |
 | `js/backup.js` `release.js` `sound.js` | Backup, updates and install, sound and vibration |
 | `js/main.js` | Router, theme, start-up. Loads last |
+| `icons/` | The app icon, made from `tools/icon.svg`. New artwork needs **new file names**: Android looks for a new icon only when the manifest changes |
 | `vendor/` | zxing-wasm 3.1.9, self-hosted barcode reader |
 
 ## Rules
