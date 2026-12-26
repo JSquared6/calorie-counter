@@ -21,7 +21,7 @@ Classic scripts sharing one global scope, loaded in this order. A new file goes 
 | `js/backup.js` `release.js` `sound.js` | Backup, updates and install, sound and vibration |
 | `js/main.js` | Router, theme, start-up. Loads last |
 | `icons/` | The app icon, made from `tools/icon.svg`. New artwork needs **new file names**: Android looks for a new icon only when the manifest changes |
-| `welcome/` | The page to share with people who don't have the app. It stands alone: not in `ASSETS`, and it loads nothing from the app. Its pictures are screenshots with sample data: retake them when Today, the Log tray or Progress change. It makes no offline claims (the owner's choice) |
+| `welcome/` | The page to share with people who don't have the app. It stands alone: not in `ASSETS`, and it loads nothing from the app. Its pictures are screenshots with sample data: retake them when Today, the Log tray or Progress change. It makes no offline claims (the owner's choice, and the same goes for the app's own banners, descriptions and README; messages that help when there is no signal are fine) |
 | `vendor/` | zxing-wasm 3.1.9, self-hosted barcode reader |
 
 ## Rules

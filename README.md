@@ -1,6 +1,6 @@
 # FMF Calories
 
-A quiet calorie counter that works with no signal. No account, no ads: what you log stays on your phone.
+A quiet calorie counter. No account, no ads: what you log stays on your phone.
 
 It is a static website with no build step and no server. Once GitHub Pages is on, it lives at **https://jsquared6.github.io/calorie-counter/**. Open it on a phone and add it to the home screen.
 
