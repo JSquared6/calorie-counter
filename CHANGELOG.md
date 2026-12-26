@@ -2,11 +2,18 @@
 
 Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
-## v0.3.2: Better scanning of cans, and a way to start over
+## v0.4.2: Better scanning of cans, and a way to start over
 - A second barcode reader for codes bent round a can, slightly blurred or noisy (`js/bars.js`). It works beside the camera picture, and on photos too. The automatic full-size still comes a second sooner.
 - When a product's label numbers were entered on Open Food Facts as if they were for 100 g, the app notices from the kilojoules and shows the label's numbers. The "Check the label" form also offers the other reading with one tap.
 - You, Start over, as in the FMF Program: "Clear food log" empties the days and keeps the rest, "Erase everything on this device" goes back to setup. Both need a second tap and can be undone right after.
 - Fixed: a check-in could hold the target slightly below what someone burns when they are at a low healthy weight or under 18 and not trying to lose. Found by the 5,000-person Monte Carlo.
+
+## v0.4.0: Lose, maintain or gain
+- Setup opens by asking whether you want to lose, maintain or gain weight, with nothing chosen in advance. Pace and goal weight come after About you, and only for losing or gaining.
+- The pace step shows the calories, the weekly change and roughly when a goal weight would be reached. Gaining starts at Gentle.
+- Until the question is answered, the plan is for maintaining. People already set up are asked once after updating; closing the question keeps their plan.
+- Changing the goal while using your own target says that the target stays.
+- The saved data is now version 3. Backups from earlier versions still restore.
 
 ## v0.3.1: A new app icon
 - The rice bowl icon is replaced by one drawn from the FMF Program logo: the X in a crosshair, with the ring filling up like the calorie arc.
