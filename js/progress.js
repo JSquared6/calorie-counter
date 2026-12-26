@@ -8,13 +8,36 @@ const spanLabels = from => [shortDay(from), 'Today'];
 // a short history fills the chart instead of hugging its right edge
 const chartFrom = l => { const from = addDays(today(), 1 - range); return l.length > 1 && l[0].date > from ? l[0].date : from; };
 
+// One bar a day for four weeks, else one a week: the average of its full days.
+const barDay = i => range === 28 ? addDays(today(), i - 27) : addDays(today(), -7 * (Math.floor(range / 7) - 1 - i));   // the day, or the last day of the week
+function barsOf(days, full) {
+  if (range === 28) { const by = new Map(days.map(d => [d.date, d.kcal])); return Array.from({ length: 28 }, (_, i) => by.get(barDay(i)) ?? null); }
+  return Array.from({ length: Math.floor(range / 7) }, (_, i) => { const end = barDay(i); return avg(full.filter(d => d.date <= end && d.date > addDays(end, -7)).map(d => d.kcal)); });
+}
+
+/* One plain sentence about how this person eats, from the last eight weeks. What is true changes slowly, so the true ones
+   take turns, a week each. Only facts: never praise, blame or advice. */
+function habitWords() {
+  const days = eatenDays(addDays(today(), -56), addDays(today(), -1)), full = fullDays(days), n = full.length; if (n < 14) return '';
+  const most = n >= days.length * 0.9;   // with many light days left out, whether by habit or half logged, nothing is said about daily totals
+  const mean = avg(full.map(d => d.kcal)), spread = l => { const m = avg(l); return avg(l.map(x => (x - m) ** 2)); }, ok = new Set(full.map(d => d.date)), log = S.log.filter(e => ok.has(e.date)), l = [];
+  const [off, on] = [true, false].map(w => full.filter(d => [0, 6].includes(asDate(d.date).getDay()) === w).map(d => d.kcal));
+  // said only when it is well clear of the usual ups and downs
+  if (most && off.length >= 4 && on.length >= 8) { const gap = avg(off) - avg(on); if (Math.abs(gap) >= 100 && Math.abs(gap) > 2 * Math.sqrt(spread(off) / off.length + spread(on) / on.length)) l.push(`You eat about ${fmt(Math.round(Math.abs(gap) / 10) * 10)} calories ${gap > 0 ? 'more' : 'less'} a day on weekends than on weekdays.`); }
+  const sum = f => log.filter(f).reduce((a, e) => a + (e.n[0] || 0), 0), all = sum(() => true), top = Object.keys(MEALS).map(k => [sum(e => e.meal === k) / all, k]).sort((a, b) => b[0] - a[0]);
+  if (sum(e => e.meal) > all * 0.8 && top[0][0] >= 0.3 && top[0][0] - top[1][0] >= 0.05) l.push(`${MEALS[top[0][1]]} is your biggest meal, with about ${Math.round(top[0][0] * 100)}% of the day’s calories.`);
+  const seen = new Map(); for (const e of log) if (e.key) { let r = seen.get(e.key); if (!r) seen.set(e.key, r = { name: e.name, d: new Set() }); r.d.add(e.date); }
+  const fav = [...seen.values()].sort((a, b) => b.d.size - a.d.size)[0]; if (fav && fav.d.size >= n / 3) l.push(`The food you have most often is ${fav.name}: ${fav.d.size} of your last ${n} logged days.`);
+  if (most && Math.sqrt(spread(full.map(d => d.kcal))) < mean * 0.12) l.push(`Your days are steady. Most land close to ${fmt(Math.round(mean / 10) * 10)} calories.`);
+  return l.length ? l[Math.floor(dayNum(today()) / 7) % l.length] : '';
+}
+
 SCREENS.progress = () => {
   const from = addDays(today(), 1 - range), all = trendLine(), w = all.filter(p => p.date >= from && p.date <= today()), last = all[all.length - 1], slope = weightSlope(), goal = S.profile.goalKg;
   const cf = chartFrom(w), wChart = w.length > 1 ? lineChart(spanPts(w, cf).map(p => ({ ...p, v: toW(p.v), raw: toW(p.raw) })), { ref: goal ? toW(goal) : null, dp: 1, labels: spanLabels(cf), name: `Weight trend in ${wU()}` }) : '';
   const days = eatenDays(from, today()), full = fullDays(days.filter(d => d.date !== today())), mean = avg(full.map(d => d.kcal)), t = targetOn(today());
-  const by = new Map(days.map(d => [d.date, d.kcal])), bars = range === 28 ? Array.from({ length: 28 }, (_, i) => by.get(addDays(from, i)) ?? null)
-    : Array.from({ length: Math.floor(range / 7) }, (_, i, n = Math.floor(range / 7)) => { const end = addDays(today(), -7 * (n - 1 - i)), l = full.filter(d => d.date <= end && d.date > addDays(end, -7)); return avg(l.map(d => d.kcal)); });
-  const seven = new Set(S.log.filter(e => e.date > addDays(today(), -7) && e.date <= today()).map(e => e.date)).size, l = learnBurn(), offer = checkinOffer();
+  const bars = barsOf(days, full);
+  const seven = new Set(S.log.filter(e => e.date > addDays(today(), -7) && e.date <= today()).map(e => e.date)).size, l = learnBurn(), offer = checkinOffer(), habit = habitWords();
   const sizes = Object.entries(SIZES).map(([k, name]) => { const h = S.body.filter(b => b[k] != null).sort((a, b) => a.date < b.date ? -1 : 1); if (!h.length) return ''; const d = toL(h[h.length - 1][k]) - toL(h[0][k]);
     return `<button class="tile" data-size="${k}"><span class="muted">${name}</span><b class="mid">${fmtL(h[h.length - 1][k])}</b><small>${h.length > 1 ? (Math.abs(d) < 0.05 ? 'No change' : `${d < 0 ? 'Down' : 'Up'} ${fmt(Math.abs(d), 1)} ${lU()}`) : 'First one saved'}</small></button>`; }).join('');
   return `<h1 class="title">Progress</h1>
@@ -24,7 +47,8 @@ SCREENS.progress = () => {
       ${last ? `<b class="huge">${fmt(toW(last.t), 1)}<small> ${wU()}</small></b><p class="muted">${slope != null ? slopeWords(slope) : 'Weigh in for two weeks to see your pace'}${goal ? ` · goal ${fmtW(goal)}` : ''}</p>${wChart}` : '<p>Your weight goes up and down from day to day. The trend line shows where it’s really heading.</p>'}
       <button class="btn primary" id="weigh">${last ? 'Add weight or measurements' : 'Add your first weigh-in'}</button></section>
     <section class="tile wide"><span class="muted">Average day</span><b class="huge">${fmt(mean)}<small> cal</small></b>
-      <p class="muted">${t ? `Target ${fmt(t.kcal)} · ` : ''}logged ${seven} of the last 7 days</p>${days.length ? barChart(bars, { ref: t && t.kcal, labels: spanLabels(from), name: 'Calories eaten' }) : '<p class="muted">Log a few days and they’ll show up here.</p>'}</section>
+      <p class="muted">${t ? `Target ${fmt(t.kcal)} · ` : ''}logged ${seven} of the last 7 days</p>${days.length ? `<div class="spread pickline"><span id="barSay" aria-live="polite">${range === 28 ? 'Tap a bar to see its day' : 'Tap a bar to see its week'}</span><button class="linkbtn" id="barGo" hidden>Open day</button></div><div id="bars">${barChart(bars, { ref: t && t.kcal, labels: spanLabels(from), name: 'Calories eaten' })}</div>` : '<p class="muted">Log a few days and they’ll show up here.</p>'}</section>
+    ${habit ? `<section class="tile wide"><span class="muted">Something about you</span><p class="lead-in">${esc(habit)}</p></section>` : ''}
     <section class="tile wide"><span class="muted">What your body burns</span>
       ${l.ready ? `<b class="huge">${fmt(l.est)}<small> cal a day</small></b><p class="muted">Worked out from ${l.n} days of food and ${l.w} weigh-ins. It’s an estimate, and it gets steadier each week.${l.fresh ? '' : ' Your next check-in comes after a few more days of logging and a recent weigh-in.'}</p>`
       : `<p>${l.odd ? 'The last few weeks don’t add up yet. That usually means some food went unlogged.' : 'After about two weeks, your own logs show what you really burn.'}</p><p class="muted">So far: ${Math.min(l.n, 14)} of 14 full days, ${Math.min(l.w, 3)} of 3 weigh-ins.</p>`}</section>
@@ -33,10 +57,16 @@ SCREENS.progress = () => {
 AFTER.progress = v => {
   wireSeg('rng', r => { range = +r; render(); }); $('#weigh').addEventListener('click', () => bodySheet()); const h = $('#hist'), c = $('#ciGo');
   if (h) h.addEventListener('click', historySheet); if (c) c.addEventListener('click', checkinSheet);
+  const box = $('#bars'); if (box) {
+    const days = eatenDays(addDays(today(), 1 - range), today()), bars = barsOf(days, fullDays(days.filter(d => d.date !== today()))), go1 = $('#barGo'); let day = '';
+    const say = i => `${range === 28 ? dayName(barDay(i)) : `Week to ${shortDay(barDay(i))}`}: ${bars[i] == null ? 'nothing logged' : `${fmt(bars[i])} cal${range === 28 ? '' : ' a day'}`}`;
+    wireBars(box, bars.length, i => { day = barDay(i); $('#barSay').textContent = say(i); go1.hidden = range !== 28; }, say); go1.addEventListener('click', () => goDay(day));
+  }
   $$('[data-size]', v).forEach(b => b.addEventListener('click', () => sizeSheet(b.dataset.size)));
 };
 function sizeSheet(k) {
-  const l = trendLine(S.body.filter(b => b[k] != null).sort((a, b) => a.date < b.date ? -1 : 1), k), from = l[0].date;
+  const l = trendLine(S.body.filter(b => b[k] != null).sort((a, b) => a.date < b.date ? -1 : 1), k); if (!l.length) return render();   // deleted a moment ago, or cleared in another tab: the tile is out of date
+  const from = l[0].date;
   sheet(SIZES[k], `${l.length > 1 && from !== l[l.length - 1].date ? lineChart(spanPts(l, from).map(p => ({ x: p.x, v: toL(p.raw), raw: null })), { dp: 1, labels: spanLabels(from), name: `${SIZES[k]} in ${lU()}` }) : ''}
     <dl class="rows">${l.slice().reverse().slice(0, 60).map(p => `<div><dt>${esc(shortDay(p.date))}</dt><dd>${fmtL(p.v)}</dd></div>`).join('')}</dl>`);
 }

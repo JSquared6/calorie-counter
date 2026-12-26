@@ -2,6 +2,17 @@
 
 Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.5.0: Calmer, and a little more alive
+- The + Log tray has fewer things in it. The meal choices wait behind the time, and Close is quiet.
+- "Same as yesterday" is in the tray: add one of yesterday's meals or the whole day, at the times they were eaten. A second tap takes a meal off again, and the whole day can be undone.
+- No food starts at "1 typical serving" any more. Portions are in pieces, slices, cups, fluid ounces, ounces or grams, and counted foods start at the usual number. A restaurant pizza starts at one slice (317 cal; it was 633). Entries already logged keep their numbers.
+- "Oat milk" finds oat milk.
+- The calorie number on Today is bigger and bolder. When something is logged it counts to its new value, the arc and rings sweep on from where they were, and the new row glows for a second. Sheets slide away when closed. With reduced motion on, nothing moves.
+- Tap a bar on Progress, draw a finger across, or use the arrow keys to read a day or week. "Open day" goes to it.
+- After 14 full days, Progress says one thing the log shows about how you eat, such as weekends against weekdays. It's worked out on the phone.
+- Fixed: a time wheel still turning while its sheet closed could cause an error.
+- Fixed: tapping a measurement on Progress just after its last entry was deleted could cause an error.
+
 ## v0.4.3: A welcome page to share
 - A page for people who don't have the app yet, at `/calorie-counter/welcome/`: what the app does, a dial and a ruler to try, screenshots with sample data, and the home screen steps for iPhone, Android and Samsung Internet.
 - The app itself is unchanged and opens as before. The page isn't part of the app's download.

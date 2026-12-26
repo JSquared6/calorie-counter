@@ -29,11 +29,15 @@ const BUMPS = [['+100 cal', [100, null, null, null]], ['+250 cal', [250, null, n
 const TRAY = [['tScan', 'Scan', 'M4 6v12M8 6v12M11.5 6v12M15 6v12M20 6v12'], ['tFav', 'Favorites', 'M12 4l2.4 5 5.6.7-4.1 3.9 1 5.5-4.9-2.7-4.9 2.7 1-5.5L4 9.7 9.6 9z'], ['tQuick', 'Quick', 'M13 3L6 13.5h5L10.5 21 18 10.5h-5z'], ['tFind', 'Search', 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.2 16.2L21 21']];
 function traySheet(date, meal, at) {
   addTo = { date, meal, at }; addText = ''; addFrom = 'tray'; let bump = null;   // the entry the chips are adding to
-  sheet('Log food', `<div class="chips" id="tBump">${BUMPS.map(([l], i) => `<button type="button" class="chip" data-b="${i}">${l}</button>`).join('')}</div><div id="tList"></div>${mealRow('tMeal', meal)}
-    <div class="acts">${TRAY.map(([id, l, d]) => `<button type="button" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${l}</button>`).join('')}</div>${timeWheels('tMeal')}
-    <div class="spread">${timeChip('tMeal', at)}<button type="button" class="btn primary pill" data-close>Close</button></div>`, { onClose: render, tray: true });
-  const show = wireRows($('#tList')), draw = () => { const l = usualFoods(addTo.meal, 3).map(usualRow); show(l, l.map(foodRow).join('')); }; draw();
-  wireWhen('tMeal', (meal, at) => { const same = addTo.meal === meal; Object.assign(addTo, { meal, at }); if (!same) draw(); });
+  const past = dayGroups(addDays(date, -1)), which = () => { $('#tWhich').textContent = MEALS[addTo.meal] || 'Which meal?'; };
+  sheet('Log food', `<div id="tRows">${past.length ? `<button type="button" class="line" id="tSame"><span>${sameAs(date)}</span><span class="muted">${fmt(dayTotal(addDays(date, -1))[0])} cal</span><i aria-hidden="true">›</i></button>` : ''}<div id="tList"></div></div>
+    <div class="chips" id="tBump">${BUMPS.map(([l], i) => `<button type="button" class="chip" data-b="${i}">${l}</button>`).join('')}</div>
+    <div class="acts">${TRAY.map(([id, l, d]) => `<button type="button" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${l}</button>`).join('')}</div>${timeWheels('tMeal')}${mealRow('tMeal', meal)}
+    <div class="spread">${timeChip('tMeal', at)}<button type="button" class="btn plain" data-close>Close</button></div>`, { onClose: render, tray: true });
+  // the meals wait under the time, so the tray stays small; the chip says which one is picked
+  $('#tMealT').insertAdjacentHTML('beforeend', ' <span id="tWhich"></span>'); which(); if (past.length) $('#tSame').addEventListener('click', sameSheet);
+  const show = wireRows($('#tList')), draw = () => { const l = usualFoods(addTo.meal, past.length ? 2 : 3).map(usualRow); show(l, l.map(foodRow).join('')); }; draw();
+  wireWhen('tMeal', (meal, at) => { const same = addTo.meal === meal; Object.assign(addTo, { meal, at }); which(); if (!same) draw(); });
   // taps on the chips grow one entry, until the time or the meal changes
   $('#tBump').addEventListener('click', e => {
     const c = e.target.closest('[data-b]'); if (!c) return; const [, more] = BUMPS[+c.dataset.b], was = bump && S.log.find(x => x.id === bump && x.meal === addTo.meal && x.at === addTo.at), n = sumN([more, ...(was ? [was.n.slice(0, 4)] : [])].map(l => [...l, null, null, null, null]));
@@ -44,6 +48,20 @@ function traySheet(date, meal, at) {
   });
   $('#tFind').addEventListener('click', () => { addSheet(addTo.date, addTo.meal, addTo.at); $('#aQ').focus(); }); $('#tFav').addEventListener('click', () => addSheet(addTo.date, addTo.meal, addTo.at, { favs: true }));
   $('#tQuick').addEventListener('click', () => quickSheet()); $('#tScan').addEventListener('click', scanSheet);
+}
+
+/* ---------- the day before, to have again: one meal or all of it, at the times it was eaten ---------- */
+const sameAs = date => `Same as ${date === today() ? 'yesterday' : 'the day before'}`;
+function sameSheet() {
+  const { date } = addTo, all = dayGroups(addDays(date, -1)), added = new Map();   // card → the ids it added
+  const b = sheet(sameAs(date), `<div>${all.map((g, i) => `<div class="pick"><span class="pick-t"><b>${esc(groupName(g))}</b><small>${esc(g.list.map(e => e.name).join(', ').slice(0, 90))} · ${fmt(sumN(g.list.map(e => e.n))[0])} cal</small></span><button type="button" class="ic plus" data-g="${i}" aria-pressed="false" aria-label="Add ${esc(groupName(g))}">+</button></div>`).join('')}</div>${all.length > 1 ? '<button type="button" class="btn" id="sAll">Add the whole day</button>' : ''}`, { back: backToAdd, onClose: render });
+  const copy = l => l.map(e => relog(e, date, e.meal).id), mark = (i, on) => { const k = $(`[data-g="${i}"]`, b); if (!k) return; k.classList.toggle('on', on); k.setAttribute('aria-pressed', on); k.textContent = on ? '✓' : '+'; };
+  b.addEventListener('click', e => {
+    const k = e.target.closest('[data-g]'); if (!k) return; const i = +k.dataset.g, had = added.get(i); if (!had) Haptic.tap();
+    const off = () => { const ids = added.get(i) || []; S.log = S.log.filter(x => !ids.includes(x.id)); added.delete(i); mark(i, false); afterUndo('Taken back'); };
+    if (had) return off(); added.set(i, copy(all[i].list)); askPersist(); Sfx.click(); mark(i, true); toast(`${groupName(all[i])} added`, off);
+  });
+  if (all.length > 1) $('#sAll').addEventListener('click', () => { const ids = all.flatMap((g, i) => added.has(i) ? [] : copy(g.list)); if (!ids.length) return closeSheet(); askPersist(); Sfx.click(); Haptic.tap(); closeSheet(); toast('The whole day added', () => dropAgain(ids)); });
 }
 
 /* ---------- search, favorites and usual foods ---------- */
@@ -92,8 +110,8 @@ function portionSheet(key, entry) {
   const read = () => readNum($('#pQ').value), now = () => { const v = read(); return inLim(v, 'q') ? f.per(v, units[ui]) : null; };
   const put = v => { $('#pQ').value = String(r2(v)); draw(); }, dial = wireRuler('pR', put);
   // grams go by 5, everything else by quarters; the three chips are the amounts people reach for
-  const scale = () => { const u = units[ui].label, g = u === 'g', chips = g ? [50, 100, 200] : u === 'oz' ? [2, 4, 8] : [0.5, 1, 2]; dial.scale({ lo: g ? 5 : 0.25, hi: g ? 1000 : u === 'oz' ? 32 : 12, step: g ? 5 : 0.25, major: g ? 10 : 4, unit: u }); dial.to(read());
-    $('#pX').innerHTML = chips.map(c => `<button type="button" class="chip" data-q="${c}">${c}${g || u === 'oz' ? ' ' + u : '×'}</button>`).join(''); };
+  const scale = () => { const u = units[ui].label, g = u === 'g', many = units[ui].q >= 2 && units[ui].q % 1 === 0 ? units[ui].q : 0, chips = g ? [50, 100, 200] : u === 'oz' ? [2, 4, 8] : many ? [Math.ceil(many / 2), many, many * 2] : [0.5, 1, 2]; dial.scale({ lo: g ? 5 : 0.25, hi: g ? 1000 : u === 'oz' ? 32 : Math.max(12, many * 3), step: g ? 5 : 0.25, major: g ? 10 : 4, unit: u }); dial.to(read());
+    $('#pX').replaceChildren(...chips.map(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.q = c; b.textContent = c + (g || u === 'oz' ? ' ' + u : many ? '' : '×'); return b; })); };
   const draw = () => { const n = now(), v = read(); $('#pSum').textContent = n ? `${fmt(n[1])} g protein · ${fmt(n[2])} g carbs · ${fmt(n[3])} g fat` : 'Type an amount'; $('#pSave').textContent = `${entry ? 'Save' : 'Add'}${n ? ` · ${fmt(n[0])} cal` : ''}`; $$('#pX button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.q === v)); };
   $('#pX').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; Haptic.tap(); put(+b.dataset.q); dial.to(+b.dataset.q); });
   $('#pQ').addEventListener('input', () => { draw(); dial.to(read()); }); $('#pQ').addEventListener('focus', e => e.target.select());

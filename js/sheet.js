@@ -9,7 +9,7 @@ const sheetEl = () => $('#sheet');
 let sheetGone = null;   // runs once when the sheet closes, however it closes
 // at: { id, at } puts the time in the header, with its wheels under it. tray: the small floating panel + Log opens.
 function sheet(title, body, { onClose, back, at, tray } = {}) {
-  const d = sheetEl(), old = $('#sheetBody'), b = old.cloneNode(false); old.replaceWith(b);   // a fresh body: old handlers go with it
+  const d = sheetEl(), old = $('#sheetBody'), b = old.cloneNode(false); b.inert = false; old.replaceWith(b);   // a fresh body: old handlers go with it
   d.classList.toggle('tray', !!tray); d.setAttribute('aria-label', title);
   b.innerHTML = tray ? body : `<div class="sheet-h">${back ? '<button type="button" class="ic" data-back aria-label="Back">‹</button>' : ''}<h2>${esc(title)}</h2>${at ? timeChip(at.id, at.at) : ''}${at && back ? '' : '<button type="button" class="ic" data-close aria-label="Close">✕</button>'}</div>${at ? timeWheels(at.id) : ''}${body}`;
   paint(b); b.scrollTop = 0; if (onClose !== undefined) sheetGone = onClose;
@@ -17,8 +17,16 @@ function sheet(title, body, { onClose, back, at, tray } = {}) {
   if (!$('#undo')) $('#toast').classList.remove('on');   // the last sheet's message would cover this one
   if (!d.open) d.showModal(); return b;
 }
+const moves = () => matchMedia('(prefers-reduced-motion:no-preference)').matches;
+// A closed form must not answer for one on screen with the same field names, or to a wheel still turning. A lifeless picture of it stays while the sheet slides away.
+function emptySheet() {
+  const b = $('#sheetBody'); if (!moves() || !(window.CSS && CSS.supports('transition-behavior', 'allow-discrete'))) return b.replaceChildren();
+  const pic = b.cloneNode(true), at = [b, ...$$('.ruler,.wheel', b)].map(e => [e.scrollTop, e.scrollLeft]); pic.inert = true;
+  $$('form', pic).forEach(f => { const d = document.createElement('div'); d.className = f.className; d.append(...f.childNodes); f.replaceWith(d); }); $$('[id]', pic).forEach(e => e.removeAttribute('id'));
+  b.replaceWith(pic); [pic, ...$$('.ruler,.wheel', pic)].forEach((e, i) => { [e.scrollTop, e.scrollLeft] = at[i]; }); setTimeout(() => { if (pic.isConnected && !sheetEl().open) pic.replaceChildren(); }, 260);
+}
 function closeSheet() { const d = sheetEl(); if (d.open) d.close(); }
-sheetEl().addEventListener('close', () => { if (!sheetEl().open) $('#sheetBody').replaceChildren();   // a closed form must not answer for one on screen with the same field names
+sheetEl().addEventListener('close', () => { if (!sheetEl().open) emptySheet();
   document.body.append($('#toast')); const f = sheetGone; sheetGone = null; if (f) f(); updSync(); });
 sheetEl().addEventListener('click', e => { if (e.target === sheetEl()) closeSheet(); });   // a tap outside
 // Drag the sheet's top edge down to close it.
@@ -89,11 +97,20 @@ function lineChart(pts, { ref, dp = 0, labels = [], name = '' } = {}) {
     + (pts.length > 1 ? `<path d="${pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)},${Y(p.v).toFixed(1)}`).join('')}" class="ln"/>` : '') + `<circle cx="${X(last.x).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4" class="pt"/>`;
   return chartBox(g, labels, `${name}: ${pts.length} points, latest ${fmt(last.v, dp)}${near ? `. Dashed line at ${fmt(ref, dp)}` : ''}`);
 }
+// Tapped or dragged across, a bar chart tells which bar is meant: see wireBars().
 function barChart(vals, { ref, labels = [], name = '' } = {}) {
   const have = vals.filter(v => v != null); if (!have.length) return '';
   const top = Math.max(...have, ref || 0) * 1.08, iw = (CW - CL - CR) / vals.length, w = Math.min(20, iw * 0.62), Y = v => CT + (1 - v / top) * (CH - CT - CB);
-  const g = vals.map((v, i) => v == null ? `<circle cx="${(CL + iw * (i + .5)).toFixed(1)}" cy="${CH - CB - 2}" r="1.5" class="raw"/>` : `<rect x="${(CL + iw * (i + .5) - w / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(CH - CB - Y(v)).toFixed(1)}" rx="${(w / 3).toFixed(1)}" class="br"/>`).join('')
+  const g = vals.map((v, i) => v == null ? `<circle cx="${(CL + iw * (i + .5)).toFixed(1)}" cy="${CH - CB - 2}" r="1.5" class="raw"/>` : `<rect x="${(CL + iw * (i + .5) - w / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(CH - CB - Y(v)).toFixed(1)}" rx="${(w / 3).toFixed(1)}" class="br" data-bar="${i}"/>`).join('')
     + (ref ? `<line x1="${CL}" x2="${CW - CR}" y1="${Y(ref).toFixed(1)}" y2="${Y(ref).toFixed(1)}" class="ref"/><text x="${CW - CR + 6}" y="${(Y(ref) + 4).toFixed(1)}">${fmt(ref)}</text>` : '');
   return chartBox(g, labels, `${name}: ${have.length} of ${vals.length} with data, average ${fmt(avg(have))}${ref ? `. Dashed line at ${fmt(ref)}` : ''}`);
 }
 const chartBox = (g, labels, aria) => `<svg class="chart" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${esc(aria)}">${g}${labels[0] ? `<text x="${CL}" y="${CH - 4}">${esc(labels[0])}</text>` : ''}${labels[1] ? `<text x="${CW - CR}" y="${CH - 4}" text-anchor="end">${esc(labels[1])}</text>` : ''}</svg>`;
+// fn(i) runs when a bar is picked: by a tap, a finger drawn across, or the arrow keys. say(i) is its value in words.
+function wireBars(el, n, fn, say) {
+  let at = -1; const pick = i => { i = Math.max(0, Math.min(n - 1, i)); if (i === at) return; at = i; $$('[data-bar]', el).forEach(b => b.classList.toggle('on', +b.dataset.bar === i)); el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', say(i)); Haptic.tap(); fn(i); };
+  const from = e => { const r = el.getBoundingClientRect(); pick(Math.floor(((e.clientX - r.left) / r.width * CW - CL) / (CW - CL - CR) * n)); };
+  Object.entries({ role: 'slider', tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax': n - 1, 'aria-valuenow': n - 1, 'aria-valuetext': say(n - 1) }).forEach(([k, v]) => el.setAttribute(k, v));
+  el.addEventListener('click', from); el.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') from(e); });
+  el.addEventListener('keydown', e => { const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (by) { e.preventDefault(); pick(at < 0 ? n - 1 : at + by); } });
+}

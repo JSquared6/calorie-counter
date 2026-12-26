@@ -74,6 +74,7 @@ $('#updX').addEventListener('click', () => { updLater = true; updSync(); toast('
 /* ---------- what's new: shown once after every update, and any time from You ---------- */
 // Newest first, in plain words, for the person using the app. Every release adds one (a test checks).
 const NEWS = [
+  { v: '0.5.0', what: ['A calmer + Log button, with “Same as yesterday” in it: take one meal, or the whole day.', 'Foods start at a size you can picture, such as 6 pieces of sushi. Oat milk is in the list too.', 'Your calories in bigger, bolder type. They count to the new number when you log.', 'Tap a bar on Progress to see that day, and open it.', 'After a few weeks, Progress tells you something about how you eat.'] },
   { v: '0.4.3', what: ['There’s now a welcome page to share with a friend: jsquared6.github.io/calorie-counter/welcome/', 'Nothing else in the app has changed.'] },
   { v: '0.4.2', what: ['Cans scan faster: the app can now read a barcode that bends round one.', 'Scanned drinks and snacks more often show the numbers on the label. If they don’t match, one tap tries the other reading.', 'Start over, near the bottom of You: clear just the food log, or erase everything on this device.'] },
   { v: '0.4.0', what: ['The app now asks what you want to do: lose, maintain or gain weight. Change it any time under You, then Goal.', 'Choosing a pace shows the calories a day, the change to expect each week, and about when you’d reach your goal weight.', 'Maintaining needs no pace: your target matches what you burn.'] },
