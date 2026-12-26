@@ -37,7 +37,7 @@ function slopeWords(s) {
 const STEP = 250;       // the most a weekly check-in moves the burn or the target
 const KCAL_KG = 7700;   // energy in a kilogram of body weight, the usual 3,500 kcal per pound
 const ACTIVITY = { sit: [1.2, 'Mostly sitting', 'Desk job, little exercise'], light: [1.375, 'Lightly active', 'On your feet some, or 1–3 workouts a week'], mod: [1.55, 'Active', '3–5 workouts a week'], very: [1.725, 'Very active', 'Hard training most days, or a physical job'] };
-const GOALS = { lose: 'Lose weight', keep: 'Stay where I am', gain: 'Gain weight' };
+const GOALS = { lose: ['Lose weight', 'Eat a little less than you burn'], keep: ['Maintain weight', 'Eat about what you burn'], gain: ['Gain weight', 'Eat a little more than you burn'] };
 // The lowest target the app will ever suggest: the low end of the usual clinical ranges, and the same floors as FMF.
 const floorKcal = p => p.sex === 'F' ? 1200 : 1500;
 const ageOf = p => p.born ? new Date().getFullYear() - p.born : null;

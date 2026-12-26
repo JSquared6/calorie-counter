@@ -74,17 +74,18 @@ $('#updX').addEventListener('click', () => { updLater = true; updSync(); toast('
 /* ---------- what's new: shown once after every update, and any time from You ---------- */
 // Newest first, in plain words, for the person using the app. Every release adds one (a test checks).
 const NEWS = [
+  { v: '0.4.0', what: ['The app now asks what you want to do: lose, maintain or gain weight. Change it any time under You, then Goal.', 'Choosing a pace shows the calories a day, the change to expect each week, and about when you’d reach your goal weight.', 'Maintaining needs no pace: your target matches what you burn.'] },
   { v: '0.3.1', what: ['A new app icon: the FMF crosshair, filling up like your calorie arc.', 'Android may take a few days to change it on your home screen. An iPhone keeps the old one. Don’t remove the app to change it: that can erase your log.'] },
   { v: '0.3.0', what: ['A calmer Today: an open arc, three small rings, and a card for each time you ate.', 'One + Log button. Tap +100 cal for a quick guess, or add a usual food with one tap.', 'Drag a ruler to set an amount, your weight or your target. Typing still works.', 'Swipe a food to the left to duplicate or delete it.', 'A short walkthrough, and steps for adding the app to your home screen, both in You.', 'A smaller download.'] },
   { v: '0.2.0', what: ['Scanning reads barcodes from the live camera, any way up.', 'Your day runs by the time you ate. Scroll to a time, then say which meal it was.', 'Favorites: save a meal you have often and add it with one tap.', 'It looks right with the phone turned sideways.', 'Fresh sage green colours.', 'A button for the FMF Fitness App, and one to check for updates, both in You.'] },
   { v: '0.1.0', what: ['The first version: your food, a daily target, barcodes, weight and progress.'] },
 ];
 const verNum = v => v.split('.').reduce((a, x) => a * 1000 + +x, 0);
-function newsSheet(list = NEWS) { sheet('What’s new', list.map(n => `<section class="stack"><p class="eyebrow">Version ${esc(n.v)}</p><ul class="news">${n.what.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('') + '<button class="btn primary" id="newsOk">OK</button>', { onClose: render }); $('#newsOk').addEventListener('click', closeSheet); }
+function newsSheet(list = NEWS, then = render) { sheet('What’s new', list.map(n => `<section class="stack"><p class="eyebrow">Version ${esc(n.v)}</p><ul class="news">${n.what.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('') + '<button class="btn primary" id="newsOk">OK</button>', { onClose: then }); $('#newsOk').addEventListener('click', closeSheet); }
 // Someone who skipped versions sees them all. Someone new sees nothing: it's all new. 0.1.0 didn't keep a version.
 function newsOnce(known) {
   const st = S.settings, from = st.seen || '0.1.0'; if (st.seen === APP_VERSION) return; st.seen = APP_VERSION; if (!known) return; save();
-  const l = NEWS.filter(n => verNum(n.v) > verNum(from)); if (l.length) newsSheet(l);
+  const l = NEWS.filter(n => verNum(n.v) > verNum(from)); if (l.length) newsSheet(l, () => { render(); askGoalOnce(); });
 }
 
 /* ---------- install: Chrome/Android get a real prompt; everyone else gets the steps (js/guide.js) ---------- */
