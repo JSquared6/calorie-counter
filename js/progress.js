@@ -65,7 +65,8 @@ AFTER.progress = v => {
   $$('[data-size]', v).forEach(b => b.addEventListener('click', () => sizeSheet(b.dataset.size)));
 };
 function sizeSheet(k) {
-  const l = trendLine(S.body.filter(b => b[k] != null).sort((a, b) => a.date < b.date ? -1 : 1), k), from = l[0].date;
+  const l = trendLine(S.body.filter(b => b[k] != null).sort((a, b) => a.date < b.date ? -1 : 1), k); if (!l.length) return render();   // deleted a moment ago, or cleared in another tab: the tile is out of date
+  const from = l[0].date;
   sheet(SIZES[k], `${l.length > 1 && from !== l[l.length - 1].date ? lineChart(spanPts(l, from).map(p => ({ x: p.x, v: toL(p.raw), raw: null })), { dp: 1, labels: spanLabels(from), name: `${SIZES[k]} in ${lU()}` }) : ''}
     <dl class="rows">${l.slice().reverse().slice(0, 60).map(p => `<div><dt>${esc(shortDay(p.date))}</dt><dd>${fmtL(p.v)}</dd></div>`).join('')}</dl>`);
 }

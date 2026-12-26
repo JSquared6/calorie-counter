@@ -371,6 +371,10 @@ describe('barcodes', () => {
     const app = await ready(); await app.go('#you'); app.$('#yAbout').click(); await sleep(20); expect(app.$('#ySheet')).toBeTruthy(); app.get('closeSheet()'); await sleep(20); expect(app.$('#ySheet')).toBe(null); expect(app.$('#yFt')).toBe(null);
     app.$('#yAbout').click(); await sleep(20); app.get("S.settings.units = 'metric'"); expect(app.get('saveAbout(false)')).toBe('');
   });
+  test('regression (found by the soak): a measurement tapped just after its last entry was deleted, or cleared in another tab, redraws Progress', async () => {
+    const app = await ready(); app.get("S.body.push({ id: uid(), date: today(), kg: null, fat: null, waist: 90, hips: null, chest: null, arm: null, thigh: null, neck: null })"); await app.go('#progress');
+    app.get('S.body = []'); await app.tap('[data-size=waist]'); expect(app.errors).toEqual([]); expect(app.$('[data-size]')).toBe(null); expect(app.$('#sheet').open).toBeFalsy();
+  });
   test('regression (found by the deep fuzzing): grams that add up past the calorie limit are refused, not lost later', async () => {
     const app = await ready(); app.get('quickSheet()'); app.$('#n_p').value = '1900'; app.$('#n_c').value = '1990'; app.$('#n_f').value = '1990'; expect(typeof app.get('readNut(4)')).toBe('string');
   });
