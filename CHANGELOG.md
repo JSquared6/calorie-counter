@@ -2,6 +2,10 @@
 
 Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.4.1: A welcome page to share
+- A page for people who don't have the app yet, at `/calorie-counter/welcome/`: what the app does, a dial and a ruler to try, screenshots with sample data, and the home screen steps for iPhone, Android and Samsung Internet.
+- The app itself is unchanged and opens as before. The page isn't part of the app's download.
+
 ## v0.4.0: Lose, maintain or gain
 - Setup opens by asking whether you want to lose, maintain or gain weight, with nothing chosen in advance. Pace and goal weight come after About you, and only for losing or gaining.
 - The pace step shows the calories, the weekly change and roughly when a goal weight would be reached. Gaining starts at Gentle.

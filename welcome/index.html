@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The page to share with people who don't have the app yet. It stands alone: the app never loads it, so it isn't in
+     ASSETS (sw.js) and adds nothing to the app's download. Same strict policy as the app: no inline script or style. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>FMF Calories: a quiet calorie counter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A quiet calorie counter. No account, no ads, and your log stays on your phone.">
+<link rel="stylesheet" href="welcome.css">
+<meta name="theme-color" content="#0E1110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="../icons/gauge-192.png" type="image/png">
+</head>
+<body>
+<header class="wrap top">
+  <span class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0E1110"/><circle cx="256" cy="256" r="160" fill="none" stroke="#F4F6F5" stroke-width="16" stroke-dasharray="12.6 12.53"/><path d="M256 96A160 160 0 1 1 105.6 310.7" fill="none" stroke="#34D399" stroke-width="26"/><path d="M256 82V132" transform="rotate(0 256 256)" stroke="#F4F6F5" stroke-width="18"/><path d="M256 82V132" transform="rotate(90 256 256)" stroke="#F4F6F5" stroke-width="18"/><path d="M256 82V132" transform="rotate(180 256 256)" stroke="#F4F6F5" stroke-width="18"/><path d="M256 82V132" transform="rotate(270 256 256)" stroke="#F4F6F5" stroke-width="18"/><path d="M184 184L328 328M328 184L184 328" stroke="#34D399" stroke-width="46" fill="none"/></svg>FMF Calories</span>
+  <a href="../">Open the app</a>
+</header>
+<main>
+<section class="wrap hero">
+  <svg class="arc" viewBox="0 0 280 146" aria-hidden="true"><path d="M10 140a130 130 0 0 1 260 0"/><path class="v" id="arc" pathLength="100" d="M10 140a130 130 0 0 1 260 0"/></svg>
+  <div class="pitch">
+    <h1>FMF Calories</h1>
+    <p class="hook">There’s room for dinner.</p>
+    <p class="lead">A quiet place to keep track of what you eat. No account, no ads, and your log stays on your phone.</p>
+    <a class="btn" href="../">Start your log</a>
+  </div>
+  <div class="count"><div role="status"><b id="left">1,381</b><small id="words">calories left of 2,100</small></div>
+    <div class="macs" id="macs"></div></div>
+  <div class="dinner"><p id="ask">It’s 6 o’clock. What are you having?</p><div class="foods" id="foods" role="group" aria-labelledby="ask"></div></div>
+</section>
+
+<section class="band alt"><div class="wrap two">
+  <div>
+    <h2>One button, a few quick ways to log</h2>
+    <p class="intro">Tap + Log. The foods you eat most are already waiting, one tap each.</p>
+    <ul class="pts">
+      <li><h3>Search</h3><p>More than 11,600 foods and dishes are built in, from plain oatmeal to takeout.</p></li>
+      <li><h3>Scan</h3><p>Point the camera at a barcode. Looking up a new product needs the internet. After that, it’s saved on your phone.</p></li>
+      <li><h3>Favorites</h3><p>Save the breakfast you always have and log the whole meal together.</p></li>
+      <li><h3>Quick</h3><p>Know the number already? Add it. Or tap +100 cal and move on.</p></li>
+    </ul>
+  </div>
+  <figure class="shot"><div class="phone"><img class="lt" width="390" height="800" loading="lazy" alt="The Log tray: quick calories, three usual foods, and buttons for scan, favorites, quick and search" src="tray-light.webp"><img class="dk" width="390" height="800" loading="lazy" alt="The Log tray: quick calories, three usual foods, and buttons for scan, favorites, quick and search" src="tray-dark.webp"></div><figcaption>The app, with sample data</figcaption></figure>
+</div></section>
+
+<section class="band"><div class="wrap slide">
+  <h2>Slide to what was on your plate</h2>
+  <p class="intro">Set an amount by dragging a ruler, or type it. Try it with oatmeal, cooked with water.</p>
+  <div class="amt">
+    <p class="q"><span id="q">1</span><small id="unit">cup</small></p>
+    <div class="rwrap"><div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Cups of oatmeal" aria-valuemin="0.25" aria-valuemax="4"></div></div>
+    <div class="nut" id="nut"></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+  <div>
+    <h2>A target that learns from you</h2>
+    <p class="intro">Formulas guess what you burn. After a couple of weeks, your own food and weight say it better.</p>
+    <ul class="pts">
+      <li><h3>A trend, not a daily verdict</h3><p>Weight jumps around with water and salt. The line smooths it out, so one morning doesn’t matter much.</p></li>
+      <li><h3>A check-in, once a week</h3><p>When your numbers call for a new target, the app explains why and offers it. You choose whether to take it.</p></li>
+      <li><h3>Sensible limits</h3><p>It never suggests less than 1,200 calories a day for women or 1,500 for men.</p></li>
+    </ul>
+  </div>
+  <figure class="shot first"><div class="pair"><div class="phone"><img class="lt" width="390" height="800" loading="lazy" alt="The Progress screen: a weight trend line going down to 189.3 pounds" src="progress-light.webp"><img class="dk" width="390" height="800" loading="lazy" alt="The Progress screen: a weight trend line going down to 189.3 pounds" src="progress-dark.webp"></div><div class="phone"><img class="lt" width="390" height="800" loading="lazy" alt="The weekly check-in: what you ate, what you burn, and a suggested target of 1,940 calories" src="checkin-light.webp"><img class="dk" width="390" height="800" loading="lazy" alt="The weekly check-in: what you ate, what you burn, and a suggested target of 1,940 calories" src="checkin-dark.webp"></div></div><figcaption>The app, with sample data</figcaption></figure>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What you eat is your business</h2>
+  <div class="own">
+    <div><h3>Nothing to sign up for</h3><p>Open it and start. There’s no account, no password and no ads.</p></div>
+    <div><h3>It stays with you</h3><p>Your food, weight and measurements are kept on your phone. Save a backup file whenever you like.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="start"><div class="wrap">
+  <h2>Put it on your home screen first</h2>
+  <p class="intro">It takes a minute, and then it opens like any other app.</p>
+  <div class="steps">
+    <div><h3>iPhone</h3><ol><li>Open the app in Safari.</li><li>Tap Share. If you don’t see it, tap ••• next to the address first.</li><li>Tap Add to Home Screen and leave Open as Web App on.</li><li>Tap Add.</li></ol><p class="soft">Always open it from the home screen after that. It keeps its own log, separate from Safari.</p></div>
+    <div><h3>Android</h3><ol><li>Open the app in Chrome.</li><li>Tap the ⋮ menu.</li><li>Tap Add to Home screen, then Install.</li></ol></div>
+    <div><h3>Samsung Internet</h3><ol><li>Open the app and tap the ☰ menu.</li><li>Tap Add page to.</li><li>Tap Home screen.</li></ol></div>
+  </div>
+  <a class="btn" href="../">Start your log</a>
+</div></section>
+</main>
+<footer class="wrap end">
+  <p>Calorie numbers and targets are estimates, not medical advice. Talk to a doctor before changing how you eat if you’re pregnant, have a health condition, or have had an eating disorder.</p>
+  <p>Food numbers come from the USDA. Barcode lookups use Open Food Facts.</p>
+</footer>
+<script src="welcome.js"></script>
+</body>
+</html>
