@@ -30,7 +30,7 @@ const HOME = {
 };
 // carryOn: what the button at the bottom does during setup. Without it the sheet just closes.
 function installSheet(carryOn) {
-  sheet('Add it to your home screen', `<p class="muted">It opens like any other app, full screen, and works with no signal.</p>${seg('hOs', [['ios', 'iPhone'], ['android', 'Android']], isIOS() ? 'ios' : 'android', 'Your phone')}<div id="hSteps" class="stack"></div>${carryOn ? '<button type="button" class="btn" id="hGo">Not now, carry on here</button>' : ''}`);
+  sheet('Add it to your home screen', `<p class="muted">It opens full screen, like any other app.</p>${seg('hOs', [['ios', 'iPhone'], ['android', 'Android']], isIOS() ? 'ios' : 'android', 'Your phone')}<div id="hSteps" class="stack"></div>${carryOn ? '<button type="button" class="btn" id="hGo">Not now, carry on here</button>' : ''}`);
   const draw = os => {
     $('#hSteps').innerHTML = `${os === 'android' && deferredInstall ? '<button type="button" class="btn primary" id="hInst">Install now</button><p class="muted center">Or do it yourself:</p>' : ''}<ol class="how">${HOME[os]().map(x => `<li><span>${x}</span></li>`).join('')}</ol>${os === 'ios' ? `<p class="note"><span><b>Then always open it from the home screen</b><small>The app there keeps its own log, separate from Safari. ${hasOwnWork() ? 'To bring over what you have here, save a backup under You and restore it in the app.' : 'So add it first, and set it up there.'}</small></span></p>` : '<p class="muted">In Samsung Internet, tap <b>☰</b> at the bottom right, then <b>Add page to</b>, then <b>Home screen</b>.</p>'}`;
     const b = $('#hInst'); if (b) b.addEventListener('click', async () => { await askInstall(); closeSheet(); if (carryOn) carryOn(); });

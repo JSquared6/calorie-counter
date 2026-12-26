@@ -2,6 +2,10 @@
 
 Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.5.1: No offline claims
+- The install banner, the home screen steps, the app's description and the README no longer say that the app is offline or works with no signal: looking up a new barcode needs the internet.
+- Messages that help when there is no signal stay, such as what to do when a barcode can't be looked up. How the app works is unchanged.
+
 ## v0.5.0: Calmer, and a little more alive
 - The + Log tray has fewer things in it. The meal choices wait behind the time, and Close is quiet.
 - "Same as yesterday" is in the tray: add one of yesterday's meals or the whole day, at the times they were eaten. A second tap takes a meal off again, and the whole day can be undone.

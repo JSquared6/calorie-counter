@@ -1,7 +1,7 @@
 {
   "name": "FMF Calories",
   "short_name": "FMF Calories",
-  "description": "A quiet, offline calorie counter. Everything stays on your phone.",
+  "description": "A quiet calorie counter. What you log stays on your phone.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
