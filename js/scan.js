@@ -42,11 +42,26 @@ async function readPhone(c) {
   const p = await phoneReader(); if (!p) return '';
   try { return nearest((await within(p.detect(c), 3000)).map(x => ({ code: cleanCode(x.rawValue, x.format), x: x.boundingBox.x + x.boundingBox.width / 2, y: x.boundingBox.y + x.boundingBox.height / 2 })), c.width, c.height); } catch (e) { phoneP = Promise.resolve(null); return ''; }
 }
+// The second reader (js/bars.js), for a code bent round a can or a little blurred. It takes its time, so it works beside the page.
+let barsW = null, barsN = 0, barsBad = 0; const barsAsk = new Map();
+function readBent(c) {
+  if (barsBad > 2) return Promise.resolve(null);
+  try {
+    if (!barsW) { barsW = new Worker('js/bars.js'); barsW.onmessage = e => { const f = barsAsk.get(e.data.id); barsAsk.delete(e.data.id); if (f) f(e.data.hit); }; barsW.onerror = () => { barsBad++; barsW.terminate(); barsW = null; for (const f of barsAsk.values()) f(null); barsAsk.clear(); }; }
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, grey = new Float32Array(c.width * c.height); for (let i = 0, k = 0; k < grey.length; i += 4, k++) grey[k] = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
+    const id = ++barsN; return within(new Promise(ok => { barsAsk.set(id, ok); barsW.postMessage({ id, grey, w: c.width, h: c.height }, [grey.buffer]); }), 8000).catch(() => { barsAsk.delete(id); return null; });
+  } catch (e) { return Promise.resolve(null); }
+}
 // Everything there is, for a still picture: the phone's reader, ours, and ours again for a barcode lying at a slant.
 const readAll = async c => await readPhone(c) || await readOwn(c) || await readOwn(turned(c));
+// A single photo is the only chance to read it, so what the second reader isn't sure of has to come out the same at two sizes.
+async function bentPhoto(b, s) { const at = max => readBent(middle(b, b.width, b.height, s, max)), x = await at(1000); if (x && x.sure) return cleanCode(x.code); const y = await at(1500); return y && (y.sure || (x && x.code === y.code)) ? cleanCode(y.code) : ''; }
 async function readPhoto(blob, shape) {
   const b = await createImageBitmap(blob), s = shape || b.width / b.height;
-  try { return await readAll(middle(b, b.width, b.height, s, 2600)) || (b.width * b.height > 1e6 ? await readAll(middle(b, b.width, b.height, s, 1200)) : ''); } finally { b.close(); }
+  try {
+    let c = '', bad = null; try { c = await readAll(middle(b, b.width, b.height, s, 2600)) || (b.width * b.height > 1e6 ? await readAll(middle(b, b.width, b.height, s, 1200)) : ''); } catch (e) { bad = e; }
+    c = c || await bentPhoto(b, s); if (!c && bad) throw bad; return c;
+  } finally { b.close(); }
 }
 /* The live camera. Three things decide whether a barcode can be read: enough pixels across it, focus, and which lens the
    browser picked. So it asks for full HD, continuous focus and a 2× zoom (the phone is then held far enough away to
@@ -88,9 +103,12 @@ function scanSheet() {
       const s = await openCamera(); if (!live) return s.getTracks().forEach(t => t.stop());
       stream = s; const v = $('#camV'), track = s.getVideoTracks()[0]; v.srcObject = s; await v.play().catch(() => { }); say('Point at the barcode, any way up');
       // still: a full-size photo from the running camera every few seconds, the picture "Take a photo" would give without leaving the app
-      const phone = await phoneReader(), t0 = performance.now(); let n = 0, short = '', still = typeof ImageCapture === 'function' ? new ImageCapture(track) : null, nextStill = t0 + 2500;
+      const phone = await phoneReader(), t0 = performance.now(); let n = 0, short = '', still = typeof ImageCapture === 'function' ? new ImageCapture(track) : null, nextStill = t0 + 1500, bent = false, seenBent = '';
       // An 8-digit code has little to check itself with, so in moving video it has to be read twice.
       const sure = c => { if (!c || c.length > 8 || c === short) return c; short = c; return ''; };
+      // The second reader works on its own while the video goes on. Only the barcode being pointed at counts, and one it isn't sure of has to come twice.
+      const tryBent = c => { const at = performance.now(); bent = true; readBent(c).then(r => { bent = false; if (!live || !r || performance.now() - at > 1500 ||   // too late: the camera may point at something else by now
+         Math.hypot(r.x - c.width / 2, r.y - c.height / 2) > Math.min(c.width, c.height) * .35) return; const code = cleanCode(r.code); if (r.sure || code === seenBent) found(code); else seenBent = code; }); };
       const tick = async () => {
         if (!live) return;
         try {
@@ -99,10 +117,10 @@ function scanSheet() {
             let code = await readPhone(c);
             // Ours takes turns: as it is, a little smaller (which steadies noise and unlucky pixel edges), then turned for a slant.
             if (!code) code = await readOwn(k === 0 ? c : k === 1 ? middle(c, c.width, c.height, shape, Math.max(c.width, c.height) * .72) : turned(c)).catch(async e => { if (!await phoneReader()) throw e; return ''; });   // the phone's reader can carry on without ours
-            code = sure(code);
-            if (!code && still && live && now > nextStill) { try { code = await readPhoto(await within(still.takePhoto(), 4000), shape); } catch (e) { still = null; } nextStill = performance.now() + 3500; }
+            code = sure(code); if (!code && !bent && now - t0 > 500) tryBent(middle(c, c.width, c.height, shape, 1000));
+            if (!code && still && live && now > nextStill) { try { code = await readPhoto(await within(still.takePhoto(), 4000), shape); } catch (e) { still = null; } nextStill = performance.now() + 3000; }
             if (code) return found(code); if (!live) return;
-            const wait = now - t0; if (wait > 6000) say(wait > 14000 ? 'Still looking. A photo can work better in poor light.' : 'Hold it about a hand away, and tilt it if it shines');
+            const wait = now - t0; if (wait > 6000) say(wait > 14000 ? 'Still looking. A photo can work better in poor light.' : 'Hold it still, about a hand away. Tilt it if it shines');
             // Says what the camera is really doing, so a screenshot of a scan that won't work explains itself.
             if (wait > 14000 && $('#camD').hidden) { const st = track.getSettings ? track.getSettings() : {}; $('#camD').textContent = `Camera ${v.videoWidth} × ${v.videoHeight}, zoom ${fmt(st.zoom || 1, 1)}×, focus ${st.focusMode || 'unknown'}, ${phone ? 'phone reader' : 'built-in reader'}${still ? ', stills' : ''}`; $('#camD').hidden = false; }
           }
@@ -129,6 +147,15 @@ async function fetchProduct(code) {
     const f = readProduct(j); return f ? { food: f } : { why: `Open Food Facts doesn’t have this one, or not all of its numbers. ${byHand}` };
   } catch (e) { return { why: `The lookup didn’t go through. ${byHand}` }; } finally { clearTimeout(t); }
 }
+// People often type a label's numbers, which are for one serving, as if they were for 100 g. The site's kilojoules then
+// disagree with its calories by just that much. When they do, the calories are the label's, and so is each other number
+// that adds up with them. Sodium is entered on its own there, so it stays. Returns the serving's numbers, or null.
+function perServing(n, kj, g) {
+  if (!n[0] || !(kj > 0) || (g > 67 && g < 150) || Math.abs(kj / n[0] - 1) < .03) return null;   // the last: calories typed into the kilojoules box
+  const off = Math.log(kj / 4.184 / n[0]), want = Math.log(100 / g); if (Math.abs(off) < .3 || Math.abs(off - want) > .3) return null;
+  const sum = (n[1] || 0) * 4 + (n[2] || 0) * 4 + (n[3] || 0) * 9, same = !sum || Math.abs(Math.log(sum / n[0])) <= Math.abs(Math.log(sum / (kj / 4.184)));
+  return timesN(n, g / 100).map((v, i) => i === 0 || (same && i < 7) ? n[i] : i === 7 && v != null ? Math.round(v) : v);
+}
 // Reads both shapes Open Food Facts uses: `nutriments` and the newer `nutrition.aggregated_set`. Anyone can edit that
 // site, so every value is range-checked, and null comes back unless it has a name and calories.
 function readProduct(j) {
@@ -136,10 +163,13 @@ function readProduct(j) {
   const old = p.nutriments && typeof p.nutriments === 'object' ? p.nutriments : {}, agg = p.nutrition && p.nutrition.aggregated_set && p.nutrition.aggregated_set.nutrients || {};
   const get = k => { const a = own(agg, k) && agg[k] ? agg[k].value : null, v = own(old, k + '_100g') ? old[k + '_100g'] : a; return !['number', 'string'].includes(typeof v) || String(v).trim() === '' || !isFinite(+v) || +v < 0 ? null : +v; };
   let kc = get('energy-kcal'); if (kc == null) { const kj = get('energy-kj') ?? get('energy'); if (kj != null) kc = kj / 4.184; }
+  const sq = ['number', 'string'].includes(typeof p.serving_quantity) ? +p.serving_quantity : 0, g = sq > 0 && sq <= 2000 ? sq : 100;
   const na = get('sodium'), n = [kc, get('proteins'), get('carbohydrates'), get('fat'), get('fiber'), get('sugars'), get('saturated-fat'), na == null || na > 10 ? null : na * 1000];   // over 10 g of sodium in 100 g is a milligram/gram mix-up, common there: better unknown than wrong
   if (kc == null || kc > 950 || n.slice(1, 7).some(v => v != null && v > 101)) return null;
   const title = typeof p.product_name === 'string' ? p.product_name.trim() : '', brand = typeof p.brands === 'string' ? p.brands.split(',')[0].trim() : ''; if (!title && !brand) return null;
   const name = (title && brand && !plain(title).includes(plain(brand)) ? `${title}, ${brand}` : title || brand).slice(0, 120);
-  const sq = ['number', 'string'].includes(typeof p.serving_quantity) ? +p.serving_quantity : 0, g = sq > 0 && sq <= 2000 ? sq : 100, serving = g === sq && typeof p.serving_size === 'string' && p.serving_size.trim() ? p.serving_size.trim().slice(0, 60) : `${r2(g)} g`;
-  return { name, serving, g, n: timesN(n, g / 100) };
+  const serving = g === sq && typeof p.serving_size === 'string' && p.serving_size.trim() ? p.serving_size.trim().slice(0, 60) : `${r2(g)} g`;
+  const per100 = timesN(n, g / 100), typed = perServing(n, get('energy-kj') ?? get('energy'), g);
+  // alt: the numbers the other way round, offered on the label form when the two differ
+  const asIs = timesN(n, 1), out = typed || per100, alt = typed ? per100 : asIs; return { name, serving, g, n: out, alt: Math.abs(alt[0] - out[0]) >= 5 ? alt : null };
 }
