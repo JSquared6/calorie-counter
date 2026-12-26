@@ -2,7 +2,7 @@
 @font-face{font-family:Nun;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 :root{color-scheme:light dark;
 --bg:light-dark(#F8F7F4,#0E1110);--card:light-dark(#FFF,#161B19);--key:light-dark(#EFECE6,#202724);--line:light-dark(#E2DDD4,#2B3430);
---ink:light-dark(#171A19,#F4F6F5);--soft:light-dark(#5E6762,#95A19C);--go:light-dark(#15803D,#34D399);--on:light-dark(#FFF,#0E1110);--mint:light-dark(#DFF1E5,#163328);
+--ink:light-dark(#171A19,#F4F6F5);--soft:light-dark(#626B67,#95A19C);--go:light-dark(#15803D,#34D399);--on:light-dark(#FFF,#0E1110);--mint:light-dark(#DFF1E5,#163328);
 --p:light-dark(#0284C7,#38BDF8);--c:light-dark(#D97706,#FBBF24);--f:light-dark(#E11D48,#FB7185);
 --head:Nun,ui-rounded,system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
