@@ -56,15 +56,17 @@ async function undoImport() {
   if (!(await flush())) { S = cur; return toast("Can't save on this device right now. Nothing was changed."); }
   clearUndo(); applyTheme(); toast('Import undone'); render();
 }
-// Start over: back to an empty record and setup. Nothing old stays in storage; only this moment's Undo still has it.
-async function clearAll() {
+// Start over, two sizes like the FMF Program: the food log alone, or everything (BLANK, then setup). The empty
+// record takes the old one's place everywhere, so nothing old stays in storage: only this moment's Undo still has it.
+const clearedLog = () => ({ ...S, log: [], settings: { ...S.settings, checkin: '', entriesAtBackup: 0 } });
+async function replaceAll(next, said, to = '#you') {
   if (swapping) return; swapping = true; cleared++;
-  await flush();   // finished first, so a slow or failed save of the old record can't land on top of the empty one
+  await flush();   // finished first, so a slow or failed save of the old record can't land on top of the new one
   const prev = S; if (DB.bc) try { DB.bc.postMessage('cleared'); } catch (e) { }
-  S = BLANK(); const ok = await flush(); swapping = false;
+  S = next(); const ok = await flush(); swapping = false;
   if (!ok) { S = prev; if (DB.bc) try { DB.bc.postMessage('saved'); } catch (e) { } return toast("Can't save on this device right now. Nothing was changed."); }
-  clearUndo(); applyTheme(); closeSheet(); go('#welcome');
-  toast('Everything is cleared', async () => { const now = S; S = prev; if (!(await flush())) { S = now; return toast("Can't save on this device right now. Nothing was changed."); } applyTheme(); toast('Your data is back'); go('#today'); });
+  clearUndo(); applyTheme(); go(to);
+  toast(said, async () => { const now = S; S = prev; if (!(await flush())) { S = now; return toast("Can't save on this device right now. Nothing was changed."); } applyTheme(); toast('Your data is back'); go('#today'); });
 }
 // Remind once there's something to lose: every 30 days, or after 100 new entries.
 function backupDue() {

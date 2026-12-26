@@ -50,7 +50,9 @@ SCREENS.you = () => {
       <label class="tgl"><span>Soft sounds</span><input type="checkbox" id="pSound"${st.sound ? ' checked' : ''}></label></section>
     <h2 class="sec">Your data</h2><section class="tile wide stack"><p class="muted">Everything stays on this device. There’s no account, so a backup file is your only other copy.${st.lastBackup ? ` Last backup: ${esc(shortDay(st.lastBackup))}.` : ''}</p>
       <div class="g2"><button class="btn" id="exp">Save backup</button><label class="btn">Restore<input type="file" id="imp" accept=".json,application/json" class="vh"></label></div>
-      ${u ? `<p class="muted">Restored on ${esc(shortDay(u))}. <button class="linkbtn" id="undoImp">Undo that</button></p>` : ''}<button class="btn plain" id="yClear">Start over and clear my data</button></section>
+      ${u ? `<p class="muted">Restored on ${esc(shortDay(u))}. <button class="linkbtn" id="undoImp">Undo that</button></p>` : ''}</section>
+    <h2 class="sec">Start over</h2><section class="tile wide stack"><p class="muted">Clear food log empties every day you’ve logged. Your profile, target, weight, favorites and saved foods stay. Erase everything also removes those, then opens setup. Save a backup first if you may want it back.</p>
+      <button class="btn" id="clrLog">Clear food log</button><button class="btn del" id="wipe">Erase everything on this device</button></section>
     <h2 class="sec">App</h2><section class="tile wide list">${row('yHow', 'How to use the app', '')}${isStandalone() || !onPhone() ? '' : row('yHome', 'Add it to your home screen', '')}${row('yNews', `Version ${esc(APP_VERSION)}`, 'What’s new')}${updPending ? row('yUpd', '<b>Update available</b>', 'Tap to install') : row('yUpd', 'Check for updates', '')}</section>
     <details class="tile wide"><summary>About this app</summary><p class="muted">${esc(APP_NAME)} ${esc(APP_VERSION)}. Targets are estimates for healthy adults, not medical advice. If you’re pregnant, have a health condition, or counting starts to feel bad, talk to a doctor or dietitian.</p>
       <p class="muted">Food values: USDA National Nutrient Database SR28 and FNDDS 2017–2018, public domain. ${OFF_CREDIT} Scanning a new barcode sends only that number to Open Food Facts. Barcode reader: zxing-wasm, MIT licence.</p>
@@ -62,14 +64,9 @@ AFTER.you = v => {
   $('#yGoal').addEventListener('click', () => formSheet('Goal', goalForm(), wireGoal, saveGoal));
   $('#yTarget').addEventListener('click', targetSheet); $('#yFoods').addEventListener('click', foodsSheet); $('#yHow').addEventListener('click', () => { guideFrom = '#you'; go('#howto/1'); }); const h = $('#yHome'); if (h) h.addEventListener('click', () => installSheet());
   wireSeg('pUnits', x => { set('units', x); render(); }); wireSeg('pTheme', x => { set('theme', x); applyTheme(); }); $('#pSound').addEventListener('change', e => { set('sound', e.target.checked); Sfx.click(); });
-  $('#exp').addEventListener('click', exportData); $('#imp').addEventListener('change', importData); const u = $('#undoImp'); if (u) u.addEventListener('click', undoImport); $('#reset').addEventListener('click', resetCache); $('#yClear').addEventListener('click', clearSheet); $('#yUpd').addEventListener('click', checkUpdate); $('#yNews').addEventListener('click', () => newsSheet());
+  $('#exp').addEventListener('click', exportData); $('#imp').addEventListener('change', importData); const u = $('#undoImp'); if (u) u.addEventListener('click', undoImport); $('#reset').addEventListener('click', resetCache); $('#clrLog').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to clear the food log', () => S.log.length ? replaceAll(clearedLog, 'Food log cleared') : toast('The food log is already empty'))); $('#wipe').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again: this deletes everything', () => replaceAll(BLANK, 'Everything erased', '#welcome'))); $('#yUpd').addEventListener('click', checkUpdate); $('#yNews').addEventListener('click', () => newsSheet());
   storageStatus().then(s => { if (!v.isConnected) return; $('#stPersist', v).textContent = s.persisted; $('#stUse', v).textContent = s.use; });
 };
-function clearSheet() {
-  sheet('Start over?', `<div class="stack"><p>This clears your profile, targets, weigh-ins, food log, and saved foods and meals from this device, then opens setup as if the app were new.</p><p class="muted">There’s no other copy unless you save a backup. Your other apps aren’t touched.</p>
-    <button class="btn primary" id="clBk">Save a backup first</button><button class="btn del" id="clGo">Clear everything</button></div>`, { onClose: render });
-  $('#clBk').addEventListener('click', exportData); $('#clGo').addEventListener('click', e => confirmTap(e.target, 'Tap again to clear everything', clearAll));
-}
 const wireAbout = () => { wireSeg('ySex'); wireSeg('yAct'); };
 function formSheet(title, body, wire, fn) {
   sheet(title, `<form id="ySheet" class="stack" autocomplete="off">${body}<button class="btn primary">Save</button></form>`, { onClose: render }); wire();
