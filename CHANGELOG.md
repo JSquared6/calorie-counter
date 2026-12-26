@@ -11,6 +11,7 @@ Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together
 - Tap a bar on Progress, draw a finger across, or use the arrow keys to read a day or week. "Open day" goes to it.
 - After 14 full days, Progress says one thing the log shows about how you eat, such as weekends against weekdays. It's worked out on the phone.
 - Fixed: a time wheel still turning while its sheet closed could cause an error.
+- Fixed: tapping a measurement on Progress just after its last entry was deleted could cause an error.
 
 ## v0.4.3: A welcome page to share
 - A page for people who don't have the app yet, at `/calorie-counter/welcome/`: what the app does, a dial and a ruler to try, screenshots with sample data, and the home screen steps for iPhone, Android and Samsung Internet.
