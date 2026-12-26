@@ -4,7 +4,7 @@ const { chromium } = require('playwright-core');
 const APP = path.resolve(__dirname, '../..');
 const REPO = (fs.readFileSync(path.join(APP, '404.html'), 'utf8').match(/url=(\/[^"]*)"/) || [, '/app/'])[1];
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/opt/pw-browsers/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].find(p => fs.existsSync(p));
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.wasm': 'application/wasm' };
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.wasm': 'application/wasm', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 module.exports = async (args = []) => {
   if (!CHROME) { console.log('No Chrome found: set CHROME=/path/to/chrome'); process.exit(1); }
   const st = { hits: 0, swv: '' };   // swv: serve sw.js as a "new version"
@@ -12,7 +12,7 @@ module.exports = async (args = []) => {
     st.hits++; const u = decodeURIComponent(new URL(q.url, 'http://x').pathname);
     const nf = () => { r.writeHead(404, { 'content-type': 'text/html' }); r.end(fs.readFileSync(path.join(APP, '404.html'))); };
     if (!u.startsWith(REPO)) return nf();
-    const f = path.join(APP, u.slice(REPO.length) || 'index.html'); if (!f.startsWith(APP) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return nf();
+    let f = path.join(APP, u.slice(REPO.length) || 'index.html'); if (u.endsWith('/') && fs.existsSync(path.join(f, 'index.html'))) f = path.join(f, 'index.html'); if (!f.startsWith(APP) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return nf();
     let body = fs.readFileSync(f); if (u.endsWith('/sw.js') && st.swv) body = Buffer.from(body.toString().replace(/(const VERSION = [^;]*?)'([^']*)'/, `$1'$2-${st.swv}'`));
     r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' }); r.end(body);
   });

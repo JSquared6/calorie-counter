@@ -24,7 +24,9 @@ const manifests = fs.readdirSync('.').filter(f => /^manifest\.(json|webmanifest)
 const DIRS = ['js', 'css', 'vendor', 'icons', 'img', 'images', 'fonts', 'audio', 'assets'];
 const appFiles = [...html, ...rootCode, ...manifests, ...DIRS.flatMap(walk)];
 const sw = read('sw.js');
-const code = [...html, ...rootCode, 'sw.js', ...manifests, ...DIRS.filter(d => d !== 'icons' && d !== 'img' && d !== 'images' && d !== 'fonts' && d !== 'audio').flatMap(walk).filter(f => /\.(js|mjs|css|html)$/.test(f))];
+// welcome/ is a separate page to share, not part of the app: it must pass sections 2 to 4 but is not precached.
+const page = walk('welcome').filter(f => /\.(html|css|js)$/.test(f)); html.push(...page.filter(f => f.endsWith('.html')));
+const code = [...html, ...page.filter(f => !f.endsWith('.html')), ...rootCode, 'sw.js', ...manifests, ...DIRS.filter(d => d !== 'icons' && d !== 'img' && d !== 'images' && d !== 'fonts' && d !== 'audio').flatMap(walk).filter(f => /\.(js|mjs|css|html)$/.test(f))];
 
 head('1. Service worker precache matches the files on disk');
 const m = sw.match(/const ASSETS\s*=\s*(\[[\s\S]*?\]);/);
@@ -62,6 +64,12 @@ urlHits.length ? bad('the app LOADS something from another site (CDN, font, scri
 if (textUrls.length) warn(`${textUrls.length} URL(s) in text or plain links (fine if nothing loads them; mark the line check:allow to silence):\n      ` + [...new Set(textUrls)].slice(0, 6).join('\n      '));
 const cssAll = code.filter(f => f.endsWith('.css')).map(read).join('\n');
 /@import\s+url\(\s*['"]?https?:|url\(\s*['"]?https?:/.test(cssAll) ? bad('a stylesheet loads a remote file (font, image or @import)') : ok('no remote fonts or images in CSS');
+
+if (page.length) {
+  const has = f => fs.existsSync(f), lost = [], here = f => path.join(path.dirname(f), '.');
+  for (const f of page) for (const x of read(f).matchAll(/(?:src|href)="([^"#]+)"|url\(([^)]+)\)/g)) { const u = x[1] || x[2]; if (!/^(data:|https?:)/.test(u) && !has(path.join(here(f), u))) lost.push(`${f}: ${u}`); }
+  lost.length ? bad('the welcome page points at files that are not there: ' + lost.join(', ')) : ok('every file the welcome page uses exists');
+}
 
 head('3. CSP: strict, in every page, nothing inline');
 for (const f of html) {

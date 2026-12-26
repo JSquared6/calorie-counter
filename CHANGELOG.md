@@ -2,6 +2,10 @@
 
 Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.4.3: A welcome page to share
+- A page for people who don't have the app yet, at `/calorie-counter/welcome/`: what the app does, a dial and a ruler to try, screenshots with sample data, and the home screen steps for iPhone, Android and Samsung Internet.
+- The app itself is unchanged and opens as before. The page isn't part of the app's download.
+
 ## v0.4.2: Better scanning of cans, and a way to start over
 - A second barcode reader for codes bent round a can, slightly blurred or noisy (`js/bars.js`). It works beside the camera picture, and on photos too. The automatic full-size still comes a second sooner.
 - When a product's label numbers were entered on Open Food Facts as if they were for 100 g, the app notices from the kilojoules and shows the label's numbers. The "Check the label" form also offers the other reading with one tap.

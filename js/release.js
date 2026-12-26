@@ -74,6 +74,7 @@ $('#updX').addEventListener('click', () => { updLater = true; updSync(); toast('
 /* ---------- what's new: shown once after every update, and any time from You ---------- */
 // Newest first, in plain words, for the person using the app. Every release adds one (a test checks).
 const NEWS = [
+  { v: '0.4.3', what: ['There’s now a welcome page to share with a friend: jsquared6.github.io/calorie-counter/welcome/', 'Nothing else in the app has changed.'] },
   { v: '0.4.2', what: ['Cans scan faster: the app can now read a barcode that bends round one.', 'Scanned drinks and snacks more often show the numbers on the label. If they don’t match, one tap tries the other reading.', 'Start over, near the bottom of You: clear just the food log, or erase everything on this device.'] },
   { v: '0.4.0', what: ['The app now asks what you want to do: lose, maintain or gain weight. Change it any time under You, then Goal.', 'Choosing a pace shows the calories a day, the change to expect each week, and about when you’d reach your goal weight.', 'Maintaining needs no pace: your target matches what you burn.'] },
   { v: '0.3.1', what: ['A new app icon: the FMF crosshair, filling up like your calorie arc.', 'Android may take a few days to change it on your home screen. An iPhone keeps the old one. Don’t remove the app to change it: that can erase your log.'] },

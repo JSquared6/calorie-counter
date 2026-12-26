@@ -7,7 +7,7 @@
 // It must never start with "fmf-": the FMF Program's service worker deletes every old cache whose name starts that way.
 const APP_ID = 'calorie-counter';
 const APP_NAME = 'FMF Calories';
-const APP_VERSION = '0.4.2';   // bump together with VERSION in sw.js, once per release
+const APP_VERSION = '0.4.3';   // bump together with VERSION in sw.js, once per release
 const SCHEMA_VERSION = 3;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
 
 /* ======================= HELPERS ======================= */
