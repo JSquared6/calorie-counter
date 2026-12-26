@@ -39,12 +39,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden || see
 
 /* ======================= START-UP ======================= */
 // Two tabs of the app pick up each other's saves instead of overwriting them.
-async function reloadFromDB() { const d = await DB.get('state'); if (d && (d._saved || 0) > (S._saved || 0)) { S = hydrate(d); applyTheme(); if (!busy()) render(); } }
+async function reloadFromDB() { const d = await DB.get('state'); if (d && (d._saved || 0) > (S._saved || 0)) { S = hydrate(d); loaded = true; applyTheme(); if (!busy()) render(); } }
 (async () => {
   await DB.open();
   const d = await DB.get('state');
   S = d ? hydrate(d) : BLANK(); loaded = true;
-  try { DB.bc = new BroadcastChannel(APP_ID); DB.bc.onmessage = e => { if (e.data === 'saved') reloadFromDB(); }; } catch (e) { }
+  // 'cleared' comes from Start over in another tab: a save still waiting here would bring the data back.
+  // Until the new record is read, this tab saves nothing.
+  try { DB.bc = new BroadcastChannel(APP_ID); DB.bc.onmessage = e => { if (e.data === 'saved') reloadFromDB(); if (e.data === 'cleared') { clearTimeout(saveT); S = BLANK(); loaded = false; setTimeout(reloadFromDB, 2000); } }; } catch (e) { }
   addEventListener('storage', e => { if (e.key === `${APP_ID}-state`) reloadFromDB(); });
   const known = S.settings.welcomed || hasOwnWork(); applyTheme(); if (!known && !/^#welcome/.test(location.hash)) history.replaceState(null, '', '#welcome'); render(); newsOnce(known); if (known) askGoalOnce();   // after what's new, if that is showing
   registerSW();

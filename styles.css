@@ -68,7 +68,7 @@ details:not(.tile){display:grid}details>*+*{margin-top:12px}
 
 /* ---------- controls ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--bg-elevated);color:var(--text-primary);border-radius:999px;padding:12px 18px;font:600 16px/1.2 var(--f-b);text-align:center;cursor:pointer;position:relative}
-.btn.primary{background:var(--accent-primary);color:var(--accent-fg)}.btn.plain{background:none;color:var(--text-muted)}.btn.small{padding:8px 14px}
+.btn.primary{background:var(--accent-primary);color:var(--accent-fg)}.btn.plain{background:none;color:var(--text-muted)}.btn.del{color:var(--danger)}.btn.small{padding:8px 14px}
 .linkbtn{padding:0;color:var(--accent-primary);font-weight:600;position:relative}
 .ic,.x{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:14px;font-size:22px;color:var(--text-muted);padding:0}.ic:disabled{opacity:.25}
 .plus{color:var(--accent-primary);font-size:26px}.plus.on{background:var(--accent-soft);font-size:20px}

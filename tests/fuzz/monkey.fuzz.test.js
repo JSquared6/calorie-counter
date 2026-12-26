@@ -10,6 +10,7 @@ test('random use never crashes a screen or leaves data a reload would change', a
     const app = await boot(), w = app.w; w.eval(src); w.__r = rng(base + s); w.fetch = async () => { throw new Error('offline'); };
     if (s % 2) { w.eval("S.settings.welcomed = true; go('#today')"); await sleep(5); }
     for (let k = 0; k < 25; k++) { try { w.eval('monkey(__r, 20)'); } catch (e) { throw new Error(`seed ${base + s}: ${e.message}`); } await sleep(2); const f = w.eval('stateFaults()'); if (f) throw new Error(`seed ${base + s}: ${f}`); }
+    await sleep(80);   // the last tap's saving finishes (Undo after Start over waits for it), so nothing runs in a closed window and late errors count too
     expect(app.errors.map(String), `seed ${base + s}`).toEqual([]); app.close();
   }
 }, 900_000);
