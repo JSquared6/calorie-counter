@@ -1,19 +1,7 @@
-/* Barcode scanning. Our reader (vendor/) ships with the app and works with no signal. Only the first lookup of a new
-   product needs one: it asks Open Food Facts for the numbers, the user checks them, and the product is then saved on
-   the phone. This lookup is the app's one request to another site. It sends the barcode and nothing about the user. */
+/* Barcode scanning. The readers (vendor/, js/bars.js) and the product list (js/barcodes.js) ship with the app, so a scan
+   asks nothing of any other site. */
 'use strict';
 
-const OFF_CREDIT = 'Product data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, under the Open Database License.';   // check:allow (a plain link)
-const offUrl = code => `https://world.openfoodfacts.org/api/v2/product/${code}?fields=product_name,brands,serving_size,serving_quantity,nutriments,nutrition`;   // check:allow (user-started lookup)
-
-// Digits only, with a valid check digit. 12-digit UPC-A and its 13-digit form with a leading 0 are one product.
-// UPC-E is the short code on cans: six digits that stand for a full UPC-A, so it is written out in full first.
-const okCheck = t => { const d = t.split('').map(Number), chk = d.pop(), s = d.reverse().reduce((a, x, i) => a + x * (i % 2 ? 1 : 3), 0); return (10 - s % 10) % 10 === chk; };
-function fromUpcE(t) { if (!/^[01]\d{7}$/.test(t)) return ''; const [n, a, b, c, d, e, f, k] = t; return n + (f < '3' ? a + b + f + '0000' + c + d + e : f === '3' ? a + b + c + '00000' + d + e : f === '4' ? a + b + c + d + '00000' + e : a + b + c + d + e + '0000' + f) + k; }
-function cleanCode(t, format = '') {
-  t = String(t).replace(/\D/g, ''); const short = t.length === 8 && (/upc.?e/i.test(format) || !okCheck(t)) ? fromUpcE(t) : ''; if (short) t = short;
-  if (![8, 12, 13, 14].includes(t.length) || !okCheck(t)) return ''; return t.length === 12 ? '0' + t : t.length === 14 && t[0] === '0' ? t.slice(1) : t;
-}
 let readerP = null;
 function loadReader() {
   return readerP || (readerP = new Promise((ok, no) => {
@@ -130,46 +118,11 @@ function scanSheet() {
     } catch (e) { if (!live) return; const c = $('#cam'); if (c) c.hidden = true; say('No camera here, or it isn’t allowed. Take a photo or type the number.'); }
   })();
 }
-// Saved on this phone first. Then Open Food Facts. Then the label form, saved under this barcode.
+// The user's own version first (custom_barcodes), then the list that ships with the app, then the label, typed in once.
 async function lookUp(code) {
-  const mine = S.foods.find(f => f.code === code); if (mine) return portionSheet('c:' + mine.id);
-  const b = sheet('Looking it up…', '<p class="muted">Asking Open Food Facts about this product.</p>', { back: backToAdd, onClose: render });
-  const r = await fetchProduct(code); if (!b.isConnected || !sheetEl().open) return;   // the user moved on
-  if (r.food) foodSheet(null, { ...r.food, code, src: 'off' }); else foodSheet(null, { code, why: r.why });
-}
-async function fetchProduct(code) {
-  const byHand = 'Copy the label once and it’s saved under this barcode.';
-  if (navigator.onLine === false) return { why: `No signal, so this new product can’t be looked up. ${byHand}` };
-  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 9000);
-  try {
-    const res = await fetch(offUrl(code), { signal: ac.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }), j = res.ok || res.status === 404 ? await res.json() : null;
-    if (!j) return { why: `Open Food Facts is busy. ${byHand}` };
-    const f = readProduct(j); return f ? { food: f } : { why: `Open Food Facts doesn’t have this one, or not all of its numbers. ${byHand}` };
-  } catch (e) { return { why: `The lookup didn’t go through. ${byHand}` }; } finally { clearTimeout(t); }
-}
-// People often type a label's numbers, which are for one serving, as if they were for 100 g. The site's kilojoules then
-// disagree with its calories by just that much. When they do, the calories are the label's, and so is each other number
-// that adds up with them. Sodium is entered on its own there, so it stays. Returns the serving's numbers, or null.
-function perServing(n, kj, g) {
-  if (!n[0] || !(kj > 0) || (g > 67 && g < 150) || Math.abs(kj / n[0] - 1) < .03) return null;   // the last: calories typed into the kilojoules box
-  const off = Math.log(kj / 4.184 / n[0]), want = Math.log(100 / g); if (Math.abs(off) < .3 || Math.abs(off - want) > .3) return null;
-  const sum = (n[1] || 0) * 4 + (n[2] || 0) * 4 + (n[3] || 0) * 9, same = !sum || Math.abs(Math.log(sum / n[0])) <= Math.abs(Math.log(sum / (kj / 4.184)));
-  return timesN(n, g / 100).map((v, i) => i === 0 || (same && i < 7) ? n[i] : i === 7 && v != null ? Math.round(v) : v);
-}
-// Reads both shapes Open Food Facts uses: `nutriments` and the newer `nutrition.aggregated_set`. Anyone can edit that
-// site, so every value is range-checked, and null comes back unless it has a name and calories.
-function readProduct(j) {
-  const p = j && typeof j === 'object' && j.product; if (!p || typeof p !== 'object') return null;
-  const old = p.nutriments && typeof p.nutriments === 'object' ? p.nutriments : {}, agg = p.nutrition && p.nutrition.aggregated_set && p.nutrition.aggregated_set.nutrients || {};
-  const get = k => { const a = own(agg, k) && agg[k] ? agg[k].value : null, v = own(old, k + '_100g') ? old[k + '_100g'] : a; return !['number', 'string'].includes(typeof v) || String(v).trim() === '' || !isFinite(+v) || +v < 0 ? null : +v; };
-  let kc = get('energy-kcal'); if (kc == null) { const kj = get('energy-kj') ?? get('energy'); if (kj != null) kc = kj / 4.184; }
-  const sq = ['number', 'string'].includes(typeof p.serving_quantity) ? +p.serving_quantity : 0, g = sq > 0 && sq <= 2000 ? sq : 100;
-  const na = get('sodium'), n = [kc, get('proteins'), get('carbohydrates'), get('fat'), get('fiber'), get('sugars'), get('saturated-fat'), na == null || na > 10 ? null : na * 1000];   // over 10 g of sodium in 100 g is a milligram/gram mix-up, common there: better unknown than wrong
-  if (kc == null || kc > 950 || n.slice(1, 7).some(v => v != null && v > 101)) return null;
-  const title = typeof p.product_name === 'string' ? p.product_name.trim() : '', brand = typeof p.brands === 'string' ? p.brands.split(',')[0].trim() : ''; if (!title && !brand) return null;
-  const name = (title && brand && !plain(title).includes(plain(brand)) ? `${title}, ${brand}` : title || brand).slice(0, 120);
-  const serving = g === sq && typeof p.serving_size === 'string' && p.serving_size.trim() ? p.serving_size.trim().slice(0, 60) : `${r2(g)} g`;
-  const per100 = timesN(n, g / 100), typed = perServing(n, get('energy-kj') ?? get('energy'), g);
-  // alt: the numbers the other way round, offered on the label form when the two differ
-  const asIs = timesN(n, 1), out = typed || per100, alt = typed ? per100 : asIs; return { name, serving, g, n: out, alt: Math.abs(alt[0] - out[0]) >= 5 ? alt : null };
+  if (barcodeOf(code)) return portionSheet('b:' + code, null, { scan: true });
+  const old = S.foods.find(f => f.code === code); if (old) return portionSheet('c:' + old.id);
+  const b = sheet('Looking it up…', '', { back: backToAdd, onClose: render }), p = await findProduct(code); if (!b.isConnected || !sheetEl().open) return;   // the user moved on
+  if (p) return portionSheet('b:' + code, null, { rec: p, scan: true });
+  labelSheet({ code }, { back: backToAdd, done: r => portionSheet('b:' + code, null, { rec: r, scan: true, edited: true }) }); if (p === undefined) toast('The barcode list isn’t on this phone yet. It downloads by itself next time you’re online.');
 }

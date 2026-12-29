@@ -1,0 +1,2171 @@
+00011266	Dark Chocolate, Kilwin’s	piece	6.2	5		516	3.23	58.1	35.5	6.45	48.4	22.6	0
+0002000003074	Puree pomme poire, We bio		100		s	58	0.5	12	0.5	1.9	10.8	0.2
+0002859038722	Fancy Truffles, Maitre Truffout		40			600	5	40	47.5	5	20	40	75
+00034562	Organic Raw Sunflower Seeds, Unfi		33			257.1		64.27
+00043458	Ceylon cinnamon		100		s	200	0	0	0	0	0	0	0
+0006000007490	Salad, Trader Joe's		140			164.3	3.571	10.71	12.14				342.9
+00063746	Granola Lemon Blueberry, Sprouts		60			416.7	8.333	63.33	16.67	6.667	23.33	5	183.3
+00065474	Sprouts Mini Choc Pb Cups		30			533	6.67	56.7	33.3	3.33	53.3	23.3	100
+0008077102146	Hello Panda, meiji	cookie	3.75	4		533	6.67	66.67	26.67	6.7	33.33	13.33	367
+00087810	Chickpeas Organic, Whole Foods	cup	50			360	20	62	6	18	12	0	20
+0009300001090	Bread & Butter Chips, Mt. Olive		28.35			50.37	0	12.59	0		0	0	2394
+0009800001026	Freshmints, Tic Tac		100			0	0	0	0		0	0	0
+0009800558018	Kinder Bueno	bar	11	2		591	9.09	50	36.4	0	40.9	18.2	114
+0009999144450	Channa Masala, Trader Joe's	1/2 container	142			126.8	4.225	15.49	6.338	4.93	2.113	1.409	401.4
+0010300536642	Salted Deluxe Mixed Nuts, Emerald		34			617.6	17.65	20.59	55.88	5.882	10.59	20.88	841.2
+0010300942146	Roasted & Salted Extra Large Virginia Peanuts with Sea Salt, Emerald		34			588.2	23.53	20.59	50	8.823	2.941	5.882	397.1
+0010700088130	Good and plenty, Leaf  Inc.	piece	1.2	25		366.7	1.667	90	0		63.33		250
+0010700606402	Jolly Rancher Hard Candy		12			375	0	91.67	0	0	66.67	0	0
+0011110000514	Chana Masala, Private Selection	cup	283			114	5.263	12.72	4.386	3.509	2.632	1.754	328.9
+0011110001986	Light Rye, Kroger		45			202.6	8.735	46.41	1.776	6.343	1.565	0.2324	10.81
+0011110021250	Kroger, juice cocktail, cranberry	container	300			53	0	13.67	0		12.33		12
+0011110039682	Grape cranberry juice cocktail		100		s	66.67	0	17.5	0	0	17.08	0
+0011110046338	Citrus Drop, Big K		354			0	0	0	0				11.3
+0011110052674	más y más flour tortillas, Kroger		100		s	288.9	8.889	51.11	5.556		0	2.222	1044
+0011110073730	Oven Roasted Chicken Breast, Simple Truth		56.7			107	21.43	1.79	0.89	0	1.79	0	571
+0011110082626	Breakfast cookies, Simple Truth		100		s	230	4	35	8		22	1	140
+0011110084866	White Enriched Bread, Kroger	slice	21.5	2		279.1	7.279	49.49	1.119	5.057	2.649	0.1979	0.1131
+0011110087362	Non-Fat Dry Milk, Kroger		23			347.8	34.78	52.17	0	0	52.17	0	543.5
+0011110098306	apple soda		100		s	39.55	0	9.604	0		9.322	0
+0011110100290	Instant oatmeal, Quaker		50			372.1	9.302	76.74	4.651	6.977	30.23	0	418.6
+0011110102850	Baked Thin Wheat Crackers, Kroger		100		s	451.6	6.452	70.97	16.13	9.677	12.9	1.613	645.2
+0011110112002	Distilled white vinegar		100		s	6.667	0	0	0	0.5	0	0	0
+0011110113474	Honey Wheat bread		100		s	269.2	7.692	50	3.846	3.846	7.692	0	442.3
+0011110114754	French Style Sliced Green Beans, Kroger		100		s	16.67	0.8333	3.333	0	1.667	1.667	0	241.7
+0011110117250	Graham Cookie Stix Cinnamon, Kroger		30			433	6.67	70	13.3	3.33	23.3	5	283
+0011110128386	Sprouted Honey Oat - Bread, Simple Truth Organic		45			117.1	2.776	24.27	0.5733	1.969	6.459	0.1012	18.44
+0011110130242	Carolina Inspired Bbq Sauce, Private Selection	tbsp	18	2		167	0	36.1	0	2.78	33.3	0	972
+0011110131010	Iced oatmeal cookie energy bar, Simple truth organic		36			416.7	5.556	63.89	16.67	8.333	25	2.778
+0011110135490	Thin Sliced Multiseed Bread, Simple Truth Organic		27			259.3	14.81	44.44	9.259	7.407	7.407
+0011110142146	Nacho Cheese Chips, Kroger	bag	28			500	7.143	64.29	25	3.571	3.571	3.571	750
+0011110144386	Cookies and Cream Ice Cream, Private Selection	2/3 cup	109			256.9	3.67	32.11	12.84	0.9174	22.94	8.257	123.9
+0011110161666	Chicken & Maple Breakfast Sausage Patties, simple truth		40			200	20	7.5	10	2.5	5	2.5	650
+0011110221186	Imitation crab, Kroger		100		s	88.89	8.889	13.33	0	0	4.444	0	455.6
+0011110386946	Loaded Mashed Potatoes, Kroger	1/2 cup	140			143	2.14	15	8.57	1.43	0.714	5	507
+0011110401090	Whole milk viitamin D, Kroger		100		s	62.5	3.333	5	3.333	0	5	2.083	43.75
+0011110442178	Small Curd Cottage Cheese Whole Milk, Kroger	1/2 cup	113			97.35	10.62	4.42	4.42	0	3.54	2.65	332.7
+0011110484802	Orange Juice, Kroger		240			50	0.8333	12.08	0	0.4167	3.458		0
+0011110607362	Havarti Sliced Cheese, Private Selection		22			409.1	22.73	4.545	31.82	0	0	22.73	681.8
+0011110619778	Chipotle Pepper Hummus, Private Selection	tbsp	15	2		233.3	6.667	20	16.67	3.333	3.333	0	533.3
+0011110673282	Instant Vanilla Pudding & Pie Filling, Kroger		25			102	2.72	19.05	2.04	0	17.01	1.02	290.3
+0011110786562	Simple Truth Organic Original Beef Jerky		28			286	39.3	14.3	5.36	0	14.3	1.79	2140
+0011110788290	Asian Style Seasame Vinaigrette, The Kroger Co.		30			433.3	0	13.33	40	0	10	6.667	866.7
+0011110797698	Natural Large Brown Eggs, simple truth	egg	50			140	12	0	10			3	152
+0011110813442	Oven Ready Lasagne, Kroger	piece	25	2		360	12	74	2	4	4	0	0
+0011110816962	Leaf Spinach, Kroger		100		s	30	2.8	1.6	0.8	2.7	1.5	0.1	35
+0011110827586	Double Cheeseburger Add Hamburger & Milk, Kroger		29			343.8	9.376	68.75	3.124	3.124	3.124	0	2000
+0011110841858	Unsweetened Coconutmilk, Simple Truth		240			25	0.4167	0.4167	2.083	0	0.4167	2.083	22.92
+0011110847362	Instant Brown Rice, Kroger		50			321.4	8	78	3	4	0	0	0
+0011110849410	organic GREAT NORTHERN BEANS LOW SODIUM, simple truth		130			84.62	5.385	15.38	0	4.615	0.7692		107.7
+0011110854018	Bleached All Purpose Enriched Flour, Kroger		30			367	10	76.7	0	11	11.1
+0011110862402	Original Cream Cheese Spread, Kroger	tbsp	15	2		225.8	6.67	6.67	23.33	0	6.67	15	372.5
+0011110865410	Cream of Mushroom Condensed Soup, Kroger		125			48	0.8	8	1.6		1.6		328
+0011110869890	Fruit & Grain Cereal Bar Blueberry, Kroger	bar	37			351.4	5.405	67.57	9.46	5.405	32.43		229.7
+0011110875778	Tater Bites Shredded Potatoes, Kroger		84			151.2	2.381	23.81	9.524	2.381	1.19	2.381	392.9
+0011110901378	Brown Rice & Quinoa Seasoned With Garlic, simple truth organic	cup	124			194	4.84	35.5	2.82	2.42	0	0.806	242
+0011110903938	Graham Crackers Original, Kroger	cracker	15.5	2		0	6.452	0	9.677	3.226	22.58	1.613	451.6
+0011150572354	Roundy's, fisherman's reserve, atlantic salmon fillets		113			212	20.35	0	13.27	0	0	3.1	58
+0011152453378	Whole Baby Corn, Dynasty		85			29.41	0	5.882	0	2.353	1.177	0	188.2
+0011156058050	Iced Black Tea Blend, Tetley		7			0	0	0	0	0	0	0	0
+0011433137218	Vegetable Pad Thai, Tem Tọa Thai	tray	255			164.7	3.922	22.75	7.059	2.745	2.353	1.569	278.4
+0012000001666	Diet Mountain Dew		355			0	0	0	0	0	0	0	14.08
+0012000002946	1 Liter Pepsi		360			150	0	41	0		41	0	30.48
+0012000007170	Organic Green Tea, Pure Leaf	bottle	414			14.49	0	3.623	0	0	3.623	0	0
+0012000171970	Diet, Pepsi		330			0	0	0	0			0	7.576
+0012000182402	Baja Blast		100		s	48.63	0	13.11	0	0	13.11	0
+0012000567490	brisk fruit punch, pepsi		240			18.75	0	5	0		4.583	0	22.92
+0012142232898	Powdered peanut butter, Great Value	tbsp	6.5	2		416.7	50	33.33	12.5	8.333	8.333	0	791.7
+0012993112066	Naturally Essenced Tangerine Sparkling Water, La Croix	can	355			0	0	0	0		0		0
+0012993221058	Naturally tangerine essenced sparkling water, tangerine, La Croix	can	355			0	0	0	0		0		0
+0013000001090	Buffaranch, Heinz		100		s	448.3	0	3.448	48.28	0	0	8.621	1517
+0013000005890	Heinz Relish Sweet	tbsp	15			66.67	0	20	0	0	20	0	400
+0013000798402	Turkey Gravy, HEINZ HomeStyle	1/4 cup	60			41.67	0	5	2.5	0	0	0	416.7
+0013087901122	Lemon Loaf Cake With Lemon Icing, Aryzta  Llc	cake	113			398	4.42	52.21	19.47	0.9	32.74	3.54	372
+0013300606018	Corn Muffin Mix, Pillsbury		100		s	470.6	8.823	79.41	13.24		29.41	1.471	882.4
+0013300929858	Gluten Free Chocolate Fudge Premium Brownie Mix, Pillsbury		435		n	413.8	3.448	79.31	10.34	6.897	51.72	5.172	206.9
+0013409517826	Smoked Chipotle Hot Sauce, Sweet Baby Ray's	tsp	5			0	0	0	0				135
+0013562116546	Cheddar Burger Mac with Hidden Veggies, Annie's		53			358	7.55	71.7	4.72	1.89	9.43	2.83	1250
+0013562131778	Organic Bunny Fruit Flavored Snacks, Annie's		100		s	347.8	0	82.61	0	0	52.17	0	217.4
+0013628529730	Double Concentrated Tomato Paste, San Marzano		30			83	6.67	16.67	0	0	6.67	0	233
+0013764027138	Thin-Sliced, Dave’s Killer Bread	slice	28			214.3	10.7	50	3.6	10.7	10.7	0	375
+0013764028418	Oat-Rageous Honey Almond, Dave's Killer Bread	bar	50			440	8	64	22	10	20	4	280
+0013971006018	Strawberry Bannana, bare GRANOLA		60			400	10	75	10	11.67	23.33	1.667	41.67
+0014100056898	Charmander Goldfish, Pepperidge Farm		30			466.7	10	66.67	16.67	3.333	0	3.333	800
+0014100099970	Milano Milk Chocolate, Pepperidge Farm		33			515.2	6.061	66.67	27.27	3.03	33.33	12.12	181.8
+0014113701570	Wonderful Jalapeño Lime Pistachios		28			607.1	21.43	21.43	46.43	10.71	7.143	5.357	446.4
+0014500003010	Garlic Butter Green Beans, Birds Eye		285			66.7	1.4	6.67	3.86	2.81	1.05	1.75	263
+0014500014658	Chicken Bacon Ranch Mac & Cheese, voila!	cup	113	2		132.7	7.08	19.03	3.097	0.885	1.77	1.327	349.6
+0014500020994	SUPER SWEET Corn, Birds Eye		95			117.6	3.158	17.89	2.632	2.105	8.421	0	21.05
+0014500022530	Baby Sweet Peas, Birds Eye	2/3 cup	87		n	100	4.6	13.79	0	4.6	4.6	0	0
+0014668350018	Seedless Clementine Mandarins, Cuties		168			102.5	1	22	0.5	3	18	0	0
+0015000003074	Pea imp, Gerber		100		s	22.12	0.885	3.54	0	0.885	1.77	0	4.425
+0015100001666	Enriched Macaroni Product Linguine, Creamette		56			357	12.5	75	1.79	3.57	3.57	0	0
+0015205360002	Spice paste for Singapore laksa, Asian Home Gourmet	1.5 tbsp	20			250	5	25	15	5	15	0	3750
+0015300014466	Spicy Spanish Rice, Rice-A-Roni		100		s	168	3.2	36.4	1.6	1.2	1.2	0.2	460
+0015300014978	Cheetos Mac 'N Cheese Flamin' Hot Flavor		100			350	10	68.3	5.83	3.33	3.33	3.17	1030
+0015300430594	Rice Pilaf, Rice A Roni		56.7			250	5	42	7	1	0	1.5	660
+0015300440258	Garlic & Olive Oil Vermicelli, Pasta Roni		52			339.3	12.5	67.86	3.571	1.786	1.786	0	1036
+0015400172738	Jalapeno Relish, Western Family		15			100	0	33.33	0	0.5387	26.67	0.0413	1333
+00157506	Crispy Battered Fish Frozen, Gortons		110			227.3	8.182	20	12.73	1.818	1.818	0.9091
+0015839096834	Blue Chips No Salt Added Corn Tortilla Chips, Garden of Eatin'		100		s	500	7.143	60.71	25		0	3.571	0
+0015900000258	Smoked Premium Deli Ham, Bar-S		32			125	15.63	6.25	3.13	0	3.13	0	1238
+0015900235650	Classic Smoked Sausage, Bar-S	link	81		n	209.9	27.2	17.28	32		9.88	9.88	2460
+0016000115842	Peanut Butter Granola Bar		100		s	476.2	9.524	66.67	19.05		23.81	0	381
+0016000160514	Oats n honey crunchy, Nature Valley		100		s	452.4	7.143	69.05	16.67	4.762	26.19	2.381	333.3
+0016000171138	Cinnamon Toast Crunch, General Mills		41			459.5	4.87	80.48	9.75	4.878	29.27	0	561
+0016000189058	Soft-baked muffin bars, Nature Valley		100		s	428.6	5.714	65.71	17.14	11.43	25.71	4.286	485.7
+0016000198722	Fudge Brownie Mix Only, Halo Top		100		n	50	1	25	1	11	1	0.5	85
+0016000200258	Chex Cereal		43			372	4.65	86	3.49	4.65	20.9		605
+0016000202818	Tres Leches Toast Crunch, General Mills	cup	41			414.6	4.878	80.49	9.756	4.878	29.27	0	561
+0016000206786	Trix LOADED imp, General Mills	cup	42			428.6	4.762	76.19	14.29	4.762	28.57	3.571	261.9
+0016000209282	Muddy Buddies, Chex Mix	1/2 cup	34			470.6	2.941	79.41	14.71	2.941	38.24	11.76	176.5
+0016000222274	Fruit Flavored Snacks, Jamba	pouch	34			324	0.086	83.9	0.186	0.75	50.1	0.0088	156
+0016000226050	Oat Crunch, Cheerios		54			407.4	7.407	77.78	8.333	7.407	25.93	0.9259	444.4
+0016000226562	Granola Dipped Double Chocolate, Nature Valley		58			448	15.5	63.8	15.5	5.17	34.5	6.9	190
+0016000227842	Bluey cereal, General Mills	1.5 cup	40			375	7.5	85	2.5	7.5	10	0	450
+0016000228290	Peanut Butter & Jelly Creamy Crispy Bars, Nature Valley		42			476	23.8	42.9	23.8	9.52	21.4	4.76	226
+0016000303362	Chocolate Brownie		100		s	400	12	44	36	20	4	10	300
+0016000430594	Betty crocker pancake and baking mix, General Mills	1/3 cup	41			365.9	4.878	73.17	4.878	2.439	4.878	1.22	926.8
+0016000442818	Chewy Granola Bar, Nature Valley Sweet & Salty Nut Almond	bar	34			470.6	8.82	61.8	20.6	5.882	23.53	5.882	411.8
+0016000473218	Reese's Puffs		39			516.1	7.692	76.92	11.54	5.128	30.77	1.282	564.1
+0016000476738	Chex Mix, General Mills	pouch	49			428.6	8.163	75.51	12.24	4.082	8.163		1143
+0016000482562	Crisps, Nature Valley		100		s	441.2	8.823	73.53	1.471		26.47	1.471	411.8
+0016000505346	Golden Grahams S'mores, Gen Mills	bar	60			417	3.33	75	13.33	1.67	43.33	6.67	321.7
+00162050	manwich thick and chunky		100		s	371	21	54	7.6	11	14	1.9	239
+0016229002114	Young Coconut Meat In Syrup, Aroy-D		439.42			86	0	16	2.2	1.2	16	2	12
+0016229005122	Coconut Milk, Aroy-D	1/2 cup	90			185	1.6	2	19	5.355	2	17	20
+0016291441026	Anise, Morton & Bassett Spices		1			0	0	0	0	27.7	2.09	2.56	0
+0016300168258	Ruby Red Grapefruit Juice, Florida's Natural		240			41.67	0.4167	10	0	0	9.167	0.005	4.167
+0016300169026	Florida's natural, lemonade, strawberry, Citrus World Inc.		236.59			46	0	11.67	0	0.0693	11.25	0.0011	4
+0016926232258	Nissui, Mackerel In Soybean Paste, Nippon Suisan Kaisha  Ltd.		85			130	15	5	5	0	5	1.5
+0017077032322	Kefir, Lifeway		240			79.2	4.17	8.75	3.33	1.25	7.5	1.88	52.1
+0017077110082	Kefir Cultured Lowfat Milk Smoothie, Lifeway		240			67	4.58	10	0.83	1.2	8.33	0.62	52
+0017077128322	KEFIR cultured lowfat milk MIXED BERRY, Lifeway	cup	240			49.47	3.1	7.32	0.83	0.02	7.32	0.63	51.62
+0017082005762	Pork jerky, Golden Island	piece	4	7		321	25	35.7	7.14		32.1	1.79	1000
+0017619064002	Orange Juice, Don Simon		240			41.67	0.4167	10	0	0	10	0	0
+0017642498690	Cinnamon Os Cereal, Optavia	bag	30			367	36.7	46.7	3.33	13.3	6.67	0	533
+0018000137794	Mini Soft Baked Chocolate Chip Cookies, General Mills	pouch	28			464.3	3.571	67.86	21.43	3.571	32.14	8.929	232.1
+0018000140930	Big Cookie, Pillsbury	cookie	66			439	3.03	62.1	19.7	1.52	37.9	9.09	515
+0018537400002	Sourdough cracked wheat sliced bread, San Luis Sourdough	slice	28			250	7.14	50	0	3.6	0	0	446
+0018627116738	peanut butter crunch, KashiGO		56			392.9	17.86	58.93	16.07	17.86	17.86	1.786	250
+0019815530114	Organic Yellow Corn Tortilla Chips, DeCasa		28			500	7.143	57.14	28.57	7.143	0	3.571	446.4
+0019900003202	Baking Powder, Clabber Girl		0.6			0	0	0	0	0	0	0	10000
+0019953020034	Soft Taco Size Flour Tortillas, Clover Valley	tortilla	43			302.3	9.302	51.16	5.814	4.651	2.326	2.326	907
+0020038002562	Croissant cherry		100		s	414.5	5.455	60	16.36	1.818	10.91	7.273	198.2
+0020038051010	Butter Bean, Flora		100		s	76.92	4.615	13.08	0.3846	3.846	0	0
+0020662000002	Classic Oil & Vinegar, Newman Own		30			533	0	3.33	56.7	0	0	6.67	600
+0020685001666	Kettle Cooked Potato Chips, Cape Cod	chip	1.474	19		464.3	7.143	64.29	21.43	7.143	0	0	446.4
+0020685002434	Kettle cooked potato chips, Cape Cod Potato Chips	chip	1.556	18		464.3	7.143	64.29	17.86	3.571		0	821.4
+0020685002946	Sea salt kettle cooked potato chips, sea salt		28			500	7.14	53.57	28.57	3.6	0	1.79	411
+0020685003202	Sweet & Spicy Jalapeño Kettle Cooked Potato Chips, Cape Cod	chip	1.575	18		493.8	7.055		24.69	3.527	3.527	1.764	917.1
+0020735092866	Lemonade, Turkey Hill		240			41.67	0	10.83	0		10.83		0
+0021000024834	American Cheese Singles, Kraft	slice	19			236.8	21.05	10.53	13.16	0	10.53	7.895	1053
+0021000046850	Taco dinner kit, Kraft		100		s	243.9	6.098	42.68	4.878	2.439	1.22	1.829	1024
+0021000054466	Mozzarella Shredded Low-Moisture Part-Skim Mozzarella Cheese, Kraft		60			33.3	1.67	6.67	0	1.67	5	0	133
+0021000060610	Olive oil vinaigrettes, Kraft		100		s	16.13	0	6.452	16.13	0	3.226	1.613	1032
+0021000625666	Deli Deluxe American 2% Milk, Kraft		19			315.8	21.05	5.263	21.05	0	0	13.16	1737
+0021130043330	American Slices Pasteurized Prepared Cheese Product, Lucerne	slice	19			368	15.8	5.26	31.6	0	0	18.4	1470
+0021130072002	Pasteurized half & half	tbsp	15	2		133	3.33	3.33	10	0	3.33	6.67	50
+0021130087938	Mint ice cream sandwich, Signature Select		56			286	3.57	44.6	8.93	0	23.2	5.36	71.4
+0021130091522	Sweet golden corn	1/2 cup	85			106	3.53	22.35	1.18	2.4	3.53	0	0
+0021130112258	Water Crackers Original, Signature Select	cracker	4	8		406	9.38	78.12	7.81	3.1	0	0	656
+0021130122882	Lightly seasoned breading large crunchy butterfly shrimp, Signature Kitchens		85			250	10.71	26.19	11.9	1.2	1.19	1.786	583.3
+0021130181506	Cinnamon Raisin Bread, Safeway  Inc.		28			250	7.143	53.57	1.786	3.571	21.43	0	357.1
+0021130195138	Salsa Roja, Signature Select		35			57.1	0	14.3	0	0	1.43	0	943
+0021130282562	Instant Oatmeal Cereal, Original, Signature Select	packet	28			392.9	14.29	67.86	7.14	10.71	3.57	0	272.2
+0021130314690	Honey ham		100		s	142.9	17.86	5.357	4.464	0	5.357	1.786	803.6
+0021130337026	Sauerkraut, Signature Select		30		n	55.56	0	11.1	0	11	11.1	0	2.223
+0021130341122	Vegetarian refried beans, vegetarian, Signature Select	1/2 cup	130			92	5.38	16.15	1.54	3.8	0.77	0	446
+0021130341634	Diced Green Chiles, Signature Select		30			111.1	0	22.23	0	0	11.1	0	1.333
+0021130558018	Sour Gummi Worms Candy, Safeway  Inc.	piece	4.286	7		333.3	3.33	76.67	0	0	53.33	0	101.6
+0021130995202	Animal Crackers, Safeway		30			400	6.67	83.3	6.67		23.3		1
+0021131905538	Sweet Pineapple Chicken Teriyaki Bowl, Marie Callender's	meal	349			103.2	5.158	16.33	1.719	1.146	5.444	0.2865	246.4
+0021500042178	Steak chop marinade, Lawry's	tbsp	15			33.33	0	6.667	0	0.0962	0	0.0029	2267
+0021788105282	Dark Chocolate Oat Bar, JB's REVEL	bar	57			438.6	17.54	50.88	21.05	10.53	21.05	6.14	298.2
+0021834050818	Uncured Beef Franks, Kobe Beef Brand Meats		76			197	17.1	2.63	13.2	0	2.63	5.26	1000
+0021888108930	Men’sOne High-potency Multivitamin, Rainbow Light	tablet	5			0	0	0	0
+0021908100418	Apple Pie Bars, Larabar	bar	45			444	8.89	55.56	20	8.9	40	2.22	22
+0021908107394	Organic Vanilla Chip Chewy Granola Bars, Cascadian Farm	bar	35			400	5.71	74.29	8.57	2.9	31.43	4.29	257
+0021908109954	Larabar chocolate hazelnut swirl fruit nut bars	bar	45			466.7	8.889	55.56	24.44	11.1	37.78	4.444	200
+0021908453378	Peanut Butter Chocolate Chip Bars, Larabar	bar	45			466.7	11.11	51.11	26.67	6.67	37.78	6.67	146.8
+0021908515458	Key Lime Pie Bar, Larabar	bar	45			444	8.89	55.56	22.22	8.9	40	6.67	22
+0022000020994	Wild berries gummies candy, wild berries	pack	56.7			317	3.53	77.6	0		63.49		18
+0022000290434	Lifesavers Mints Wint O Green		100		s	428.6	0	85.71	0		85.71	0	0
+0022100001282	rainbow wummis, Edeka		271			176	14	11	9		0.5	2
+0022506002050	Balsamic Vinegar, Spectrum		15			100	0	20	0		20		0
+0022506557826	Press'd Safflower and Avocado Oil		100		s	800	0	0	93.33		0	10	0
+0022506677890	Organic Ground Premium Flaxseed Dietary Supplement, Spectrum	tbsp	7	2		500	21.43	28.57	42.86	28.57		3.571
+0022592008578	Ozarka	bottle	591.47			0	0	0	0
+0022655241218	Lean White Turkey, Butterball		28			143	14.29	7.14	5.36	0	0	1.79	821
+0022655306306	Turkey Breakfast Sausage Patties, Butterball		57			194	19.4	0	12.35	0	0	3.53	0
+0022655306818	Butterball hardy turkey sausage Polish style		84			143	14.3	3.57	8.33	0	1.19	2.38	714
+0023012943042	Premium chef Sampler (Dragon Rainbow, Crunchy Dynamite), Zenish	piece	29.8	5		174.5	5.369	22.82	7.383	2.685	4.698	1.342	315.4
+0023384270210	Whitefish		100		s	357.1	14.29	1.786	32.14	0	1.786	5.357	607.1
+0023700061058	Breaded Broccoli & Cheese Raw Stuffed Chicken Breast with Rib Meat, Tyson		140			171.4	12.86	10.71	8.571	0.7143	0.7143	2.857	392.9
+0023882830466	Lobster spread by		100		s	161.3	16.13	3.226	11.29	0	3.226	6.452	516.1
+0023896287874	Pop Secret Double Butter Popcorn	tbsp	12.5	2		500	8	48	32	8	0	16	1080
+0024000002178	Spargel Feta bowl, Hitzberger		150			130	4.3	5.4	9.9	4	2.3	1.9
+0024000163138	Del monte, fresh cut whole new potatoes, Del Monte Quality		158			38	0.63	8.86	0	0.6	0.63	0	228
+0024000322306	Chicken Broth, Del Monte Foods Inc.		240			6	0	0.42	0.42	0	0.42	0	375
+0024100000258	Cheez it puffed white cheddar peg bag		100		s	536	7.143	57.14	32.14	0	17.86	5.357	2964
+0024100108930	Sunshine Cheez-It Crackers White Cheddar 67.5Oz	package	42			500	9.1	61.4	24.4	1.9	1.3	5.7	687
+0024126018626	Brioche, Bake Lewis	slice	28			250	10.71	46.43	3.571	0	7.143	0	410.7
+0024354580162	Fruit slices		100		s	333.3	0	85.19	0	0	70.37	0	0
+0024842832322	Chicken & roasted garlic tortelloni with chicken, parmesan, ricotta, & mozzarella cheeses, buitoni		93			280	11.8	39.8	7.53	2.15	1.08	2.69	452
+0025155000194	Cordon Bleu Mac & Cheese With Chicken, Devour	container	297			161.6	12.12	11.45	7.74	0.7	1.35	3.37	377
+0025293600898	organic soy soymilk, Silk		240			33.33	3.333	2.083	1.458	0.8333	0.4167	0.2083	33.33
+0025315351234	Belizean heat hot sauce		100		s	20	0	0	0	0	0	0	3200
+0025317314114	Frittata Bites Egg, Chicken Sausage, Red Pepper, Onions & Spinach, Applegate Naturals		119			170	13	7	10	0	1	4.5	540
+0025555997186	Veggie Crisps		28		n	500	1	16	9	1	1	0.5	270
+0025555999234	Sour cream		100		s	220	3.333	6.667	20	0	3.333	11.67	83.33
+0025600003138	Iced Fudge Cookie Bars, Tasty Baking Company		50			420	4	70	14	4	40	3	220
+0025600089538	Swirly chocolate cupcakes chocolate iced with creme filling, Tastykake		57			351	3.51	61.4	10.53	1.8	45.61	4.39	544
+0026200117058	Giant smoked meat stick		100		s	472.7	21.82	18.18	36.36		3.636	12.73	1673
+0026938736194	Almond Butter, Woodstock	tbsp	15	2		625	26.67	13.33	53.33	10	3.333	5	0
+0027000372418	Butter Classic, Orville Redenbacher's	tbsp	17.5	2		485.7	5.714	48.57	34.29	5.714	0	17.14	885.7
+0027000390146	Tomato Sauce, Hunt's	1/4 cup	62			32.26	0.8065	6.452	0	0.8065	3.226	0	500
+0027000442050	Manwich	1/4 cup	64			62.5	1.563	14.06	0	1.563	9.375	0	500
+0027328120258	Habanero Pepper Sauce, Arizona Pepper Products Co Inc		15			20	0	0	0	0	0	0	3000
+0028000606466	Peach Tangerine Enhanced Hydration With Protein, Unwell	bottle	500			12	2	0.8	0		0.4		98
+0028042001922	Red Hots Sausage, Georgia Reds		56			428.6	19.64	8.929	33.93	0	3.571	4.464	1343
+0028300012226	Vitamin d mmmmilk	cup	240			96	3.75	12.08	3.75	0.4	11.25	2.5	83
+0028400012546	Kettle Cooked Potato Chips Sea Salt & Vinegar Flavored, Miss Vickie's		38.9			200	3	23	11	2	2	1.5	0.617
+0028400099714	Cracker Jack The Original Caramel Coated Popcorn & Peanuts 8.5 oz	1/2 cup	28			428.6	7.143	82.14	7.143	3.571	50	0.6045	250
+0028400163842	Frito-Lay, Queso ruffles		31			548.4	6.452	54.84	35.48	3.226	3.226	67.74
+0028400252034	Simply white cheddar cheese flavored snacks puffs, Cheetos		28			571.4	7.143	57.14	32.14	3.571	3.571	5.357	1000
+0028400286466	Isleño Chicharrón Original		100		s	600	44.44	2.222	46.67	0	0	8.889	1378
+0028400480642	Baked Mix, Ruffles		100		s	100	30	25	39	90	25	29
+0028400619714	Doritos Taco Tortilla chips, Fritolay		100		s	535.7	7.143	64.29	28.57		3.571	3.571	642.9
+0028400630658	Rice And Veggie Crisps, Off The Eaten Path	piece	1.867	15		464	10.7	67.9	17.9			0	500
+0028400751810	Parmesan Garlic & Herb, Stacy's Pita Chips (Baked)	chip	3.111	9		464	14.3	64.3	17.9	3.57	3.57	1.79	929
+0028400760386	Snowy Cheese Balls White Cheddar, Cheetos	piece	0.651	43		571	7.14	53.6	35.7	3.57	3.57	5.36	714
+0028400761154	Bite size rounds, Tostitos		28			536	7.14	64.3	25	3.57	0	3.57	375
+0028400762946	Sunchip, Sunchips		100		s	170.7	7.092	63.83	21.28	7.092	7.092	0	602.8
+0028400768962	All Dressed, Lay's		42.5			541.2	7.059	56.47	32.94	4.706	4.706	4.706
+0028400798594	Southwest Queso Fiber, Sun Chips	chip	2	14		464.3	10.71	64.29	21.43	10.71	3.571	1.786	500
+0028435399490	Antioxidant Sparkling Water, Bubbl'r		355			1.409	0	2.253	0		0		5.634
+0028833050306	Sourdough Bread, Alvarado St. Bakery		34			235.3	14.71	44.12	0	5.882	5.882		441.2
+0028989102850	Morning star farms veggie classics chik'n vegan nuggets	piece	7	12		200	11	23	8	3	3	1	380
+0029000017986	Deluxe MIXED NUTS, Planters	piece	1.333	21		642.9	17.86	25	53.57	7.143	7.143	7.143	339.3
+0029243000066	pasta semilla de melon, la moderna	1/3 cup	62			371	11.29	77.42	1.61	3.2	3.23	0	0
+0029839700738	Ice Cream Cake, Friendly’s	0.09 cake	101			247.5	2.97	30.69	12.87	0.9901	22.77	8.911	94.06
+0030000004418	Chewy Protein Maple & Brown Sugar, Quaker	bar	32			375	15.63	62.5	9.375	9.375	21.88	4.688	250
+0030000313282	Oatmeal Squares Honey Nut, Quaker	cup	56			392.9	10.71	78.57	5.357	8.929	16.07	0.8929	339.3
+0030000313794	Crunch Berries, Cap'n Crunch	cup	40			400	5.405	86.49	5.405	3.85	43.24	1.351	729.7
+0030000401026	Quaker Instant Oatmeal Maple & Brown Sugar	packet	43			372	9.3	74.42	4.65	7	27.91	1.16	605
+0030000437698	Berries breakfast cereal, Cap’n Crunch	cup	40			405.4	5.41	86.21	5.41	2.2	44.16	1.79	741.4
+0030000450178	Chewy Chocolate Chip Granola bars, Quaker	bar	24			416.7	4.167	70.83	14.58	4.167	29.17	6.25	291.7
+0030000568514	Instant grits country bacon		100		s	357.1	10.71	75	1.786	3.571	0	0	1429
+0030000569474	Multi grain chocolate flavor cereal, Quaker		42			381	9.524	78.57	4.762	7.143	21.43		404.8
+0030000571842	Life multigrain cereal original, Quaker		42			381	9.524	78.57	4.762	7.143	19.05	0	404.8
+0030034045890	speghetti, Giant Eagle		100		s	357.1	12.5	75	1.786		3.571	0	0
+0030034948610	Original Almondmilk, nature's basket		240			12.5	0.4167	0.4167	1.042	0	0	0	54.17
+0030223060994	Mexican Street Corn Chopped Kit, Taylor Farms		100			160	3	11	12	2	4	2.5	330
+0030223061250	Keto Teriyaki Cashew, Taylor Farms		100		s	90.91	3.636	10	4.545	2.727	2.727	0.9091	245.5
+0030223062530	Chopped Escarole, Taylor Farms	cup	50	2		15	1	3	0	3	0	0	20
+0030243696258	Honey Roasted Sunflower Kernels, Salad Pizazz!		100		s	571.4	14.29	28.57	42.86	14.29	14.29	0	357.1
+0030300017026	Hotdog Chili Sauce With Onion, Castleberry's	tbsp	16.5	2		75.76	3.03	9.091	3.03	3.03	0	0	454.5
+0030300073794	Adobo lime white chicken chili		100		s	112.9	8	13.18	3.529	2.824	2.353	1.059	324.7
+00304962	Peri Peri Sauce, Trader Joes		5			200	0	0	20		0	0	1800
+0030771080642	Roasted garlic and herb chicken sausage, Woolworths		74			159	17.3	5.54	7.57		1.35	2.43	622
+0030800984002	Bit O Honey, Bit-O-Honey		100		s	363.6	3.03	78.79	4.545	0	42.42	3.03	257.6
+0031000007362	Sweet & Sour Chicken, Banquet	meal	262			126	3.817	20.23	3.435	1.145	10.31	0.5725	75.57
+0031000809218	Chicken nuggets with mac & cheese, Banquet	meal	209			224.9	7.177	28.71	9.091	1.435	11.48	1.675	277.5
+0031142001730	Belgioioso, ricotta con latte, part skim milk, cheese	1/4 cup	55			127.3	7.273	5.455	8.182	0	3.636	5.455	145.5
+0031506506178	Originals Uncured Turkey Bacon		100		s	160.7	21.43	0	7.143	0	0	1.786	714.3
+0031506694530	Dietz & watson deli complements pickles kosher		100		s	17.86	0	3.571	0	0	0	0	821.4
+0032100203586	Berry Bliss crumble, Sarah Lee		142			232	1.41	45.1	5.63	2.11	28.2	2.46	211
+0032134235010	Warheads, sour jelly beans, orange, watermelon, lemon, blue raspberry, cherry, green apple	piece	1.333	30		350	0	85	0	0	62.5	0	0
+0032251100482	Bouillon Cubes, Family Gourmet		3.7			135	0	27.03	0		27.03
+0032251763458	trail mix		100		s	466.7	13.33	46.67	26.67	6.667	33.33	6.667	200
+00326018	Organic Romaine Lettuce, Trader Joe's		85			17.65	1.177	3.529	0	2.353	1.177		5.882
+0033334020802	Greek Yogurt, Oikos		150			90	16	6
+0033383533506	Butter Gold Potatoes, L&M Family Farm		148			74.32	2.027	17.57	0	1.351	0.6757		0
+0033383664002	Carrots, Forino		78			38.5	0	8.97	0	2.56	5.13	0	70.5
+0033400611842	San giorgio, enriched macaroni product, pastina	2/3 cup	56			357	12.5	75	1.79	3.6	1.79	0	0
+0033440000002	Salted Caramel Flavor Drizzled Popped Rice Cakes, Wegmans		10			450		70	15		30	15	150
+0033589123266	Natural casing german brand franks	link	66			288	12.12	1.52	25.76	0	0	9.09	848
+0033617340610	Sourdough Crispbread, wasa	slice	12			416.7	8.333	75	0	16.67	0	0	416.7
+0033844000066	Onion Powder, Badia		100		s	38.6	1.1	6.25	0.62	1.7	4.8	0.2	39
+0033844006914	Louisiana Cajun Sazonador, Badia		9			0	0	0	0	0	0	0	9.88
+0033900000450	All Natural Fully Cooked Sausage, Jones Dairy Farm		33			455	9.09	9.09	42.4		6.06	13.6	697
+0033900000962	Lindor Milk & White truffles, Lindt		56			125	17.86	3.57	5.36			1.79	893
+0034000214914	hershey's miniatures		34			500	5.882	61.76	29.41	2.941	52.94	17.65	88.24
+0034000292738	Fast Break, Reese's	bar	19	2		447.4	7.895	63.16	21.05	2.632	55.26	7.895	302.6
+0034000475650	milk chocolate hearts bar, Hershey's		100		s	485.7	5.714	60	28.57	2.857	57.14	17.14	71.43
+0034325055490	Chili Limón Pistachios, Setton Farms		100		s	566.7	20	30	43.33		6.667	5	433.3
+0034361325250	Activia. Fraise, Danone		125			89	3.8	12.1	2.8	0.379	11.8	1.9	56
+0034361729218	HiPro Mangue, Danone		291			59	8.3	5	0.5		4
+0034529123650	Dulse flakes, Maine Coast Sea Vegetables Inc.	tbsp	3		n	333.3	0	66.67	0	33.33	0	0	1667
+0034800600962	Royal Fillets Mackerel Mediterranean Style, King Oscar	can	80			275	18.75	0	22.5	0	0	4.375	375
+0034856040514	Juicefuls, Welch's	piece	3.75	8		300	3.333	73.33	0		43.33		50
+00353410	Chocolate covered bananas, Trader Joe's		43			100		16	3.5	2	12
+0035493000770	COD Potato & Herb, Sea Cuisine		100		s	160.7	0	13.39	5.357	0	0	0.4464	276.8
+0035733001154	Chocolate Milk		100		s	83.33	3.333	10.83	3.333	0.4167	10.42	2.083	83.33
+0035826051202	Mixed Fruit, Food Lion		113			62	0	14.16	0	0	13.27	0	4
+0035826082114	Pink Salmon, Food Lion		112			129	20.54	0	4.46	0	0	0.89	76
+0035826086402	Baby Cut Carrots, Food Lion		100		s	35.29	1.177	9.412	0	2.353	4.706	0	76.47
+0035826089090	Food lion, drink mix, raspberry	1/8 packet	0.9		n	556	0	0	0		0		0
+0035826089922	Half and Half, Food Lion		30			133.3	3.333	3.333	11.67		3.333	6.667	83.33
+0035826094018	Ground Beef Patties, Food Lion		112			312	15.18	0	27.68	0	0	10.71	67
+0035826112514	Whole Chipotle Peppers in adobo sauce, Food Lion		100		s	50	1.667	10	0	3.333	3.333	0	866.7
+0035826205186	Bran Flakes Wheat And Bran Cereal, Foodlion		38			315.8	10.53	78.95	2.632	18.42	15.79		473.7
+0036192122114	Apple Apricot Sauce, Santa Cruz Organic		113			62	0.88	15.04	0	1.8	12.39		0
+0036200004418	Chunky Mushroom & Green Pepper Sauce imp, Ragú	1/2 cup	128			62	1.56	10.94	1.56	1.6	7.81	0	367
+0036632007810	Yaourt vanille, Dannon	cup	113			61.95	3.54	10.62	0	0	7.965		61.95
+0036632020802	Greek yougert, Oikos		100		s	60	10.67	4	0		4	0
+0036632039682	Two Good Smoothie Drinks - Peach		207			70	10	5	2	0	3	1	120
+0036632078018	Wondermilk Non-Dairy Frozen Dessert Cookies & Creme, So Delicious Dairy Free	2/3 cup	105			219	0.952	29.5	10.5	0.381	20	7.62	100
+0036632080066	Hot Chocolate Marshmallow, INTERNATIONAL delight		15			200	0	33.3	3.33	0	33.3		0
+0036632081346	Protein Vanilla Yogurt, Silk		150			86.67	8	9.333	2.667	2.667	6.667	0.3333	53.33
+0036800010178	Honey Ham, Food Club		56.7			141.1	17.64	5.291	4.409	0	5.291	1.764	793.7
+0036800053250	4.5 Inch Flour Tortilla, Great value	tortilla	18	3		314.8	7.407	50	8.333	1.852	1.852	3.704	500
+0036800095298	Honey Nut Toasted Oats, Food Club		40			375	7.5	80	3.75	7.5	32.5	0	525
+0036800107458	maple & brown sugar instant oatmeal, food club	packet	43			372.1	9.302	74.42	4.651	6.977	27.91	0	534.9
+0036800160194	Bartlett pear halves in pear juice from concentrate, Food Club		124			48.4	0	12.1	0	1.61	8.87
+0036800167490	100% pomegranate juice from concentrate with added ingredient, Full Circle Market		240			67	0	16.67	0		16.67		15
+0036800199170	Enriched king white bread		100		s	269.2	7.692	50	3.846	0	3.846	0	423.1
+0036800302402	Chocolate Oven Baked Rice Crisps, Food Club		15			400	6.67	93.33	0	0	26.67	0	270.9
+0036800383746	Sun-dried raisins, Food Club	1/4 cup	40			300	2.5	80	0	5	60	0	25
+0036800445826	Sliced pickled beets	slice	7.25	4		52	0	13.79	0	0	13.79	0	207
+0036800468290	Mexican style four cheese blend, food club		100		s	392.9	21.43	3.571	28.57	0	0	17.86	607.1
+0036800476226	Penguin baked snack crackers		100		s	464.3	7.143	67.86	17.86	3.571	3.571	1.786	857.1
+0036800497474	Grape Tomatoes		50			100	1		0	8	5	0	0
+0036929339778	Queso fresco		100		s	321.4	17.86	3.571	25		3.571	16.07	678.6
+0037071512002	Bacalarico		100		s	95.45	21.82	0	0.9091	0	0	0	9191
+0037212000450	Bucatini		100		s	339.3	14.29	71.43	1.786	3.571	1.786	0	0
+0037363986498	Uncompromisingly Italian Style Shrimp Scamp, Michael Angelo's		283			159	7.42	19.1	5.65	0.707	1.06	3.18	269
+0037371013186	Boneless Skinless Chicken Breasts, TenderBird		112			98.21	19.64	0	1.786	0	0.1965	0.4464	348.2
+0037466016450	Dark Chocolate, Lindt	piece	10	3		566.7	13.33	36.67	46.67	13.33	13.33	26.67	0
+0037466056258	Milk Chocolate Truffle Bar, Lindt LINDOR	stick	38			631.6	5.263	44.74	47.37	0	42.11	34.21	65.79
+0037600046978	Chili With Beans, Hormel		213			108	6.57	13.62	2.82	2.8	1.88	1.17	366
+0037600105538	Crema de cacahuate, Skippy		100		s	598	22	15	50	6	9	9	470
+0037600209922	Restaurant style salsa, Chi-Chi's	tbsp	15	2		33	0	6.67	0		3.33		500
+0037600217538	Pork Loin Filet Herb Dry Seasoned, Hormel		112			107	18.8	0.893	3.57	0	0	1.34	598
+0037600808514	Corned beef hash, Hormel		100		s	161	7.203	9.746	10.17	0.8475	0.4237	4.237	411
+0038000120770	Kellogg'S Pop-Tarts Whole Grain Chocolate 3.53Oz	pouch	100			354.2	5.208	76.04	6.25	6.25	30.21	2.083	405.2
+0038000198786	Cracklin' Oat Bran, Kellogg's	3/4 cup	56			410.7	7.143	73.21	14.29	12.5	28.57	6.25	116.1
+0038000199042	Frosted flakes of corn cereal, Kellogg's		1			379.3	3.45	89.66	0	2.6	34.48	0	524
+0038000199554	Bites original frosted mini wheals whole grain cereal	cup	56			339.3	8.93	83.93	1.79	10.7	19.64	0	18.16
+0038000222658	Frosted Chocolate Fudge, Pop-Tarts	pastry	48	2		385.4	4.167	71.88	9.375	2.083	36.46	3.125	427.1
+0038000297410	Burbon BBQ Crisps, Pringles	crisp	2	14		536	3.57	60.7	32.1	3.57	3.57	8.93	821
+0038000298882	Spicy TNT - Pringles - Pringles		28			535.7	3.571	60.71	32.14			8.929
+0038000335938	Zero Buttermilk Waffles, Eggo	waffle	35	2		228.6	17.14	24.29	7.143	1.429	1.429	2.143	485.7
+0038000358210	Nutri Grain Raspberry, Kellogg's		37			351.4		67.57	9.46	5.405	29.73	1.351	310.8
+0038000596674	All-Bran Complete Wheat Flakes, Kellogg's	cup	37			324.3	10.81	81.08	2.703	16.22	18.92	0	702.7
+0038000925634	Eggos Minis Maple Flavored Pancakes	pouch	86		n	571.4	4.651	41.86	6.977	4.1	13.95	1.163	372.1
+0038100212290	Corn Flakes, Kellogg's		23			347.8	8.696	82.61	0	4.348	8.696	0	751
+0038259104194	Dry roasted peanuts		28			571	25	17.86	50	7.1	3.57	5.36	643
+0038527135042	Avena, Quaker		100		s	400	12.5	67.5	10	10	0	2.5	0
+0038766000002	Super Dry 0.0%, Asahi	bottle	330			25	0.2	6.1	0		0.9
+0039000060226	Nacho Cheese Sauce, Trenton Farms		63			111	0	7.94	9.52	0	0	2.38	810
+0039047001282	Pure Butter Shortbread Fingers, Walkers		100		s	516.1	6.452	61.29	29.03	3.226	16.13	19.35	338.7
+0039851725442	Chunky garlic hot pepper sauce	tsp	5			0	0	0	0	0	0	0	3000
+0039978004802	Protein Oats, Bob's Red Mill	1/3 cup	48			416.7	20.83	66.67	8.333	12.5	2.083	2.083	0
+0039978023490	Paleo baking flour, Bob's Red Mill	1/4 cup	23			478	17.39	56.52	17.39	13	4.35	2.17	0
+0039978033154	Brown rice flour, Bob's Red Mill	1/4 cup	40			375	7.5	80	2.5	2.5	0	0	0
+0040000422082	3 Musketeers, Mars	bar	54.4			441.2	1.838	77.21	12.87	1.838	68.01	8.272	174.6
+0040000459842	Milk Chocolate, Dove	bar	40.8			539.2	7.353	58.82	31.86	2.9	56.37	19.61	73.53
+0040000526018	Chocolate favorites snickers, Twix	piece	8.5	4		470.9	5.882	67.65	20.59	2.9	55.88	10.29	179.4
+0040000534402	White chocolate peanut chocolate candies, white chocolate peanut, Mars	1/3 pack	26			538	11.54	57.69	30.77	3.8	50	11.54	58
+0040000554882	Caramel chocolate candies, caramel, Mars	piece	2.545	11		464.3	3.571	71.43	17.86		64.29	12.5	160.7
+0040100009282	Original Active Dry Yeast, Fleischmann's		6			0	0	0	0
+0040232049026	Snickerdoodle Protein, PEScience	scoop	31			354.8	77.42	3.226	4.839	0	3.226	0	677.4
+0040563010818	Organic whole wheat pita bread, Western sierra		57			193	7.018	40.35	0.8772	7.018	3.509		228.1
+0041000008450	Black iced tea mix, Lipton	1.33 tbsp	18			400	0	100	0	0	96	0	0
+0041000135170	Zuppe al vapore borlotti		250			71	3.4	9	1.6	3.4	1.3	0.2	900
+0041116005954	Bottle pop candy		100		s	375	0	95.83	0	0	79.17	0	62.5
+0041129010242	Medium Shells, Prince		56			357	6.25	75	1.79	3.6	1.79
+0041129077122	Tomato & Basil Pasta Sauce, Classico		125			36	1.6	7.2	0.4	1.6	4	0	336
+0041129077634	Creamy Alfredo Pasta Sauce, Classico	1/4 cup	60			50	1	3	3.5	0	1	2	400
+0041130210242	Orange flavored soda, orange, Super Chill	can	355			54	0	14.65	0		14.65		0
+0041130386114	Table original crackers, Culinary Circle		15			467	6.67	73.3	20	0	6.67	0	600
+0041143125762	Raisins, Sun-Maid	box	14			285.7	0	78.57	0	7.143	64.29	0	0
+0041149011458	Taco seasoning	tsp	3	2	n	333	0	50	0	0	16.67	0	6500
+0041188043458	Furmano's in brine	1/2 cup	120			76.92	4.615	13.85	0	4.2	0.7692	0	107.7
+0041190035458	Oat Bran Hot Cereal, Shoprite		40			375	17.5	62.5	7.5	15	2.5	1.25	0
+0041190057474	Blueberry preserves		100		s	250	0	65	0	0	65	0	0
+0041190072514	Dry Roasted Peanuts, Shoprite		100		s	571.4	25	21.43	50	7.143	7.143	7.143	535.7
+0041190076482	Baby Carrots, Bowl & Basket		120			16.67	0	3.333	0	0.8333	1.667	0.005	208.3
+0041190077762	Cut green veans, ShopRite		120			12.5	0.833	2.5	0	0.833	0.833	0	242
+0041190467266	Bowl & Basket, Shoprite		100		s	41.67	3.333	5	1.042		5	0.625	52.08
+0041190471874	French Onion Dip, Shoprite		100		s	166.7	3.333	6.667	15	0	3.333	8.333	600
+0041192102530	Special K Red Berries, Kellogg's		39			359	7.692	87.18	1.282	7.692	28.21	0	641
+0041192103810	Raisin Bran, Kellogg's	cup	59			322	8.475	79.66	2.542	10.17	30.51	0	355.9
+0041192116674	Special K protein banana nut bread, Kellogg's		59			355.9	16.95	71.19	3.39	10.17	15.25	1.695	508.5
+0041196130690	Keto Friendly Tomato soup, Progresso		100		s	72.99	0.4866	2.433	7.056	0.9732	1.946	1.703	155.7
+0041196139778	Smokehouse Style Grilled Chicken & Potato with Roasted Vegetables, Progressive	cup	245			57.14	2.857	8.98	1.224	0.8163	2.041	0.4082	277.6
+0041196740738	Italian-Style Wedding Soup with Meatballs, Progresso	can	244			73.8	3.69	10.7	1.84	0.82	1.23	0.615	196
+0041220001026	Roasted Red Pepper Hummus, H-E-B		28			214	3.57	14.3	16.1		12.8
+0041220004034	Cracked Peppercorn Turkey Breast, H-E-B Organics		56			107.1	19.64	1.786	2.679				642.9
+0041220103874	Organic Tomato Puree		100		s	33.33	1.667	6.667	0		3.333	0	125
+0041220113026	Bbq beans with sauce, H-E-B		122			90.2	4.92	13.9	1.23	4.1	0.82	0.41	287
+0041220168002	Crisp 'n Sweet Whole Kernel Corn, H-E-B	1/2 cup	125			48	0.8	10.4	0.8	0.8	4.8		8
+0041220182978	Personal Pizza Pepperoni, Hill Country Fare		100		s	269.6	8.333	31.86	12.25	1.471	0.9804	4.412	568.6
+0041220187522	Sparkling water, Heb		355			0.2817	0	0	0	0	0	0	0
+0041220189250	Whole Milk, Central Market Organics		240			62.5	3.333	5	3.333	0	5	1.875	43.75
+0041220189762	Natural Mild Cheddar		100		s	392.9	21.43	7.143	32.14	0	0	17.86	642.9
+0041220226498	Cream Of Chicken Soup Low Sodium, H-E-B	1/2 cup	125			72	4	8.8	2	0	3.2	0.8	320
+0041220264834	Goat Cheese Crumbles, H-E-B Deli	1/4 cup	28			286	17.9	3.57	21.4	0	0	14.3	321
+0041220303298	Blended Vanilla Flavored Low Fat Yogurt, H-E-B		100		s	76.47	2.941	14.12	0.8824		11.18	0.5882
+0041220589890	Extra Large roasted no salt cashews, H-E-B		100		s	571.4	17.86	28.57	46.43	3.571	7.143	8.929	0
+0041220604098	All Natural Smooth Almond Butter, Central Market	tbsp	16	2		593.8	21.88	21.88	53.13	9.375	6.25	4.688	0
+0041220629954	Mixed Nuts Deluxe Roasted & Unsalted, H-E-B		28			607.1	17.86	21.43	57.14	2	3.571	7.143	0
+0041220659074	Almond Milk, Higher Harvest by H-E-B		240			14.58	0.4167	0.4167	1.25	0.4167	0.4167	0	70.83
+0041220868674	Naturally Flavored Butter Tortillas, H-E-B		36			305.6	8.333	47.22	9.722	2.778	0	5.556	638.9
+0041220900930	Uncured Turkey Bacon, H-E-B	slice	28			160.7	21.4	0	8.9	0	0	1.8	716
+0041220928514	Worcestershire sauce, H-E-B		100		s	20	0	20	0		20	0	1200
+0041244121090	Premium 100% pure juice		296			61	0.34	14.53	0	0	13.18	0	0
+0041244206018	Sparkling apple juice, Martinelli‘s		250			60	0.4	14.8	0	0	13.2	0	0
+0041250946434	Lentils, Meijer Naturals	1/4 cup	35			285.7	22.86	65.71	0	20	0	0	28.57
+0041268115266	kosher dill pickle spears, Hannaford		28			17.86	0	3.571	0	0	0	0	928.6
+0041268149186	Ranch Dressing	tbsp	15	2		433.3	0	6.667	46.67	0	3.333	6.667	866.7
+0041268214914	Ketchup		100		s	117.6	0	23.53	0	3.126	23.53	0	941.2
+0041268215362	Black beans no salt added		100		s	92.31	5.385	16.92	0.3846	4.615	0.7692	0
+0041268754946	Jumbo Apple Fritters, Hannaford		100		s	398.2	4.425	46.02	22.12		21.24	10.62	274.3
+0041270397506	IGA Honey Wheat Bread		100		s	269.2	11.54	50	1.923		7.692	0	423.1
+0041270896962	Whole Peeled Tomatoes, Iga		121			21	0.83	3.31	0	0.8	2.48	0	149
+0041271025026	Chocolate Caramel, Hershey's International Delight		15			233.3	0	33.33	10	0	33.33	3.333	66.67
+0041303007938	Colby jack shredded colby & monterey jack cheeses	1/4 cup	28			393	25	3.57	32.14	0	0	17.86	607
+0041303016770	Beef Broth, Essential Everyday		240			6.25	1.25	0.17	0		0.17		0.136
+0041303063170	Honey brown sugar turkey sausage snack sticks, honey brown sugar, Old wisconsin	stick	16	2		250	21.88	18.75	9.375		15.63	3.125	1219
+0041303102978	cauliflower florets, essential everyday	cup	86			29.1	2.33	4.65	0	2.33		0	23.3
+0041318050370	Coconut Milk, Schnuck Markets  Inc.		79.2			140	0	2	14	0	1	12	25
+0041318253634	Popcorn Kernels, Schnuks	tbsp	13	3		282.1	10.26	69.23	3.846	17.95	2.564		0
+0041322224514	Classic Shrimp Scampi, SeaPak		142			300	7.143	2.143	28.57	0	0	11.43	443.7
+0041322399106	Real cheddar cheese & pimentos in a crispy coating bites, cheddar cheese & pimentos	piece	24	4		427	10.42	26.04	30.21	1	1.04	10.42	750
+0041331013314	Manzanilla spanish olives stuffed with minced pimientos, Goya	olive	3.5	4		179	0	0	17.86			3.57	1500
+0041331026178	Goya		100		s	360	6	78	0	0	0	0	0
+0041331038850	Sazonador Total, Goya		1			500	0	100	0	0	0	0	7500
+0041331049474	Palmeritas, Goya	piece	5.333	6		468.8	6.25	71.88	15.63	3.125	21.88	7.813	390.6
+0041331120258	Premium Dry Pigeon Peas, Goya		125			58.88	3.2	11.52	0	3.2	0.64	0	0.3136
+0041331125314	Tender Sweet Peas, Goya		125			56	3.2	9.6	0	1.6	1.6	0	312
+0041335105794	Balsamic Vinaigrette, Ken's		100		s	395.3	0	6.977	39.53	0	6.977	5.814	767.4
+0041347006850	Mataron & cheese, pasta usa		100		s	357.1	12.86	72.86	1.429	2.857	4.286	0	785.7
+0041376210754	OREO Ghosts		100		s	500	2.941	79.41	20.59	2.941	47.06	5.882	308.8
+0041387111170	Wild berry pomegranate		100		s	54.55	0	100	0		86.36	0	68.18
+0041415001282	Manazanilla tgrown spanish olives, Publix		100		s	166.7	0	6.667	16.67	0	0	0	1600
+0041415037250	Sweet Condensed Milk, Publix	tbsp	19.5	2		333	7.69	56.4	7.69	0	53.8	3.85	89.7
+0041415046658	Low Fat Cottage Cheese, Publix		112			80.36	10.71	6.25	1.339	0	3.571	0.8929	375
+0041415070530	Sweet Peas, GreenWise	1/2 cup	85			82.35	4.706	14.12	0	4.706	4.706
+0041415189058	Chocolate chunk flavored multigrain square	square	35			400	5.71	68.57	12.86	5.7	22.86	4.29	186
+0041415190658	Gorgonzola cheese crumbles		100		s	357.1	21.43	3.571	28.57	0	0	21.43	1214
+0041415286658	Pepper Jack Monterey Jack Cheese with Jalapeno Peppers Cheese Cracker Cuts, Publix	slice	9.333	3		357.1	25	3.571	28.57	0	0	17.86	642.9
+0041415323650	Organic blue cheese crumbles, Publix	1/4 cup	28			392.9	21.43	3.571	28.57	0	0	21.43	1071
+0041415618626	roasted garlic, Publix		28			250	7.143	14.29	17.86	3.571	3.571	1.786	410.7
+0041420054594	Fruity Snacks Mixed Berry, Funables		22			318.2	4.545	72.73	0		54.55	0	45.45
+0041420081026	Juicy burst, Black Forest		22			318.2	0	72.73	0	0	59.09	0	113.6
+0041420471490	Black Forest Juicy Burst Fruit Flavored Snacks		23			70	1	17	0	0	12	0	25.4
+0041443102210	Kale Greens, Margaret Holmes		124			12	0.81	3.23	0	0.8	0	0	97
+0041483038210	Reduced Fat Ice Cream, Kemps	1/2 cup	64			187.5	3.13	25	7.81	0	15.63	4.69	63.52
+0041497277506	Classic Traditional Sauces, Weis		120			62.72	2	11.52	1.5	1.92	5	0	460
+0041497298754	Chow Mein Noodles, Weis Quality		25			520	12	64	20	4	0	4	447
+0041497327362	Bean with bacon condensed soup, Weis Quality	1/2 cup	123			114	4.88	16.26	3.25	4.1	3.25	0.81	797
+0041497344642	Chocolate cookie pie crust, Weis		21			476	4.76	66.67	21.43	0	33.33	14.29	595
+0041498120450	Pork & Beans In Tomato Sauce, Dakota's Pride		129			100	4.62	19.23	0.77	3.1	6.92	0	323
+0041500011394	Redhot wings, Frank's		15			100	0	6.667	6.667		6.667		3000
+0041500953090	Crispy Jalapenos, French's		7			642.9	0	42.86	50	0	0	21.43	642.9
+0041512115394	Sunflower kernels		28			571	17.86	25	50	10.7	3.57	5.36	393
+0041512130434	Chicken Wing Sauce, First Street	tbsp	15			100	0	6.667	6.667	0	0	0	2733
+0041512167874	Orange juice, First Street	bottle	296			47.3	0.338	11.8	0	0	9.8	0	11.8
+0041543150210	Honey mustard, Silver Spring	tsp	5		n	200	0	20	0	0	20	0	1100
+0041548517186	Outshine Fruit Bars Peach	bar	70			107.1	0	21.43	0	1.4	20	0	0
+0041570055298	Whole natural almonds, Blue Diamond		28			571	21.43	21.43	50	10.7	3.57	3.57	0
+0041716131138	Low moisture part skim mozzarella cheese		28			285.7	25	3.571	17.86	0	0	10.71	750
+0041735133250	1% Low Fat Milk, pics	cup	240			44	3.2	5.2	1	0	4.8	0.6	52
+0041736001602	Olive Oil, Filippo Berio		15			800	0	0	93.33	0	0	13.33	2.309
+0041755008002	Juice, Langer Juice Company  Inc.		237			50.63	0	10.13	0	0	9.705	0	6.329
+0041757025410	Original, The Laughing Cow		19			236.8	10.53	5.263	18.42	0	5.263	13.16	842.1
+0041757026882	Cream and Milk, Kiri		100		s	299.4	11.98	5.988	29.94			20.96	568.9
+0041780271426	White cheddar snow balls		100		s	535.7	7.143	50	35.71	0	10.71	8.929	1107
+0041789001154	Ramen Noodle Soup, Maruchan	container	64			453.1	10.94	60.94	17.19	3.1	3.13	9.38	1857
+0041789001666	Instant lunch cheddar cheese, Maruchan	container	64			484.4	10.94	59.38	21.88	3.125	3.125	10.94	1703
+0041789006210	Ramen noodle soup chicken, Maruchan		43			441.9	9.302	62.79	16.28	2.326	2.326	8.139	1767
+0041793800002	Auricchio, Mascarpone, Ambriola Co Inc	tbsp	15	2		367	3.33	3.33	36.7	0	3.33	26.7	33.3
+0041800000258	Welch's, concord grape jelly, grape	tbsp	20			250	0	65	0		65		75
+0041820810882	Market stand, fresh pack sandwich slicer, chipotle agave		28			89	0	21.43	0		17.86		571
+0041900072834	Leche con chocolate, Trumoo	carton	236			76.27	4.661	11.86	1.059	0	10.59	0.6356	110.2
+0041900091330	Cottage Cheese, Mule		113		n	57.14	15.93	2.655	4.425	0	0	2.655	336.3
+0042053112002	Urbanoven, artisan-baked hors d'oeuvre crackers, rosemary parmesan	cracker	10			466.7	10	70	15		6.67	8.33	1200
+0042222013314	Italian fresh turkey sausage, Jennie-O		70			171.4	14.29	0	12.86	0	0	2.857	414.3
+0042238340930	Twin snakes sweet sour gummy candy, Haribo		100			343	6.9	77	0		46	0	28
+0042272001026	Pizza Spinach, Amy's		132			172.2	6.887	20.66	6.887	1.148	2.296	2.583	361.6
+0042272005826	Lentil Vegetable Soup, Amy's	can	411			63.26	2.68	9.98	1.7	1.95	1.95	0.24	131.4
+0042272006274	Hearty organic soups, Amy's	can	400			55	1.5	6.5	2.5	1.5	1.5	0.375	280
+0042272013890	Vegan Rice Mac & Cheese, Amy's	tray	227			185	3.084	23.79	8.811	1.322	0	2.203	356.8
+0042421162370	Everything Bagel Hummus, Boar's Head		28			286	7.14	14.29	21.43	3.6	0	3.571	750
+0042421162882	Pepper HOUSE smoked hummus, boars head		28			285.7	7.143	14.29	25	3.571	3.571	1.786	642.9
+0042421500738	Turkey Breast		56			107.1	21.43	0	0.89		0	0	762
+0042563604226	Chia, flax & quinoa granola	1/2 cup	55			436	10.91	69.09	14.55	9.1	18.18	1.82	136
+0042563605698	Unsalted Creamy Almond Butter, Field Day	tbsp	16	2		593.8	21.88	21.88	53.13	9.375	6.25	4.688	0
+0042774708034	Organic Blackberry, Walls Berry Farm	tbsp	18			194.4	0	50	0		50		0
+0042800112002	Party pizza hamburger party pizza, Totino's	1/2 pizza	155			245.2	6.452	25.16	12.9	1.29	2.581	5.161	471
+0042957801026	Vegetable Egg Rolls, Jamy’s Three Dragon	egg	92			206.5	5.435	31.52	6.522	2.174	6.522	0.5435	456.5
+0043000951170	Country Time Lemonade Flavored Drink Mix with Other Natural Flavor		100		s	384.6	0	26	0		24	0	100
+0043000953730	Bursts berry blue soft drink, Heinz		200			10	0	2.5	0	0	2.5	0	12.72
+0043192104002	Plain Nonfat Yogurt, Nancy's		170			41.18	5.294	5.294	0	0	4.706	0	67.65
+0043268062786	Crisp, World’s Finest Choclate		100		s	500
+0043754000322	Apple Cider Vinegar		100		s	33.33	0	13.33	0		0	0	0
+0043900344706	Boost Nutritional Drink, Nestle HealthScience	carton	237			223.6	9.283	21.94	10.97	0	5.485	0.8439	122.4
+0043959002626	Pesto alla Genovese, Monti		50			476	5.2	4.6	48		1.9	6.5
+0044000000578	Premium Original Galletas de Soda, Nabisco	cracker	3.2	5		437.5	6.25	75	9.375	0	0	0	843.8
+0044000004866	Chocolate Grahams, Honey Maid		31			419.4	6.452	77.42	9.677	6.5	25.81	0	580.6
+0044000025410	Chocolate Peanut Butter Oreos	cookie	14.5	2		483	6.9	68.97	20.69	3.4	34.48	5.17	431
+0044000032258	Real Chocolate Chip Cookies, Chips Ahoy!	cookie	16.5	2		515.2	3.03	66.67	24.24	2.727	33.33	13.64	333.3
+0044000042370	Belvita Biscuit 1X	pack	50			400	8	72	16	6	20	1	440
+0044000051266	Oreo thins cookies coconut 1x10.1 oz	cookie	7.25	4		483	3.45	72.41	20.69	3.4	41.38	6.9	310
+0044000069186	100% Whole Grain Wheat Thins original, Nabisco	piece	1.938	16		451.6	6.452	70.97	16.13	9.677	16.13	0	645.2
+0044000072322	thin crisps zesty jalapeño, triscuit	cracker	2.143	14		433.3	10	70	15	10	1.667		533.3
+0044000075330	belVita Energy Snack Bites Banana Dark Chocolate & Sunflower		32		n	375	2	21	4.5	3	8	1	105
+0044000075842	cracker sandwich, Ritz		39			512.8	10.26	58.97	25.64	2.564	12.82	6.41	743.6
+0044000085186	Oreo “Deep Fried”	cookie	18	2		500	2.778	69.44	25	2.778	41.67	9.722	319.4
+0044100193026	chocolate lactose free ice cream, Lactaid	cup	4.13	23		221.1	4.21	24.21	12.63	1.053	18.95	7.368	68.42
+0044115337026	All Natural Taboule Salad, Cedar's		100			170	2	13	13	3	2	1.5	450
+0044276055746	Tapioca, señor rico	container	227			101	1.32	20.7	1.32	0	14.54	0.88	128
+0044330013378	Sok multiwitamina		100		s	47		11			11
+0044400157506	Crispy Battered 100% Whole Fillets (Not Minced), Gorton's	fillet	55	2		227.3	8.182	20	12.73	1.818	1.818	0.9091	572.7
+0044500052930	LIT'L SMOKIES Smoked Sausage Made with Pork & Chicken, Hillshire Farm	link	12	5		316.7	11.67	3.333	28.33	0	1.667	10	883.3
+0044500966466	Oven Roasted Turkey Breast, Hillshire Farm		56			107.1	17.86	3.571	2.679	0	0	0	875
+0044700008706	Bologna, Oscar Mayer		100		s	303.6	10.71	5.357	26.79		1.786	8.929	875
+0044700012802	Braunschweiger Liver sausage, Oscar Mayer		100		s	339.3	14.29	1.786	25		1.786	8.036	1500
+0044700030530	Smoked Turkey Breast, Oscar Mayer		56			89.29	16.07	3.571	1.786	0.4464	1.786	0	892.9
+0044700058626	Mesquite Smoked Turkey Breast, Oscar Mayer		56.7			89.29	15.87	5.291	1.764	0	1.764	0	934.8
+0044700076354	Oven roasted turkey breast, Oscar Mayer		56			107.1	19.64	3.571	1.786	0	3.571	0	857.1
+0044700078594	Turkey Ham Cheddar, P3	package	65			227.3	18.46	3.077	15.38	0	0	9.231	938.5
+0044700360002	Ham & Cheddar with Vanilla Crème Cookies, Lunchables		99			353.5	10.1	38.38	18.18	1.01	14.14	8.081	757.6
+0044774115010	Corn tostadas		100		s	484.8	6.061	66.67	12.12		0	3.03	818.2
+0044800003458	Turbinado Sugar Cubes, Sugar In The Raw		5			400	0	100	0	0	100	0	0
+0044900306114	Cattlemans Cut Smoked Sausage	stick	25			480	24	4	40	0	4	16	1480
+0044910000002	Riz noir, Monoprix		100		s	343	9.9	64	3.4	8.5	1.2	0.9
+0045243093570	Maple Root Beer, Sprecher Brewing Company	bottle	500			57	0	14	0		14		8
+0046000136578	Cinnamon Toast Crunch Dessert Taco Shells imp, Old El Paso	shell	15.5	2		516	6.45	61.3	29	6.45	9.68	11.3	339
+0046000139586	Carb Advantage Tortilla Rounds, Old El Paso	tortilla	23	2	n	378.1	8.696	52.17	8.696	41.3	0	4.348	826.1
+0046000287362	Taco Dinner KIT Stand 'n STUFF, Old El Paso		50			300	4	42	12	4	2	5	1060
+0046015172226	Sriracha ranch California, California Pizza Kitchen		30			333	0	6.67	33.3	0	3.33	5	967
+0046100007426	Reduced Fat Colby-Jack Cheese, Sargento	piece	21			333.3	28.57	4.762	21.43	0	0	11.9	642.9
+0046100341186	Cheese Dip And Bread Sticks, J.R. Dippers		19			368	5.26	47.37	15.79	0	10.53	5.26	1158
+0046567049410	Potatoes O’Brien, Raley’s		85			94.1	2.35	18.8	1.76	2.35	1.18		11.8
+0046572808002	Marukawa, bubble gum, Marukawa Conf. Co.  Ltd.	box	5.4			296	0	74.07	0	18.5	55.56	0	0
+0046704039106	Cream cheese frozen stuffed jalapenos poppers, Tgi Fridays	piece	32	3		220	4	21	13	1.3	1	6	0
+0047500019842	sweet teriyaki beef jerky, Bridgford		100		s	321.4	35.71	21.43	3.571		21.43	0	1857
+0047600301762	Weber cheddar bacon burger seasoning		100			0	0	83.33	0		0
+0048000001474	Solid White Pure Tuna, Chicken Of The Sea	can	113			132.7	28.32	0	2.212	0	0	0.885	123.9
+0048001001282	Avocado oil mayonnaise dressing with a hint of lime, Hellmann's	tbsp	15			400	0	6.667	46.67		0	6.667	733.3
+0048001014466	Beef concentrated stock, Knorr		100		s	150	10	30	0		10	0	5200
+0048176403522	Girasoli Basil & Pine Nut Pasta, Fratelli Mantova		102			245	8.82	32.4	8.82	1.96	5.88	2.55	500
+0048400000770	Worcestershire sauce	tsp	5			100	0	20	0		20		1400
+0048500008386	Juice Beverage, Tropicana	bottle	295.735			47.34	0	11.16	0	0	10.82	0	10.14
+0048500201794	Peppermint mocha chilled espresso beverage, peppermint mocha, Starbucks		360			58	2.08	9.58	1.04	0	8.33	0.62	27
+0048500205570	100% Orange Juice, Tropicana		236.59			46.49	0.8454	10.99	0		9.299		0
+0048500206850	Pineapple Orange Banana Juice, Dole		240			45.83	0.4167	10.83	0		10.42		4.167
+0048564072002	Guerrero, Burrito Flour Tortillas, Guerrero Tortilleria	tortilla	66			318.2	7.576	48.48	10.61	1.515	1.515	3.788	606.1
+0049000000450	Diet Coke	bottle	591.47			0	0	0	0	0	0	0	11.83
+0049000067330	Sweet Tea, Gold Peak	bottle	499.792			34.01	0	8.804	0		8.804		2.001
+0049000074178	Zero Sugar Sweet Tea, CocaCola		354.88			0	0	0	0				20
+0049000093506	Sprite zero, Coca-Cola		222			0	0	0	0				11.26
+0049000553666	Powerade		354.88			22.54	0	5.918	0		5.918	0
+0049000554946	12 fl oz Soda Can, Coke Spiced	can	355			42.3	0	11.5	0	0	11.5	0	8.45
+0049000555714	Sour Blue Razz, Powerade		360			22.2	0	5.83	0		5.83		69.4
+0049000558210	Gold Peak Tea With Simply Raspberry Juice, Simply Gold Peak		360			33.33	0	8.333	0		8.333		6.944
+0049508001218	Pretzel Crisps Buffalo Wing, Snack Factory		42			404.8	7.143	78.57	4.762	2.381	7.143	0	1429
+0049508100034	Pretzel Crisps Sea Salt & Cracked Pepper, Snack Factory		28			392.9	7.143	78.57	5.357	1.786	7.143	0	1286
+0049508251842	Spicy Ranch Pretzel Crisps Bites, Snack Factory		28			464	7.14	71.4	16.1	0	3.57	0	1070
+0049705660546	Pepper jack cheese, Market Basket		100		s	357.1	25	3.571	28.57		0	17.86	642.9
+0049705663554	Fat Free Sharp Cheddar, Market Basket		100		s	142.9	19.05	9.524	0	0	4.762	0	1238
+0049705695746	Tasty Taters		100		s	188.2	2.353	22.35	10.59	2.353	0	0.5882	352.9
+0049900000130	Hampshire Sour Cream, Knudsen		30			200	3.33	3.33	20	0	3.33	11.67	33.53
+0049900346306	Low Fat Cottage Cheese, Knudsen	1/2 cup	115			78	8.696	6.957	1.739	0	4.348	1.304	295.6
+0050000009282	Pecan Turtle Delight, Nestle Toll House	cookie	38			474	5.26	55.26	26.32	2.6	28.95	10.53	447
+0050000356034	Breakfast Essentials Rich Milk Chocolate Nutritional Powder Drink Mix, Carnation		36		n	388.9	36.11	75	2.78	0	41.7	1.39	278
+0050000628674	Peppermint Mocha, Coffee mate	tbsp	15			66.67	0	0	6.667		0	0	33.33
+0050000769858	Sugar Cookie Latte Inspired Flavor, Starbucks		15			200	0	33.33	6.667		33.33	6.667	133.3
+0050200000898	Orange strawberry, Sunnyd		100		s	25	0	6.667	0		5	0	70.83
+0050200560002	Sunny D, Sunnyd	bottle	473			25	0	6.667	0		5.833	0	79.17
+0050428029442	Snack Sticks White Cheddar, Well Market	piece	0.7	40		500	3.57	53.6	28.6	0	7.14	7.14	1070
+0050428643266	Omega Trail Mix		100		s	500	13.33	40	36.67	6.667	26.67	5	83.33
+00505154	Cashew Pieces, Trader Joe's		100		s	566.7	16.67	30	43.33		6.667	8.333	0
+0050696070658	hot and spicy lil landjaeger, bavarian meats	stick	14			428.6	28.57	0	32.14	0	0	10.71	1786
+0051000050434	Three Cheese Italian Sauce, Prego		120			50	1.667	8.333	1.25	1.667	7.5	0.4167	391.7
+0051000115522	Condensed soups 98% fat free cream of celery, Campbell's	1/2 cup	125			48	0.8	7.2	2	0.8	0.8	0.4	520
+0051000152770	Splash mango peach, Campbell's		240			16.67	0	4.167	0		3.75		6.25
+0051000270146	Vegetablest SALT), o 5100027014 Questions or Comments? Call us at, Prego		100		s	75	2.5	10	2.5	1.667	6.667	0.8333	391.7
+0051494101186	Blood Builder, MegaFood		1			0
+0051500127810	Peanut Butter Chocolate, Uncrustables	sandwich	58			379.3	10.34	48.28	17.24	3.448	12.07	3.448	396.6
+0051500141250	Concord Grape Fruit Spread, Smucker's		100		s	210.5	0	57.89	0		52.63	0	0
+0051511030338	Amish sour cream	tbsp	15	2		133	6.67	6.67	8.33	0	3.33	6.67	33
+0051900016066	Roast Beef, Land O Frost	slice	12.25	4		130.4	16.33	0	5.102			2.041	755.1
+0051933051522	Iodized Salt, Marcum	1/4 tsp	1.5			0	0	0	0		0	0
+0051933443778	Morning delight, frosted toaster tarts pastries, blueberry	pastry	52			385	3.85	71.15	9.62	1.9	30.77	3.85	365
+0051943252162	Pepper Smoked Sausages, Tillamook Country Smoker		100		s	120	9	0	9	0	0	5	410
+0052000001730	Propel	bottle	500			0	0	0	0	0	0		0.23
+0052000041538	Propel Fitness Water Strawberry Lemonade		100			0	0	0	0				270
+0052000047042	Gatorade Zero Cool Blue	2.5 bottle	360			2.778	0	0.5556	0		0	0	102.8
+0052000103106	Glacier Cherry - Frost, Gatorade	bottle	360			22.22	0	5.833	0		5.833	0	44.44
+0052000120066	G2 Gatorade		100		s	8.333	0	2.222	0		1.944	0	44.44
+0052000204162	Gatorade Frost		591			23.69	0	6.091	0		5.753	0	45.69
+0052000339970	Gatorade Thirst Quencher Powder Orange		1			347.8	0	95.65	0	0	91.3	0	652.2
+0052100090306	Turkey Gravy, McCormick		62			32.26	0	6.452	0		1.613		596.8
+0052100589954	Sea Salt Grinder, McCormick		100			0
+0052159000066	Plain Nonfat Yogurt, Stonyfield Organic		170			41.18	4.118	6.471	0		4.118		70.59
+0052159000578	Organic Chocolate Underground Nonfat Yogurt, Stonyfield		170.1			73.33	4	14.67	0	0.6	12.67	0	63.33
+00522434	Fajita Chicken Wrap, Sainsbury's	pack	214			191	9.7	25.4	5.2	1.7	2.6	2.7	295
+00522946	Chicken Mayo on gluten free seeded bread, Sainsbury's		31.18			505.9	12.5	28.13	50	3.125	3.125	9.375	328.1
+0052500000066	Swiss Miss		39			410	2.56	87.2	6.41	2.56	69.2	5.13	436
+0052525404290	Chia Fiber Supremacy, Campoverde	cup	227		n	55.05	2.203	14.1	2.643	4.405	7.048	0.2203	15.42
+0052548593858	Replenish Zero, Seven Select		360			0	0	0	0	0	0	0	47.22
+0052548705282	Mozzarella Cheese with Hard Salami, 7-Eleven	stick	43			326	25.6	2.33	23.3			11.6	1210
+0052548706562	raspberry lemonade, 7-Eleven		100		s	44.12	0	11.76	0	0.0445	11.18	0	4.383
+0052603067522	Organic Coconut Vanilla Unsweetened Plant-Based imp, Pacific	cup	240			21	0	0.83	1.67	0.1	0.42	1.67	29
+0052738001538	Galleta crackers		33			394	9.09	81.82	4.55	3	24.24	3.03	606
+0052836140610	Water Crackers, Excelsior		100		s	357.1	14.29	85.71	0	0	0	0	714.3
+0052867012290	B Organic Baby Spinach		100			1.765	2.353	3.529	0		0	0	76.47
+0053000071426	Whole Milk Mozzarella Low-Moisture Sliced Cheese, Borden	slice	17			294.1	23.53	0	26.47	0	0	14.71	617.6
+00535298	Alkaline, Trader Joe's		360			0	0	0	0	0	0	0	0
+0053600110402	Orange Juice, Tree Ripe		240			45.8	0.833	10.8	0		9.17	0	0
+0053800030210	Extra-Large Black Ripe Pitted Olives, Lindsay	olive	4.667	3		25.1	0	1	2.5		0	0	120
+0053800950082	Black Ripe Olives, Lindsay		100		s	125
+0054100179906	Chicken Vienna Sausage, Armour		60			218.2	11.67	1.67	16.67	0	0	5	883
+0054800110018	Natural whole grain brown rice	1/4 cup	48			375	8.33	75	3.12	4.2	0	0	0
+0054800424450	Long Grain White Original Enriched Parboiled Rice, Ben's Original		100			100	2	22	0	1.647	0.3293	0.2495	3.992
+0054900000066	zero sugar soda, Dr Pepper	can	355			0	0	0	0				60
+0055104001026	Glutinous Rice Flour, Erawan	1/4 cup	30			367	6.67	80	0	0	0	0	0
+0055270955970	Ground Black Pepper, Grace	1/4 tsp	0.7			0	0	0	0	0	0	0	0
+0055270962114	Corn beef reduce salt, Grace		100		s	130	12	10	9		1	4	411
+0055562454082	Raw Honey, BeeMaid		100		s	300
+00558402	seafood paella, Trader Joe's		100		s	121.4	6.429	17.86	2.5		0.7143	0.7143	242.9
+0055991040962	Heritage Grain, Silver Hills	slice	28.5	2		250	14.04	42.11	5.263	12.28	3.509	0.7018	245.6
+00560962	Organic Milk, Trader Joe's		100		s	62.5	3.333	5	3.333	0	4.583	2.083	50
+0056210417602	Waffle Fries, Les Fermes Cavendish Farms		85			200	3.529	28.24	8.235	2.353	0	0.5882	400
+00569538	French Vanilla Cold Brew Coffee, Trader Joe's		240			25	0.8333	4.167	0.4167		2.917	0.2083	12.5
+0058449251330	Dark chocolate, almond butter granola, Love Crunch		60			466.7	16.67	58.33	20	6.667	25	2.5	400
+0058449430018	Crispy Peanut Butter Rice Bars, Nature's Path Organic	bar	28			393	7.14	71.43	10.71	3.6	21.43	0	250
+00588034	Coconut Shrimp, Trader Joe's	piece	21.25	4		277.8	12.94	23.53	10.59	2.353	1.177	2.941	447.1
+0058807388098	Paste Made From Tomatoes Herbs & Spices, Hunt's	tbsp	15	2		83	3.33	20	0	3.3	10	0	933
+0058897190786	Saumon rose SeaGold		100		s	140	22	0	70		0	1	1600
+0059100008706	Jasmine Rice, Minute Rice	cup	125			176	3.2	34.4	2	0	0	0.24	160
+00592642	Mango & sticky rice spring roll, Trader Joe's		100		s	245.1	2.941	49.02	3.922		13.73	1.961	333.3
+0059441183490	Havarti Chipotle & Habanero, Arla		21			381	23.81	4.762	33.33	0	0	21.43	809.5
+0059548001154	Plain Donuts		100		s	463	5.556	50	27.78	1.852	22.22	11.11	444.4
+00595650	Buttermilk Pancake Mix		100		s	340.4	17.02	63.83	3.192	4.255	14.89	0	766
+0059749982146	Quinoa grains entiers - Mieux-être, Life Smart	1/4 cup	45			377.8	13.33	64.44	5.556	6.667	0	0.6667	0
+0059949051970	Cauliflower pizza crust		100		s	206.3	3.175	38.1	3.175		3.175	0.7937	587.3
+0060410073858	All Dressed up Popped-Corn Snacks, PopCorners		50			480	8	68	20	2	4	2
+0060410075074	Chips, Ruffles		66			545.5	6.061	54.55	33.33	4.545	4.545	4.545	500
+0061483009218	Glazed Doughnuts, Farmer's Market		46			369.6	6.522	54.35	15.22	2.174	23.91	7.609
+0061500003458	Orange flavored soda		360			28	0	7.22	0		7.22		10
+0061522135106	Fruit to go bites apple strawberry, Sunrype	pouch	14			321	1.43	78.6	0	7.14	64.3	0	0
+0061998649602	Red Beet Crystals, Flora	tbsp	10			350	10	80	0	0	60	0	650
+00620482	Pepita Salsa, Trader Joe's	tbsp	15	2		100	3.333	6.667	8.333	0	3.333	0	600
+0062058139842	Instant Gravy Mix For Beef, Aah! Bisto	1.5 tsp	4.5			400	0	60	20		20	10	5200
+00623490	Mochi Cake Mix, Trader Joe's	0.17 package	71			394.4	4.225	84.51	5.634	1.409	40.85	4.93	119.7
+00629058	Greek Nonfat Yogurt Plain, Trader Joe's	container	150			60	10	4	0	0	2.667	0	43.33
+0063100004866	Uncured Bacon, Greenfield Natural Meat Co	slice	10	2		400	35	10	25	0	0	10	1400
+0063209009922	Original Blend Ground Coffee, Tim Hortons		100		s	396.6	14.4	40.2	15.4	19.8			74
+00636674	Apple Caramel Slab Pie, Trader Joe's		100		s	292.3	3.077	27.69	18.46		10.77	9.231	300
+00638722	Butter toffee pretzels, Trader Joe's	pretzel	3.111	9		464.3	3.571	60.71	25	0	25	14.29	821.4
+0065633505858	Chewy bar, Fibre1		35			130	2	26	3.5	7
+0065912005314	Mott's Fruitsations Unsweetened, Fruit stations  Unsweetened		111			45.05	0.1802	11.71	0	0.9009	9.91	0	0
+0066086080770	San marzano tomato of agro sarnese-nocerino area with basil leaf, Pastene	1/2 cup	115			17.4	0.87	2.61	0	0.87	1.74	0	87
+0066581320258	Flaxseed oil, Natur		10			90			10			1
+0066613610562	Gourmet Bristling Sardines, Brunswick	can	84			309.5	16.67	0	27.38	0	0	5.952	571.4
+0066676320514	100% Pure Organic Maple syrup U.S. Grade A Dark Color, Robust taste, Shady Maple Farms		30			367	0	90	0		80		6.67
+0067311532354	Hydrafruit, Oasis		200			20	0	5.5	0		4.5	0
+0067400820034	Gouda, Gustav		30			400	23.33	3.333	33.33	0	0	20	666.7
+0068100903874	Italian Dressing, Kraft		30			33.33	0.3333	6.667	0	0	6.667	0	1200
+0068116108546	Milk Chocolate Cookie Butter Cups, Chocxo		100		s	571.4	7.143	50	42.86		35.71	21.43	107.1
+0068274351938	Splash Fizz		100			1.692	0	0	0		0	0	0
+00687874	Pumpkin Overnight Oats, Trader Joe's	container	156			128.2	3.205	21.15	3.205	3.846	7.692	0.3205	96.15
+00689922	Freeze Dried Berry Medley, Trader Joe's Organic	bag	34			352.9	5.882	85.29	2.941	26.47	47.06	0	0
+0069276032450	Medium madras curry spice paste, Patak's	tbsp	15			267	6.67	20	23.33	6.7	0	0	1943
+00698818	Heart shaped macarons, Trader Joe's		30			433.3	10	53.33	20	3.333	46.67	8.333	50
+0070057352322	Mini Crab Cakes, Phillips	cake	14.167	6		223.5	12.94	8.235	15.29	1.177	1.177	2.353	411.8
+0070074620930	Therapeutic nutrition		240			177	7.96	15.79	9.46	1.2	3.5	0.83	104
+0070074680514	Chocolate shake, Abbott		100		s	92.83	3.797	13.92	2.532	0.4219	4.219	0.4219	88.61
+0070152198146	Hamburger Slices, Best Maid		28			17.86	0	3.57	0		3.57	0	1161
+0070153290498	Cheddar & horseradish spreadable cheese, cheddar & horseradish, President	tbsp	11.5	2		348	8.7	4.35	30.43	0	4.35	19.57	652
+0070200790018	Yum yum sauce, Bibibop Asian Grill	tbsp	15	2		433	0	6.67	46.7	0	6.67	8.33	767
+0070200864450	Parmesan Ranch Dressing & Dip, Olive Garden		29			500	0	3.448	55.17	0	0	2.5
+0070234217154	White Linen Organic Marinara, Victoria	1/2 cup	113			39.82	0.885	4.425	1.77	1.77	4.425	0.3339	398.2
+0070247178114	Italian Style Meatballs, Carando	meatball	37.667	3		283.2	16.81	1.77	23.01	0	0	7.965	610.6
+0070253270338	Pure Honey, Our Family	tbsp	21			285.7	0	80.95	0	0	76.19	0	0
+0070272009346	Calcium and Vitamin D	tbsp	14			321.4	0	0	35.71	0	0	7.143	928.6
+0070404000258	Light Taste Olive Oil, Pompeian	tbsp	15			800	0	0	93.33	0	0	13.33	0
+0070404002498	Olive Oil, Pompeian	tbsp	15			800	0	0	93.33		0	13.33	0
+0070404002818	Extra Virgin Olive Oil Smooth, Pompeian		15			800	0	0	93.33			13.33
+0070404008322	Extra Virgin Olive Oil Avocado Blend, Pompeian		100			0	0	0	0		0	0	0
+0070462008258	Swedish Fish mini		100		s	110	0	27	0		23	0	10
+0070462013122	Sour Patch Kids Fruits mix	piece	3.75	8		366.7	0	90	0		76.67		83.33
+0070470185026	Whole Milk Yogurt Mocha & Chocolate Creamy, Oui by Yoplait		141			141.6	3.546	16.31	8.511	0	13.48	4.965	56.74
+0070470186498	Go Gurt, Yoplait		100		s	88.24	3.529	17.06	0.5882	0	12.94	0.2941	44.12
+0070506000002	Plain Bread Crumbs, Colonna		100		s	366.7	13.33	73.33	5		10	0	633.3
+0070552301122	Broccoli Florets, Winco Foods		100		s	23.53	2.353	4.706	0		1.177	0
+0070552305090	Blueberries, Winco Foods	cup	140			50	0	12.14	0.71	2.9	8.57	0	0
+0070552406018	Milk, WinCo Foods	cup	240			54.17	3.333	5.417	2.083	0	5	1.25	54.17
+0070552502338	Pretzels, Winco Foods		100		s	392.9	10.71	78.57	5.357	3.571	0	0	1357
+0070552504066	Winco foods, creamy peanut butter		32			562.5	21.88	25	46.88	6.25	12.5	7.813	500
+0070552602434	Mild diced tomatoes with green chilies, mild, Winco Foods	1/2 cup	121			17	0.83	3.31	0	0.8	2.48	0	248
+0070552701250	Steak sauce, Winco Foods	tbsp	18			83.33	0	16.67	0		11.11	0	1278
+0070552904002	Winco foods, graham cracker		21			524	4.76	57.14	28.57	0	23.81	19.05	333
+0070560939010	Sweet potato casserole	1/2 cup	140			250	2.143	35	11.43	2.1	18.57	2.857	292.9
+0070640010882	Mini Swirls Caramel, Blue Bunny		44			321.8	4.55	40.91	15.91	0	27.27	11.36	138.6
+0070640025282	Strawberry Cheesecake Ice Cream, Halo Top	2/3 cup	100			160	5	30	5	5	16	1.5	130
+0070641000066	Rice Vinegar, Marukan		15			2	0	0.5	0.5				8
+0070650000002	honees		100		s	400	0	100	0		80	0	0
+0070662404034	STIR FRY Korean BBQ Flavor Stir Fry Style Asian Noodles in Sauce, Cup Noodles	package	82			451.2	9.756	65.85	15.85	2.439	8.537	7.317	1232
+0070662407042	Stir Fry Rice with Noodles, Nissin		76			394.7	11.84	69.74	7.895	2.632	9.21	2.632	789.5
+0070670005698	Quartered Artichoke Hearts, Reese		85			35.29	1.177	5.882	0	3.529	1.177	0.0254	364.7
+0070690270786	Oven Roasted Almond & Cashew Blend, Fisher		28			571	17.9	25	50	7.14	3.57	5.36	393
+0070720001090	Milk, TG Lee		100		s	62.5	3.333	5	3.333	0	4.583	2.083	50
+0070723552322	Kosher dill spears		100		s	17.86	0	0	0	0	0	0	1071
+0070784308418	Chunk light tuna in water, Tops		142			105.6	21.13	2.113	1.409	0	0	0	204.2
+0070784472706	Bite size shredded 100% whole grain wheat cereal		61			350	10	83.33	2.5	15	1.667	0	0
+0070796444098	Artichoke Hearts Quarted and Marinated, Bellini		100		s	125	1.786	3.571	10.71	1.786	0	0	392.9
+0070796806018	Cento, whole shelled baby clams		56			107	19.64	3.57	1.79	0	0	0	464
+0070800040322	Bacon, Smithfield		17			473.7	35.29	0	41.18	0	0	14.71	882.4
+0070800277506	Premium Pork Breakfast Sausage Made With Real Maple Syrup, Smithfield	link	18.333	3		327	18.18	3.64	25.45	0	3.64	9.09	627.9
+0070847899778	Zero Sugar Strawberry Shot, Monster Energy		355			2.817	0	1.69	0	0	0	0	109.9
+0070910002050	Cultured Low Fat Buttermilk, Crystal Creamery	cup	240			46.61	3.814	5.932	0.8475	0	5.085	0.6356	101.7
+0070919023810	Honey Ham Steak, Hatfield		100		s	129.4	15.29	9.412	1.765		8.235	0.5882	800
+0070969004418	Ginger, Spice world		5			15		4			2
+0070970548482	Peeps Marshmallow Pop-Tarts Frosted Strawberry		42			309.5	2.381	78.57	0		71.43	0	0
+0071012105922	Pull-Apart Garlic Bread Mix Kit, King Arthur Baking Company		54			351.9	12.96	72.22	0.9259	1.852	1.852		1000
+0071012305346	Gluten-free Bread Flour, King Arthur Baking Company		30			333.3	6.667	83.33	0	6.667	0	0	100
+0071022140098	Mariani, mediterranean apricots		40			275	2.5	62.5	0	5	37.5	0	25
+0071022317186	Dried Mango, Mariani	piece	8	5		350	0	85	0	2.5	67.5	0	138
+0071022321282	Raisins, Mariani PRENIUM	1/4 cup	40			300	2.5	77.5	0	2.5	57.5	0	0
+0071082719746	Wafers, Ackson's	cookie	3.75	8		466.7	3.33	73.33	13.33	1.2	33.33	3.33	389.5
+0071117006018	French Onion Dip, Reser's Fine Foods	tbsp	15	2		267	3.33	6.67	26.67	0.8	0	5	667
+0071117617474	Twice baked potatoes, Main Street Boatro		140			135.7	4.286	12.86	7.857	1.429	1.429	5	357.1
+0071123000130	Plantain Chips, Mariquitas	chip	0.886	32		529.1	3.527	63.49	28.22	3.527	0	3.527	176.4
+0071159000258	Corn nuts ranch ounces	1/3 cup	28			464.3	7.143	71.43	16.07	3.571	0	1.786	714.3
+0071179491906	Hash Brown Potatoes, Simply		61			187.5	1.639	26.23	9.836	1.639	0	1.639	606.6
+0071203087938	Strawberry Cheesecake, Umpqua Ice Cream	2/3 cup	88			187.5	4.545	27.27	10.23	0	22.73	5.682	73.86
+0071314043458	Ancient Grains Bread, Aunt Millie's	slice	28			250	10.71	50	3.571	3.571	7.143		410.7
+0071319000258	Sliced Italian Bread, Italino	slice	30			267	10	46.67	3.33	0	3.33	0	467
+0071429012226	Jambalaya Long Grain Rice Mix with Vegetables & Spices, Zatarain's	1/4 cup	43			372.1	9.3	76.74	1.16	2.3	0	0	698
+0071429014978	Zatarain's Creamy Blackened Chicken	1/4 cup	45			355.6	8.889	73.33	3.333	2.222	4.444	2.222	1956
+0071448218050	Garlic & Herbs Soft Spreadable Cheese, alouette		30			233.3	4.35	8.7	30.43	0	0	19.57	652
+0071464017538	100% fruit juice smoothie boosts, Bolthouse Farms		240			62	0.42	15.83	0	3.3	10.83	0	25
+0071464019778	Organic Baby Cut Carrots		100		s	41.18	1.177	9.412	0	2.353	5.882	0	76.47
+0071464022082	Orange Juice, Bolthouse Farms		240			50	0.8333	11.25	0	0.4167	10.42	0	10.42
+0071475000130	Original Caesar Dressing, Cardini's	tbsp	14.5	2		482.8	3.448	0.2454	51.72	0	0	8.621	586.2
+0071505017282	String cheese, Paw patrol	piece	24			250	20.83	4.167	16.67	0	0	10.42	916.7
+0071512842242	Sultana galletas de soda		100		s	433.3	10	76.67	8.333	0	3.333	3.333	600
+0071524020034	Pinto Beans, La Preferida	1/2 cup	130			84.62	6.15	14.62	0	3.8	0	0	231
+0071524100354	Refried Beans, La Preferida		130			84.62	5.385	16.15	0	3.846	0.7692		353.8
+0071537003970	Seltzer ade sparkling piece variety, Polar		100			0	0	0	0	0	0	0	0
+0071537010114	Seltzer, Polar		100			0	0	0	0		0	0	0
+0071537011906	Polar Seltzer Boston Iced Tea Party		335			0	0		0		0		0
+0071538299266	Flour Tortilla, LaLa’s	tortilla	68			338.2	5.882	47.06	13.24	1.471	0	4.412	647.1
+0071541993922	Refried Beans, Clover Valley		130			92.31	5.385	16.15	0.3846	3.846	0.7692	0	323.1
+00715522	Oat chocolate bars, Trader Joe's	bar	25			560	4	56	40	0	44	24	20
+0071570018306	Butter Beer Jelly Beans, Jelly Belly		28			368	0	92	0	0	68		24
+0071592007746	Pieces & Stems Mushrooms, Pennsylvania Dutchman	can	113			26.55	1.74	2.61	0	0.9	0.87	0	339
+0071672002050	Mocha premium instant sugar free cappuccino, Caffe D'Vita/Brad Company  Ltd.	tsp	3.75	2		533	13.33	53.33	33.33	0	0	26.67	933
+0071730007362	Extra broad enriched egg white pasta, New World Pasta Company		56			357	14.29	71.43	1.79	3.6	3.57	0	36
+00717762	Mini chocolate chip pancake & waffle mix, Trader Joe's		100		s	348.8	11.63	69.77	4.651	2.326	20.93	2.326	883.7
+0071801957954	Black Beans, Finest		100		s	84.62	5.385	16.15	0	6.923	0.7692	0
+0071921567682	Digiorno		100		s	233.6	7.299	32.12	8.759	1.46	2.92	3.65	708
+0071923761538	Hospiyality		100		s	200	4	46	0	7	17	0	800
+0072030961538	Patriotic Rich Frosted Donuts, Entenmann’s	doughnut	57			491.2	3.509	54.39	29.82		31.58	21.05	315.8
+0072036590466	2% sharp cheddarShredded cheese, Harris Teeter	1/4 cup	28			321.4	28.57	3.571	21.43	0	0	12.5	642.9
+0072036704962	Parmesan grated cheese		100		s	400	40	0	30		0	20	1800
+0072036732866	Sweetened dried cranberries, Harris Teeter		100		s	250	0	80	0	32.5	35	0	0
+0072036734914	Salted Roasted Whole Cashews		100		s	571.4	17.86	28.57	46.43	3.571	3.571	8.929	428.6
+0072036739650	Dry Roasted Macadamias, Harris Teeter	1/4 cup	28			750	7.143	14.29	75	7.143	3.571	10.71	3.571
+0072036978882	Honey Oat Cluster Crunch with Almonds, Harris Teeter		100		s	386.4	9.091	81.82	5.682		18.18	0	386.4
+0072058957506	Pasta		100		s	272.7	0	54.55	0	9.091	0	0	9727
+0072071964802	Canola Oil, Sicilia	tbsp	14			857.1	0	0	100			10.71	0
+0072100024002	Extra Fine Granulated Pure Cane Sugar, Imperial Sugar		8			30	0	8	0	0	8	0	0
+0072165032066	Unsolted butter		100		s	714.3	0	0	78.57		0	50	0
+0072180742018	Mexican Style Classic Crust Pizza, Red Baron	1/4 pizza	146			239.7	8.904	26.71	10.27	1.37	5.479	4.795	438.4
+0072212275330	Herdez, varde salsa	tbsp	15.5	2		16	0	3.23	0	0	3.23	0	1000
+0072250011266	Enriched Bread, Merita		32			281.3	9.38	53.13	3.13	3.13	6.25	0	539.8
+0072368508610	Fusilli no. 27, 100% whole wheat pasta, Delallo		56			375	10.71	76.79	2.68	10.7	1.79	0	0
+0072392322114	Blood Orange Energy	stick	3			333.3	0	66.67	0	0	0	0	333.3
+0072486003202	Golden yellow cake mix, Chelsea Milling Company		51.03			411.8	3.922	76.47	8.823	1.961	45.1	2.941	666.7
+0072600081154	Old bay seasoned cheese curls, Herr's		28			571	3.57	53.57	35.71	0	3.57	10.71	1714
+0072618000130	California raisins, Boghosian		100		s	309.5	2.381	73.81	0		69.05	0
+0072655032194	Greek-Style Chicken, Healthy Choice	meal	269			66.91	7.435	2.974	2.231	1.487	1.115	0.5576	204.5
+0072700000642	Potato Pancake Mix, Manischewitz		24			375	8.333	75	4.167	0	0	0	2083
+0072700102018	Soup mix split pea, Manischewitz	1/4 cup	43			348.8	23.26	62.79	1.16	14	6.98	0	2032
+0072730272514	Egg Nog	1/2 cup	120			158	4.17	16.67	7.5	0	16.67	5	88
+0072730276482	Whipped Light Cream		100		s	250	0	16.67	16.67	0	16.67	16.67	0
+0072745247170	Pork Loin Roadt, Coleman Natural		141.7			190	23		10			3.5
+0072745541698	Fresh Ground Chicken, Perdue Harvestland		112			142.9	19.64	0	8.036	0	0	1.786	111.6
+0072878148610	Salsa casera, Herdez		100		s	32.26	0	6.452	0		3.226	0	871
+0072878275330	Salsa Verde, Herdez	tbsp	15.5	2		32.26	0	6.452	0	0	3.226	0	741.9
+0072890000002	Cerveza, Heineken		354.88			40.01	0.5636		0			0
+0072945613058	Honey Butter Bread-Half Loaf, Sara Lee		28			244.9	7.538	48.53	1.25	4.927	11.95	0.2693	64.58
+0072980002626	Butter scotch dessert sauce		100		s	317.1	2.439	73.17	2.439	0	53.66	0	512.2
+0072992041026	Dry Roasted Macadamias - Honey Roasted, Mauna Loa		100		s	642.9	7.143	32.14	60.71	7.143	21.43	8.929	303.6
+00730242	artichoke timbales, Trader Joe's		100		s	130	4	7	9	5	1	3	550
+0073042454018	Sea salt roasted cashews, Durham's	1/4 cup	30			566.7	16.67	36.67	40	6.667	3.333	8.333	1467
+00731522	Salsa Verde flavored Corn Tortilla Chips, Trader Joe's		100		s	500	7.143	64.29	25	7.143	3.571	3.571	607.1
+0073214001026	Giardiniera pickled vegetables, Mezzetta		32			15.63	0	3.12	0	0	0	0	1302
+0073214004034	Non-Pareil Capers, Mezzetta	tbsp	15	2		3	3.33	0	0	3.3	0	0	2100
+0073321050498	Creme filling churros		62			339	4.84	51.61	12.9	1.6	20.97	2.42	339
+0073321073282	Superpretzel, Softstix, Cheese Filled Soft Pretzel Sticks, Buffalo, J&J Snack Foods Corp.		50			260	8	42	5	2	2	2	540
+0073410955970	Whole Grains 12 Grains and Seeds Bread, Brownberry	slice	43			255.8	11.63	41.86	5.814	9.302	4.651	0	441.9
+0073435060802	Hawaiian Sweet Slider Buns, King's Hawaiian	bun	31			290.3	9.677	48.39	6.452	0	16.13	3.226	322.6
+0073504611522	Beef Patties, Philly Gourmet	patty	113			309.7	15.04	0	27.43			13.27	57.52
+0073575273346	Natural Rice Vinegar, Mizkan	tbsp	15			0	0	0	0	0	0	0	0
+0074027098050	Organic coconut milk, Polar		80			175	1.25	2.5	17.5	0	2.5	16.25	18.75
+0074030102850	Ricotta Cheese, Galbani		62			129	6.452	9.677	6.452		6.452	4.032	96.77
+0074030602626	Whole Milk Low Moisture Shredded Mozzarella Cheese, galbani		100		s	300	23.33	3.333	23.33		0	15	600
+0074175006594	Honey deli style mustard	tsp	5		n	200	0	20	0		20	0	500
+0074175006914	yellow mustard, Stater Bros.	tsp	5			0	0	0	0		0		1200
+0074203676034	Baked in Brooklyn		100		s	444.4	11.11	72.22	11.11	5.556	5.556	0	722.2
+00742146	Avocado Mash, Trader Joe's		30			150	3.333	10	13.33	6.667	0	1.667	300
+0074265005186	Semolina, Ziyad	1/4 cup	42			357	11.9	73.8	0	4.76	2.38	0	0
+0074305020162	Organic extra virgin olive oil, Bragg		15			800	0	0	86.67	0	0	13.33	2.5
+0074323047042	Toasted Bread Double Fiber, Bimbo	slice	18	3		370.4	12.96	72.22	8.333	12.96	12.96	2.778	629.6
+0074323091458	Conchas (vanilla), Bimbo	piece	60			383	10	53.33	15	1.7	16.67	8.33	267
+0074323095234	Sponch, Bimbo	piece	15	2		355.6	3.333	72.22	6.667	2.222	46.67	2.778	127.8
+0074323095746	Chocolatey Filled Snack Cake, Gansito	piece	50		n	400	6.9	50	5.1	2.2	1.2	2.2	592
+0074333374978	Organic Kamut Flakes, Arrowhead Mills	cup	32			375	12.5	78.12	3.12	6.2	6.25	1.56	219
+0074410713218	Strawberry Mochi, Shirakiku	piece	40			225	2.5	47.5	3.75	0	30	2.5	37.5
+00745666	sliced korean rice cakes, Trader Joe's		100		s	233.3	5.556	52.22	0	0	0	0
+0074601006402	Sesame oil		100		s	833.3	0	0	93.33	0	0	13.33	0
+0074641035202	Pineapple spears		100		s	50	0.7143	12.86	0	1.429	10	0	0
+00746434	Greek Yogurt Honey Crisp Apple Cinnamon, Trader Joe's		150			113.3	6.667	12.67	4	0	10	2.333	33.33
+0074680000834	Woeber's, Sandwich Pal, Sandwich Dressing, Woeber Mustard Mfg. Co.	tbsp	15			333	0	20	26.67	0.0974	13.33	3.33	700
+0074682103106	Just Tart Cherry, R.W. Knudsen		1			58.33	0.42	14.17	0		10.42	0	8.48
+0074683008066	Maple grove drssng ff vidalia onion, Maple Grove Farms Of Vermont	tbsp	15	2		66.67	0	20	0		16.67	0	508
+0074706011202	Plain Bagel		100		s	270.6	9.412	55.29	1.177		4.706	0.5882	470.6
+0074752606018	Distillata Distilled Water		100			0	0	0	0	0	0	0	0
+0074847400002	Stuffed Shells, Seviroli Foods	shell	59.5	2		202	9.24	26.9	5.88	1.68	1.68	3.78	353
+0074880022018	Sb prepared wasabi in tube family size, S&B	tsp	5			300	0	40	10
+0074880060034	Hot mustard, S&B	tsp	2			500	50	50	0				0
+0074908326210	Sweet smoky joe joe's sloppy joe sauce, Delgrosso Foods Inc.	1/4 cup	64			78	1.56	17.19	0	3.1	12.5	0	500
+0074952120130	Chili, Ruth's	cup	227			158.6	9.692	12.33	8.811	1.322	4.405	3.084	674
+0074958008258	Provolone Not Smoked Cheese, Cache Valley Creamery		100		s	352.9	23.53	0	26.47	0	0	17.65	882.4
+0074993024770	Ginger Beer, John Barritt & Son Ltd.	can	355			56.34	0	13.8	0		13.8	0	11.44
+0075019010050	Pure natural clover honey, Miller's Honey	tbsp	21			286	0	80.95	0		76.19		0
+0075050006210	Mongolian cottonseed & sesame oils infused with chiles, garlic, onion & ginger fire oil, mongolian, House Of Tsang	tsp	5			900	0	0	100	0	0	20	0
+0075070350850	Granola Honey Nut With Almonds, Attune Foods  Llc	1/2 cup	55			473	9.09	67.27	18.18	9.1	20	5.45	36
+0075186021378	Zachary multi coloredcoated in sugar fruit		100		s	346.2	0	84.62	0		57.69	0
+0075243108738	cottage cheese small curd, Mayfield Dairy Farms		100		s	97.35	10.62	4.425	4.425		3.54	2.655	362.8
+0075278149058	Oven Roasted Turkey Breast, Foster Farms		56			107.1	16.07	3.57	1.79	0	1.79	0.89	852.7
+0075355112258	Reduced Sugar Juice Cocktail Blend From Concentrate, Old Orchard		240			8.33	0	2.08	0		2.08	0	6.36
+0075370150082	Great northern beans, conchita	1/2 cup	130			85	5.38	16.15	0	5.4	0	0	277
+0075450018882	New england style clam chowder traditional soup, new england style clam chowder	cup	245			78	1.63	7.76	4.49	0.4	0.41	0.82	355
+0075450076738	Strawberry Vanilla Ice Cream Sandwiches, Hy-Vee	sandwich	64			172	6.25	42.19	2.34	4.7	6.25	0	172
+0075450085570	Tuna cheesy pasta & cheese sauce mix skillet meal	1/2 cup	30			367	10	70	3.33	3.3	3.33	0	1700
+0075450504002	Tortilla Chips - Restaurant Style, Hy-Vee		100		s	400	6.667	50	20	6.667	0	1.667	400
+0075450556162	Flour Tortillas Whole Wheat, HyVee	tortilla	45			289	6.67	48.9	8.89	4.44		4.44	444
+0075669119554	Coconut Milk, Iberia Foods Corporation		80			137.5	0	2.5	13.75	0	1.25	10	56.25
+0075669325634	Corned Beef	1/2 cup	130			214.3	12.5	1.786	12.5	0	1.786	6.25	839.3
+0075669350018	Lightly salted plantain chips, Iberia		100		s	500	3.571	64.29	25	3.571	0	10.71	214.3
+0075706307906	Cheesy Garlic Loaded Breadsticks, Screamin Sicilian		100		s	326.5	12.24	28.57	18.37	2.041	2.041	7.143	530.6
+0075810400258	No Soy Gluten Free Tamari Sauce, San-J		100		s	66.67	13.33	6.667	0		6.667	0	6467
+0075880241218	SqwEeze Watermelon Electrolyte Freezer Pops, Sqwincher		100		s	22.47	0	5.618	0		0	0
+00759298	Thai coconut pancakes, Trader Joe's	package	180			250	2.222	31.11	12.78	1.111	8.333	10.56	250
+00759618	Gluten Free Tagliatelle Pasta, Trader Joe's		42			357	7.14	78.6	0	2.38	0	0	0
+0076057002434	Old Fashioned Hot Dog Buns, Village Hearth		100		s	280	10	52	4		10	0	500
+0076114330050	Garlic & pepper seasoning, garlic pepper, Spice Supreme	1/4 tsp	1.1			0	0	0	0
+0076114800898	italian seasoning, Gel Spice Company Inc		100			0					0	0
+0076132160066	Coconut Milk, Sun Luck	1/2 cup	118			153		1.69	14.41	0	0.85	10.17	13.21
+0076183003138	Fruit Punch, Snapple		100		s	41.67	0	10	0	0	8.75	0
+0076183008706	Zero sugar snapple		453.59			2.114	0	0	0	0	0	0	15
+0076186000578	Soy bean paste flavor miso ramen, soy bean paste		101			455	9.9	63.37	16.83	3	0.99	7.92	1624
+0076277104130	Companion, Curry Cha'I Pow Yii Braised Gluten (Seitan Tidbits), Companion Foods Corp.	1/3 can	85			236	10.59	3.53	20	2.4	3.53	3.53	686
+00762946	Garlic & Black Pepper Almonds, Trader Joe's		30			600	20	20	53.33	10	3.333	3.333	316.7
+00763714	Lobster bisque, Trader Joes	container	454			116.7	2.423	5.507	9.692	0.4405	2.643	5.947	372.2
+0076397105154	Nachos Pickled Jalapeño Peppers, La Costeña		100			10	0.3	1.1	0.2	1.5	0	0.1	995.7
+0076410523330	Lance, toast chee, cracker sandwiches, peanut butter, peanut butter	package	39			487	12.82	64.1	15.38	2.6	10.26	3.85	692
+0076410905730	Salted Peanuts, Lance		38			658	23.7	18.4	52.6	5.26	2.63	9.21	900
+0076479604162	Giuliano, hot chili peppers		28			36	3.57	3.57	0	3.6			929
+0076487120258	Chili Oil, Hsin Tung Yang Co.  Ltd.		15			933.3	0	0	100	0	0	13.33	0
+0076740072386	Assorted Chocolates, Whitman's Candies  Inc.	piece	16	2		469	3.12	65.62	21.88	3.1	53.12	14.06	172
+0076808011586	Al bronzo spaghetti noodles, Barilla		56			357.1	14.29	73.21	1.786	5.357	1.786	0	0
+0076840002306	Cookie Dough Bites, Ben & Jerry's		28			428.6	3.571	67.86	14.29	0	39.29	7.143	160.7
+0076840004034	Non-dairy Strawberry Cheezecake, Ben & Jerry's		141			234	1.418	36.17	9.22	0.7092	21.99	4.965	85.11
+0076840004546	Cookie Dough Ice Cream Bar, Ben & Jerry's		59			339	5.085	37.29	20.34	1.695	28.81	13.56	67.8
+0076840100354	Chunky Monkey, Ben & Jerry's		429			279.7	4.196	28.9	17.25	0.9324	27.04	9.79	34.97
+0076929002050	All purpose flour, Hudson Cream		100		s	366.7	10	76.67	0	3.333	3.333	0	0
+0077013615682	Lightly Breaded Chicken Breast Bites, Just Bare		84			190.5	19.05	10.71	8.333	0	2.381	1.19	642.9
+0077034011074	Dark Chocolate Medley, Second Nature Snacks Company		28			571.4	14.29	39.29	46.43	7.1	21.43	10.71	90.72
+0077034018370	PB 'N Dark Chocolate Trail Mix, Kars		28			531.3	14.29	42.86	35.71	7.143	35.71	10.71	178.6
+0077200001410	Protein Waffles, Breakfast Best		76			220	12	26	8	3
+0077260096258	No Sugar Added Pecan Delights, Russell Stover		34			500	5.882	50	32.35	8.823	0	14.71	11.76
+0077330348546	Danish Butter Cookies, Royal Dansk		100		s	518.5	3.704	66.67	25.93	3.704	25.93	16.67	129.6
+0077330578370	Luxury wafers		100		s	483.9	3.226	74.19	19.35	3.226	41.94	9.677	209.7
+0077567003522	Chocolate Peanut Butter, Breyers		80			175.7	5	22.5	12.5	15	10	5.625	119
+0077661003138	Cesar dressing, Litehouse	tbsp	15	2		466.7	3.33	3.33	50	0	3.33	5	541.9
+0077782030594	Turkey Fully Cooked Breakfast Sausage, Johnsonville	link	22.5	2		177.8	17.78	2.222	11.11	0	2.222	3.333	800
+0077782683202	Hatch Green Chile Seasoned Breakfast Sausage, Johnsonville	link	18.333	3		290.9	16.36	3.636	23.64	0	1.818	8.182	690.9
+00777858	Fried Shallots, Trader Joe's	tbsp	5			500	0	40	40	0	40	20	0
+0077794000066	Bill johnson's, barbeque sauce, original	tbsp	16	2		125	0	31.25	0	0	28.12	0	812
+0077885992706	Salsa picante hot sauce, Tapatio	tsp	5			0	0	0	0	0	0	0	1800
+0077890262146	Roasted Garlic Hummus, Wegmans	tbsp	15	2		233.3	10	20	13.33	6.667	2.667	1.667	316.7
+0077890383490	100% Mediterranean Blend Extra Virgin Olive Oil, Wegmans	tbsp	15			800	0	0	93.33		0	13.33	0
+0077890421314	Deluxe mixed nuts unsalted, Wegmans		30			600	16.7	23.3	50	6.67	6.67	6.67
+0077890422274	Pinto beans	1/2 cup	130			85	4.62	15.38	0	3.8	0.77	0	269
+0077890435458	Just Peanuts Crunchy Natural Peanut Butter, Wegmans	tbsp	16	2		593.8	25	21.88	50	9.375	6.25	7.813	0
+0077890467138	Shelled Walnuts, Wegmans		100		s	666.7	16.67	13.33	66.67	6.667	3.333	6.667	0
+0077890471234	Dark Red Kidney Beans No Salt Added, Wegmans		130			84.6	6.92	13.8		5.38	0.769		7.69
+0077890569474	Gluten Free Flour, Wegmans	1/4 cup	30			333.3	6.667	80	0	3.333			0
+0077890572290	Organic Chocolate Fruit & Nut Trail Mix, Wegmans	1/4 cup	30			500	13.3	50	26.7		33.3	6.67	0
+0077890573570	Wegmans Spiedie Marinade		15			166.7	0	0	16.67				1733
+0077900003714	Classic Sausage & Bacon Bowl, Jimmy Dean	bowl	205			224.4	19.51	2.927	15.12	0.4878	0.9756	6.829	482.9
+0077900471810	Breakfast Bowl Loaded Potato, Jimmy Dean		100		s	181.8	8.081	10.1	12.12	1.01	1.01	4.04	505.1
+0077901007810	Feta Crumbles, President		28.35			250	14.11	7.055	17.64	3.527	3.527	10.58	1023
+0077975022658	mini pretzels, Snyder's of Hanover		30			392.9	10.71	82.14	1.786	3.3	3.571	0	1000
+0077975093122	Mini Pretzle, Snyders		28			392.9	10.7	82.1	1.8	3.3	3.333	0	833.3
+0077975094082	Braided twists, Snyder's Of Hanover		100		s	110	3	21	1.5		1	0	190
+0078000030914	Pineappleade, Peñafiel	bottle	600.342			38.31	0	9.994	0		9.828		9.994
+0078024011906	Amoy Superior Light Soy Sauce		15			44.2	1.6	8.8	1		7.1	1	9590
+0078354613634	Whipped Salted Butter, Cabot		100		s	666.7	0	0	77.78	0	0	50	666.7
+0078354713730	Cabot, premium cracker cut slices pepper jack cheese		31			387.1	25.81	3.226	32.26	0	0	19.35	709.7
+0078732001602	Thin & Light Delgados Tortilla Chips, Casa Sanchez Foods		28			464.3	7.143	67.86	21.43	7.143	0	1.786	375
+0078742008066	Tomato Ketchup Made With Sugar, Great Value	tbsp	17			117.6	0	23.53	0	0	23.53	0	941.2
+0078742015170	Easy melt cheese, Great Value		28			214	21.43	10.71	12.5	0	10.71	7.14	1429
+0078742023106	Fruit strips, Great Value		100		s	416.7	0	100	0	8.333	83.33	0	0
+0078742024066	Fat free refried beans, Great Value	1/2 cup	124			81	5.65	15.32	0	4.8	0.81	0	387
+0078742024578	Peanut Sweet & Salty Chewy Granola Bar, Great Value	bar	35			485.7	8.571	65.71	17.14	2.857	25.71	7.143	400
+0078742028354	All Purpose Baking Mix, Great Value	1/3 cup	40			400	7.5	65	11.2	2.5	2.5	3.75	1020
+0078742030722	Butter with Canola Oil, Great Value	tbsp	14			714.3	0	0	78.57			32.14	392.9
+0078742046402	Parmesan Encrusted Tilapia, Member's Mark		100			220	12	23	8	3	1	1	200
+0078742056258	Pecan Shortbread Cookies, Great Value		31			548.4	6.452	61.29	32.26	3.193	22.58	6.452	322.6
+0078742063362	Ginger Snaps, Great Value	cookie	8	4		438	6.25	75	12.5	3.1	34.38	1.56	391
+0078742092546	Coffee Creamer, Wal-Mart Stores  Inc.	tbsp	15			100	0	6.667	6.667	0	0	0	0
+0078742097282	White Hot Dog Buns, Walmart	bun	39			250	7.692	51.28	2.564	2.564	7.692		410
+0078742122434	Applesauce, Great Value		113			71	0	17.7	0	1.8	16.81	0	9
+0078742122946	Half & Half, Great Value		30			66.67	3.333	10	0		6.667		66.67
+0078742123202	Ground beef		100		s	258.8	7.059	35.29	9.412	1.177	2.353	2.353	447.1
+0078742142210	Traditional Refried Beans, Great Value		130			92.31	5	15	0.83	4.2	0.83	0	367
+0078742144962	Muenster Cheese, Horizon Organic	slice	21			381	23.81	0	28.57	0	0	19.05	653.2
+0078742147970	Cottage Cheese Small Curd 4% Milkfat Minimum, Great Value		113			110	12	5	5	0	4	3	410
+0078742152066	Great Value Organic No Salt Added While Kernel Corn, 15 Oz		125			60	1	9	0.5	1	2	0	10.16
+0078742154626	Extra Virgin Olive Oil, Organic Great Value	tbsp	15			800	0	0	93.33	0	0	13.33	0
+0078742158594	Sliced Extra Sharp Cheddar, Great Value	slice	19			421.1	21.05	5.263	31.58	0	0	18.42	657.9
+0078742159874	Cookies, Walmart	cookie	16	2		468.8	6.25	71.88	15.63	3.125	31.25	4.688	296.9
+0078742170114	Organic Ground Black Pepper, Member's Mark	1/4 tsp	0.7			0	0	0	0				0
+0078742194882	Tri-Color Tortilla Strips Salad Topper, Great Value	tbsp	3.5	2		500	0	57.14	28.57	0	0	0	214
+0078742220802	Flour Tortillas, Great Value	tortilla	71			309.9	7.042		4.225	2.817	0	4.225	507
+0078742223490	Chicken Salad, Freshness Guaranteed	1/2 cup	100			223.2	13	8	19	0	6	3	380
+0078742232898	Powdered Peanut Butter, Great Value	tbsp	6.5	2		461.5	46.15	38.46	11.54	7.692	15.38	0	692.3
+0078742236162	Mini Semi-Sweet Chocolate Chips, Great Value	tbsp	15			533.3	3.333	66.67	26.67	6.667	53.33	16.67	0
+0078742236674	Beef Broth, Great Value		240			4.17	0.833	0	0				338
+0078742237442	Baby Lima Beans, Great Value	2/3 cup	83			120.5	7.229	19.28	0	4.819	1.205	0	30.12
+0078742263106	Cheese puffs, Great Value		28			536	3.57	60.71	28.57	0	3.57	3.57	1000
+0078742265346	Himalayan pink salt	1/4 tsp	1.2			0	0	0	0
+0078742267906	Cheese, Great Value		28			392.9	25	3.57	32.14	0	0	17.86	653.2
+0078742269634	Lean Ground Beef, Walmart		113.4			151.8	20.28	0	7.055	0	0	2.646	66.14
+0078742288642	Natural sliced almonds		28			607	21.43	21.43	50	14.3	3.57	3.57	0
+0078742297026	Whole Natural Almonds		28			571	21.43	21.43	50	14.3	3.57	3.57	0
+0078742307138	Pre-Sliced Plain Bagels, Great Value	bagel	95			263.2	9.474	54.74	1.053	3.158	7.368	0.5263	473.7
+0078742333762	Non-Dairy Coffee Creamer French Vanilla Artificially Flavored, Great Value	tbsp	5			500	0	40	50	0	0	0	300
+0078742346434	Potato gnocchi, Great Value	3/4 cup	124			161	3.23	37.1	0.403	0.806			556
+0078742364674	Chick Peas, Great Value	1/4 cup	35			342.9	20	62.86	5.714	11.43	11.43	0	28.57
+0078742367170	Trail mix, Great Value		100		s	487.2	12.82	48.72	28.21		35.9	7.692	217.9
+0078742369730	Manzanilla Olives Stuffed With Minced Pimento, Great Value	olive	3	5		166.7	0	0	16.67	0	0	0	1467
+0078742374338	Spicy Brown Mustard, Great Value		100		s	100	5.7	5.2	6.4	1.7	0.5	0.36	1194
+0078742444482	Cashews halves & pieces with sea salt, sea salt, Member's Mark		28			571	17.86	32.14	46.43	3.6	7.14	8.93	429
+0078783906178	Organic Carrots, Cal-Organic		78			38.46	1.282	8.974	0	2.564	5.128	0	70.51
+0078858520322	Carb Cutting Flour Tortillas, La Tortilla Factory	tortilla	42			166.7	16.67	30.95	4.762	16.67	2.381	2.381	595.2
+0078976143106	French Rolls, Turano	roll	77			272.7	7	41	2	1	2	0.5	430
+00790338	Uncured beef hotdog, Trader Joe's		52			173.1	15.38	11.54	7.692	0	0	3.846	1019
+0079200050498	nerds rope valentines		100		s	346.2	0	88.46	0		80.77	0	0
+0079200083458	Nerds Gummy Clusters	piece	1.875	16		333.3	3.333	83.33	0		70		133.3
+0079200558338	Nerds Candy - Rainbow		15			384.6	0	92.31	0	0	92.31	0	0
+0079200599362	Gone Bananas, Laffy Taffy	bar	9.667	3		379.3	0	86.21	5.172	0	58.62	3.448	155.2
+0079354001346	Mild Salsa, Sand Mountain	tbsp	17	2		29	0	5.88	0		2.94		706
+00795074	Blueberries & Cream Yogurt, Trader Joe's	container	113			123.9	3.54	16.81	5.31	0	14.16	3.097	44.25
+0079893120386	Organic dark chocolate & red berries granola, Organics	2/3 cup	62			451.6	9.677	69.35	16.13	8.1	24.19	4.032	121
+0079893125954	Pinto beans no sal added, Organics		100		s	84.62	5.385	15.38	0	3.846	0.7692	0
+0079893163970	Heirloom Free Range Eggs, Opem Nature		44			136.4	13.64	0	9.091	0	0	3.409	136.4
+0079893404226	Organic Tomato Paste, O Organics	tbsp	16.5	2		75.76	3.03	18.18	0	3.03	12.12		60.61
+0079893408514	Organic romaine hearts, O Organics		100		s	14.3	1.13	1.03	0.5	1.8	0.6	0.01	23
+0079893601410	raisins seedless, O organics	1/4 cup	40			300	2.5	77.5	0	5	65	0.31	25
+0079911023170	Naturade, total soy, weight loss shake, chocolate	scoop	18	2		361	36.11	44.44	9.72	5.6	22.22	0	639
+0080000495426	Lunch-To-Go Tuna Salad Kit, StarKist		128			203.1	14.84	17.19	7.813	0	5.469	2.734	500
+0080000513090	Tuna Creations Lemon Pepper, StarKist		74			108.1	21.62	1.351	1.351	0	1.351	0	459.5
+0080000514882	Snack-To-Go Classic Tuna Salad Kit, StarKist		102			205.9	10.78	19.61	8.823	0.9804	4.902	2.451	568.6
+0080374032258	Mariposa organic flour tortils		100		s	278.6	8.929	51.79	3.571	3.571	0	1.786	303.6
+0080444513090	Lemon Pepper Tuna, Starkist		74			108.1	22.97	0.5405	0.6757		0.5405
+00810562	Chicken Adobo, Trader Joe's		289			93.43	4.844	12.11	2.768	0.346	0.346	0.346	173
+00811330	Simit Turkish Sesame Bread, Trader Joe's	bagel	100			280	11	44	6	3	5	1.5	580
+0081363528066	Bagel Crisps Plain, New York	chip	4.667	6		464.3	10.71	67.86	16.07	3.571	3.571	0	267.9
+0081537200002	Del Frutal, Central Beer Import/Export	can	330			165	0	41	0	0.3	35	0	0
+0081652043010	Tablet broth, Assi		4			250	0	50	0	10	25	0
+0082657500546	Water		100			0	0	0	0	0	0	0	0
+00827522	DARK CHOCOLATE CHUNK and Almond COOKIES, Trader Joe's		100		s	464.3	6.667	56.67	23.33		33.33	6.667	266.7
+0084114032386	Potato Chips Krinkle Cut Sea Salt, Kettle		28			536	7.14	57.14	32.14	3.6	0	3.57	411
+0084380959042	Geleia de Figo, Charles Jacquin Et Cie Inc.		20			200	0	50	0	0	50	0	0
+0084587009090	Feta Cheese, Odyssey		28			250	21.43	7.143	14.29		3.571	8.929	1214
+0085223150466	Yucca Cassava		100		s	160	2.1	45	0		0	0	40
+0085239016770	Peach mango green tea drink mix, Market Pantry		2.1			238	0	47.62	0		0		0
+0085239020098	Steak Seasoned Beef Patties, Good & Gather		112			295	16.07	0	25	0	0	9.82	179
+0085239028674	Organic tomato basil pasta sauce	1/2 cup	124			56.45	1.613	8.871	1.21	2.4	5.645	0	427.4
+0085239039106	Extra Sharp White Cheddar, Good & Gather		28			392.9	25	3.571	32.14	0	0	0	660.7
+0085239040898	Fruit Strips Strawberry, Good & Gather		14			357.1	0	85.71	0	7.143	71.43	0	0
+0085239041154	Unsweetened creamy almond butter, Good & Gather	tbsp	16	2		593.8	21.88	21.88	53.13	12.5	3.125	4.688	0
+0085239041666	Snack Bars Colby Jack, Good & Gather	bar	21			333.3	28.57	0	21.43	0	0	11.9	714.3
+0085239044162	Lactose free vitamin d milk	cup	240			62.5	3.333	4.583	3.333	0	4.583	2.083	50
+0085239045442	Freeze dried salted edamame	1/2 cup	28			464.3	42.86	28.57	21.43	14.3	3.571	0	1179
+0085239046722	Roast Beef, Good & Gather		56.7			125	19.64	1.79	6.25	0	1.79	2.68	607
+0085239057346	Greek Kalamata Pitted Olives, Good & Gather	olive	3.75	4		300	0	6.667	30	0	6.667	3.333	2533
+0085239058114	Sweet Relish, Market Pantry	tbsp	15			133.3	0	33.33	0	0.3662	26.67	0	800
+0085239070338	Organic original coconut milk		240			20.83	0.4167	0.4167	2.083		0	1.875	43.75
+0085239078914	Baking Soda, Good & Gather		100			0	0	0	0		0	0	1167
+0085239099650	Cauliflower Crust Vegetable Pizza, Good & Gather		100		s	160	4	26.86	4	1.714	2.857	1.714	302.9
+0085239103746	100% Pure Maple Syrup, Good & Gather		30			110	0	27	0	0	24	0.007	5
+0085239109250	Wood-Fired Crust Pizza Spinach & Goat Cheese, Good & Gather Signature		124			250	11.3	25	12.1	2.42	3.23	6.45	452
+0085239116098	Plant-Based Meatless Chick’n Tenders, Good & Gather		100		s	207.8	14.29	18.18	9.091		1.299	1.299	597.4
+0085239119426	Good anc Gather, Good & Gather	3/4 cup	85			58.8	1.18	14.1	0	1.18	2.35	0	0
+0085239120194	mild chunky salsa, Good & Gather organic		100		s	32.26	0	6.452	0	0	6.452	0	806.5
+0085239142530	Pink Lemonade, Market Pantry		240			50	0	12.08	0	0	12.08	0	12
+0085239157954	Gluten free homestyle waffles, Good & Gather		100		s	312.5	2.5	52.5	11.25		6.25	1.875	462.5
+0085239172674	White Cheddar baked corn puffs		100		s	488.4	9.302	53.49	27.91		2.326	4.651	790.7
+0085239173954	Fine Cut Sharp Cheddar Cheese, Good & Gather	1/4 cup	28			392.9	21.43	7.143	32.14	0	0	17.86	642.9
+0085239251010	Lemonade water enhancer, Market Pantry		100			0	0	50	0		0	0	0
+0085239271490	Faveorite day bakery bread brioche		100		s	333.3	9.091	54.55	3.03	3.03	12.12	3.03	454.5
+0085239360194	Bread And Butter Pickle Chips, Good & Gather		28.35			105.8	0	24.69	0		24.69		776
+0085239362242	Spiced Basmati Rice, Good & Gather		249			176.7	4.016	34.54	2.811	0.4016	0	0	313.3
+0085239407554	Yellow Mustard, Market Pantry		5			0	0	0	0		0	0	1524
+0086106152706	Almond Windmill Cookies, Lil’ Dutch Maid		100		s	416.7	5.556	63.89	16.67	0	22.22	8.333	375
+0086341600130	Classic alfredo		100		s	213.1	1.639	6.557	18.03	0	0	4.918	426.2
+0086600007106	Chunk Light Tuna In Vegetable Oil, Bumble Bee	can	113			125	19.64	0	4.46	0	0	0	321
+0086600009858	Solid White Tuna Albacore in Water, Bumble Bee		113			115	25.66	0	1.327			0.4425	283.2
+0086600707778	Original Tuna Salad & Crackers, Bumble Bee	can	82			348	8.99	22.47	24.16	1.12	5.62	3.93	0
+0087427430658	Veggie Patty, Don Lee Farms	patty	85			188	4.71	24.71	8.24	2.4	3.53	1.18	459
+0087666052802	sriracha hot chilli sauce, Flying Goose		100		s	139	2.3	28	1.2	3.1	22	0.2	2920
+0087684004418	All natural juice variety fruit punch, Caprisun		100		s	50.85	0	11.86	0		11.3	0
+0087692011842	Citrus Squeeze Hard Seltzer, Truly		100		s	28.17	0	0.5634	0		0.2817	0
+0088194340034	Cream Top Whole Milk Yogurt Blueberry on the Bottom, Brown Cow		150			107	2.67	16.67	3.33	0.7	14.67	2	43
+0088252010114	Creamy Peanut Butter, Algood	tbsp	16	2		562	21.88	25	46.88	6.2	9.38	6.25	500
+0088252049282	Peanut butter & grape jelly stripes	tbsp	17.667	3		209.9	5	26	10	2	19	2	80
+0088252101058	Creamy Peanut Butter, Windstone Farms		1			575.8	21.21	24.24	48.48	6.1	12.12	9.09	392
+0088365000194	Cream-O-Land, Fatfree Milk, Cream-O-Land Dairy		240			38	3.33	5.42	0	0	5	0	54
+0088702108354	Cherry Fruit Spread, Bonne Maman		100		s	175	0	40	0		40	0	0
+0089036312578	Syrup peppermint, R. Torre & Co.Inc.		29.57			300	0	76.67	0		76.67	0	0
+0089036431682	Torani Butter Pecan		100		s	266.7	0	66.67	0		63.33	0
+0089094025090	Clear Low Carb Protein, Isopure	scoop	25			360	80	12	0		4		60
+0089244027714	Parmesan cheese		100		s	400	40	0	20	0	0	20	900
+0089244933442	Grated parmesan cheese, Casaro	tbsp	5			400	40	0	20	0	0	20	900
+0089397108674	Cauliflower Gnocci, Bella Terra Organic		165			114.5	1.212	24.85	0.303	1.818	1.212	0	363.6
+0089686170306	Fried Noodles, Mi Goreng		85			470.6	9.412	61.18	20	3.529	10.59	9.412
+0089686440386	Rawon Spicy Beef In Black Nut Soup, Indofood		11			273	9.09	9.09	18.18	0	9.09	9.09	4018
+0089782016706	Cream Waffers Vanilla Flavour, Garden		100		s	270	3	33	13	1	13	8	75
+0089836195906	Nutritional Yeast, Premium, Frontier	tbsp	3	2	n	416.7	50	33.33	0	50			83.33
+0089836221186	Everything Jalepeno Spice, Simply Organic	1/4 tsp	0.8			388.5	11.9	8.861	31.61	10.37	1.405	4.479	4051
+0090208301122	Eggs		100		s	140	12	0	10	0	0	3	140
+0090478410050	Lime Natural Flavor Soda, Jarritos		370			37.84	0	9.46	0	0	9.46	0	6.757
+0090478500034	Agua de Coco Original, Jarritos		100		s	32.69	0	8.269	0		7.692	0
+0090939120450	Flavacol, Gold Medal		7			0	0	0	0	0	0	0	10000
+00917506	Ridge Cut Potato Chips Salt & Pepper, Trader Joe's		28			500	10.71		25	3.571	0	0	428.6
+0091752090050	Banana nut muffin		100		s	310.9	4.688	53.13	10.94	1.563	29.69	3.125	328.1
+0091976857026	Honey Roasted	1/4 cup	30			633.3	6.67	30	56.67	6.67	20	3.33	406.4
+0092325333314	Organic Raspberry Vinaigrette Lite, Annie's	tbsp	15.5	2		145	0	16.13	9.68	0	12.9	0	177
+0092825104322	Onion Soup Mix, Brookshire's	tbsp	7			286	14.29	71.43	0	14.3	14.29		8128
+0094922356802	Gluten Free Granola, Bola		57			280	9.01	32	14	5.02	9.01	1.5	130
+0094922462466	White Rice		100		s	355.6	6.667	77.78	0		6.667	0	0
+0094922581570	Factory native berry blueberry cranberry all natural baked, Granola factory	1/4 cup	28			393	7.14	60.7	17.9	7.14	25	10.7	354
+00953474	Organic White Corn Tortilla Chips, Trader Joe's		28.35			529.1	7.055	63.49	24.69	7.055	0	1.764	194
+0095705118082	California pistachios, Roasted Salted Kernels, Nichols Farms		28			607	21.43	28.57	50	10.7	7.14	5.36	571
+0096619141890	Chocolate Chip Cookies, Kirkland Signature		100		s	500	6.218	50.13	24.14	8.238	32.86	15.82	544.5
+0096619164226	Organic Reduced Fat Milk, Kirkland		100		s	50	3.333	5	3.333	0	5	1.25	47.92
+0096619228034	Organic Chunky Guacamole, Kirkland Signature	container	71			126.8	1.409	8.451	11.27	5.634	1.409	1.409	464.8
+0096619385218	Braided Apple Strudel, Kirkland Signature		160			250	3.12	33.1	11.2	1.88	23.1	1.88	237
+0096619545346	Pistachios, Kirkland Signature		30		n	283.3	20	26.67	46.67	10	6.667	5	533.3
+0097137203138	Cheese ravioli, Perfect Pasta  Inc.		113			212	9.73	28.32	7.08	0.9	0	3.54	230
+0097249500354	Il Gean Pandoro		100		s	421.7	8.434	50.6	20.48	1.205	22.89	12.05	265.1
+00972994	Pumpkin spice rooibos tea, Trader Joe's		100			1	0.1	0.2	0		0	0	0
+0097421501186	Clean whey protein bar, Powerbar	bar	60			317	33.33	41.67	8.33	21.7	3.33	4.17	367
+0097814931330	Angus beef chuck and premium beef brisket patties		100		s	251.7	17.22	0	19.87	0	0	7.285	69.54
+0097914090050	Organic Ground Turkey, Koch's Turkey		113			97.35	20.35	0.88	1.77	0	0	0.44
+0097923000002	Organic Fresh Medjool Dates, Natural Delights		40			275	2.5	75	0	7.5	67.5	0	0
+0097923000194	Fresh MEDJOOL Dates, Bard Valley		46			140	1	33		4	30
+00980418	Dark chocolate caramel wedges, Trader Joe's		100			0	7.692	46.15	30.77	7.692	38.46	19.23	115.4
+00982146	Split Top Hot Dog Buns, Trader Joe's	bun	43			232.6	9.302	41.86	3.488	2.326	4.651	0	418.6
+00982658	4 Almond Croissants, Trader Joe's		85			400	7.059	38.82	23.53	2.353	12.94	12.94	258.8
+0098437245378	Caramel Cheesecake Ice Cream, Casey's	2/3 cup	108			231.5	4.63	28.7	12.04	0	22.22	7.407	87.96
+00991810	Pecan pieces, Trader Joes		31			220	3	5	21	3	2	2
+0099429226498	Med Pass 2.0 (Reduced Sugar) Vanilla, Hormel		250			168	8	12.8	9.6	0	3.2	0.8	144
+0099482402242	Cream Cheese, 365	tbsp	14	2		321.4	3.571	7.143	32.14		3.571	21.43	339.3
+0099482420994	Organic lemonade, 365 Everyday Value		240			41.67	0	10.42	0	0	10.42	0	12.5
+0099482431426	Supreme thin crust pizza, supreme, 365 Everyday Value	1/3 pizza	137			248	10.9	24.8	11.7	1.46	3.65	5.11	613
+0099482434434	365 everyday value, organic kernels sunflower, roasted & unsalted	1/4 cup	30			600	20	23.33	50	10	3.333	6.667
+0099482439682	Organic corn on the cob		100		s	105.9	3.529	22.35	0	2.353	9.412	0	0
+0099482448066	Peanut Sauce, 365 Everyday Value	tbsp	15			167	6.67	20	6.67		20		733
+0099482451202	Traditional Panettone, Whole Foods	slice	76			381.6	7.895	51.32	14.47		21.05	9.21	236.8
+0099482454722	Organic Extra Virgin Mediterranean Olive Oil, 365 Everyday Value		15			800	0	0	93.33	0	0	13.33	0
+0099482455682	Roasted Garlic Pasta Sauce, 365 Whole Foods Market	1/2 cup	118			50.85	1.695	8.475	0.424	1.695	4.237		339
+0099482464066	Chip potato rippled sea salt party size		28			535.7	3.57	50	35.71	3.57	0	3.57	616.8
+0099482465346	Pumpkin & Sage Farro Pilaf, Whole Foods		56			375	12.5	75	1.79	7.1	5.36	0	1107
+0099482472450	Ginger sparkling water, ginger	can	355			0	0	0	0	0	0	0	0
+0099482473730	Pistachios, 365 Whole Foods Market	1/4 cup	28			571.4	21.43	28.57	46.43	10.7	7.14	5.36	429
+0099482482114	Swiss Cheese Slices, 365 Whole Foods Market	slice	23			391.3	30.43	0	26.09	0	0	17.39	195.7
+0099482484354	Peanut butter chocolate chip, 365	bar	24			416.7	8.333	66.67	14.58	4.167	29.17	2.083	41.67
+0099482486402	Dry roasted baru nuts, Whole Foods Market		30			467	20	40	33.3	16.7		6.67	0
+0099482510466	Organic Kung Pao cooking sauce, Whole Foods Market		100		s	116.7	3.333	20	1.667	0	13.33	0	833.3
+0099482512514	Organic Cheddar Squares Crackers, Whole Foods Market	cracker	1.2	25		466.7	10	60	23.33	3.333	0	3.333	900
+0099482514754	Whole Milk Lactose Free, Whole foods 365		240			62.5	3.33	5	3.33		4.58	2.08	50
+0099482517250	Vegetable Lo Mein, Whole Foods Market		135			118.5	3.704	17.04	4.444	1.482	0	0.7407	296.3
+0099482525378	365 Organic Mozzarella, 365 Whole Foods	1/4 cup	28			321.4	25	7.143	21.43	3.571	3.571	1.006	678.6
+0099482526146	Spicy Green Goddess Chopped Salad Kit, 365 Whole Foods Market		100			80	1	6	6			1	210
+0099482528898	Vegan Croissants, Whole Foods		68			382	7.35	44.1	19.1	1.47	5.88	7.35	426
+0099482533250	Everything crackers, Whole Foods		30			433.3	10	70	13.33	6.667	3.333	0	1000
+0099900972418	100 Grand fun size, ferrero North America		100		s	476.2	0	71.43	19.05	0	52.38	14.29	214.3
+0101600000770	Cinnamon toast crunch, General Mills		100		s	414.6	4.878	80.49	9.756	4.878	29.27	0	561
+01066562	Purple sprouting broccoli, Sainsbury's taste the difference		100		s	43	3.9	2.5	1.1	3.5	2	0.2
+01110210	Pinto Beans, Kroger	1/2 cup	130			76.92	4.615	14.62	0	6.154	0.7692	0	323.1
+0111100001474	Kéfir lait fermenté à boire cerise - Kokaz		250			66	3.3	7.4	2.6		5.4	1.9
+01129922	French Vanilla Almond Granola, Kroger		100		s	444.4	7.936	73.02	14.29	6.349	23.81	1.587	119
+01208450	Semi skimmed british milk, Sainsbury's		200			50	3.6	4.8	1.8		4.8	1.1	44
+01222722	Milk Pro		250			56.4	10	2.36	0.76		2.36	0.44
+0130200006530	Vermont Maple Syrup		100		s	333.3	0	88.33	0		88.33	0
+0143170000002	Wheat cottage bread		100		s	250	7.5	50	1.25	0	2.5	0	550
+0180127000258	Coconut Water + Pineapple & Mango, Zico		240			25	0	6.25	0	0	4.583	0	16.67
+0180999000578	Lil Puffs, Celestial Cheddar Flavor, LesserEvil		100		s	428.6	14.29	57.14	21.43		0	14.29	500
+0184113000130	Kosher Hoisin Sauce, Joyce Chen		100		s	138.9	0	33.33	0	0	27.78	0	1000
+0185689000258	High Protein Coffee		100		s	366.7	66.67	10	8.333	3.333	3.333	3.333	316.7
+0185889000706	Organic banana, mango, pineapple gently dried fruit, banana, mango, pineapple, Peeled Snacks	1/2 cup	40			325	2.5	80	0	7.5	0	0	0
+0190199246850	Yogurt, Great Value		100		s	76.47	2.941	15.29	0.8824		12.35	0.5882	44.12
+0190569124610	Original cauliflower gnocchi, original cauliflower	cup	150			147	5.33	30	1	3.3	8.67	0	253
+0190646640002	Barista Edition Oatmilk, Oatly		240			58.3	1.25	6.67	2.92	0.833	2.92	0.208	41.7
+0191907932546	Chili Lime-Flavored Rolled Corn Tortilla Chips, Good & Gather	chip	1.867	15		500	7.143	53.57	28.57	7.143	3.571	3.571	714.3
+0192484009218	Buccees beaver buggets, Buc-ee's		34			411.8	0	76.47	11.76		47.06	4.412	794.1
+0192484049986	Nutty bites		100		s	533.3	13.33	40	36.67	3.333	16.67	5	266.7
+0192699001090	Tangle Creamy Mushroom Pasta, Samyang	bowl	105			361.9	14.29	64.76	6.667	6.667	2.857	1.905	942.9
+0193968077570	Vanilla Flavored Ice Cream, Member's Mark		100		s	195.4	3.448	21.84	10.34	0	21.84	6.897	57.47
+0193968320386	Spaghetti, Member's Mark		57			350.9	12.28	70.18	1.754	1.754	3.509		8.772
+0193968321154	Cage Free Grade A Large Eggs, Member's Mark	egg	50			140	12	0	10	0	0	3	140
+0193968340674	Ground turmeric		100			0	0	0	0		0	0	0
+0193968465858	Vegetable Potstickers, Member's Mark		92			174	4.35	27.2	6.52	3.26	1.09	1.09	446
+0193968528706	Avocado Oil Veggie Straws Sea Salted, Member's Mark		28.35			500	3.527	63.49	24.69	3.527	0	3.527	776
+0194346003778	Pecan Pie, Marketside		130			407.7	3.846	54.62	20.77		22.31
+0194346119554	Hot Chili Beans, Great value	1/2 cup	130			84.62	5.385	15.38	1.154	3.846	0.7692	0	323.1
+0194346169474	English toasting bread, Walmart		49			244.9	6.122	46.94	3.061	2.041	4.082	0	530.6
+0194346208258	bronze cut fusilli bucati, bettergoods		56			375	14.29	73.21	1.786	3.571	3.571	0	0
+0194346293506	Plant-Based Oat Bunny, bettergoods	1/4 piece	30			567	3.33	60	33.3	3.33	50	20	33.3
+0194346423170	Jalapeño Cheddar NY Style Bagels, Marketside		108			268.5	10.19	50	3.241	3.704	5.556	1.852	629.6
+0194346465026	Brown Butter Pecan Cookie Mix, Bettergoods	0.08 bag	35			400	2.857	77.14	8.571	2.857	40	0	657.1
+0194346469826	Organic free range chicken bone broth, Bettergoods		480			18.75	4.583	0	0	0	0	0	183.3
+0194346474370	Cauliflower Thin Crust Chicken Sausage Pizza, bettergoods	1/3 pizza	125			224	12.8	24.8	8	0.8	2.4	4.8	664
+0194346498178	Sour Cream, Great Value	tbsp	15	2		200	3.333	6.667	16.67	0	6.667	11.67	66.67
+0194346604418	Mini Bruschetta Pizza, bettergoods		133			203	6.015	25.56	9.023	1.504	0.7519	2.632	541.4
+0195602024834	Dark chocolate Greek yogurt flavored trail mix, Nice		30			533.3	13.33	53.33	30	6.667	40	10	133.3
+0195735579010	Welch’s Popsicle		100		s	51.28	0	12.18	0		10.9	0
+0195893251650	Italian Bruschetta, Afar	bar	37			459.5	27.03	43.24	21.62	5.405	8.108	1.351	729.7
+0196370002178	Original Liquid Egg Substitute, Egg Beaters	tbsp	15.667	3		53.19	5	1	0	0	0	0	80
+0196633773890	French roast, Kirkland signature		100		s	396.6	14.4	40.2	15.4	19.8			74
+0196633809858	Ultra Filtered Reduced Fat Milk, Kirkland Signature		240			0	13	2.5	1.875	0	6	3	60
+0196761470722	Dark Chocolate Monster Trail Mix, Favorite Day	1/4 cup	33			485	12.1	51.5	30.3	6.06	36.4	9.09	182
+0197870019970	Beef Birria, H-E-B	cup	140			107.1	15.71	2.143	3.571			1.071	450
+0197870098562	Mac & Cheese Original, H-E-B	cup	226.796			176.4	4.409	22.49	7.496	0.4409	3.087	4.85	313.1
+0198306025282	Baby-Cut Carrots, Bolthouse		85			41.18	1.177	9.412	0	2.353	5.882	0	76.47
+0200166301250	Sliced Italian Bread, Walmart		49.61			282.2	10.08	56.44	2.016	2.016	2.016		584.5
+0200393902466	White Bolillos, Walmart	roll	56.699			282.2	12.35	54.67	1.764	1.764	3.527		634.9
+0200690902466	Wheat Bolillos, Walmart		60			283.3	13.33	50	4.167	3.333	5	0.8333	566.7
+0202200026242	Brownies, Carrefour		75			466	5.7	43.7	29.1	3.1	34.9	6.2
+0207926004994	Country Multigrain Bread, BJs	slice	42.524			235.2	7.055	44.68	3.527	2.352	4.703	0	446.8
+0208805518274	100% Grass Fed NY Strip Steak, Meat By Aldi		112			250	18.8	0	18.8	0	0	7.14	53.6
+0217823036738	Cuisse de poulet fermier, Loue		250			186	18.3	0.1	12.5		0.1	4.58
+0220728015746	Sliced Roasted Turkey Breast, Cuisine Solutions		84			143	26.2	0	4.17	0	0	0.595	274
+0220736618946	Seasoned Beef Skirt Steak for Fajitas, H-E-B		113.4			185.2	14.99	0.8818	13.23				608.5
+0220948212994	Alaskan Wild Sockeye Salmon Filet, Trader Joes		113.4			132	22	0	4.41		0	0.882	44.1
+0221355804994	FL Candy Cookies 16CT, Food Lion		100		s	500	7.143	67.86	21.43		39.29	8.929	375
+0221563903298	Wisconsin mild cheddar cheese, Trader Joe's		28			392.9	25	0	32.14		0	21.43	571.4
+0225683209346	Chicken breast tenderloins		100		s	98.21	22.32	0	0.8929	0	0	0	66.96
+0243217028546	Sliced Grass-Fed Beef Sirloin, Cuisine Solutions		84			142.9	22.62	1.19	5.952	0	0	2.976	369
+0251518906562	Aldi's Atlantic Salmon		113.4			220.5	20.28	0	15.87				44.09
+0262328404674	Provolone Cheese, Prima Della	slice	22			364	27.3	0	27.3	0	0	18.2	727
+0270476911746	Kırkland coastal cheese		100		s	428.6	25	0	35.71	0	0	21.43	714.3
+0298598908994	Protein Bowl With Mesquite Wood Smoked Turkey, Boar’s Head		340.19			161.7	7.937	17.05	7.055	2.352	7.643	0.5879	252.8
+0302236460994	Mexican Street Corn Chopped Kit, Taylor Farms	cup	100			160	3	11	12	2
+0324545337026	Apple Squeezy Fruit Gel, Tastelli Kids		100		s	40	0	11	0	3	7	0	40
+03313602	Brussel Sprouts, Tesco		100			51	3.5	4.1	1.4	4.1	3.1		8
+03421826	Sweet Pepper & Sugarsnap Peas Stir Fry, Tesco		100		s	69	2	4.1	4.5	2	3	0.4	12
+03666562	Pancake		100		s	457.1	25.71	28.57	31.43	14.29	8.571	5.714	1000
+0390335928194	Sprouts Farmers Market		100		s	63.97	1.517	12.63	0.3781	2.025	2.16	0.0989	20.98
+0411010983106	Chicken Soup Base, Fresh Finds	3/4 tsp	3			0	0	0	0
+04244226	Shasta twist 8 oz		100		s	33.81	0	8.453	0		8.453	0
+04345602	Cafe-style beverage mix, Maxwell House	1.33 tbsp	15			400	0	80	10		60	10	333
+0440000000578	Crackers, Saltine, Premium	cracker	3.2	5		437.5	6.25	75	9.375	0	0	0	843.8
+04424642	Teriyaki Sauce & Glaze, Kinder's		100		s	176.5		41.18			35.29		2235
+04690818	Pistachio Chocolate Bar, Lindt		100		s	522	6	50	31		48	17
+05433858	Tom tom, beef tamale		98			194	5.1	21.43	9.18	0	0	4.08	776
+0602652433986	Dark Chocolate Nuts & Sea Salt, Kind Zero		35			429	14.3	8.571	37.1	20	2.86	8.569	214
+0602813900098	Sourdough Bread, The Northern Baking Company		100		s	228.6	8.571	45.71	0	2.857	0	0	428.6
+0604565733122	Double Espresso + Hazelnut, Real.Meal	bar	150			407.5	17.6	45.2	15.73	9.613	24.2	3.067	313.3
+0605453110018	Surimi Leg, Aquamar		100		s	129.4	5.882	22.35	2.353	0	5.882	0	552.9
+0606541803010	Everything Gluten Free Crackers, Milton's		30			433.3	6.667	73.33	13.33	6.667	6.667	0	666.7
+0607880200898	organic tomato ketchup, Naturally Better		100		s	88.24	0	23.53	0	0	17.65	0	941.2
+0607880301762	Organic Vanilla And Almond Granola, Know And Love		60			450	11.67	70	15	6.667	25	1.667
+0608274109506	Formula 3 cough syrup		100			0	10	0	0	10	0	0
+0608866321026	Country half loaf, Cadoro		50			200	6	40	0	2	0	0	480
+0609015729090	Unicorn Tails Cotton Candy, Chocolate Storybook		100		s	400	0	100	0	0	88	0	0
+0609722934978	Organic australian carob co		100		s	300	3.333	70	0	0	66.67	0	0
+0610764826114	Pina colada energy drink		473			0	0	0	0	0	0	0	8.457
+0611247376706	Caribou Blend, Caribou Coffee	tbsp	4.5	2		0	0	0	0
+0611269122114	Energy drink sugar free, Red Bull		100			0.4	0	0.8	0		0	0	42
+0612227345538	Mixed vegetables, Green Acres	1/2 cup	125			36	0.8	7.2	0	1.6	1.6	0	112
+0612900339458	Italian Sausage Pizza with Roasted Onions, Vicolo	1/3 pizza	149			322.1	10.74	29.53	17.45	0	1.342	6.04	630.9
+0613008756482	Mucho Mango, Arizona		240		n	41.67	0	0	0	0	9.583	0	0
+0615433330114	Wild Caught Sea Salt & Roasted Garlic Mahi		100		s	169	14.79	1.409	11.27		0	1.056	211.3
+0616618021506	Caponata eggplant salad.		100		s	83.33	1	10	6.667	3.333	0	0.6667	566.7
+0619309000002	Tahini, Sophia		100		s	678.6	21.43	0	78.57		0	53.57	0
+0621683920258	Pasta Joy Brown Rice Pasta, Food Directon  Inc.		56			375	7.143	78.57	3.571	3.571	0	0	0
+0626394384450	Voyage Mix, Nutsterz	1/3 cup	30			466.7	13.33	46.67	30	6.667	33.33	6.667	150
+0627907093890	Beef & Bacon Twisters, Marcangelo		100		s	207.1	15	1.429	12.14	0	0	5.714	578.6
+0628110146434	Creamy Tomato Sauce, Stefano Rosée	1/2 cup	126			134.9	1	11	13	1	6	8	410
+0628176496962	Honey Yuzu Dressing, Acid League		30			200	0	13.33	16.67		13.33		1533
+0628451868354	Organic Spirals, Chickapea		100		s	350	23	61	3.5		2	0.5	0
+0630535000642	Corn Tostadas		100		s	500	5.405	64.86	24.32	10.81	0	10.81	675.7
+0634418523778	Gummies Bears		40			300	5	65	0	0	40	0	12.72
+0634608003714	Salmon Burger		100		s	212.4	0.885	9.735	3.982	0.885	0.885	3.982
+0635381036098	Sourdough Bread Bowls		100		s	260	10	50	0	2	0	0	460
+0635519140802	Veggie roaster balsamic and roasted onion, Urban Accents	1/4 tsp	0.8			0	0	0	0		0	0
+0635985801986	Black Cherry Spiked Sparkling Water, White Claw Hard Seltzer	can	568			29.93	0		0		0.5282		5.282
+0635985802754	Non-alcoholic Premium Seltzer Lime Yuzu, White Claw	can	355			4.225	0	0.5634	0		0.5634		18.3
+0636276221186	Fiesta Pico, Vero Lollipop, Mango, Chili, Trade Segment Management	piece	16			400	0	100	0		75	0	469.4
+0637480003650	Almond Craze Bar, Atkins	bar	21			476	9.52	47.6	38.1	19	4.76	21.4	47.6
+0637480031554	Lemon Bar, Atkins	bar	40			375	32.5	37.5	17.5	22.5	2.5	12.5	475
+0637480034050	Protein Wafer Crisps Peanut Butter, Atkins	bar	36			555.6	27.78	25	41.67	13.89	5.556	19.44	277.8
+0638102204738	Chocolate peanut butter bars of z each, Zone Perfect	bar	50			420	28	48	14	6	30	8	548.6
+0638102673282	Chocolate marshmallow, chocolate		330			45	9.09	1.82	0.3	0.6	0.61	0.15	85
+0639266944898	Vanilla white chocolate, Steve & Andy’s	cookie	17			471	5.88	76.47	17.65	0	35.29	8.82	412
+0639511523458	Plain Sheep's Milk Yogurt, Old Chatham Creamery		100		s	88.24	4.706	4.706	5.882		3.529	4.118	58.82
+0641759000066	Extra Virgin Olive Oil, Marcella Gourmet		15			800	0	0	93.33			6.667	0
+0642205560066	Ground turkey breast		112			107	25	0	0.89		0	0	49
+0644225652738	Protein Energy Bar - French Vanilla Creme, Power Crunch	cookie	40			550	35	27.5	32.5	2.5	12.5	17.5	312
+0644225770050	Power crunch		100		s	569	34.48	22.41	39.66		12.07	18.97	293.1
+0644925484226	Chia Seeds, Nature's Hug		20			475	20	40	30	35	0	3.5	25
+0645230055682	Turkey Franks, Fud	link	45			222.2	15.56	2.22	15.56	0	0	4.44	361.2
+0645230510594	Beef Franks		100		s	303.6	12.5	1.786	28.57	0	0	10.71	982.1
+0646670515842	Organic Young Green Jackfruit in Brine, Sprouts Farmers Market		100		s	31.11	1.778	5.333	0	3.111	0	0	431.1
+0646670524738	Cashew milk Butter Pecan, Sprouts	2/3 cup	93			226	1.08	24.7	14	3.23	14	7.53	124
+0646670525698	Sharp Cheddar, Sprouts Farmers Market		28			392.9	21.43	3.571	32.14	0	0	17.86	642.9
+0648649080450	Nman ranch, uncured beef pastrami	piece	28	2		178.6	19.64	5.357	8.929	0	0	3.571	642.9
+0649396405954	Chocolate Bar		100		s	547.2	5.66	52.83	35.85	3.774	43.4	20.75	75.47
+0649632002114	Hard salami, mild cheddar cheese, chocolatey caramels, almonds, GO Snax	pack	61			442.6	18.03	14.75	34.43	0	11.48	16.39	918
+0649908211714	Classic Whey		100		s	373.1	71.76	8.611	5.74		5.74	2.87	832.4
+0653246100098	Konjac spaghetti shape pasta, Skinny pasta		100			9	0	0.5	0	5			15
+0655956021762	Confetti Cookie Dough Bites Eggs		100		s	500	3.571	64.29	25	3.571	46.43	21.43	267.9
+0657082029506	French Artisan Rolls, Izzio Artisan Bakery		100		s	232.1	7.143	48.21	8.929	1.786	0	0	500
+0657082034050	Italian Sourdough Sandwich Roll, Izzio Artisan Bakery		112			250	8.04	53.6	0.893	1.79	0.893	0	562
+0657082060226	Izzio Everything sourdough	slice	28	2		120	4	25	0	1	0	0	310
+0657227106178	essentia ionized alkaline water		100			0	0	0	0		0	0	10
+0657846468930	Miami Onion Roll Company, Chocolate Babka, The Original Miami Onion Roll Company		57			333	7.02	59.65	7.89	1.8	28.07	4.39	351
+0658010116930	Garden of Life Raw Organic Protein, Vanilla	scoop	37.5			400	53.33	34.67	5.333	18.67	0	1.333	506.7
+0658010124546	Dr. Formulated Keto Fit Vanilla, Garden of Life		100		s	591.5	28.17	14.08	45.07		2.817	30.99	338
+0658556091586	Sparlean Protein Drink Strawberry And Lime, Vow Nutrition		330			24.2	4.55	0.424	0.455		0.333	0
+0659253120258	Grand noir 85% dark chocolate, Michel Cluizel	0.57 piece	40			600	9	33	50	12.5	14	31	8
+0659920002818	Organic lemon torchietti pasta, Di Bari	3/4 cup	56			357.1	12.5	71.43	1.786	1.786	0	0	0
+0660217817282	Barbecue cassava chips		100		s	500	0	60.71	21.43	7.143	3.571	10.71	892.9
+0661475114434	Lentils, Bioitalia		125			72	4.8	12.8	0	4	0.008	0	16
+0665553121154	Pure Whey Protein Isolate ISO FLEX, Allmax	scoop	30			400	90	6.667	1.667	3.333	0	0	200
+0670452770754	Spicy Crab, bento	piece	125			152	3.2	29.6	2.8	0.8	5.6	0.4	408
+0671372200130	Organic sprouted 8 grain ezekiel bread pain	slice	30	2		233	10	46.67	1.67	3.3	5	0	283
+0671635705730	sardines		100		s	200	21.25	0	13.75	0	0	3.75	300
+0671891472322	Tropical Bites, Zabees		100		s	60	1		2.5	1	3	0.5	25
+0672890876418	100% Pure Expeller Pressed Toasted Sesame Seed Oil, Benissimo	tbsp	15			800	0	0	93.33	0	0	13.33	0
+0673367010434	Blended Whole Grain Rice, Mogami		45		n	355.6	20	84.44	2.222	11.11	0	0	0
+0674545000322	Don Julio 1942		100		s	218.2	0	0	0	0	0	0	0
+0675825763906	bean and veggie crackers, Appleways		34			411.8	11.76	64.71	13.24	5.882	0	1.471	235.3
+0677210093506	Seaweed Clusters, Innofoods		28			464	10.7	53.6	21.4	10.7	21.4	10.7	714
+0677294991170	Cucina Antica Garlic Marinara		100		s	39.82	0.885	6.195	0.885	1.77	5.31	0.885	203.5
+0677294998018	Organico Bello Tomato Basil	1/2 cup	113			40	1.77	5.31	1.33	1.8	3.54	0	204
+0678523070338	Cookies, Gfa Brands  Inc.		29			414	3.45	68.97	17.24	3.4	37.93	8.62	310
+0678629050050	Rosemary pistachio crisps, Kii Naturals		100		s	350	15	55	10		20	1.5	600
+0679628396866	Organic Corn Flakes, The Real Cereal Co.	cup	28			392.9	7.143	82.14	3.571	7.143			500
+0681131091138	Organic Potatoes, Marketside Organic		148			74	2.03	17.57	0	1.4	0.68	0	0
+0681131160834	Spinach Dijon Salad, Marketside	container	139			208.6	7.194	15.11	13.67	2.158	7.914	3.237	323.7
+0681131287234	Electrolyte oral solution		360		n	3	0	9	0		9	0	370
+0681131288514	Organic Grass-Fed Ground Beef 93% Lean, Marketside Butcher		112			151.8	20.54	0	7.143			3.125	66.96
+0681131411714	Cookies Chocolate Chip, Marketside	cookie	7	4		428.6	3.571	64.29	17.86	3.571	39.29	7.143	339.3
+0681131428354	Kids Multi Vitamin Gummies Immune, equate		100		s	500	0	100	0		100	0	0
+0681131433730	Ham & Swiss Half Sub, Marketside		100		s	197.8
+0682082301314	Premium icecream, Helados Mexico	bar	85			176.5	3.529	23.53	8.235	0	22.35	5.294	52.94
+0686207009154	Multi-Pack - Dark Chocolate Sea Salt, Lemon Coconut, Peanut Butter Chocolate, Simply Protein		40			375	37.5	37.5	11.25	17.5	2.5	5	450
+0687106330370	Jelly Beans, Food Basics	piece	2.222	18		350	0	85	0	0	65	0	25
+0687385000322	Coca-Cola Zero		100			1	0	0	0	0	0	0	90
+0687456284354	Crunchy Cookies Salted Caramel, Made Good	cookie	7.5	4		500	3.33	66.7	26.7	6.67	30	8.33	400
+0687652600514	Non-Homogenized Whole Milk Yogurt		170			88.24	3.53	10.59	3.53	0	8.82	2.35	50.8
+0688267038914	Quattro Formaggio Tortellini, Simply Enjoy	cup	100			270	11	42	7	2	1	3	360
+0688267051906	Canola oil, Stop and Shop	tbsp	14			857	0	0	100			7.14	0
+0688267066498	Original Quick Oats, Nature's Promise Organic		40			375	12.5	67.5	6.25	10	1.04	1.25	4
+0688267073922	Homestyle waffles		100		s	300	8.571	40	10		2.857	1.429	714.3
+0688267165122	Granola honey & oat, honey, Giant	1/2 cup	55			400	9.09	69.1	10.9	7.269	23.6	0.9091	200
+0688267178306	Sliced Peaches, Ahold	1/2 cup	122			41	0	9.84	0	0	9.02	0	8
+0688267179266	Seriously Nuts Bars, Ahold	bar	40			575	12.5	37.5	42.5	5	20	8.75	275
+0688267204418	Nature's Promise American Style Kobe Ground Beef		70			257	17.14	0	20	0	0	0	64
+0688267532610	Flax Seed, Nature's Promise Organic		14			500	21.43	28.57	42.86	28.57	0	3.571	0
+0688267591426	Mac And Cheese Dinner, Giant		98			336.7	11.22	50	9.184	2.041	4.082	3.061	765.3
+0688267596674	Ground Beef Patties, Giant	patty	113			283.2	15.93	0.885	23.89	0	0	11.5	66.37
+0692769547522	Santa cruz medicinal beef isolate protein (Horchata)		25			91.5	20	1	1.5	1	0	0	152
+0695119120130	Sticky White Rice, InnovAsian		170			150	2.353	34.71	0.2941	1.765	0	0	0
+0697941860802	Palmiers, Sugar Bowl Bakery	cookie	26			500	7.692	61.54	23.08	0	15.38	15.38	403.8
+0699058073090	Cutecumber poppers, Mucci  Farms		100		s	10	1	2		1
+0700029103170	Cashews		100		s	589.3	17.14	30.36	50		5	8.571
+0700596000834	Gum fruit		100		s	166.7	0	75	0		0	0	0
+0700596001602	Mints		100			1.667	0	0.8333	0		0	0	0
+0701748723458	Honey roadted peanut butter		100		s	596.8	22.58	22.58	51.61	6.452	12.9	12.9	200
+0704537422082	Coconut Water From Coconut		504			53.57	0.5952	8.532	1.984	0.1984	4.564	0.9921	15.87
+0705118300034	Creme Fraiche french culture cream		100		s	357.1	3.571	3.571	39.29		3.571	25
+0705194124098	Stoned Wheat Bite Size Crackers, The Original Mariner Biscuit Company	cracker	2	15		400	10	80	6.67	3.3	0	0	733
+0705875000130	Flax Oil, Barlean's		100		s	800	0	0	93.33	0	0	6.667	0
+0706073348802	Traditional Carnitas, Silver Birch Farms		85			200	23.53	0	11.76	0	0	4.118	282.4
+0707330374466	Diestel turkey ranch, low sodium pre-sliced turkey breast, oven roasted		57			123	22.81	10.53	0.88		5.26	0	246
+0708163261442	Potato Chips, Boulder Canyon	bag	42.5			541.2	9.412	54.12	30.59	4.706	0	3.529	423.5
+0708820167810	Bread Flour, Meijer	1/4 cup	30			366.7	13.33	73.33	1.667	3.333	3.333	0	10
+0708820275522	peanut butter creamy, True Goodness by Meijer Organic	tbsp	16	2		593.8	25	21.88	50	9.375	6.25	7.813	359.4
+0708820957442	1% lowfat milk, chocolate, Purple Cow	cup	240			54	3.33	8.33	1.04	0	7.5	0.62	75
+0710069113602	Chunk light tuna, Gefen	1/4 cup	56			89.3	23.2	0	0	0	0	0	375
+0711381314050	Lemon herb aioli, Stonewall Kitchen	tbsp	15			600	0	6.67	66.67	0	6.67	6.67	800
+0711381325506	Chipotle Aioli imp, Stonewall Kitchen		19			632	5.26	0	68.4	0	0	5.26	737
+0711381330562	Butternut squash risotto, Stonewall Kitchen		100		s	333.3	5.556	80.56	0	5.556	5.556	0	0
+0711381333570	Buffalo wing sauce, Stonewall Kitchen		100		s	157	0	17	10		10	5	1240
+0711535500674	Organic whole milk	cup	240			62	3.33	5	3.33	0	5	2.08	44
+0711535501954	Organic wildflower honey	tbsp	21			286	0	80.95	0		76.19		0
+0711535511618	Intense dark 85% cacao belgian dark chocolate	1/2 bar	43			535	9.3	32.56	46.51	14	13.95	30.23	0
+0711535512578	Organic quick oats	1/2 cup	40			375	12.5	67.5	6.25	10	0	1.25	0
+0711575721602	Shelled Soybeans Edamame, Seapoint Farms		142			126.8	11.97	13.38	2.817	10.56	2.113	0.3521	10.56
+0711747012866	Brownie Brittle milk chocolate m&m's minis	piece	3	10		433.3	3.333	73.33	13.33	3.333	53.33	5	283.3
+0713733112130	Tomato Ketchup, Meijer		100		s	117.6	0	29.41	0	0	23.53	0	941.2
+0713733240642	100% grass fed ground beef, True Goodness Organic		112			151.8	20.54	0	7.143	0	0	2.679	66.96
+0713733301954	Tortilla chips with sea salt		28			500	7.14	64.29	25	3.6	0	1.79	357
+0713733536066	Yellow Cling Peach Halves With Natural Amaretto Flavor, Frederik's	1/2 cup	126			71.43	0	17.46	0	0.7937	16.67	0	0
+0713733803458	Fresh spinach, Meijer		85			0	2.353	3.529	0	2.353	0	0	0
+0713733914178	Swirl crunch cereal, Meijer	cup	42			429	4.76	76.19	11.9	4.8	33.33	0	476
+0713733959490	Jasmine Rice, meijer		250			172	3.2	38	0.8	0.4		0	4
+0714706906114	Broncolin, Candy, Honey-Eucalyptus, Broncolin  S.A. De C.V.		100		s	10		2.45	0	0	2.44	0	0
+0718531138306	Spiced dilly beans, Jake & Amos	piece	14	2	n	100	0	3.571	0	0	3.571	0	750
+0718604001346	Biscotti, Nonni's		100		s	447.4	7.895	71.05	15.79	2.632	36.84	15.79	315.8
+0718604976514	Dark chocolate almond biscotti		24			458	8.33	70.83	16.67	4.2	37.5	8.33	292
+0719283279170	Unsalted Butter, Meijer	tbsp	100			100	0	0	11		0	7	0
+0719283507266	Flavored Croutons	tbsp	3.5	2		428.6	14.29	71.43	14.29	0	0	0	870.8
+0719283673602	Cranberry, Almond, & Cashew Trail Mix, Meijer		100		s	466.7	10	50	26.67		36.67	3.333	0
+0719283808578	Cashews, Meijer		30			566.7	16.67	30	43.33	3.333	6.667	8.333	0
+0720495920002	Sweet onion petals		100		s	464.3	3.571	53.57	28.57	3.571	3.571	1.786	1071
+0722252071170	Cookies & Cream Minis, Cliff Bar	bar	28			357.1	14.29	64.29	7.143	7.143	25	0	267.9
+0722252191106	Zbar Protein Snack Bars Chocolate Chip, Clif	bar	36			361.1	13.89	63.89	6.944	5.556	25	4.167	222.2
+0722252313218	Clif crunchy peanut butter energy bars	bar	68			382	16.2	58.8	11.8	7.35	25	1.47	338
+0722252587138	Nut Butter Bar Chocolate & Peanut Butter, Clif	bar	50			460	14	52	22	6	18	5	300
+0722252668226	Nut Butter Filled Energy Bars	bar	50			460	14	54	22	6	20	5	320
+0722252681218	White chocolate cranberry energy bar, Clif		100		s	367.6	13.24	66.18	7.353		33.82	1.471	323.5
+0722430140162	GT’s SYNERGY Raw Kombucha: Marine Greens, Millennium Products		240			0.2114	0.4228	3.383	0		3.383	0	2.114
+0722430900162	Guava Goddess, Synergy		473.18			12.68	0	3.381	0	0	3.381	0	0
+0722767009538	Bolillos		96			281	11.46	55.21	2.08	2.1	3.12	0	635
+0723751301058	Coffey joy		100		s	500	8.333	70.83	18.75		16.67	14.58	375
+0725439110082	Vanilla Ice Cream, My Essential	1/2 cup	65			200	3.08	27.69	9.23	0	21.54	5.38	86.36
+0727452001538	Totopos, La Morena		100		s	229	5	43	3		0	0	2000
+0727915173314	Yogurt Covered Blueberries, Natural Cravings		50			300	2	40	14	2	38	14	30
+0728119470018	Wafer Rolls		100		s	468.8	6.25	75	15.63	3.125	50	7.813	46.88
+0728177030018	Nutribiotic, raw organic rice protein plain	tbsp	15			400	80	13.33	0	6.7	6.67	0	67
+0728229140290	Plantains Sea Salt Made With Coconut Oil, The Hain Celestial Group  Inc.		28			500	3.57	64.3	28.6	7.14	3.57	21.4	286
+0729955570306	Aceitunas, inca food		100		s	325.8	1.29	7.742	32.26		0	0	706.5
+0732313001794	Peeled Apple Slices, Crunch Pak		100		s	64	0	12.86	0	5	9.286	0	0
+0732869911554	California Crunch Roll 10pc, Fujisan		90			225	3.333	27.78	7.778	2.222	6.667	1.667	711.1
+0733739056962	Organic Crystallized Ginger Dices, NOW® Real Food		100		s	140	0	35	0	1	28	0
+0734756010562	BBQ Spice Rub, Stubb's		100			0	0	0	0	0	0	0	10000
+0736436303490	Sopressata, Del Duca		28			321	25	3.57	25	0	0	8.93	1540
+0736924090178	Melinda's Chipotle Habanero Pepper Sauce, 5 Ounce		5			0	0	0	0		0		2000
+0737628011650	Fried Rice, Thai Kitchen	pouch	249			141	3.21	28.9	1.41	3	2	0.5	990
+0737628025602	pad thai noodle kit, Thai Kitchen	1/3 package	85			315.1	3.529	63.53	1.177	1.177	17.65	0.2353	1200
+0738761200130	Purple Cauliflower, Nature’s Reward		85			23.5	2.35	4.71	0	2.35	2.35		29.4
+0738912022338	Home style meals beef steak & pasta, Boston Market	package	397			95.72	5.542	12.85	2.519	0.7557	0.7557	0.8816	342.6
+0738960197378	Taratour Tahina Sauce, Tazah	tbsp	15	2		259	7.07	7.07	22.22	1	0	0	404
+0739139570114	Chunklight tuna in water		100		s	63.64	9.091	7.273	0	0	0	0	272.7
+0740695651650	Hearts of romaine	1.75 cup	85			18	1.18	3.53	0	2.4	1.18	0	8
+0740913001922	Traditional Harissa Spread, Les Moulins Mahjoub	tbsp	11			464	9.09	36.36	36.36	9.1	0	4.55	145
+0742365004162	Organic		100		s	63.56	3.39	9.746	1.059		9.322	0.6356	76.27
+0742365264450	Organic Whole Milk, Horizon Organic		240			66.67	3.333	5.417	3.333	0	5	2.083	56.25
+0742365416002	Organic Salted Butter, Horizon	tbsp	14			714	0	0	78.57	0	0	50	643
+0742880888322	Mrs taste zero calories zero sugar zero sodium		100		s	10	0	2.5	0	2.5	0	0	0
+0743209169474	Premium corn tortillas		100		s	176.5	5.882	38.24	2.941	2.941	0	0
+0743209235650	Spinach Low Carb Wraps		100		s	129	11.29	32.26	3.226		3.226	0.8065	274.2
+0743234001602	Low Sugar Green Tea, Dynamic Design Studios  Inc.		240			11.84	0	2.961	0		2.961	0	0
+0743709000130	Arroz medium grain, Rico	1/4 cup	45			333.3	8.889	75.56	0	0	0	0	0
+0743958001858	Salsa chipotle fire roasted, Casa Martinez	tbsp	17.5	2		34	0	5.71	0		2.86	0	743
+0744473001026	Coconutmilk Yogurt Alternative Strawberry, So Delicious Dairy Free	container	150			80	0.67	14	2.67	1.3	10	2.33	20
+0744473912322	Organic Coconut Unsweetened Vanilla, So Delicious	cup	240			20.83	0	0.8333	1.875	0.4167		1.667	4.167
+0745329826626	Seaweed Salad		100		s	105.9	2.353	15.29	4.706	2.353	5.882	0.5882	541.2
+0747479000130	Vodka Sauce, Rao's Homemade	1/2 cup	125			72	2.4	5.6	4.8	0.8	4	1.2	248
+0747479102018	Arrabbiata Spicy Marinara, Rao's Homemade		125			80	1.6	4.8	5.6	0.8	3.2	0.8	336
+0747599418754	Sea Salt Caramel Milk Chocolate, Ghirardelli		35			486	5.71	60	28.6	2.86	54.3	17.1	214
+0748485100098	century tuna (h) 180g		56			191.1	12.5	7.143	12.5	0	0	5.357	657.1
+0748689301314	Rich Dark Chocolate Calcium Supplement, adora		7			428.6	0	42.86	35.71		28.57	21.43	0
+0748927064322	Gold standard pre workout, Optimum Nutrition	scoop	20			25	0	5	0				500
+0751217950786	Salted Caramel Flavor Instant Pudding, Simply Desserts		100		s	166.7
+0753214741442	Organic Firm Tofu, Pulmuone		85.05			94.06	9.406	1.176	5.879	1.176		1.176	23.52
+0753519470146	Star snacks, roasted peanuts		28			607	28.57	14.29	53.57	10.7	3.57	8.93	321
+0753610897538	Lactose Free Strawberry		100		s	84.54	3.382	9.662	3.382	0	7.729	1.932	46.38
+0753642001026	Cow Ghee		100		s	800	0	0	86.67	0	0	60	0
+0753656711874	Madagascar vanilla, almonds, pecans protein & fiber hot oatmeal, madagascar vanilla, almonds, pecans, Thinkthin  Llc	bowl	50			380	20	62	7	10	18	0	260
+0754177830402	Atole Tradicional fresa/strawberry, Klass		100		s	372.1	93.02	0	11.63	0	0	0	523.3
+0755795500098	Homestyle Stuffing Mix, Kinder’s Homestyle Stuffing	3/4 cup	35			457.1	8.571	65.71	17.14	2.857	2.857	0	1543
+0755918424898	Strawberry low fat yogurt		100		s	82.3	8.85	9.735	0.885	0	9.735	0.4425	44.25
+0756869176386	Elephant pride, jasmine long grain fragrant rice	1/4 cup	50			360	6	84	0	0	0	0	0
+0757528050306	Takis Hot Nuts Nacho Xplosion	1/3 cup	34			529.4	17.65	50	29.41	5.882	8.823	4.412	735.3
+0761635203906	Blueberries		100		s	57.7	0.87	10.6	0.33	2.4	9.96	0.028	2.5
+0765171169986	Mild trio	slice	5.6	5		428.6	25	3.571	32.14	0	0	12.5	1786
+0769828946562	Melona Pina Colada, Bingrar	bar	70			142.9	1.429	28.57	2.143	0	22.86	0	64.29
+0770981024066	Chips Ahoy Muffins, Chips Ahoy!	muffin	41	3		406.5	4.065	50.41	21.95	2.439	28.46	5.691	252
+07780226	Lemon Sparkling Water, Wegmans		355			0	0	0	0	0	0	0	0
+0778554965570	Nutella		100		s	540.5	8.108	59.46	29.73	2.703	56.76	9.46	40.54
+0780994812482	Harry & david, moose munch, gourmet popcorn, cinnamon maple pecan	1/2 cup	40			475	2.5	67.5	22.5	5	42.5	7.5	112
+0782733012290	Organic smoky chipotle rice, Tasty Bite	cup	140			157	2.86	28.57	2.86	4.3	0.71	0	350
+0782796002498	Backyard Beans		130			131	3.85	26.9	0	3.08	13.1	0	469
+0786081005058	Naturally Aromatic Basmati rice, Bombay	1/4 cup	48			375	6.25	79.17	0	2.083	0	0	0
+0786119000130	Salami Super Especial, Induveca		56			214.3	16.07	3.57	10.71	0	0	4.46	875
+0786162003522	Vitaminwater Zero Sugar Orange Rise, Glacéau		500			0	0	0	0		0	0	0
+0786560000642	BIG 100 Vanilla Caramel Churro, MET-Rx	bar	100			380	30	47	11	1	22	7	450
+0786560582018	Protein Bar, Met-Rx	bar	90			367	33.33	40	12.22	4.4	7.78	8.89	322
+0786831019458	Pitted prunes dried plums		40			250	2.5	65	0	7.5	37.5	0	0
+0787359103810	Italian Seasoned Croutons, Fresh Gourmet		100		s	428.6	14.29	71.43	14.29	0	0	0	1000
+0787359177026	Honey Roasted Pecan Pieces, Fresh Gourmet		7		n	642.9	14.29	28.57	64.29	14.29	14.29	0	357.1
+0787692350018	Dip'd Wafer Crisplicious Power, Lenny and Larry’s		58			517	29.3	29.3	34.5	3.45	5.17	20.7	94.8
+0788434108546	Lemon Cake Protein Bar, One	bar	60			366.7	33.33	40	11.67	6.667	1.667	7.5	233.3
+0788821089090	Chicken Jalfrezi, Shan		100		s	280	10	40	10	10	0	0	9000
+0789785969282	Nestle, skinny cow, chocolate mousse ganache cones made with low fat ice cream		72			236	5.56	40.28	6.25	4.2	23.61	3.47	111
+0790203020034	Mini dedos		100		s	375	0	87.5	0	0	75	0	1750
+0790429259522	Cashews with sea salt, Valued Naturals		100		s	566.7	16.67	33.33	43.33	3.333	6.667	10	1467
+0790874374146	Romano Caesar Dressing & Quick Marinade, Drew's	tbsp	15	2		567	0	3.33	63.33	0	0	5	700
+0791545260034	Sugar free fruitwood smoked uncured bacon		100		s	200	20	0	13.33		0	0	866.7
+0791669043650	Quick grits, 3 minute brand		100		s	350	7.5	80	0	2.5	0	0	0
+0791669375362	Raisin Brand Crunchy Granola, Ralston Foods		100		s	351.9	7.407	83.33	1.852	11.11	35.19	0	333.3
+0791669670146	Old fashioned oats		100		s	375	12.5	67.5	6.25		0	1.25	0
+0791863140674	Fee brothers, aztec chocolate bitters		0.9			0	0	0		0	0	0	0
+0793573000194	Salted chocolate Tahini, Michele’s Granola	1/4 cup	28			535.7	10.71	53.57	32.14	7.143	21.43	8.929	142.9
+0793573720962	Hand-crafted artisan crackers, Roots & Branches	cracker	5.6	5		393	7.14	57.14	14.29	3.6	0	1.79	429
+0793617000258	When pigs fly		100		s	120	4	25	5	1	1	0	160
+0794522005826	lipton	tbsp	12.5	2		400	0	96	0		96		0
+0794522200450	Passion Herbal Tea, Tazo		240			0	0	0	0		0	0	0
+0794522704002	Organic Chai Latte Concentrate, Tazo	1/2 cup	120			61.11	0	14.44	0	1.111	13.33	0	2.778
+0795239431106	Teeccino, herbal coffee dandelion dark roasted, Teeccino  Inc.	bag	240			6	0	1.67	0	0.4	0	0	12
+0795349190658	The keweenaw kitchens strawberry-rhubarb jam		18			194.4	0	61.11	0	0	61.11	0	0
+0795709065602	Wallaby organic, plain nonfat yogurt	container	170			59	10	3.53	0	0	2.35	0	59
+0796252100482	Original Mediterranean Labne Kefir Cheese	tbsp	15	2		200	3.33	3.33	20	0	0	10	254
+0796252222146	Mediterranean Style Labne Kefir Cheese, Karoun	tbsp	15	2		200	3.33	3.33	20	0	0	11.67	250
+0798525161602	Snow's, premium chunk white chicken		56			107	19.64	0	1.79	0	0	0	571
+0799210980034	Tomatoes, Crushed, Organic, Bionaturae	cup	4.357	14		24.6	1.64	4.92	0	1.64	3.28	0	8.2
+0803813806018	Acai powder, Sunfood		100		s	466.7	0	66.67	16.67		0	0	66.67
+0804879457602	Organic veggie flatbread, Wrawps		40			250	10	20	17.5	12.5	0	2.5	375
+0805385010626	Cherry preserve		100		s	70	0	65	0	0	55	0	0
+0805509080450	Organic Prunes Pitted, Elan		40			250	2.5	65	0	7.5	37.5	0	0
+0806253030210	Organic Coconut Rolls, Cha’s Organics	piece	3	10		500	3.333	63.33	26.67	0	20	26.67	66.67
+0810002320002	Cashew Queso Original Medium, Credo Foods		100		s	89.29	3.571	7.143	7.143	0	0	3.571	410.7
+0810003512642	Organic & Dairy-Free Coconut Melts - Strawberry Banana, Once Upon A Farm	1/4 cup	28		n	125	1	14.29	2	2	2	2	0
+0810003781826	Edamame, Biena		30		n	433.3	43.33	30	55.56	16.67	6.667	1.667	240
+0810014530178	05 Watermelon Energy Drink		100		s	3.333	0	0	0		0	0	43.75
+0810019372674	Blueberry Fruit Spread, St Dalfour	tbsp	20			200	0	50	0		50		0
+0810024402434	Cinnamon Bun Softcorn, Little Bellies	container	1.4	5		357.1	0	85.71	0	14.29	14.29	0	357.1
+0810028970434	Soylent Complete Energy Chocolate		100		s	54.55	4.545	3.636	3.03	0.9091	0.9091	0.303	69.7
+0810030515074	Breezeberry energy sticks		100		s	89.29	0	17.86	0	0	0	0	267.9
+0810030518082	Aqua Cherry Twist Energy Drink, Alani	can	355			4.225	0	1.409	0	0	0	0	56.34
+0810030518914	Fruity Cereal Protein Shake, Alani		355			45.07	8.451	1.69	0.8451	0.8451	0.8451	0.4225	67.61
+0810031590018	Nut & Seed Bar, Munk Pack		100		s	428.6	14.29	40	37.14	14.29	2.857	8.571	371.4
+0810031765058	Pineapple, Mariani		100		s	325	2.5	82.5	0	10	62.5	0	0
+0810032300098	Organic Sprouted Pumpkin Seeds, Go Raw	1/4 cup	30			600	26.67	10	50	6.667	0	8.333	0
+0810032703554	Brown Butter Toffee, Copper Kettle Candy Co.	piece	14	2		607.1	3.571	50	42.86	3.571	46.43	28.57	214.3
+0810036561730	Sardines in Tomato Sauce, Pampa	1/3 cup	85			263	16.6	5.54	19.4	1.38	2.77	0	443
+0810037680706	Genius Pre		16.1			31.1	0	6.21	0			0
+0810037810370	Hot And Spicier Ramen, Ramen Express	package	64			438	7.81	56.2	20.3	1.56	1.56	7.81	1610
+0810039910658	MACROBAR mini oatmeal chocolate chip, gomacro		100		s	400	20	56	12	4	16	2	100
+0810042990210	toasted sesame oil, Oi!		100		s	866.7	0	0	93.33	14.9	0	13.33	0
+0810044330434	Pistachios Filled Mini Donuts, Pip Dotsoriginal	doughnut	23	2		500	8.7	39.1	34.8	2.17	23.9	15.2	391
+0810044889154	Power Pellet, G-Fuel	scoop	7			214	0	42.9	0		0		0
+0810057290114	Beyond Burger®, Beyond Meat	patty	113			203.5	18.58	7.08	12.39	1.77	0	1.77	274.3
+0810067726658	Sloppy Joe Mac & Cheese, Guy Fieri’s Flavortown	bowl	283			183.7	9.894	14.84	9.541	0.7067	2.12	5.3	293.3
+0810068900866	Rich And Creamy Black Cherry, Harmless Harvest		125			152	1.6	7.2	12.8				12
+0810075553154	Glass Noodle - Sweet Potato, Kirkland	pack	100			350	0	87	0	1	0	0.009	0
+0810085816898	Electric limeade, Ghost		100			2.114	0	0.4228	0	0	0	0	6.343
+0810091781890	Sour Crema & Onion Potato Chips, Siete	chip	2	14		500	7.143	57.14	25	3.571	3.571	5.357	750
+0810098576642	Red raspberry Sour Scouts, Shameless Snacks	gummy	2.941	17		140	0		0	52	6	0	260
+0810104460866	protein pasties, Magic Spoon	pastry	56			303.6	19.64	44.64	10.71	10.71	5.357	3.571	357.1
+0810104462914	Protein Oatmeal, Apple Cinnamon, Magic Spoon		60			333.3	25	58.33	5.833	10	1.667	0.8333	366.7
+0810104762946	Natural pistachio Butter, Gourmanity	tbsp	15	2		633	23.3	20	56.7	13.3	3.33	11.7	0
+0810113830018	Fruit Punch, Body Armor	bottle	591.47			21.98	0	5.41	0		5.241		5.918
+0810113833538	Fit Sparkling Sports Drink, Body Armor	can	354.882			1.409	0	0	0		0		39.45
+0810114061442	Smoked Beef Brisket Ravioli, Giovanni Rana		130		n	284.6	0	68.62	17.77	3.615	7.308	10.92	1730
+0810125970818	Mango passion fruit, Liquid IV		16			312	0	68.8	0	0	62.5	0	3120
+0810125973314	Energy Multiplier, Liquid I.V.	stick	14			142.9	0	28.57	0	0	0		3571
+0810167393026	Orgain Creatine Monohydrate Powder		5			0	0	100	0	0	0	0	0
+0810174012866	Candy + Dispenser, Radz	pack	20			350	0	90	0	0	90	0	25
+0810183100738	Organic Black Bean Soup with Sweet Corn and Peppers, eatiful		245			69.39	3.265	8.98	2.449	2.449	1.633	0	273.5
+0810183490242	Electrolyte Drink Mix, Lmnt	stick	6			83.33	0	16.67	0		0
+0810192260034	Super veggie straws, Jackson’s		28			500	7.143	60.71	25	7.143	0	3.571	642.9
+0810192260546	Super Veggie Straws Ranch, Jackson's Food Co		21			523.8	9.524	61.9	23.81	9.524	0	2.381	642.9
+0810210030274	Bread rolls, Sola		28		n	214.3	7.143	3.571	8.929	28.57	3.571	0	642.9
+0810232029058	Tumeric ginger latte		100		s	458.3	0	70.83	20.83		29.17	18.75	62.5
+0810264027138	Parmesan Basil Chicken, kevin's natural foods	bowl	255			105.9	13.33	3.922	3.922	0.7843	1.961	1.765	290.2
+0810291001026	Oatmeal Raisin Cookies, Tate's Bake Shop		28.35			458.6	7.055	67.02	17.64	3.527	38.8	7.055	440.9
+0810291002306	Butter Crunch Cookies, Tate's Bake Shop		28			500	7.143	64.29	25	0	39.29	14.29	714.3
+0810493035010	Vannilla chocolate chip ice cream sandwhich, Chipwich	sandwich	89			359.6	4.494	48.31	16.85	2.247	37.08	10.11	151.7
+0810571030722	Cauliflower Stalks - Sea Salt, From The Ground Up		28			500	7.14	64.29	21.43	3.6	3.57	3.57	643
+0810757010050	Gluten free fusilli, Schär		55			364	7.27	78.18	1.82	1.8	0	0	0
+0810757011330	Chocolate Thins Cookie Drenched in Decadent Milk Chocolate, Schär	cookie	17	2		500	5.88	67.65	23.53	5.9	41.18	14.71	103
+0810882011458	White meat Chicken Sticks, kidfresh		100		s	238.6	9.091	13.64	12.5	1.136	0	3.409	363.6
+0810934031106	Just Like Cream Cheese Strawberry Flavor, Violife		30			266.7	0	16.67	20	0	10	20	233.3
+0810979007746	Ice Tea Drink mix		100		s	333.3	0	100	0	0	1	0	0
+08110466	Innocent pomme mangue		150			46	0.4	11		0.6	9.6
+0811374036034	Woke AF		100		s	245.9	0	0	0	0	0	0	319.7
+0811572023874	Cola syrup, Sodastream	1.33 tbsp	18			333	0	83.3	0		83.3		111
+0811657030018	Baked crackers everything like the bagel, Firehook		28			357	10.7	67.9	3.57	3.57	3.57		571
+0811961023362	Organic Cacao Wafers, Navitas	wafer	1.625	8		615.4	7.692	46.15	38.46	7.692	38.46	26.92	76.92
+0811991028290	Cashews roasted & salted		100		s	566.7	16.67	30	46.67	3.333	6.667	8.333	333.3
+0812110000258	Extra virgin olive oil, Bakaliko		15			800	0	0	93.33	0	0	13.33	0
+0812541030466	Pretzel nuggets peanut butter, Fit Joy	piece	1.75	16		464.3	10.71	60.71	21.43	7.143	7.143	3.571	892.9
+0812820020034	Bruschette Italian Style Gourmet Bites, Maretti	piece	2	14		464.3	10.71	71.43	14.29	3.57	3.57	10.71	798.3
+0813121024578	Pressed Juice, Pressed Juicery		59			50.85	0	11.86	0	0	10.17	0	0
+0813551002306	Reduced Sodium Garlic & Pepper Ramen, Koyo	package	60			350	11.7	71.7	1.67	1.67	3.33	0	800
+0813568001026	Quinoa vegetables, Pereg	1/4 cup	43			349	11.63	67.44	4.65	7	6.98	0	179
+0813568002498	Black Beans, Perlg		100			341	22	62	1	15	2	0.4	5
+0813926002498	Julian Bakery, Paleo Bread, Cinnamon, Raisin, Julian Bakery Llc	slice	43		n	116	16.28	18.6	3.49	11.6	2.33	2.33	212.3
+0813958009922	Yellowfin Tuna Fillets with Lemon & Pepper in Olive Oil, Tonnino		100		s	188.2	25.88	0	9.412	0	0	1.765	329.4
+0814343020546	Organic chia seeds black, Made With		100		s	466.7	13.33	40	30	33.33	0	0	0
+0814558021314	Organic Oatmilk, Forager		236			19.1	0.424	2.97	0.847	0.424	0.847	0	40.3
+0814558022786	Unsweet Cashew Milk, Forager Project		240			45.83	1.25	2.5	3.333	0.4167	0.4167	0.625	8.333
+0815044020354	Organic Grass-Fed Whey, natural force	scoop	28.57			385	70	10.5	7	3.5	3.5	3.5	140
+0815074020034	Chipotle Mayo, Chosen Foods	tbsp	14			714.3	0	0	78.57	9.528	5.305	10.71	357.1
+0815074021314	Vegan Mayo, Chosen Foods	tbsp	14			642.9	0	0	71.43			10.71	785.7
+0815085010178	Tiger’s Blood		100		s	6.667	0	40	0		40	0
+0815099021634	Organic Sea Salt Thin & Crispy Chips, Late July	chip	3.5	8		464.3	7.143	60.71	25	7.143	0	1.786	232.1
+0815099022594	Nacho Cheese CHIPS, Late JULY		28			535.7	7.143	64.29	28.57	3.571	0	3.571	714.3
+0815196011842	Butter flavored gourmet popcorn, butter, Popcornopolis  Llc		15.6			449	6.41	57.69	25.64	6.4	0	16.03	705
+0815296020034	Korean BBQ Plant-Based Jerky, Krave	package	56			188	32.1	16.1	0.893	1.79	0	0	1570
+0815369019842	Organic Farfalle, Cadia	3/4 cup	56			200	7	40	1	2	1	0	0
+0815421011906	cassava spaghetti, jovial		57			350.9	1.754	85.96	0	4.035	1.93	0	11.1
+0815421013122	chickpeas, jovial	1/2 cup	130			92.31	6.923	13.85	1.154	3.846	0.3937	0.2362	153.8
+0815421014402	Einkorn Pancake & Waffle MIC, Jovial Foods		38			368.4	7.895	76.32	1.316	2.632	10.53	0	1026
+0815800022530	Hot and spicy sausages, Duke’s	link	12.5	2		520	28	4	44		4	16	1560
+0815909020482	yoghurt, noosa	container	127			126	5.51	14.17	5.51	0	14.17	3.15	55
+0816426013186	Cotton Candy Grapes	1.5 cup	138			70.59	0.7246	18.12	0	0.7246	15.22	0	2.174
+0816536011010	Organic sesami tahini, Kevala	tbsp	15	2		586.7	16.67	20	53.33	10	0	6.667	16.67
+0816897022274	Organic protein, Four Sigmatic		100		s	450	45	30	15		10	2.5	425
+0816897024322	Focus Organic Coffee, Four Sigmatic		21			0	0	0	0		0		0
+0818094005890	Whipped Strawberry, Rockstar Energy		100		s	280	0	68	0	0	67	0	90
+0818290019202	Mint Chocolate Chip, Chobani Flip	container	128			125	7.813	17.19	3.516	0.7813	13.28	2.344	58.59
+0818290019394	Chobani flip		100		s	132.8	6.25	17.19	3.906	0.7813	12.5	1.563	97.66
+0818408011906	Crunchy rice rolls	roll	10			350	10	80	0	0	30	0	0
+0818581017474	Himalayan Pink Salt Fine Grain, Himalayan Chef		1			0	0	0	0	0	0	0
+0818617025282	Suja Protein	bottle	354.882			56.4	4.51	3.66	2.54	0.845	2.25	1.69
+0819019020226	Dark Chocolate Crème Breakfast Biscuits, Plural		37.5			480	13.33	48	26.67	10.67	16	9.333	160
+0819019021506	Fig Bar, Olyra	bar	38			342.1	5.263	65.79	7.895	7.895	15.79	1.316	131.6
+0819079012162	Korean Red Gungseng Premium Drink Plus		100		s	333.3	0	83.33	0		66.67	0	0
+0819215023618	Waterloo Sparkling Water Guava Berry		100			0	0	0	0	0	0	0	0
+0819529005058	Wafer Rolls		100		s	464	3.571	67.86	21.43		42.86	10.71	125
+0819573016130	Organic Pears with 1 tsp Cashew Butter, HappyBABY	pouch	85			94.12	1.177	15.29	2.941	2.353	9.412	0	0
+0819898010370	Classic creme sandwhich cookies, Back to nature	cookie	13	2		464.3	3.846	69.23	23.08	3.846	38.46	5.769	442.3
+0820824040002	Fresh Raspberries, berryword		100		s	52	1.18	11.94	0.65	6.53	4.41		1.18
+0824862006402	Spiced Apple Chopped Kit, Taylor Farms		100			160	2	12	12	2	7	2.5	200
+0825325690114	Quicos corn kernels, Forever Cheese		30			433	10	73.33	15	6.7	0	1.67	533
+0825625000514	Crunchy Rice Crisps Korean BBQ, Wowza		30		n	466.7	2	19	6	1	2	0	210
+0825625600066	Organic Coconut Crispy Rollers, Ava Organics		100		s	500	3.333	70	23.33	0.5364	26.67	20	233.3
+0826088591106	Bite suze potatoes		100		s	81.08	2.027	17.57	0	1.351	2.027	0	0
+0829262003266	almond butter bars		100		s	419.4	16.13	62.9	19.35		17.74	1.613	104.8
+0829262006786	Cherry Pie Oatmeal Pie Bars, Bobo's	bar	37			378.4	5.405	67.57	10.81	2.703	27.03	0	121.6
+0829354103362	Saba Banana Chips, Sun Tropics		100		s	500	0	75	17.86	0	28.57	16.07	125
+0829515326722	Garden Veggie Straws Sour Cream And Onion, Sensible Portions		28			464	3.57	60.7	25	3.57	3.57	1.79	1320
+0829793041218	Refried Beans, Del Real	1/2 cup	130			146.2	6.154	17.69	6.154	4.615	0.7692	2.308	400
+0831754005122	Sour Dough bread		100		s	201.6	7.752	48.06	0.7752	1.55	0	0	558.1
+0832112003842	Balance		100		s	428.6	3.571	67.86	17.86		53.57	3.571	0
+0833735003202	Meatless chicken wings, Quorn		100		s	241.1	14.29	25	9.821	4.464	0.8929	1.339	598.2
+0834183007170	Sweet Potato Tots, Alexia		84			190.5	2.381	28.57	7.143	2.381	10.71	0.5952	369
+0835143000194	Organic Mint Green Tea, Teas Tea		100			0	0	0	0		0	0
+0837328001026	Organic Soba, Hakubaku		90			344.4	12.22	67.78	1.111	1.111	2.222	0	0
+0838766008578	Vega Sport Premium Protein Mocha flavored (US)	scoop	43			395	69.8	11.6	8.14	4.65	2.33	3.49	605
+0839563000130	Goat Milk Yogurt And Fruit, Kabrita		113			88	2.21	17.7	1.33	0.9	11.5	0.88	18.29
+0840202270210	Sandwich Style White Bread, BFree		66			227.3	3.03	45.45	3.788	6.061	3.03	0.7576	333.3
+0840224600194	Organic Ketchup Unsweetened, Primal Kitchen		16			62.5	0	12.5	0		0	0	1000
+0840229303618	Built Puff Brownie Batter	bar	40			350	42.5	35	6.25		15	6.25	237
+0840290700354	Siggi's strawberry fruit and fiber yogurt		150			80	9.333	12	0	3.333	6	0	36.67
+0840370900674	Parmesan Cheese, Kraft		5			400	40	0	20	0	0	20	1600
+0840473400194	frozen greek yogurt, yasso		99			151.5	7.071	24.24	3.03	1.01	19.19	2.525	80.81
+0840473400514	Magnum Rainbow Swirl		144			185.7	2.857	21.43	11.43	1.429	20	7.143	71.43
+0841652100034	Dark Chocolate Buttons, Graze		50			380	2	70	10	6	62	5	20
+0842039100098	Mini beignets mixed berries, Delices De Lise		25			360	8	40	20		16	4	220
+0842096100802	Chocolate Espresso, Aloha	bar	56			410.7	25	46.43	17.86	17.86	8.929	4.464	125
+0842234001282	Chick'n Noodl' Soup, Gardein	can	425			47.06	3.059	5.882	1.059	0.4706	1.177	0.1176	251.8
+0842379195266	Lightly Salted Almonds, Happy Belly		28			607	21.4	17.9	57.1	10.7	3.57	3.57	196
+0842515006722	Organic Apricots Soft & Succulent Dried Turkish Apricots, Sunny Fruit		100		s	240	2	31	0	1.275	26	0	2.475
+0842515007170	Have A Ball Fruit & Nut Snacks - Apricot & Cacao Nibs & Hazelnut, Sunny Fruit		100		s	325	5	67.5	7.5		55	2.5	0
+0842595139266	Cereal killer, C4		473.18			2.113	0	0	0	0	0	0	8.454
+0842595139778	C4 Performance Energy Pink Lemonade	can	473.176			2.113	0	0.4227	0
+0842798104962	Chunky Garden Combo Pasta Sauce		100		s	47.24	1.575	7.874	1.181	1.575	5.512	0	370.1
+0843571005698	Sweet & salty kettle corn, Popcorn  Indiana Llc	cup	14	2		464.3	3.571	57.14	25	7.143	28.57	1.786	482.1
+0844197023554	Certified Organic Kidney Beans, Vitacost		100		s	84.62	6.154	15.38	0	6.154	0.7692	0	96.15
+0844334000066	Peach Mango Protein Smoothie, Designer Wellness	pack	120			100	10	7.5	3.333	0.8333	5	0	54.17
+0846034001602	Wild Flower Honey, Arizona Farm		21			285.7	0	80.95	0	0	76.19	0	0
+0846107005186	Mini Chocolate Santa, Bissinger's		28			571	7.14	42.9	39.3	0	42.9	25	71.4
+0847280094530	Clear Protein, OATH Nutrition	scoop	28			357.1	71.43	7.143	1.786	0	3.571	1.786	464.3
+0848860048066	Apple Apple Fruit On The Go, GoGo SqueeZ		100		s	77.78	0	17.78	0	3.333	14.44	0	0
+0848860048578	Variety Pack (Curious Cinnamon / Rad Raspberry) Fruit On The Go, GoGo BIG SqueeZ		120			66.7	0	15.8	0	1.67	12.5	0	0
+0848860049858	Organic Apple Strawberry, GoGo squeeZ		90			66.67	0	15.56	0	2.222	12.22	0	0
+0848860051394	Cherry Sweet N' Sour Fruit Gel On The Go, Go Go Squeez Slymez		100		s	70		15		1	12
+0850000503298	Beetroot Powder, Kos		100		s	375	0	100	0	0	25	0	250
+0850002012354	Piña		100		s	57.14	0.7143	13.57	0		10	0	0
+0850002887426	Blueberry Muffin Protein Cereal, Magic Spoon	cup	38		n	1039	90.03	34.63	55.4	6.925	0	10.39	421.1
+0850003171074	Matcha latte, ucc	bottle	260			46.15	0.7692	8.846	0.9615	0.3846	7.692	0.5769	13.46
+0850003324418	immunity blend		100			2.817	0	2.817	0	0	0	0	0
+0850003994178	Apple Cinnamon oats, Mush	container	141			141.8	4.965	24.82	4.255	3.546	8.511	0.3546	95.74
+0850004287170	Scout Mint Brownie, Molly Moon’s	2/3 cup	111			270.3	3.604	22.52	18.02	0.9009	20.72	11.71
+0850004759554	Ration. Whey protein blend, Redcon	scoop	35.5			366	70.4	11.3	5.63	2.82	2.82	1.41	648
+0850004884546	Gold Plant Power, Lotus		60		n	16.7	5	10	0	0	0	0	267
+0850005100034	Mocha Cold Brew Oat Milk Latte, Pop & Bottle	can	237			54.85	1.688	10.97	0.8439	0.8439	3.376	0.8439	27.43
+0850005927426	Calpico - Concentrate		48			250	1.04	60.4	0	0	60.4	0	31.2
+0850006240258	All Natural Freeze Dried APPLES, bfruitful		100		s	375	0	93.75	0		43.75	0	0
+0850006293186	Hazelnut Butter Keto Cups, Evolved		20			650	10	35	50	25	5	17.5	150
+0850006883714	Japanese Barbecue Sauce, Bachan's	tbsp	19			133.3	0	47.37	0	0	42.11	0	2158
+0850006943746	Ground Venison, Force Of Nature		100		s	125	23.21	0	2.679	0	0	0.8929	53.57
+0850008160066	Calm & Clarity, Neuro mints		100			0	0	38.46	0		38.46	0
+0850008833410	Hot Buffalo, Yo Mama's	tbsp	10.4			48.08	0	9.615	0	9.615	9.615	0	2500
+0850009366658	Dried mango slices, Sincerely Nuts		100		s	350	0	85	0		67.5	0	137.5
+0850011737026	SEA SALT CHIA thins, every body eat	piece	1.875	16		448.3	6.667	66.67	16.67	6.667	0.8637	16.67	466.7
+0850011996546	Mighty chicken bone broth, Om		15		n	333	66.7	20	16.7	3.33	0		2770
+0850012117186	Nature's Strawberries, trä frū		28			321.4	3.571	35.71	17.89	0	32.11	10.71	53.93
+0850012117698	Nature's Peaches Hyper Dried Fresh In Xream, Trufru		30			500	3.33	63.3	30	0	60	16.7	66.7
+0850012399810	Everything Butter, Fix & Fogg	tbsp	15	2		600	23.33	20	50	10	6.667	6.667	200
+0850016452610	Lemon Butter Dill Salmon with Penne, Scott & Jon's	bowl	272			154.4	7.353	15.81	9.927	1.103	1.471	2.206	290.4
+0850017142466	Island Punch Sparkling Water, Spindrift	can	355			3.662	0	0.8451	0	0	0.5634	0	0
+0850019568578	Collagen Peptides, Vital Proteins	tbsp	5	4		350	90	0	0				550
+0850020705474	Cookies & Crème Sandwich Crème Cookie, Rip Van	cookie	12	2		458.3	4.167	66.67	20.83	16.67	16.67	10.42	229.2
+0850021166274	Instant marbling boba kit		100		s	211.7	0	51.67	0	0	38.33	0
+0850021228866	Whole Cacao Trail Mix Mango Macadamia, Blue Stripes		30			533.3	10	43.33	36.67	10	26.67	8.333	0
+0850021474690	Yuzu Pineapple, Liquid IV		16			281	0	62.5	0	0	62.5	0	3125
+0850021920258	Ashwagandja liquid, Youtheory		30			50	0	10	0		3.33
+0850023066114	Birthday Cake Granola Butter, Oat Haus		32			531.3	6.25	50	34.38	3.125	18.75	12.5	62.5
+0850023690562	Peng panang tofu curry		100		s	105	3	16.5	3.25	1	1.5	1.75	250
+0850024398146	Golden Turmeric Wrapped Cashews, Karma		28			571.4	14.29	39.29	42.86
+0850024782082	Oat Pancake and Waffle Mix, Miss Jones Baking Co.		44			363.6	22.73	65.91	4.545	4.545	13.64	1.136	727.3
+0850025807234	Petit Pot - Pistachio	jar	115			182.6	3.478	14.78	11.3	0.6398	13.04	6.957	91.3
+0850026913538	Chocolate peanut butter meal replacement shake, Everyday transform hq	scoop	41			390.2	48.78	24.39	14.63	12.2	2.439	4.878	878
+0850027008066	Ikaten Daio Tempura Squid Snack		100		s	433.3	20	40	20	0	0	1.667	1300
+0850029345282	Dried mango diced		100		s	352.7	3.527	88.18	0	7.055	59.96	0	0
+0850030464002	Organic Vanilla Oat Malk, MALK Organics LLC		236.59			25.36	1.268	5.072	0	0.4227	1.691	0	76.08
+0850030464194	Coconut Milk, Malk		240			41.67	0	1.667	3.75	0	0.8333	3.333	33.33
+0850030796226	Collagen Peptides, Momentous		16.9			355	88.76	0	0	30.77	0	0	355
+0850031124738	Chocolate Chip Cookie Dough Keto Bar		100		s	511.1	24.44	26.67	40	20	2.222	13.33	177.8
+0850031990722	CHEDDY MAC Creamy Cheddar and Macaroni, Goodles		63			365.1	17.46	63.49	6.349	9.524	6.349	2.381	888.9
+0850032032322	Habanero Carne Seca air Dried Beef		100		s	321.4	53.57	0	10.71	0	0	0	1536
+0850032528962	Vanilla Sprinkle Mini Crunchy Cookies, Partake	pouch	19			421	5.26	57.9	21.1	5.26	26.3	0	368
+0850033231106	Sparkling Energy Drink, Inc.		250			20	0	4.4	0		3.6		48
+0850034572802	Meal One, Kreatures Of Habit		85			406	35.3	43.5	8.24	10.6		1.18	794
+0850036168898	Creamy Poblano Chicken Enchiladas, Realgood Foods Co.		255			196	12.5	10.6	14.5	6.67	1.57	8.63	369
+0850039445378	Electrolytes, Prime	packet	5.8			86.2	0	17.2	0				3970
+0850040427202	Prime Blue Raspberry Hydration Drink		500			3.38	0	1.2	0	0	0.4	0
+0850042519554	Electrolyte Drink Mix Variety Pack, FlavCity	stick	11.5			260.9	0	60.87	0	17.39	34.78	0	739.1
+0850044394050	Tortilla Chips, El Patio		28			464.3	7.143	60.71	25	0	0	1.786	392.9
+0850048165762	Overnight Oats, Proper Good		62			371	24.19	61.29	4.839	9.677	16.13	0	64.52
+0850049405058	Vegan Cream of Mushroom, Mom’s Place		9			333	11.1	66.7	0	0	11.1	0	2890
+0850050238850	Feastables Creamy Peanut Butter Egg, MrBeast	package	35			542.9	11.43	45.71	37.14	2.857	37.14	17.14	428.6
+0850050515074	Fruit Riot Candy Grapes		28			178.6	0	32.14	5.357	0	25	5.357	0
+0850053624322	Original Beef Mini Sticks, Chomps Chomplings		14			321.4	28.57	0	21.43	0	0	10.71	1214
+0850053830082	Day Dream Granola Dark Chocolate Raspberry, Seven Sundays	1/3 cup	30			533.3	13.33	16.67	43.33	13.33	13.33	16.67	216.7
+0850059884034	Breakfast Bar + Protein, Blake's Seed-Based	bar	26			384.6	19.23	53.85	11.54	7.692	30.77		326.9
+0850067374466	Crunchy Cheezmos Cowboy Cheddar, Lesser Evil	bag	23			392.9	4.348	60.87	21.74	4.348	4.348	8.696	652.2
+0850067550082	Probiotic Drink Mix Berry Cherry, Karma		100		s	625		31.25					312.5
+0850067605058	Chocolate Milkshake, Pioneer Pastures		325			49.23	9.231	1.231	0.7692	0	0.6154	0.6154	70.77
+0850074202370	Lil Weirdo Mini Cookies Cookies Anonymous, Fat & Weird	cookie	11	2		500	4.545	63.64	22.73	0	31.82	13.64	295.5
+0850075574018	Latvian Organic Farmer Cheese 9%, CheeseMeister		200			80	8.5	1.5	4.5	0	0	3.05	20
+0850079855106	MINIS Oven-Roasted Chicken, Archer		14			214.3	35.71	7.143	7.143	0	0	0	1643
+0850080513026	Crunchy Corn Variety Pack, Love Corn	bag	20			450	5	70	12.5	15	10		450
+0850080626306	Modern Noodle Black Pepper Tteokbokki, Arih	pouch	140			385.7	8.571	64.29	11.43	3.571	13.57	5.714	992.9
+0850475006850	Keto & Paleo Fudgy Brownie, Miss Jones		100		s	365.9	9.756	29.27	31.71	4.878	2.439	12.2	317.1
+0850668000450	Mesquite BBQ Flavored Kettle Cooked Potato Chips, Deep River Snacks	chip	1.556	18		535.7	7.143	53.57	32.14	3.571	7.143	7.143	571.4
+0850775007106	Honey Glazed Turkey Breast, Thinnies	slice	11.4	5		87.72	15.79	3.509	0.8772			0	719.3
+0850885008642	Vegan brioche style buns, Euroclassic European style bakery		50			0	10	52	5	4	12	0	420
+0851010004034	Frog Fuel Power Protein	packet	30			200	50	0	0		0		170
+0851065007042	Natural almond meal, Barney Bakery	1/4 cup	28			571	21.43	21.43	50	10.7	3.57	3.57	0
+0851371007170	Classic Avocado Oil, Marianne's Harvest	tbsp	14			928.6	0	0	100	0	0	14.29	0
+0851444008066	The Last Dab		100		s	200	0	0	0	0	0	0
+0851508002306	Almond Cherry Granola, Jessica's Natural Foods	1/3 cup	30			100	2.308	12.31	5.385	1.538	5.385	0.7692	19.23
+0851545008002	Ice cream cake, vanilla & chocolate	0.17 cake	104			260	3.85	24.04	17.31	0	18.27	11.54	77
+0851554006594	Superfood Smoothie - Super Berry, Noka	pouch	120			100	4.167	19.17	1.25	2.5	14.17	0	0
+0851562007170	Outback Bbq Potato Crisps, The GOOD Crisp Company	piece	2.333	12		500	7.143	60.71	25	7.143	3.571	10.71	1107
+0851587003010	Organic Greek Plain Reduced Fat Yogurt, Green Mountain Creamery		170			70.59	9.412	4.118	2.059	0	2.941	1.471	41.18
+0851770003650	Lightly sweetened vanilla almondmilk, Orgain	cup	240			42	4.17	4.17	1.25	0.8	2.92	0	92
+0851784007170	Powdered Almond Butter, Pb2	tbsp	6.5	2		385	38.5	38.5	11.5	15.4	7.69	0	769
+0851899005634	Seaweed snack		100		s	500	25	25	25	25	5	0	1750
+0852075006018	Vana Green Chickpea Superfood Bowl, Vana Life Foods		284			102	3.87	13.03	4.23	3.9	2.11	0.35	144
+0852089007490	Lemon Pepper Citrus & Basil Turkey Stick, Rr		28			321.4	32.14	7.143	12.5	0	3.571	1.786	1750
+0852109004034	Bada Bean Bada Boom, Enlightened	bag	28			393	21.4	57.1	12.5	14.3	3.57		571
+0852427006338	Hydrogen Infused Water		100			0	0	0	0	0	0	0	0
+0852466006146	Simply Gum Ginger Natural Gum		1			400	0	100	0	0.092	100	0.0171	0
+0852537005634	Cinnamon Raisin Bread, Base Culture	slice	27			333.3	11.11	33.33	18.52	11.11	7.407	3.704	314.8
+0852614006530	Organic Cultured Coconut, cocojune		114			157.9	1.754	4.386	14.91	1.754	1.754	13.16	8.772
+0852697001538	Organic Superfood Puffs, Strawberry & Beet, Happy Baby	1/2 cup	7			357	0	85.71	0	0	14.29		0
+0852795005186	Soft white rolls	roll	60			200	8.33	35	1.67	8.3	1.67	0	517
+0852795006466	Gluten free loaf, Bfree	slice	40			250	5	50	7.5	10	7.5		375
+0853026005890	Oatmeal Cookie Sandwich, maxine's Heavenly	cookie	44			454.5	4.545	54.55	25	6.818	29.55	11.36	261.4
+0853103007106	Swiss chocolate, Milkboy Swiss Chocolate		28			571.4	7.143	53.57	35.71	3.571	50	21.43	71.43
+0853522000962	Dark Chocolate Bars, Enjoy Life	package	32			531	6.25	56.25	37.5	6.2	40.62	25	0
+0853602002626	Organic Dark Sweet Cherries, Columbia Fruit		154			100	2	25	0	3	20	0	0
+0853762002498	Smart Fries - Classic Sea Salt, Gourmet Basics		28			110	1	20	2.5	1	0	0	210
+0853778004226	Pro protein granola, Rockin'ola		42			429	19	57.1	14.3	9.52	19	1.19	119
+0854097008322	Cookie Dough Bites		100		s	322.6	0	12.9	25.81		12.9	22.58
+0854126008002	Noodle bone broth chicken noodle soup		100		s	32.41	4.63	3.704	0		0	0	305.6
+0854135008642	Roasted garlic hummus, Fresh cravings	tbsp	16	2		250	6.25	15.6	15.6	3.12	3.12	1.56	594
+0854287005698	Gluten Free Chocolate chip cookies, Wow Baking Company		57			392.9	3.571	57.14	17.86	1.8	25	10.71	303.6
+0854317008002	Hogh protein muffin double chocolate, Bootylicious	container	78			256.4	32.05	8.974	8.974	23.08	6.41	1.282	205.1
+0854396007170	Organic Pearled Farro, Maine Grains	1/4 cup	45			333.3	15.56	71.11	2.222	11.11	6.667	0	0
+0854717000002	Tortilleria Las 4 Hermanas		30			200	6.67	40	3.33	6.67	1.67	1.67	6670
+0854783007042	Tri Tip Beef Jerky		100		s	170	24	16	2	0	6	0	620
+0854946007490	Creamy peanut butter filled pretzel nuggets, Quinn		29			483	13.8	58.6	24.1	3.45	6.9	3.45	1000
+0855036005570	Kettle Chips		100		s	535.7	7.143	57.14	28.57	3.571	0	3.571	1071
+0855099001090	Ganoderma Coffee		100		s	428.6	4.762	76.19	14.29	4.762	47.62	11.9
+0855145008066	Ivy’s, Ivy's Gourmet	1/4 cup	27			481.5	11.11	62.96	22.22	7.407	22.22	1.852	240.7
+0855218006210	Jenn		100		s	280	4	52	8	2	2	1	400
+0855531002050	Dark Chocolate Coconut Bar, Zing	bar	50			440	20	50	22	10	26	8	110
+0855680005186	Good To Go Oatmeal	container	122			401.6	13.11	62.3	11.48	9.836	22.13	2.869	139.3
+0855694006018	Superfood Creamer Sweet & Creamy, Laird Superfood	3/4 tsp	2		n	500	0	37.5	12.5	0	25	12.5	127
+0855989005122	World peas, fava crisps snack, brighton vinegar & sea salt		28			429	21.43	46.43	16.07	3.6	0	3.57	929
+0856069005506	Spiced Carrot Cake Bars, Simple Mills	bar	34			470.6	8.823	47.06	29.41	8.823	26.47	11.76	470.6
+0856069005698	Almond Flour Pancake & Waffle Mix Pumpkin, Simple Mills		40			400	10	57.5	17.5	7.5	15	1.25	600
+0856088003842	Organic Farmers Market Mix Almond Date Currant Muesli Cereal, Seven Sundays	1/2 cup	60			400	13.33	65	10	10	11.67	1.667	0
+0856093006722	Super water		100			1.102	0	0.2205	0	0	0	0
+0856414002754	PLANTAIN STRIPS Lightly Salted, luvo		30			500	3.333	73.33	23.33	6.667	3.333	1.667	200
+0856481003906	Milk Chocolate Style Baking Chips, Lily's	tbsp	14			428.6	7.143	57.14	28.57	21.43	7.143
+0856495006146	Nelly's Organics Peanut Butter & Coconut Bar	bar	45			578	15.6	37.8	40	6.67	22.2	17.8	11.1
+0856497004034	Pizza, Emma's Pub & Pizza	1/2 pizza	326			215	10.12	19.02	10.74	1.2	2.45	6.75	337
+0856541002818	Your kick in a can		100			2.817	0	0.5634	0		0.2817	0	0
+0856624004098	chive cream cheese alternative, kite hill	tbsp	16.5	2		212.1	6.061	9.091	18.18		3.03	0	606.1
+0856875006018	Kettle Cooked Potato Chips, Carolina Kettle		100		s	535.7	7.143	57.14	28.57	3.571	0	3.571	392.9
+0856920005058	Strawberry Lemonade Frozen Pops, GoodPop	bar	83			72	0	19.28	0	0	16.87	0	0
+0856921006146	Chucke E. Cheese Cheese Pizza		100		s	214.9	10.74	26.45	7.438		1.653	2.479	471.1
+0857064007106	Peanut Butter Coconut Chocolate Protein Bar, G2g		70			428.6	25.71		22.86	5.714	18.57	5.714	121.4
+0857167006082	Vitamins energy hydration		100		s	181.8	0	27.27	0		0	0	636.4
+0857190000194	Salads & Sauté Avocado Oil, La Tourangelle	tbsp	15			867	0	0	93.33			13.33	0
+0857307002882	Manuka honey		100		s	300	0	80	0	0	80	0	0
+0857578008002	Sunflower Seeds Seeds + Salt, South Forty Snack Company		28			535.7	20	16.67	50	10.71	3.333	5	666.7
+0857578008514	Pineapple Passion Fruit Bar, South Forty	bar	35			331	2.86	77.1	0	5.71	65.7		5
+0857722006274	Organic Blue Agave Sweetener, Health Garden of NY Inc.		100			0	0	80.95	0	0	80.95	0	0
+0857851005186	Sunflower Seed Butter With Hint of Maple Sugar Pouch, 88 Acres	pouch	33			575.8	15.15	27.27	48.48	9.091	9.091	4.545	30.3
+0857965007106	Grass Fed Whey Protein, Levels	scoop	30			433.3	80	10	8.333		0	0	333.3
+0857965007618	Whey Protein Strawberry, Levels		32			406.3	75	9.375	7.813	0	9.375	3.125	390.6
+0858045004930	Pure Macadamia Oil Spray		100			0	0	0	0		0	0	0
+0858089003074	Strawberry halo top	2/3 cup	85			160.7	5.882	24.71	1.765	7.059	9.412	1.177	105.9
+0858102004354	Mateo’s Hot Salsa	tbsp	16			31.2	0	6.25	0		6.25		656
+0858493005442	Happy gummy bears		100		s	343.8	6.25	84.38	0		50	0	0
+0858847000642	Organic maqui powder, Navitas Organics	tsp	2.5	2	n	400	0	80	0	40	20	0	0
+0858906004802	Popcorn Real Organic Cheddar, Lesser Evil	cup	9.333	3		464.3	7.143	57.14	25	14.29	3.571	17.86	750
+0859278003202	Brown long grain rice		100		s	377.8	6.667	77.78	3.333	2.222	0	0	0
+0859581006914	Tomato soup mix with croutons, Knorr		100		s	387.1	9.677	67.74	11.29	6.452	29.03	6.452	1710
+0860000108034	Edamame Fettuccine, The Only Bean		57			333.3	43.86	35.09	6.14	19.3	8.772	0.8772	0
+0860000161602	Organic italian usda certified organic pasta		100		s	40	0.8	5.6	1.6		3.2	0	296
+0860000268738	Chocalate chip cookie dough, Keto Pint		270			211.1	5.185	5.926	17.41	5.556	2.593	10	148.1
+0860000620802	Chlorophyll water, Chlorophyll Water LLC		100			0	0	0.1681	0	0	0	0	0
+0860003649602	Feel Free Classic, Botanic Tonics		100			0	0	0	0	0	0	0	0
+0860004326786	Immunity icon wild berry		100		s	110.6	0	44.25	0	0	0	0	0
+0860004960386	Energy Aid Caffeinated Bite, Gem		10			350	10	60	15	10	40	0	400
+0860005786626	Tahini & Dates, SoCo Seeds of Collaboration		100		s	633.3	20	16.67	56.67	3.333	6.667	10	150
+0860011963714	DUMPLINGS Heritage Pork, Mimi Cheng's	piece	21	5		342.9	8.571	30.48	21.9	4.762	0.9524	6.667	476.2
+0860011975618	Golden Garlic hummus, Little Seasame		30			233.3	6.667	20	15	3.333	3.333	1.667	500
+0860012073474	Mango malai Whey, Kulfe	scoop	31.35			350.9	66.99	12.76	4.785		6.38	3.19	239.2
+0861938000322	Handcrafted tomato basil marinara sauce		100		s	100.8	1.55	5.426	8.527	0.7752	3.101	1.163	356.6
+08621122	Tour fumé, Soy		200			164	16	1	10	3.2	0.8	1.7
+0863093000322	Kids club sugar cookies		100		s	464.3	3.571	57.14	21.43		25	5.357	357.1
+0863441000066	New York Strip Steak, Pre		112			151.8	21.43	0	6.25	0	0	3.125	49.11
+08641922	Biscuits tablette chocolat au lait, Bio Village		150			516	7.3	62	26	2.4	34	14
+0865743000386	Malk organic maple oat + pecan malk creamer	tbsp	15			66.67	0	10	3.333	0	3.333	0	100
+0867732000322	Umami everyday sauce, Seed Ranch		15		n	100	0	0	6.67	0	0	0	1070
+0868137000450	Jamon		100		s	392.9	7.143	53.57	14.29	3.571	3.571	0	642.9
+0868806000002	Matcha Green Tea Almond Latte, Pop & Bottle		325			46.15	1.231	5.846	2.154	1.231	4	0	12.31
+0870700000514	Mushy Peas		100		s	80	5.6	12	0.6	1.6	1.6	0	296
+0874875007170	Organic baby spinach, Sprouts		100		s	28.17	2.817	3.521	0	2.113	0.7042	0	77.46
+0875208001346	Chives Lightly Dried, Gourmet Garden	tsp	0.5			0	0	0	0		0		4000
+0875343006466	Take and toast, Einstein Bros bagels		105			266.7	10.48	54.29	0.9524	1.905	7.619	0.4762	476.2
+0876045006402	Italian tomatoes & slivers of fresh garlic, Little Italy in the Bronx		125			56	0.8	5.6	3.6	1.6	3.2	0.4	384
+0876274001858	Global, snack time, stack pack salted crackers	cracker	3.5	8		500	7.143	64.29	25	3.571	10.71	8.929	1036
+0877448002626	Spinach & Ricotta Ravioli, Giovanni Rana		123			260.2	9.756	33.33	10.57	4.065	7.317	4.878	406.5
+0879924002434	Teriyaki chicken stir-fry sauce	1/4 cup	63			159	1.59	31.75	1.59	1.6	22.22	0	889
+0881245120322	KALONA whipping cream		15			267	0	0	30	0	0	16.7	0
+0884912273154	Honey Crunch with Whole Grain Cereal, Post		100		s	357.1	7.143	82.14	5.357	7.143	21.43	0	267.9
+0884912289858	Cereal	cup	33			455	6.06	75.76	13.64	3	39.39	1.52	485
+0886926380866	Wildflower honey, true goodness	tbsp	21			286	0	80.95	0		76.19		0
+0887725000450	Electrolyte beverage, Electrolit	bottle	625			20.8	0	4.96	0		4.96		68.8
+0888109010690	FROSTED CHOCOLATE CAKE with creamy filling, Hostess CupCakes	cake	45			377.8	2.222	64.44	13.33	2.222	42.22	5.556	533.3
+0888670012994	Medium Cheddar Sliced Cheese, Bj's Wholesale Club / Corporate Brands	slice	21			381	23.81	0	33.33	0	0	19.05	667
+0888670097922	Cream cheese spread, Wellsley Farms	tbsp	15.5	2		258	6.45	6.45	22.6		6.45	16.1	403
+0888670104514	Mild cheddar cheese cubes, Wellsley Farms	cube	7.5	4		400	23.33	3.333	33.33	0	0	20	666.7
+0889356063170	Liège Waffle with Perl Sugar, Sysco	waffle	90			455.6	5.556	52.22	24.44	2.222	26.67	13.33	400
+0890366431682	Flavored Syrup, Torani		29.57			270.5	0	67.63	0	0	64.25		0
+0890497000962	Sourdough Bistro Multigrain Loaf, Ace Bakery	slice	54			277.8	16.67	37.04	6.481	3.704	3.704	0	425.9
+0891123002114	Strawberry rhubarb pie, Village Pie Maker	0.1 pie	138			235.3	1.471	33.09	11.76	1.471	15.44	5.882	125
+0891128141122	Topped biscuits		100		s	365.5	3.448	68.97	6.897	1.379	51.72	3.448	110.3
+0891394002370	Basil pesto see veggie burgers		100		s	171.4	8.571	17.14	6.429	8.571	0	1.429	328.6
+0891597004034	CARNIVOR Hydrolyzed Beef Protein Isolate Shake, MuscleMeds		500			38	8	0.4	0	0	0	0	60
+0891627002818	Egg and green chile		100		s	188.2	7.059	26.47	5.882		1.177	1.765	317.6
+0894455000322	Maple Almond Butter, Justin's		32			656	15.6	25	53.1	6.25	15.6	9.38	281
+0894697002306	7 Nut & Seed Butter Power Fuel Crunchy, NuttZo		33			545.5	18.18	24.24	45.45	9.091	3.03	6.061	136.4
+0894700010434	Greek Yogurt Whole Milk Plain, Chobani	3/4 cup	170			100	8.823	4.118	5.294	0.5882	3.529	2.941	35.29
+0894773001346	Lemon Lime Twist Soda, Zevia		236			0	0	0	0		0		0
+0895741002242	Bee’s water organic		100		s	100	0	31.11	0		25.56	0
+0896863001410	Yellow lentil hummus, Eat Well Embrace Life	tbsp	15	2		200	6.67	16.7	13.3	3.33	3.33		417
+0897922002690	Superfood Blend, LIVfit		100		s	375	50	41.67	0		16.67	0	1167
+0898195001090	Ginger Ale, Fever-tree		100		s	35	0	8.5	0		7	0	0
+0898429002114	Plums, Moonlight		132			60	1	15		2	13
+0898575003010	Pure Dark 92% Cocoa Madagascar Chocolate Melts, Beyond Good	piece	2.5	6	n	666.7	2	5	8	2	1	5	5
+0898999011714	Vita Coco Pressed Coconut Water Stawberry Banana		100		s	25	0	5	0.4167		4.167	0.4167
+0899055000642	Multigrain Flax, Firehook		28			321.4	10.71	64.29	3.571	7.143	3.571		535.7
+0899207002050	Cracked wheat sourdough	slice	49			265	10.2	51.02	1.02	2	2.04	0	469
+0899450002050	Uncooked Flour Tortillas, Tortilla Fresca		50			300	8	46	10	2	2	0	640
+0901335002434	Potato Sticks, Hot Chili, Koikeya		28.35			536	7.14	53.57	32.14	3.6	0	16.07	689.9
+09225794	Poelée de legumes grillés, Carrefour		250			51	1.3	5.8	2	2.3	5.3	0.2
+10006658	Olio extra vergine di oliva, Romoli		100		s	824			91.5			13.3
+10053058	Whip bars		25			389	3.6	66	11	6	35	7.1
+10124482	Chocolat orange, Gerlinea		100		s	415	22	50	14	3.5	39	8
+10614594	Heumilch Emmentaler, Milsani		100		s	386	29	0.1	30
+12772162	Syrup, Kirkland		100		s	366.7	0	90	0		80		0
+1903096600002	Grönsaksbullar Vegetable Balls (ikea)		100		s	173.6	8.333	19.44	9.028	0	3.472	1.042	631.9
+20001858	Orange Blossom Honey, fresh & easy	tbsp	21			286	0	80.95	0	0	76.19	0	0
+20003906	Scottish Chocolate Dairy Ice Cream, Fresh & Easy	1/4 tsp	0.3			315	4.3	38	16.1		38	11.2	20
+20035266	Lemon Dill Sauce, Fresh & Easy	tbsp	15	2		167	0	6.67	15	0	6.67	1.67	423.7
+20224578	Thai Noodles Satay sauce, Vitasia	pack	330			144	4.4	24	3.2		3.6	0.9	380
+20341954	Bio-Drink Hafer Barista, Bio Sonne		100		s	57	1.2	8.7	1.8	0.1	5.2	0.2	48
+2076796400834	hot honey chicken breast premium meat, Land O'Frost		100		s	60	9		1	0	3	0
+20833794	Buttermilk Biscuits 10 Couny, Kirkland Bakery	biscuit	111			0	0	47.75	14.41	0	0	0	0
+20867010	Lima beans	1/2 cup	127			118	4.72	22.83	0.79	3.9	0.79	0	173
+2098765678402	Lattughini fresh baby leaves, Well done		100		s	16	1.4	1.4	0.4	1.6	1.4	0.2	50
+2200254337602	Mini Dinkel Doppelkekse mit Kakaocremefüllung, Bio Primo		100		s	501
+2200312933890	5-Korn Müsli Basis, Bio Primo		100		s	351	11	57	6		1.1	1.1
+2287584001090	Volkoren HF, AH Tijger		35			230	9.2	42	1.3	6.7	0.9	0.2	0.9
+2795100004802	All Organic Cheddar Popcorn, Lesser Evil	cup	33.333	3		130	0	15	7	2	2	5	210
+2909239006402	Kale, Garbanzo, Cranberry and Wild Rice Salad, Shoprite		113.4			220	3.53	18.5	14.1	2.65	7.94	1.76	282
+29308866	Very Berry & Orange Granola, Marks & Spencers		100		s	418	8.2	65.5	11.8	8.3	22.5	1.7	12
+29402434	Antipasti Snack Pack, M&S Food		70			320	9.4	19	22.5		1.9		3698
+29493890	Plain Kefir Drink, Marks & Spencers		250			61	3.7	4.4	2.6	2.5	4	1.7	39
+29511938	Italian Style Margherita Calzones, M&S Food	pack	100			273	10.5	30.8	11.5	2.2	3.4	11.5
+3033490006082	Danone light and free		100		s	50	4.5	7.8	0.1		7.4	0.04	68
+3178530407938	Petites Madeleines Chocolat, St Michel		31			425	5.4	55	21	1.7	29	3.1	276
+3664346304962	Chocolate Orange Dark, Terry’s		31.4			515.9	4.777	54.14	29.62	7.006	50.96	18.79	3.185
+3856020214210	Plum Butter, Podravka	tbsp	18			277.8	0	61.11	0		61.11	0	0
+3858894432578	Corn Flakes, Nutrigold		100		s	373	7.8	83.5	1.6	3.2	5.8	0.24	240
+40000770	Oreo		100		s	482.8	3.448	72.41	24.14	0	44.83	6.897	310.3
+4000286005122	couscous aus roter linse, Müllers Mühle		100		s	179	13	28	0.9	3.3	0.7	0.2	0.004
+4004980411906	Erdnüsse pikant gewürzt, ültje		30			590	25	16	46	7.3	5.5	6	640
+4008287919554	Fassbrause cola&orange, Krombacher		100		s	39	0	9.9	0		9.8	0	0
+40236674	HIGH PROTEIN PUDDING Grieß Erdbeer-Himbeer, Dr. Oetker		180			74	6.7	11	1.3		4.1	0.8	68
+4025500308162	Joghurt Schoko Crispies, Müller		100		s	130	3.9	18.6	4.1		15.6	2.6	60
+4044703017794	The Real Guave Pink Grapefruit		330			31	0.01	7.4	0		7.4		1967
+4047247985666	Tortitas de Maíz Chocolate negro, Biscotto		34			479.4	6.765	64.71	20	4.118	27.06	12.06	0.1471
+4056489085058	Ponių Dešra Selected, Pikok		100		s	218	16	0.8	19
+4056489312130	Lidl brown rice		100		s	377.8	6.667	75.56	3.333	4.444	0	0	0
+4056489342274	crescent rolls		100		s	357.1	7.143	42.86	17.86	0	7.143	7.143	750
+4056489342786	Peeled Garlic in Water		100		s	100	0	20	0		0	0	0
+4056489343554	Mega energy ultra zero sugar		100			2.114	0	1.268	0		0.6342	0	82.45
+4056489505730	Mozzarella Cheese, Lidl	1/4 cup	28			285.7	21.43	7.143	21.43		3.571	10.71	642.9
+4056489733058	Canola Oil, Lidl	tbsp	14			857.1	0	0	100			7.143	0
+4056489735298	Dry Roasted Peanuts		30			597	27	10	48	8.8	6	6.2
+4056489822530	bbq sauce, mcennedy		100		s	126	0.7	29.2	0.1	0.6	21.8	0.1	632
+4056489940098	4 Battered Cod Fillets, Ocean Sea	fillet	120			220	10.1	20.9	10.3	1.4	0.5	0.9	256
+4058172627842	Zitronen saft, dmBio		100		s	30	0.5	3	0.5	0.5	3	0.1	4
+4061458044738	Smoothies Mix, Sweeit Valley		100		s	61	1	12	0.5		8.1	0.1
+4061459077506	Petite Diced Tomatoes, Happy Harvest	1/2 cup	121			20.66	0.8264	4.132	0	0.8264	2.479	0.0554	148.8
+4061459284034	Honey Wheat Bread, L'oven Fresh		26			280	7.692	50	1.923	3.846	7.692	0	326.9
+4061459332162	Chicken Fajitas, Park Street Deli		140			85.71	10.71	5	2.5	0.7143	1.429	0.3571	407.1
+4061459366082	Sourdough Pita Crackers Pizza, Savoritz		30			433.3	13.33	66.67	13.33	3.333	6.667	1.667	800
+4061459497410	Huhn Saté, Asia Green Garden		100		s	129	5.7	18	3.4	0	3.7	0.5	296
+4061459984194	Sparkling Frost Black Cherry, PurAqua		503			0.994	0	0.3976	0	0	0	0	0
+4061461011970	Garden Vegetable Cream Cheese Spread with Other Natural Flavor, Happy Farms	tbsp	15	2		266.7	3.333	3.333	26.67	0	3.333	16.67	500
+4061461281922	Raspberry Lemonade Granola, Millville	2/3 cup	60			433.3	8.333	73.33	11.67	8.333	21.67	1.667	166.7
+4061461338626	Avocado Oil & Sea Salt Crackers, Savoritz	cracker	2.5	12		400	10	63.33	11.67	3.333	6.667	1.667	966.7
+4061461782146	Specially Selected Chocolate Truffle Hearts		100		s	480	4	56	28	4	52	18	60
+4061461975746	Shells & Real Aged Cheddar, Simply Nature		100		s	352.1	12.68	71.83	3.521	2.817	8.451	1.409	816.9
+4061462467714	Olive Oil, Carlini	bottle	15			800	0	0	93.33	0	0	13.33	4.08
+4061462609794	prebiotic soda strawberry lemon, sunniit popz		355			7.042	0	2.253	0	0.5634	1.409		0
+4061462786242	Ciabatta Asiago Cheese Sandwich Rolls, Specially Selected	roll	85			258.8	9.412	49.41	2.353	4.449	1.038	2.364	505.9
+4061462929922	Green Lentils, Dakota’s pride		46			347.8	23.91	63.04	0	10.87	1.8	0	2
+4061462960130	Premium Chocolate Chunks Dark 62% Cacao, Cocoa Horizons	tbsp	14			571.4	7.143	50	35.71	14.29	28.57	25	0
+4061463480194	Probiotic Water Watermelon Wild Berry, Pur Aqua		532			3.759	0	1.316	0		0.7519		1.88
+4061463669698	Kombucha, Vitalife		473			0.6705	0	0.2114	0	0	0	0	0
+4061463715906	Lime Juice		100			0	0	0	0		0	0	0
+4061463729538	Rosemary Chicken & Potatoes, Bremer	cup	149			87.2	7.38	12.8	1.01	1.34	2.01	0.201	349
+4061463810434	Roasted Pepper & Cheddar Cheese Strudel, Deutsche Küche	1/2 pack	150.25			272.9	5.99	24.63	16.64	1.331	1.997	9.318	412.6
+4061463851970	Roja Street Taco Sauce		100		s	33.33	0	6.667	0		0		700
+4061463875266	Protein Meal Advance Bar Blueberry Greek Yogurt, Aldi		48			354.2	31.25	43.75	12.5	20.83	6.25	6.25	395.8
+4061464111042	Real Mayonnaise, Burman's		14			714.3	0	0	78.57	0	0	14.29	535.7
+4061464272514	Vodka Sauce, Specially Selected	1/2 cup	125			104	1.6	6.4	8	1.6	4	2.8	304
+4068261021314	Choceur		100		s	590	8.9	42	41	8.1	36	16	4
+4068706484674	Sardines In Olive Oil With Chili, Teskos del Sur		100		s	186.7	18.33	0.4167	12.5			3.083
+4068706929410	Clear Vegan Protein Ice Tea Peach-Flavor, ALDI Sports		18			327.8	66.67	7.222	0		2.222		544.4
+4069365046722	Sweetened Dried Premium Mango, Southern Grove	piece	14	3	n	233.3	0	85.71	0	4.762	66.67	0	83.33
+4069365427842	Organic Smoked Tofu Blocks, Aldi	pack	90			150	16.1	1	8.7	1.6	0	1.4	315
+4069365549186	Dried Veggie Chips, Southern Grove	1/2 cup	30			400	6.667	53.33	20	13.33	30	8.333	566.7
+4069365584002	Pastasauce mit Thunfisch, Almare Seafood		100		s	182	18	4.1	11	1.7	0.4
+4069365614914	Avocado Ranch Dressing, Tuscan Garden		100		s	90		2	10			1.5	766.7
+4069365909058	Prosciutto Cotto, Gustoland		100		s	110	19.5	1	3		1		787
+4069366107842	Beignets To Go! Chocolate Filling, Aldi		45			355.6	6.667	53.33	15.56	2.222	22.22	2.222	377.8
+4070308124162	Chocolate Caramel Flavour Protein Bar, Rewe Pwr		45			333.3	51.11	24.44	7.556	1.111	2	4.222	63.11
+4099100003970	Tomato soup	1/2 cup	128			62.5	1.563	13.28	0	0.8	7.031	0	390.6
+4099100011906	Water, PurAqua		100			0	0	0	0	0	0	0	0
+4099100014082	White cheddar puffs, Aldi		100		s	500	7.143	64.29	21.43		3.571	3.571	535.7
+4099100015874	Flour tortilla, Pueblo Lindo		100		s	320	8	48	9		2	2	660
+4099100029314	Hawaiian Style Chicken, Park Street Deli		140			142.9	12.14	19.29	2.143		18.57	0.7143	528.6
+4099100032642	Marshmallow fudge cookies, Aldi		100		s	448.3	3.448	68.97	17.24	3.448	48.28	13.79	172.4
+4099100033410	Baked Ripples Original Potato Crisps, Aldi		100		s	392.9	7.143	82.14	5.357	0	10.71	0	482.1
+4099100035650	Chili Powder, Stonemill		100			0	0	0	0	0	0	0	2000
+4099100042498	Garlic bread		100		s	386	8.772	43.86	17.54	1.754	1.754	3.509	350.9
+4099100045826	Cherry pie, Baker’s Treat	pie	113			362.8	2.655	55.75	15.04	0.885	24.78	7.965	415.9
+4099100061826	Bacon, Black Forest	slice	14			428.6	28.57	14.29	28.57		7.143	10.71	2571
+4099100064834	Tomato ketchup, Burman's	tbsp	17			117.6	0	23.53	0	2.205	23.53	0.1467	882.4
+4099100078466	Smoked Bratwurst, Parkview		100		s	318.2	12.12	4.545	27.27	0	3.03	9.091	878.8
+4099100079746	Pois chiches, Dakota's Beans (chick peas)	1/2 cup	130			92.31	4.615	14.62	1.538	4.615	0.7692	0.2169	338.5
+4099100081602	Strawberry Crunch Bars, Sundae Shoppe		63			254	3.17	34.9	12.7		32.8	6.3	88.2
+4099100081794	Corned Beef, Brookdale		56			232.1	25	1.786	14.29	0	1.786	7.143	866.1
+4099100095746	Skipjack Chunk Light Tuna in Water, Northern Catch	can	141.748			77.6	17.64	0.7055	0.7055	0	0	0	246.9
+4099100098754	Turkey Andouille, Kirkwood		64			156	15.6	4.69	7.81	1.56	1.56	3.12	841
+4099100103106	Creamy Peanut Butter, Peanut Delight		32			562.5	6.2	25	46.9	2	3	2.5	0.125
+4099100107074	Mini Chocolate Chips, Aldi’s	tbsp	14			500	7.14	64.3	25	7.14	57.1	17.9	0
+4099100107586	Strawberry gelatin dessert, Baker's Corner		21			381	4.762	90.48	0	0	90.48	0	428.6
+4099100108354	Sliced Beets Pickled, Aldi		100		s	51.72	0	13.79	0	1.195	8	0	206.9
+4099100108866	Sweet Cream Unsalted Butter, Countryside Creamery	tbsp	14		n	714.3	0	0	11	1.362	2.715	7	0
+4099100111682	Sliced Carrots, Happy Harvest		100		s	12.5	0	3.333	0		1.667	0	208.3
+4099100112962	Singles Reduced Fat American Pasteurized Prepared Cheese Product, Happy Farms	slice	19			236.8	15.79	10.53	13.16	0	10.53	7.895	1526
+4099100115970	Sweet & Salty Nut Cashew Granola Bars, Millville	bar	35			428.6	5.714	71.43	14.29	5.714	20	4.286	257.1
+4099100126402	Baked Cheese Crackers Original, Savoritz	cracker	1.071	28		571.4	46.43	0	42.86	0	0	25	1250
+4099100126914	Crunchy Rice Rolls, Fusia		10			380	10	80	0	0	40	0.0051	50
+4099100128130	Parmesan garlic & herb pita chips, Aldi		100		s	464.3	10.71	67.86	16.07		3.571	0	750
+4099100130690	Bite Size Dry Salami, Appleton Farms		28			357.1	28.57	0	28.57	0	0	8.929	1571
+4099100131970	Sour cream, Friendly Farms		100		s	200	3.333	6.667	20		6.667	11.67	50
+4099100138306	Lentil Vegetable Soup, Deutsche Küche	cup	237			59.07	3.376	9.705	0.8439	2.11	0.8439	0	367.1
+4099100138498	Original Chili seasoning Mix, Stonemill		9			333	0	66.7	0	0	0		3890
+4099100139266	Brown rice		100		s	355.6	6.667	75.56	4.444		0	0	0
+4099100140866	Lactose Free Fat Free, Friendly Farms		100		s	33.33	3.333	5	0		5	0	43.75
+4099100142082	Couscous Mix, Earthly Grains		100		s	405.6	14.29	71.43	1.786		1.786	0	857.1
+4099100142402	2% Reduced Fat Milk, Friendly Farms		240			54.17	3.333	5	2.083	0	5	1.25	54.17
+4099100143874	1% Low fat milk, Aldi		236			46.61	3.39	5.508	1.059	0	0	0.6356	52.97
+4099100153538	Tilts cinnamon bun sensation, Aldi		100		s	126.7	8	16	3.333	0.6667	12.67	2.333	56.67
+4099100171266	Loaded bacon and cheddar flavored potato chips, Aldi		100		s	535.7	7.143	57.14	32.14	3.571	3.571	5.357	928.6
+4099100198850	The golden child tumeric, Aldi		100		s	25.42	0	6.78	0	0.2472	3.39	0	76.27
+4099100222210	Olive oil		100		s	800	0	0	93.33	0	0	13.33	0
+4099100224450	Thin Crust Spicy Buffalo BBQ With Chicken Pizza, Mama Cozzi's	1/4 pizza	128			234	10.9	25.8	10.2	1.56	3.12	4.69	570
+4099100225730	Natural Mild Cheddar Cheese & Beef Sausage Bites, Park Street Deli		100		s	428.6	21.43	4.762	33.33	0	2.381	16.67	1119
+4099100226690	Deluxe Whole Cashews Unsalted, Southern Grove		28			571.4	17.86	28.57	50	3.571	3.571	8.929	0
+4099100230338	Almonds Oven Rosted with Sea Salt, Southern Grove		100		s	607.1	21.43	21.43	53.57		3.571	3.571	196.4
+4099100250114	Protein Puffs Nacho Cheese Flavored, Elevation	container	60			366.7	70	6.667	8.333	0	3.333	1.667	1333
+4099100280258	Mussels in tomatoe sauce, Aldi		100		s	85.71	12.14	5	1.786	0.7143	0.7143	0.7143	82.14
+4099100298178	Sticks Colby & Monterey Jack Cheese Snack Sticks, happy farms	stick	21			381	23.81	0	33.33	0	4.907	19.05	595.2
+4099100299458	Curry Sauce		100		s	166.7	1.667	16.67	10.83	3.333	10.83	5.833	291.7
+4099100318722	Crunchy Taco Dinner Kit, Casa Mamita		90			144.4	2.222	18.89	6.667	2.222	1.111	2.778	455.6
+4099100329346	Zesty Italian Meatless Meatballs, Earth Grown		100		s	223.5	16.47	12.94	11.76	4.706	1.177	1.177	623.5
+4099100346626	Angel Hair Pasta, Reggano	0.06 package	56			357.1	12.5	73.21	1.786	7.143	1.786	0	0
+4099100347906	Mini Muffins Chocolate Chip, Baker's Treat	pouch	47			425.5	4.255	59.57	17.02	2.128	36.17		297.9
+4099200423746	Noix de caju, Aldi		100		s	603	21	22	47		6.2	9.3	4
+4099936004738	DuoPudding Vanille- & Schoko-geschmack, FrankenLand		100		s	136	3.1	18.1	5.6		14.5	3.7
+4199968588418	Hickory Uncured Turkey Bacon, Columbus		28			161	21.4	0	7.14	0	0	1.79	0
+4250231136450	Orangen Crème-schokolade, Bohme		100		s	436	2.8	74	14		66	8.5	12
+4250286810114	Dinkel Vollkornmehl, BioKorn		100		s	334	12	61	2		1	0.4
+4260290260034	Light Skimmed Milk, Pinlive		100			34.66	3.5	5	0
+4260452222146	Black Rice Salmon Avocado Bowl, dean & david		423			184	6.3	15.2	10.6		3.5	1.7	320
+4260715298178	Blue Raspberry, Holy		100		s	4	0.1	0.6	0	0.2	0.1	0	40
+4305615666242	Süßkartoffel Cremesuppe, Enerbio		100		s	70	1	6.4	4	2.1	4	3.4	480
+4311501167618	Feinster Kartoffelsalat, EDEKA Herzstücke		100		s	114	1.5	12	6		2.5		600
+4335619052802	Făină albă de grâu, Belbake		100		s	356.1	11	75.5	1.5	2.5	1.9	0.3	10
+4335619060418	Sour Cream and Onion Chips, Snack Day		30			551	7.5	55	32	6.3	2	2.5	590
+4335619088450	Chunk Light Tuna With Lemon Pepper, Nixe By Lidl	pouch	74			108	23	1.35	0.676	0	1.35	0	405
+4335619239234	Delikatess Hähnchenbrust, Dulano		100		s	103	20	1	2	0.5	0.9	0.8	680
+4335619256002	Rindshackfleisch, Migros Suisse		100		s	206	20		14			5	120
+4335619300866	Wholewheat Wheat Bread Rolls, δωδωνη		100		s	280	11.3	50.1	4.3	2.1	7.8	0.5
+4335619312258	milk chocolate malted milk, Tower Gate		11.4			491.2	4.386	64.91	22.81	4.386	28.07	12.28	210.5
+4335619337794	Ovesné mléko, Vemondo		200			37	0.5	5.6	1.2	1	3.3	0.2	32
+4335619370562	Chef Select Cheesy Chicken Pasta		334			171	8.6	18.5	6.6	1.8	2.5	2.4	224
+4335619459458	TRADITIONS-FLEISCHPLÄNZERL MIT BACON UND SCHNITTLauch, Metzgerei Fisch	piece	40	6		257	14.7	8	18.4	0.5	0.6	7	590
+4337185453250	Paniermehl, Classik		100		s	350	12	70	1.4		4.5	0.2	400
+4337185461378	Gemüsemais, K-Classic		100		s	78	2.8	11	1.7	3.7	5.8	0.4	216
+4337185610370	Jod Salz, K-Classic		100			0	0	0	0	0	0	0
+4580374501250	Current Sauce Original, Go Go Curry	package	155			103.2	1.935	10.97	5.806	1.29	3.871	1.29	696.8
+4601751016898	творог обезжиренный, вкуснотеево		100		s	77.2	16	3.3	0
+4751003926786	Fileti čilskega šura, Arnold sorensen		82			188	26	0	9.3			1.5	295
+4751031692738	Hummus ar zaļumiem, Atlantia		100		s	237	6.2	9	17.3		1.8	1.5
+4752050003970	võioad, Rimi		100			0	2.564	5.736	0.3224	1.837	0.5549	0	9791
+4770275050050	Pasukų jogurtas su mangais ir vitaminu D, Gamtoš		100		s	67	2.8	11.3	1.2	0.1	10.9	0.9	40
+4779060960130	Original Banana, Nara Health		100		s	400	30	45	9.4	7.5	0.4	1	360
+4800040314114	Fibisco Chocolate Chip Cookies		100		s	500	5.56	66.67	19.44		33.33	8.33	166.7
+4809010524034	Sugo Greaseless Salted Peanuts, Jocker's Foods Industries		6			633.3	33.33	16.67	50	16.67	0	16.67
+4820206080066	Fruit rolls, Bob Snail		10			186	1.4	41	1.7	5	36	0.2	4
+4820219341314	Bob snail choco-mango		100		s	360	6.667	66.67	6.667	6.667	53.33	6.667	0
+4823006802050	Mixed Vegetables Tomatoes and Cucumbers, nezhin		100		s	16.67	0	3.333	0	0	0	0	1800
+4901201103810	The Blend, The Blend 114 Instant Coffee, Ucc		5.67			300	20	60	0	0	0	0	0
+4901326034754	Matcha milk candy, Kasugai	piece	4.25	4		412	0	88	5.9	0	65	0	160
+4901777269378	Boss とろけるカフェオレビター, Suntory		500			42	0.6	8.6	0.4		8.6		48
+4987035337218	Ion Supply Pocari Drink, Otsuka Pocari		240			25	0	6.25	0	0	6.25	0	47.92
+5000116130498	Breaded Fish Fingers, Birds Eye		136			176.5	11.76	15.44	7.353	0.6618	0.8088	0.5147
+5000128717762	Mild & Sweet Bistro Salad, Co-op		80			23	2	1.7	0.5	2.4	1.3	0.1	51
+5000159461122	Snickers, Mars Wrigley Confectionery UK Limited		50			481	8.6	60.5	22.5	4.3	51.8	7.9	251.5
+5000201496386	كادبوري سناك شكولاته, Cadbury		22			459.1	5.909	50	25	0.9091	38.18	15	145.5
+50105090	Trebor softmints softmints peppermint		100		s	377.3	0.1	94	0.1	0.1991	71.5	0.1	4
+5010525232386	Morrisons Stir Fry Sweet Chilli Sauce		100		s	107			0.8		19.4	0.1	941.2
+5010525420738	Orange, Pineapple & Mango Juice, Morrisons		300			15	0.1	3.4	0	0	3	0	39
+5022240017346	Wafer Thin Cooked Ham Slices, Farm Deli	slice	10	3		86.67	16	1.667	1.667		0.6667	0.6667	656.7
+5029872021826	Vanilla & Biscoff Cheesecake Bites, English Cheesecake Company		35			406	4	40.9	24.8	0.8	23	9.7	168
+5056555204610	ISO-XP Whey Protein Isolate Banana, Applied Nutrition		25			368	89.2	1.2	0.8		0.8		0.6
+5057545889794	Ms Mollys Madeira Cake ..	slice	56			423	4.3	59.2	18.5	1.3	36.7	6.3	160
+5059512731778	Tarte au citron, Tesco finest		75			368	4.667	40.53	20.53	1.067	18.67	12.4	53.33
+5060193937090	Navigator Strawberry Daiquiri		100		s	45		5.9			5.9
+5060336505346	Branston Original Pickle		100			157	0.5	35	0.5	2.1	31	0.3	1400
+5060360508610	Blueberry Cheesecake flavour yoghurt, Oykos		110			142.7	2.818	14.55	8		14.55	5.273	100
+5060751998594	100% Whey Protein, Optimum Nutrition		32			364	74	6.8	4.1	1.8	3.2	1.5	629
+5060925290882	Black Edition Vanilla Meal, Huel	bottle	500			80	7	5.8	3.4	1.2	1.2	1.2	62.4
+5063089869826	Fiery Goan Inspired Curry Kit, Bom Bahia		100		s	149.3	1.6	12.73	11.33	2.733	5	1.333
+5063089891650	6 Southern Fried Chicken in Breadcrumbs, Asda		100		s	268.9	13.33	15.78	16.67	1.333	0.8889	2.778
+5063334009922	Nasi Goreng, By sainsbury's	pack	400			118	6.67	14.1	3.52	1.23	0.925		322
+5063334037826	Salted corn cakes, Sainsbury's		100		s	96.67	1.75	21.67	0.4167	0.4167
+5063334041090	Mediterranean Inspired Chicken, Sainsbury's		100		s	138.4
+5063334049218	Chianti Beef Pappardelle, Sainsbury's Taste the Difference		100		s	121.5	10.15	12.45	36.5	0.8	1.7	12
+5063445791938	Mexican Style Seasoned Beef Mince, Tesco		101			273.3	15.54	5.446	20.89	0.8911	2.574	9.01	292.1
+5063717208706	Tropical Granola, Asda		45			440	9.778	72	14.22	5.333	18.44	5.333
+5099867002178	Floury Baps, Johnston Mooney & O'Brien		100		s	256.3	3.375	50.5	3.125	1.75	3.375	0.375
+5200118271490	Extra Virgin Olive Oil, Savou		15			800	0	0	93.33	0	0	13.33	1067
+5200132754818	Thin & Crunchy Corn Flakes Classic Taste, Nutri Valley		100		s	339	7.1	72	1.8	3.1	7.8	0.5	408
+5201054058114	Yogurt colato alla vaniglia, Fage		100		s	59.33	5.294	4.165	2.353	0.0471	4.118
+5201127011138	Milk Chocolate, Ion		100			550	9.2	56.5	31.5		56
+5202977021186	κυδωνάτες πατάτες, Ainos		100		s	154	2.1	25	4.5	2.5	0.5	2.3	315
+5391527001218	New York Style Garlic Bread, Goodfellas garlic bread	pizza	327			327.7	6.9	40	15	2.3	0.5	1.9
+5391539160002	Naturally Spreadable Butter, Truly Grass-Fed	tbsp	14			714.3	0	0	78.57	0	0	50	678.6
+5400117620354	Wakame, Delhaize		100		s	87.2	1.6	11.2	3.36	3.36	11.2	0.48	800
+5400119615938	Tonijnsalade / Salade de Thon, Delhaize		100		s	299	12	5	27	3.3	1.1	2.2
+5400141203202	Abricot Confiture, Colruyt		100		s	264	1.5	59	0.8		29	0	8
+5400141232578	Vinaigre d'alcool, Everyday		100			0
+5425033152130	Natural Sesame Fingers, Supersec		100		s	477	11	46	31	7.4	24	4.4
+5601002113986	Leite Magro, Auchan		100			33	3.2	4.8	0.1			0.06	0.13
+5601002124098	cheez, Auchan		100			201	8	4	17		3.7	12	1
+5606677002498	Atún claro en Aceite de Oliva, Alva		100		s	190	25		10			1.7
+5701018059138	Super Granola Hasselnødder & Dadler, Paulúns		100		s	444	11	65	21	22	10	1.6
+5706680028802	rødkål syltet, Samsø		100		s	65	1.3	13	0.1		12	0.1	157
+5712876485250	Multifrugt juice, Netto		250			46	0	11	0		10	0	0
+5715775001538	Tzatziki, Salling		20			183	2.3	5.4	17		3.2	1.2	378
+5745001101442	Banana Mallows with Dark Chocolate, Heavly		100		s	406.1	1.7	69	13		63	7.7	0.08
+5754776211522	simply classic trail mix, kroger		42			500	14.3	47.6	33.3	4.76	31	5.95	218
+5900259141378	Argentinian Grilled Steak, Lay's		120			518	6.7	53	30	4.4	2.9	2.3	279
+5900749659970	Muesli Bar żurawina brusnica veľkoplodá, Vitanella	bar	40			397.5	7.75	65	10	4.5	30	1.25	60
+5901958617218	mus		100		s	53	0.8	13			9.4
+5905868421378	Raspberry Flavour Sparkling Energy Drink, Oshee Vitamin Energy		330			1	0	0	0				0.47
+5998003186690	Original Hungarian Salami, Pick		100		s	524	25	0.5	47		0.5	19	1680
+5999571057986	Hell ice coffee choco raspberry		250			49	2.4	8.1	0.7		8	0.5	28
+6001065601090	Dairy milk Top Deck, Cadbury		25			558.6	6.9	59	29	17	58.5	17	101
+6001256000770	Cake Wheat Flour, Golden Cloud		100		s	358.3	8.2	76	0.9	1.7	0	0.1	2
+6006507007874	Balsamic Glaze, B natural		15			233.3	0	60	0	60	46.67	0	40
+6009710729922	Mexican Mango Chilli Salsa Flavoured Potato Chips, Lay's		36			527.8	7.5	47.22	35	4.722	0.8333	13.61	411.1
+6111242100930	رايبي جودة, Jaouda		100		s	75.3	2.4	13.5	1.38	0	9	0.8	0
+6111242598850	Sauce Harissa		100		s	166.7	0	0	16.67	0	0	13.33	0
+6223000057858	BlackBerry preserve		100		s	260	0	65	0		65	0
+6225000815810	full cream yogurt plain, Mafaza		100		s	41.18	2.859	2.965	1.982		2.706		32.94
+6291103750082	Curry masala for chicken		100		s	275	0	25	0	25	0	0	200
+6416453032002	Dumle Summer mix, Fazer		8			472	3.1	67	21		54	17	366
+6901668943170	Seasalt & Coconut Sandwich Cookie, Oreo	cookie	8.667	3		500	3.846	69.23	23.08	0	30.77	11.54	230.8
+6920702088066	Kiwi watermelon		100		s	14.86	0	3.714	0		3.714	0
+6920907825602	涂饰蛋类芯饼 巧克力味, 好丽友		30			438.7	4.333	63.33	18.67		38	13.67	253.3
+6924743918658	17001010 Lay's Potato Chips (Artificial Roasted Chicken Wing Flavor)		28			537.1	7.143	53.57	32.14	0	3.571	5.357	642.9
+6924743935426	Spicy Chicken Noodle Flavored Chips, Lay's		35			542.9	5.714	54.29	34.29	0	8.571	5.714	682.9
+6940225305730	Sliced Lotus Root, October Wing		100		s	170	10		0	12	0	0	0
+6972383850050	黑糖麦芽饼, 老先生		100		s	470.4	5.9	73.3	16.8				240
+72610114	Chicken Empanada, Wawa		85			224	10.6	24.7	8.24	2.35	2.35	4.71	518
+7300324032002	Ätklar Salladskyckling Klassisk, Kronfågel		100		s	100	21	0.5	1.7		0.5	0.5	590
+7310130007170	Grovmalt Rågmjöl, Kungsörnen		100		s	320	7.7	60	1.9	16	0.9	0.3	0
+7310500188546	Tasty Bites - Ham and Cheese, Findus		125			248	9.6	37.4	6.2	1.9	4.3	2.1	400
+7311311015298	Santa Maria Malt Ingefær 31g		100		s	332	9	57.5	4.2	14.1	3.4	2.6	28
+7315122016642	Plant Based Meatballs, Ikea	ball	16	5		162.5	6.25	18.75	7.5	5	3.75	1.25	425
+7315122017090	HUVUDROLL Plant balls, Ikea		100		s	230	7.9	9.9	17		1.3	2.5	1.6
+7318690519362	Vegobacon, Ica		100		s	236	5	11	18	4.4	3	3.9	1062
+7340083455810	grillkaas, Eldorados		100		s	293.3	20	1.5	23			14	1101
+7350054797634	Drips Milk Chocolate Caramel Dates, Dave & Jon's		100		s	406	3.9	62.8	13.6	6.7	54	7.9	43
+7441008913986	Salchicha Desayuno, San Rafael	link	100			280	12	0	25			9	1030
+7463599566082	Tocineta, Productos Chef		100		s	574	9	4	58		1	20	1250
+7500464595010	Kosh		100		s	274.5	0.9	9.9	25.7	0.8	4.3	4.3	1780
+7501020565058	Gelatina art Lala		100		s	8	1.8	0.3	0			0	17
+7501102300034	Tomato sauce		60			47	1.67	10	0	0	8.33	0	633
+7502223774018	Inca		100		s	900	0	0	100	0	0	0	0
+7502233111490	Crispy rice, Golden Foods		100		s	366.7	6.667	86.67	1.667	1	6.667	0	366.7
+7503007498434	Salsa macha de chile morita, Don Emilio	tsp	5			600	0	0	70				600
+7503027122050	Chilito		100		s	90.3	2	17.2	1.5	7.6	2.7	0	1040
+7591082010306	MARIA selecta, Galletas Puig		28			429	7.1	75	10.7	3.6	21.4	3.6	536
+7610029225730	Kopfsalat rot, mmmh		100		s	9.112	0.9375	1.188	0.3125		0.625
+7613312474242	Fit & Well Vierfrucht, Belle Journee		100		s	95	0.7	33	0.5	2.1	4	0.1	16
+7613312519042	Pointe d’asperges vertes, Migros		100		s	17	1.9	3		1.5	0.5
+7622202023170	Club Social Original		24			447	6.7	67.6	16.7	6.948	8.47	6.99	699
+7622202036866	Turrón de chocolate, Suchard		23			519	7.4	58	27	4	48	10	134
+7622210296450	buttons x5, Cadbury		100		s	535	7.3	57	30	2.1	8.1	18	96
+7622300847234	Crackers Express, Terrabusi	cracker	6	5		433	13.33	70	13.33	3.3	3.33	5	467
+7702025101122	Sodas		100		s	388.9	11.11	72.22	8.333		0	0	555.6
+7790070320322	fideos coditos, favorita		175			152.6	4.571	32.57	0.4571	1.371			6.286
+7790580297794	Fruit Snacks Strawberry, Arcor		100		s	300	6.667	70	0		50	0
+7798363500802	Classic Whey Protein, One Fit Nutrition		40			370	60	11.25	9.5	6.25	0		45
+7800159002114	Heinz Yellow Mustard		5			66	3.7	5.8	3.6	0	0.9	0.2	1133
+7802225428354	Rocklets Maní, Arcor		30			493.3	3.1	58	24	3	51	12	32
+7808743605826	Arroz (Lider)		50			364	6.4	80	0.8		0.6		4
+8000500044674	Energy drink		100		s	46	0.2	10.6	0	0	0.1	0	4400
+8000500417218	dark chocolate & sea salt fruit & nut bars, Eat Natural	bar	40			438	8.5	49.2	21.5	6.9	30.7	9.6	0.28
+8000902004290	Gorgonzola, Mauri	cube	28			322	19	0.8	27	0	0.8	16	680
+8001120651778	Fusilli Integrali, Coop		100		s	342.5	13.75	70.25	2.5	9	3.5	0.5
+8001120742018	Pan Carré, Coop		220			280	8.6	51	4.2	2.1	0.7		511
+8001665729666	Pesto met Basilicum en Pijnboompitten, Rana		200			307.8	8.7	29	16	6.9	4.6	5.3	1100
+8002330030018	spremuta ARANCIA, Esselunga		100		s	43	0.7	10	0.1		7.3	0.1
+8003100005250	tortilla, Vae		100		s	471	7.3	67.4	21	5.4	0.8	2.3
+8005709204546	La Pasta Mista, Armando		100		s	354	14	70.3	1.3	2.7	3.2	0.3	2
+8006669013506	Tortelloni Ham & Cheese, mamma Luisella		100		s	287	11	43	8.3	2	3.4	3.1
+8007821010050	Decarlo, extra virgin olive oil, De Carlo	tbsp	15			800	0	0	93.33	0	0	13.33	0
+8011515961474	Cous cous di grano saraceno, Colfiorito		50			370	9.7	75	2.5	4.4	0.9	0.5	0
+8013108411458	Gianduja hazelnut milk chocolate, Caffarel		100			580	7	54	37	1.687	48	17	48
+8015565030210	Crackers Olivas LAURIERI		30			437	10.1	68.3	12.8	6.205	2.3	1.9	1080
+8019730109442	PASTA e FAGIOLI, Buona Spesa		100		s	25.48	1.129	4.806	0.4194	0.9355	0.3871	0.0645
+8020537394306	Bayernland		100		s	311	26	0.1	23	0	0.1	16	720
+8033509328834	Pistacchio spread, Scyavuru	tbsp	15	2		607	10	43.3	43.3	3.33	40	13.3	133
+8057094343362	Pomodoro e Origano Tarallini, Mr Tarallino	piece	6	5		466.7	10	66.67	16.67	3.333	0	2.033	966.7
+8402001043970	Rega relli		18.75			331	0	78	1.4		46	1.1	0.2
+8402001052866	Light, Hacendado		100			292	0.8	4.7	30		0	5.3
+8410495955266	Chocolate Almond 60%, Xocolata Jolonch		100			584	3.9	39	45		26	17
+8410748131010	Caldo Paella, Aneto	cup	330			30	0.8	1	2.4	0.6	0.3	0.4	320
+8412289006338	Queso Ya Cortado Tostar, García Baquero		100		s	407	24	1.2	34		1.2	23
+8420813194178	Mix Tortitas de Avena, Harimsa		100		s	378	32	47.8	6.5	7.8	2	1.7	0.13
+8426594018498	Blevit plus cereales y yogur, Ordesa		100		s	377	12	77	1.2	4.8	25	0.2	280
+8436549528194	Peaches In Light Syrup, Zalea		140			64.3	0	16.4	0	0.714	14.3		7.14
+8480000866882	Pimientos del Piquillo, Hacendado		100		s	40	1	7.7	0.4	2.698	7.1	0.1	440
+8585002411778	Šunka A Sýr, Maggi		140			382	13.7	65.2	6.9	5.1	2.2	2.9	332
+8586020102402	Caesar Wrap, Pierre Baguette		100		s	240	13	20	12		0.9	2.3
+8594012797314	Okurky uhorky 6-9cm, Giana		100		s	36	1.2	7.9	0.5		5.6	0.1	720
+8595002110786	YoPRO Protein Bar, Danone		100		s	360	33.33
+8683508112066	Go Ahead Üç Katlı Lezzet Kuruyemişli ve Bitter Çikolatalı Meyve Bar, Ülker		45			389	10	41	21	11	23	5.1	20
+8690575021122	Tatli Biber Salçasi, Tamek		30			70	3.333	13.33	0		13.33		440
+8697431137218	Egg powder, Bio protein		100		s	346	79.5	5.43	0.9		1.3	0
+8697713550018	Nestle water		100			0	0	0	0	0	0	0	0
+8710524740802	De heer, chocolade reep puur		100			519	4.7	53.8	30.2		50.9	19
+8718452973378	Aardappelpartjes Kruidenbotersmaak met Schil, Jumbo		200			80	1.9	17	0.1	2.3	0.5	0	160
+8719587442562	Pure chocolade, Delicata		100		s	535.2	9.859	40.85	40.85	15.49	21.13	25.35
+8720165425730	2 No Bull Mushroom Steaks		100		s	62.5	2.5	8.125	3.125	3.75	0.625	0.3125	168.8
+8726900019202	Sambal Light 15+ Smeerkaas, Jumbo		100		s	132	16.4	2	5.4	4.8	2	3.8	800
+8801007894850	BIG Chicken Mayo, Hetbahn Cupbahn	cup	313			161	5.11	25.9	4.15		2.56	0.735	335
+8801007996738	바삭한김, 명가		100		s	625	25	25	50	0	0	0	1750
+8801056755010	Lotte, Milkis, Refreshing Milk And Yogurt Flavor Soda Beverage, Milk And Yogurt, Lotte Chilsung Beverage Co.  Ltd.	cup	250			52	0	12	0	0	12	0	0
+8801117540418	Fresh Berry Pie, Orion Corp	pack	28			464	3.57	53.6	25		32.1	14.3	179
+8801121025666	Nutriplus Protein Almond Milk, Almond Breeze		190			34.2	2.21	2.95	1.58		2.68	0.105	63.2
+8801767336706	Peach Iced Tea, Nok Cha Won	container	170			59	0	14.47	0.12	0	12.8		10.54
+8809054402370	kimchi ramen cup		100		s	358.6	6.897	65.52	9.655	6.897	8.276	3.448	1800
+8809617947010	Honey Roasted Peanuts, Hbaf		100			586.5	20.66	33.7	41.01		16.63	6.08	242
+8850389105474	Mogu mogu		100		s	58.33	0	15	0		13.33	0
+8850468203138	Fish Sheet, Tuf Thai Union Frozen Products Public Co.  Ltd	bag	30			333	23.33	53.33	0	3.3	26.67	0	2100
+8850653799682	Tender Chicken Breast, CP Delight		80			100	21.25	0	1.875		0	0	487.5
+8851351387522	Salmon Teriyaki Onigiri, EZyGO		100			170	6	28	3.5	0.5	2	0.8	350
+8851613101378	Coconut Milk, Aroy-D	1/2 cup	90			188.9	1.11	2.22	18.89	0	2.22	16.67	16
+8858702411394	Tao Kae Noi Crispy Seaweed		14.75			650.8	16.95	16.95	58.31	14.92	0	17.63	623.7
+8885009962946	Crispy Onions Umami Seaweed, Mekhala	tbsp	7			714.3	0	28.57	64.29	0	14.29	0	1286
+8885015022658	Chili Crisp Salmon Skin, Irvins		28			642.9	25	17.86	53.57	0	3.571	25	1464
+8888260007234	Black Pepper Sauce, Sing Long		60			102	2.67	17.2	2.5	2.5	14.7	0.5	1590
+8901595863938	Dragon Fire Chutney, Ching’s Secret		100			494	8	42.9	32.3	1.8	10.5	3.1	1220
+8901719127106	Ng, Parle		100		s	490.7	6.5	70.8	19.9	1.2	15.6	9.2
+8906003511746	Aam Panna, Jalani		100		s	300	0	66.67	0	16.67	33.33	0	8667
+8906009532226	Max Protein Cheese & Jalapeno		100		s	481	16.67	49	23.5	6.67	3.17	4.67	500
+8906161390146	Crunchy Party Mix, Let's Try		100		s	525	20.36	40.5	31.29			5.53	916
+8936014316610	Banh Pia Chay, Tân Huê Viên		100			350	6	55	12	3	30	5	10
+8936190135746	Coconut water		100		s	24.49	0	6.122	0	0	5.714	0
+8964000598658	Black Pepper Chips, Shahi		25			540	4	56	32	8		8	840
+9006382654658	Lachsforelle im Buchenholzrauch kalt geräuchert, in Scheiben geschnitten, aufgetaut, C. Wurhanek		100		s	156	21		8			2.7
+9008684000706	Pizza Dough, Billa		100		s	261	8.6	47	26		1.9	3	396
+9028800159682	Zipfer 0.0 Alkoholfreies Bier		500			17	0	4	0		2.1		4
+90496066	Sugar Free, Redbull	can	250			3	0.1	0	0
+9100000103426	Mozzarella, Spar Budget		100		s	70	5	0.25	5
+9300601526338	Long Grain Rice, Coles		125			137.6	3.04	27.44	1.28	1.28	0.8		6.4
+9309000593026	Sweet & Spicy BBQ Sauce, Jack Daniel’s		100		s	195	1	40	1	0	34	1	0
+9310434000578	The Natural Confectionery Co. Candy Dino Mix		100			329.8	3.8	77.7	0.2		65	0.1	26
+9315054007938	premium raw nut mix, the market grocer		25			614.7	19.3	16.6	53.8		5.1	8.4	1.6
+9320547005698	High Protein Post Workout, Vital Strength		100		s	388.9	67.33	14	6.22	2	12	2.44	4000
+9324306013634	Black Chia Seeds, Fresh Life		100		s	436.6	23.67	36.67	29.67	33.33	3.333	3.333	16.67
+9337824003650	Organic Berry Yoghurt Pick-Up Sticks, Little Bellies		100		s	416.5	8.2	62.5	13.9	4.3	8.3	1.3	21
+9415077342594	chocolate Fingers, Pams		13			489.2	5.2	69.4	21.2	0.9942	39.8	12.8	170
+9421901758530	Wagyu Ground Beef, First Light Farms		113			247.8	18.58	0	19.47	0	0	8.85	44.25
+9504000291266	Orange, Rani		250			36.4	0.04	9.2	0	0.24	8.8	0	67.6
+9555046900162	Smooth Tofu, Taufu Lembut		100		s	43.33	3.4	4.8	1.133				44.13

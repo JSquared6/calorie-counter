@@ -12,6 +12,8 @@ Classic scripts sharing one global scope, loaded in this order. A new file goes 
 | `js/core.js` | Names and versions, helpers, the saved shape (`BLANK`, `hydrate`, `MIGRATIONS`, `LIMITS`), storage, `save()` |
 | `js/foods-data.js` | The built-in food list. Generated: `tools/build-foods.py` with `common-foods.tsv` (everyday names), `dishes.tsv` (prepared dishes) and `mixes.tsv` (simple meals from ingredients) |
 | `js/foods.js` | Search (other names, typos, near matches), portions, the log |
+| `js/barcodes.js` | Barcodes: the person's own products, reading serving sizes, catching wrong numbers, and `findProduct()` for the list that ships with the app |
+| `barcodes/` | That list, in 64 files. Generated: `tools/build-barcodes.mjs`. A new list needs a new `BARS` name in `sw.js`. It isn't in `ASSETS`: the service worker fetches it after the app has opened |
 | `js/plan.js` | Units, weight trend, targets, learned burn, the weekly check-in |
 | `js/dials.js` | The calorie arc, the macro rings, and the ruler that sets an amount |
 | `js/guide.js` | The walkthrough after setup, and the home screen steps for iPhone and Android |
@@ -26,13 +28,13 @@ Classic scripts sharing one global scope, loaded in this order. A new file goes 
 
 ## Rules
 1. **`APP_ID` never starts with `fmf-`.** The FMF Program shares the origin, and its service worker deletes old `fmf-` caches. `APP_ID` is frozen once released.
-2. **One outside request only:** the Open Food Facts lookup in `js/scan.js`, after the user scans. `tools/check.sh` allows that host in `connect-src` and nothing else.
+2. **No outside requests at all** (the owner's rule). A scan looks at the person's own products first, then at `barcodes/`, then asks them to copy the label. `connect-src` is `'self'`, and `tools/check.sh` and the smoke test hold it there.
 3. **Weights are stored in kg, lengths in cm,** whatever is shown. Nutrients are lists of eight in the order of `NUTS`; unknown is `null`, never 0.
 4. **Nothing is written before `loaded` is true.** Otherwise closing the app while it opens saves an empty record over the real one.
 5. **What's on screen must survive a reload:** check typed values against `LIMITS` before saving (`stateFaults()` in `tests/monkey.js` catches it).
 6. **Safe targets:** the goal is maintaining until the person answers lose, maintain or gain (`goalSet`); never suggest under 1,200 (women) or 1,500; no deficit under 18 or at a low healthy weight; at most 750 a day; check-ins move the burn by at most 250. The Monte Carlo test holds these.
 7. **Look:** minimal and cozy. One accent colour (sage green) plus one each for protein, carbs and fat (bars and rings only, never text). No colour change for eating over or under, plain and kind words, no streaks to break. Colours only through the tokens in `styles.css`.
-8. The day is grouped by the time eaten (`dayGroups`). Time and meal are the user's to give: never suggest a meal, and both can stay blank. New saved fields go in `BLANK()` and `hydrate()`. After release, a changed shape bumps `SCHEMA_VERSION` with a migration.
+8. The day is grouped by the time eaten (`dayGroups`). Time and meal are the user's to give: never suggest a meal, and both can stay blank. New saved fields go in `BLANK()` and `hydrate()`. After release, a changed shape bumps `SCHEMA_VERSION` with a migration. Scanned products are `S.barcodes` in memory and the `custom_barcodes` store on disk; a new store bumps `DB_VERSION`. Backups hold the whole record, so a new field is in them by itself.
 9. Anything a person can delete or add in bulk gets an Undo: `toast(message, undo)`. `moment()` is only for setup, a saved meal and a new target.
 10. No inline styles or scripts: use classes, or `data-dash` with `paint()`.
 11. Every bug fixed gets a test that fails without the fix.

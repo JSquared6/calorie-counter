@@ -38,6 +38,8 @@ else {
   const miss = appFiles.filter(f => !listed.includes(f)), gone = listed.filter(f => !fs.existsSync(f));
   miss.length ? bad('on disk but not in ASSETS (missing offline): ' + miss.join(', ')) : ok('every app file is precached');
   gone.length ? bad('in ASSETS but not on disk (the install will fail): ' + gone.join(', ')) : ok('every ASSETS entry exists');
+  const parts = +(read('js/barcodes.js').match(/LIST_PARTS = (\d+)/) || [])[1], swParts = +(sw.match(/BAR_PARTS = (\d+)/) || [])[1], have = walk('barcodes').filter(f => /\/\d+\.txt$/.test(f)).length;
+  parts === swParts && have === parts ? ok(`the barcode list is whole: ${have} files`) : bad(`the barcode list has ${have} files, js/barcodes.js expects ${parts} and sw.js ${swParts}`);
   if (!list.includes('./')) warn("ASSETS has no './' (the app's own address)");
   const refs = [...read('index.html').matchAll(/(?:src|href)="([^"#]+)"/g)].map(x => x[1]).filter(u => !/^(data:|blob:|https?:|mailto:|tel:)/.test(u)).map(norm).filter(u => !listed.includes(u));
   refs.length ? bad('index.html loads files that are not precached: ' + refs.join(', ')) : ok('everything index.html loads is precached');
@@ -78,8 +80,7 @@ for (const f of html) {
   const probs = [];
   if (!/default-src 'self'/.test(csp)) probs.push("default-src isn't 'self'");
   if (/'unsafe-inline'|'unsafe-eval'/.test(csp)) probs.push("allows 'unsafe-inline' or 'unsafe-eval'");
-  // the one allowed host: the barcode lookup in js/scan.js, in connect-src only
-  if (/https?:|\s\*[\s;]|\*\./.test(csp.replace("connect-src 'self' https://world.openfoodfacts.org;", ''))) probs.push('allows another site');
+  if (/https?:|\s\*[\s;]|\*\./.test(csp)) probs.push('allows another site');
   if (!/object-src 'none'/.test(csp)) probs.push("no object-src 'none'");
   probs.length ? bad(`${f}: ${probs.join('; ')}`) : ok(`${f}: strict`);
 }

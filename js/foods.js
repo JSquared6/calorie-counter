@@ -29,6 +29,7 @@ function foodOf(key) {
     const ports = f.ports ? f.ports.split('|').map(p => { const [label, g, q] = p.split('~'); return { label, ug: +g, ...(q ? { q: +q } : {}) }; }) : [];
     return { key, name: f.name, own: null, units: [...ports, { label: 'g', ug: 1 }, { label: 'oz', ug: OZ }].filter((u, i, l) => l.findIndex(x => x.label === u.label) === i), per: (q, u) => timesN(f.n, q * u.ug / 100) };
   }
+  if (key.startsWith('b:')) { const r = barcodeOf(key.slice(2)); return r && foodFrom(r); }
   const o = key.startsWith('c:') && S.foods.find(x => x.id === key.slice(2)); if (!o) return null;
   const serv = { label: o.serving, ug: o.g };
   const units = [serv, ...(o.g ? [{ label: 'g', ug: 1 }, { label: 'oz', ug: OZ }].filter(u => u.label !== o.serving) : [])];
@@ -37,8 +38,8 @@ function foodOf(key) {
 // How much of a portion to start with: what people usually have ("6 pieces", "1.25 cups") where the list says so.
 const startQty = u => u.q || (u.label === 'g' ? 100 : 1);
 // "2 large", "150 g", "2 cups, chopped", "2 × 3 oz"
-const COUNTED = /^((?:crab|egg|pizza|baby|breakfast|small|medium|large|peanut butter) )?(cup|slice|piece|can|container|bar|cookie|cake|patty|fillet|bagel|muffin|tortilla|date|stalk|ear|serving|bottle|packet|burger|burrito|glass|shot|scoop|doughnut|pancake|waffle|pita|fruit|cracker|thigh|drumstick|sandwich|nugget|stick|wing|tender|link|egg|olive|meatball|roll|marshmallow|tamale|pastry|square)\b/;
-const amountText = (q, unit) => !unit ? '' : /^(\d|half)/.test(unit) ? (q === 1 ? unit : `${fmt(q, 2)} × ${unit}`) : `${fmt(q, 2)} ${q > 1 ? unit.replace(COUNTED, m => /(patty|pastry)$/.test(m) ? m.slice(0, -1) + 'ies' : /(glass|sandwich)$/.test(m) ? m + 'es' : m + 's') : unit}`;
+const COUNTED = /^((?:crab|egg|pizza|baby|breakfast|small|medium|large|peanut butter) )?(cup|slice|piece|can|container|bar|cookie|cake|patty|fillet|bagel|muffin|tortilla|date|stalk|ear|serving|bottle|packet|burger|burrito|glass|shot|scoop|doughnut|pancake|waffle|pita|fruit|cracker|thigh|drumstick|sandwich|nugget|stick|wing|tender|link|egg|olive|meatball|roll|marshmallow|tamale|pastry|square|pouch|jar|tub|pack|package|bag|box|carton|bowl|tray|biscuit|crisp|chip|gummy|capsule|tablet|cube|shell|wafer|wrap|pie|pretzel|sachet|ball|bun|meal|jug|taco|cupcake|brownie|nugget|stalk)\b/;
+const amountText = (q, unit) => !unit ? '' : /^(\d|half)/.test(unit) ? (q === 1 ? unit : `${fmt(q, 2)} × ${unit}`) : `${fmt(q, 2)} ${q > 1 ? unit.replace(COUNTED, m => /(patty|pastry|gummy)$/.test(m) ? m.slice(0, -1) + 'ies' : /(glass|sandwich|pouch|box)$/.test(m) ? m + 'es' : m + 's') : unit}`;
 
 /* ---------- the log ---------- */
 const dayLog = d => S.log.filter(e => e.date === d);
@@ -61,8 +62,12 @@ function dayGroups(d) {
 }
 
 const groupName = g => [fmtAt(g.at), MEALS[g.meal]].filter(Boolean).join(', ') || 'No time set';
-// Saved meals are the user's favorites. The ones used last come first.
-function favorites() { const used = new Map(); S.log.forEach((e, i) => { if (e.key) used.set(e.key, i); }); return S.foods.filter(f => f.kind === 'meal').map((f, i) => [used.get('c:' + f.id) ?? -1, i, f]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(x => x[2]); }
+// Favorites, as food keys: saved meals, and any food with a star. The ones used last come first.
+function favorites() { const used = new Map(); S.log.forEach((e, i) => { if (e.key) used.set(e.key, i); }); return [...new Set([...S.foods.filter(f => f.kind === 'meal').map(f => 'c:' + f.id), ...S.favs])].filter(foodOf).map((k, i) => [used.get(k) ?? -1, i, k]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(x => x[2]); }
+const isMeal = f => !!f.own && f.own.kind === 'meal', isFav = key => S.favs.includes(key);
+const setFav = (key, on) => { S.favs = S.favs.filter(k => k !== key); if (on) S.favs.push(key); save(); };
+// The amount to start with: the last one used, or the usual portion.
+function usualAmount(f, last = S.log.findLast(e => e.key === f.key)) { const u = last && last.unit ? { label: last.unit, ug: last.ug } : f.units[0]; return { u, q: last && last.unit ? last.q : startQty(u) }; }
 
 // What this person usually eats: frequent and recent foods, with the last amount they used. Foods eaten at this
 // meal before count three times as much, so breakfast opens with breakfast.
@@ -121,7 +126,7 @@ const key1 = s => s.split(' ').filter(w => !SMALL.has(w)).map(oneOf).join(' '); 
 function searchFoods(q, max = 40) {
   const typed = wordsOf(q.trim().replace(AMOUNT, '$1')).split(' ').filter(Boolean); if (!typed.length) return [];
   const big = typed.filter(w => !SMALL.has(w)), words = (big.length ? big : typed).slice(0, 12), used = new Set(S.log.slice(-600).map(e => e.key)), chain = CHAIN.test(words.join(' '));
-  const mine = S.foods.map(f => ({ key: 'c:' + f.id, name: f.name, own: true, ...findable(f.name) })), all = [...mine, ...foodsAll()], known = vocab(), mineWords = new Set(mine.flatMap(f => f.find.split(' ')).filter(Boolean));
+  const mine = S.foods.map(f => ({ key: 'c:' + f.id, name: f.name, own: true, ...findable(f.name) })).concat(S.barcodes.map(b => ({ key: 'b:' + b.code, name: b.name, own: true, ...findable(b.name) }))), all = [...mine, ...foodsAll()], known = vocab(), mineWords = new Set(mine.flatMap(f => f.find.split(' ')).filter(Boolean));
   const begins = w => { for (const v of known.keys()) if (v.startsWith(w)) return true; for (const v of mineWords) if (v.startsWith(w)) return true; return false; };
   const parts = new Map(), whole = t => { if (!parts.has(t)) parts.set(t, ['', 's', 'es', 'y', 'ies'].some(e => known.has(t + e)) ? 16 : 6); return parts.get(t); };   // "ham" is a word, so it rarely means hamburger
   // each typed word → [{ ts: words that must all fit, c: cost }]

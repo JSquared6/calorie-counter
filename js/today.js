@@ -10,7 +10,7 @@ SCREENS.today = () => {
   const wk = Array.from({ length: 7 }, (_, i) => addDays(d >= addDays(today(), -6) ? today() : d, i - 6)), logged = new Set(S.log.map(e => e.date));
   const macro = (l, v, goal) => `<div class="mac">${goal ? ringSvg(((v || 0) / goal * 100).toFixed(1)) : ''}<div><span>${l}</span><b>${fmt(v ?? 0)}<small>${goal ? ` / ${fmt(goal)} g` : ' g'}</small></b></div></div>`;
   // Each time something was eaten is a card. A row scrolls sideways to its two actions, so a swipe works like any other scroll.
-  const row = e => `<div class="sw"><button class="food" data-e="${esc(e.id)}"><span class="t"><b>${esc(e.name)}</b>${e.unit ? `<small>${esc(amountText(e.q, e.unit))}</small>` : ''}</span><span class="num">${fmt(e.n[0])}</span></button><button class="act" data-dup="${esc(e.id)}" aria-label="Duplicate ${esc(e.name)}">Duplicate</button><button class="act del" data-del="${esc(e.id)}" aria-label="Delete ${esc(e.name)}">Delete</button></div>`;
+  const row = e => `<div class="sw"><button class="food" data-e="${esc(e.id)}"><span class="t"><b>${esc(e.name)}</b>${e.unit ? `<small>${esc(amountText(e.q, e.unit))}${e.ug && !WEIGHED.includes(e.unit) ? ` · ${fmt(e.q * e.ug)} g` : ''}</small>` : ''}</span><span class="num">${fmt(e.n[0])}</span></button><button class="act" data-dup="${esc(e.id)}" aria-label="Duplicate ${esc(e.name)}">Duplicate</button><button class="act del" data-del="${esc(e.id)}" aria-label="Delete ${esc(e.name)}">Delete</button></div>`;
   const meals = dayGroups(d).map((g, i) => `<section class="meal"><button class="meal-n" data-group="${i}">${g.at ? `<b>${esc(fmtAt(g.at))}</b><i>${MEALS[g.meal] || 'Which meal?'}</i>` : `<b>${esc(groupName(g))}</b><i></i>`}<span>${fmt(sumN(g.list.map(e => e.n))[0] ?? 0)}</span></button>${g.list.map(row).join('')}</section>`).join('') || `<section class="meal"><button class="food first" data-first><span class="t"><b>Nothing logged ${d === today() ? 'yet' : 'this day'}</b><small>Add what you ate and when.</small></span><i class="plus" aria-hidden="true">+</i></button></section>`;
   const offer = d === today() && checkinOffer();
   return `${installBanner()}
@@ -21,7 +21,8 @@ SCREENS.today = () => {
     ${offer ? '<button class="note" id="ciGo"><span><b>Your weekly check-in is ready</b><small>See what the last few weeks say about your target.</small></span><i aria-hidden="true">›</i></button>' : ''}
     ${t ? '' : '<a class="note" href="#welcome/1"><span><b>Want a daily target?</b><small>Tell the app a little about you. It takes a minute.</small></span><i aria-hidden="true">›</i></a>'}
     <div class="meals">${meals}</div>
-    ${backupDue() ? '<button class="note quiet" id="bkGo"><span><small>Your log lives only on this device. Save a backup now and then.</small></span><i aria-hidden="true">›</i></button>' : ''}`;
+    ${backupDue() ? '<button class="note quiet" id="bkGo"><span><small>Your log lives only on this device. Save a backup now and then.</small></span><i aria-hidden="true">›</i></button>' : ''}
+    <div class="quick"><button type="button" id="qFind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.2 16.2L21 21"/></svg>Search for a food</button><button type="button" id="qScan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M8 6v12M11.5 6v12M15 6v12M20 6v12"/></svg>Scan</button></div>`;
 };
 // After something is logged, the big number counts to its new value and the new rows settle in. Only when it is the same day, shown the same way.
 let stood = {};
@@ -44,6 +45,7 @@ AFTER.today = v => {
     if (b.dataset.day) goDay(b.dataset.day);
     else if (b.dataset.dup) dupEntry(b.dataset.dup);
     else if (b.dataset.del) dropEntry(b.dataset.del);
+    else if (b.id === 'qFind' || b.id === 'qScan') { const at = d === today() ? atNow() : ''; if (b.id === 'qFind') { addSheet(d, '', at); $('#aQ').focus(); } else { addTo = { date: d, meal: '', at }; addText = ''; addFrom = 'today'; scanSheet(); } }
     else if (own(b.dataset, 'first')) $('#addBtn').click();
     else if (b.dataset.e) { const w = b.closest('.sw'); if (w.scrollLeft > 8) w.scrollLeft = 0; else entrySheet(b.dataset.e); }
     else if (b.dataset.group) { const g = dayGroups(d)[+b.dataset.group]; if (g) mealSheet(d, g); }
