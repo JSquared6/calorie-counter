@@ -11,7 +11,7 @@ const BARS = APP_ID + '-barcodes-2026-12-28', BAR_PARTS = 64, isBars = url => /\
 const ASSETS = [
   './', 'index.html', '404.html', 'styles.css', 'manifest.json',
   'js/core.js', 'js/foods-data.js', 'js/foods.js', 'js/barcodes.js', 'js/plan.js', 'js/sound.js', 'js/sheet.js', 'js/dials.js', 'js/backup.js', 'js/release.js',
-  'js/today.js', 'js/scan.js', 'js/bars.js', 'js/add.js', 'js/ingredients.js', 'js/recipe.js', 'js/progress.js', 'js/you.js', 'js/guide.js', 'js/welcome.js', 'js/main.js',
+  'js/water.js', 'js/today.js', 'js/scan.js', 'js/bars.js', 'js/add.js', 'js/ingredients.js', 'js/recipe.js', 'js/progress.js', 'js/you.js', 'js/guide.js', 'js/welcome.js', 'js/main.js',
   'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm', 'vendor/zxing-LICENSE.txt',
   'icons/gauge-192.png', 'icons/gauge-512.png', 'icons/gauge-maskable-512.png', 'icons/gauge-apple-180.png',
 ];

@@ -68,7 +68,7 @@ function paint(root = document) {
 const MEALS = { b: 'Breakfast', l: 'Lunch', n: 'Dinner', s: 'Snack' };
 const NUTS = ['kcal', 'p', 'c', 'f', 'fib', 'sug', 'sat', 'na'];   // the order of every nutrient list: kcal, grams, and sodium in mg
 const SIZES = { waist: 'Waist', hips: 'Hips', chest: 'Chest', arm: 'Upper arm', thigh: 'Thigh', neck: 'Neck' };   // cm
-const LIMITS = { kg: [20, 400], cm: [90, 250], size: [10, 300], fat: [2, 70], kcal: [0, 20000], g: [0, 5000], na: [0, 100000], q: [0.01, 10000] };
+const LIMITS = { kg: [20, 400], cm: [90, 250], size: [10, 300], fat: [2, 70], kcal: [0, 20000], g: [0, 5000], na: [0, 100000], q: [0.01, 10000], ml: [0, 20000], wGoal: [200, 5000], glass: [10, 2000] };   // the last three are water, in ml
 const inLim = (v, k) => typeof v === 'number' && isFinite(v) && v >= LIMITS[k][0] && v <= LIMITS[k][1];
 // True when a nutrient list is within what a reload keeps. Anything bigger is a typo, so say so instead of losing it later.
 const nutsFit = n => n.every((v, i) => v == null || inLim(v, i === 0 ? 'kcal' : i === 7 ? 'na' : 'g'));
@@ -78,6 +78,7 @@ const BLANK = () => ({
   log: [],       // { id, date, at: 'HH:MM' eaten | '', meal: b|l|n|s | '' not said, name, key: 'u:id' built-in | 'c:id' own | 'b:code' scanned | '', q, unit, ug: grams per unit | null, n: [8 totals] }
   body: [],      // { id, date, kg | null, fat: % | null, waist, hips, chest, arm, thigh, neck: cm | null }
   targets: [],   // { date, kcal, p, c, f, by: 'plan' | 'checkin' | 'own' }: each holds from its date until the next one
+  water: [],     // { date, ml }: one total a day, oldest first. No entry means none was logged
   // --- the user's own foods and saved meals ---
   foods: [],     // { id, kind: 'food' | 'meal', name, serving, g: grams per serving | null, n: [8 per serving], items: [names],
                  //   code: barcode digits | '' (only scans from before 0.6.0 that had no weight), src: 'off' when the numbers came from Open Food Facts }
@@ -89,7 +90,8 @@ const BLANK = () => ({
   // --- profile: all optional ---
   profile: { name: '', sex: '', born: null, cm: null, activity: 'light', goal: 'keep', goalSet: false, pace: 0.5, goalKg: null, burn: null },   // goalSet: they have answered lose, maintain or gain
   // --- settings ---
-  settings: { units: 'us', theme: 'system', sound: true, show: 'left', welcomed: false, checkin: '', installDismissed: '', lastBackup: '', entriesAtBackup: 0, seen: '' },
+  settings: { units: 'us', theme: 'system', sound: true, show: 'left', welcomed: false, checkin: '', installDismissed: '', lastBackup: '', entriesAtBackup: 0, seen: '',
+    water: true, waterGoal: null, glass: null },   // water: shown on Today. waterGoal and glass in ml, null until chosen (js/water.js)
 });
 // MIGRATIONS[n] upgrades data from schema n to n+1. Only add or reshape fields; never drop the user's history.
 const MIGRATIONS = {
@@ -112,7 +114,7 @@ const MIGRATIONS = {
     if (codes.size) { d.foods = l.filter(f => !(f && keys.has('c:' + f.id))); for (const e of Array.isArray(d.log) ? d.log : []) if (e && keys.has(e.key)) e.key = keys.get(e.key); }
     d.barcodes = out; return d;
   },
-  // 5 added recipes: `recipe` on a saved meal, and `draft`. Nothing older has either.
+  // 5 added recipes (`recipe` on a saved meal, and `draft`) and `water`. Nothing older has any of them.
   4: d => d,
 };
 // What one unit of a product is called. Grams and ounces are always offered beside it, so it can't be called that.
@@ -151,6 +153,8 @@ function hydrate(d) {
     .filter(e => ['kg', 'fat', ...Object.keys(SIZES)].some(k => e[k] != null));
   const byDate = new Map(); list(d.targets).filter(t => isDay(t.date) && fin(t.kcal, 800, 20000)).slice(0, 5000).forEach(t => byDate.set(t.date, { date: t.date, kcal: t.kcal, p: lim(t.p, 'g') ?? 0, c: lim(t.c, 'g') ?? 0, f: lim(t.f, 'g') ?? 0, by: pick(t.by, ['plan', 'checkin', 'own'], 'own') }));
   b.targets = [...byDate.values()].sort((x, y) => x.date < y.date ? -1 : 1);
+  const sips = new Map(); list(d.water).filter(w => isDay(w.date) && lim(w.ml, 'ml')).slice(0, 20000).forEach(w => sips.set(w.date, { date: w.date, ml: w.ml }));
+  b.water = [...sips.values()].sort((x, y) => x.date < y.date ? -1 : 1);
   const line = l => ({ text: str(l.text, 200), said: str(l.said, 60), key: KEY.test(l.key) ? l.key : '', q: lim(l.q, 'q') ?? 1, unit: str(l.unit, 60), ug: fin(l.ug, 0.01, 5000) ? l.ug : null, n: nuts(l.n), ask: pick(l.ask, ['', 'food', 'amount'], ''), mine: bool(l.mine, false) });
   const lines = v => list(v).slice(0, 100).map(line), makes = v => fin(v, 0.5, 200) ? v : 1;
   b.foods = list(d.foods).slice(0, 5000).map(f => ({ id: id(f.id), kind: pick(f.kind, ['food', 'meal'], 'food'), name: str(f.name, 160, 'Food') || 'Food', serving: str(f.serving, 60) || '1 serving', g: fin(f.g, 0.01, 5000) ? f.g : null, n: nuts(f.n),
@@ -182,6 +186,7 @@ function hydrate(d) {
   for (const k of ['checkin', 'installDismissed', 'lastBackup']) st[k] = isDay(s[k]) ? s[k] : '';
   st.seen = typeof s.seen === 'string' && /^\d{1,3}(\.\d{1,3}){2}$/.test(s.seen) ? s.seen : '';   // the version whose news was last shown
   st.entriesAtBackup = Number.isInteger(s.entriesAtBackup) && s.entriesAtBackup >= 0 ? s.entriesAtBackup : 0;
+  st.water = bool(s.water, true); st.waterGoal = lim(s.waterGoal, 'wGoal'); st.glass = lim(s.glass, 'glass');
   if (fin(d._saved, 0, 8.64e15)) b._saved = d._saved;
   return b;
 }
@@ -272,7 +277,7 @@ function saveTrouble(saved, lsErr, idbErr) {
 // Ask the browser not to evict our data, after the user's first real work (not at launch: Firefox shows a prompt,
 // and browsers grant it more readily after real use). Override hasOwnWork() to match your app.
 let persistAsked = false;
-const hasOwnWork = () => S.log.length > 0 || S.body.length > 0;
+const hasOwnWork = () => S.log.length > 0 || S.body.length > 0 || S.water.length > 0;
 async function askPersist() {
   if (persistAsked) return; persistAsked = true;
   try { if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch (e) { }

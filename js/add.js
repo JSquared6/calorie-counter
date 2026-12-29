@@ -77,7 +77,8 @@ function addSheet(date, meal, at, { keep, favs } = {}) {
     const q = $('#aQ').value.trim(); addText = q;
     if (q) {
       const found = searchFoods(q), rows = found.map(h => { const f = foodOf(h.key), { q: n, u } = usualAmount(f, lastUse.get(h.key) || null); return { name: h.name, sub: `${amountText(n, u.label)} · ${fmt(f.per(n, u)[0])} cal`, key: h.key, add: () => logFood(date, addTo.meal, f, n, u, addTo.at) }; });
-      return show(rows, rows.length ? (found.near ? '<p class="eyebrow">No exact match. These are close.</p>' : '') + rows.map(foodRow).join('') : `<p class="muted">Nothing called “${esc(q)}”. Try fewer words, or add it as a new food.</p>`);
+      const wet = S.settings.water && /^((plain|tap|ice|iced|bottled|drinking|sparkling) )?water$/i.test(q) ? `<button type="button" class="note" id="aWater"><span><b>Drank some water?</b><small>Add ${fmtV(glassMl())} to your water for the day.</small></span><i aria-hidden="true">+</i></button>` : '';
+      show(rows, wet + (rows.length ? (found.near ? '<p class="eyebrow">No exact match. These are close.</p>' : '') + rows.map(foodRow).join('') : `<p class="muted">Nothing called “${esc(q)}”. Try fewer words, or add it as a new food.</p>`)); const w = $('#aWater'); if (w) w.addEventListener('click', () => addWater(date, glassMl())); return;
     }
     const all = favorites(), fav = (addFavs ? all : all.slice(0, 3)).map(favRow), mine = new Set(all);
     if (addFavs) return show(fav, fav.map(foodRow).join('') || '<p class="muted">Foods and meals you have again and again live here. Open a food and tap its star ☆ to keep it here.</p>');
