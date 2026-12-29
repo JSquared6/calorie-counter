@@ -65,11 +65,33 @@ function replan() { const cur = targetOn(today()), next = planFor(S.profile, tre
 /* ---------- the screen ---------- */
 // The sister app. A web page can't install another app, so this opens its page, where it can be installed.
 const FITNESS = '<a class="note" id="fmf" href="https://jsquared6.github.io/fmf-program/" target="_blank" rel="noopener"><span><b>Get the FMF Fitness App</b><small>Workouts to go with your food. Opens its page, where you can install it.</small></span><i aria-hidden="true">›</i></a>';   // check:allow (a plain link)
+// Sharing sends one fixed link, the welcome page, and nothing about the person. icons/welcome-code.png is the same link as a QR code:
+// a new address needs a new picture (the smoke test reads it back).
+const WELCOME_URL = 'https://jsquared6.github.io/calorie-counter/welcome/';   // check:allow (only shown, copied or shared)
+const SHARE_ROW = '<button class="note" id="yShare"><span><b>Share with a friend</b><small>A link to send, or a code they can scan.</small></span><i aria-hidden="true">›</i></button>';
+function shareSheet() {
+  const menu = !!navigator.share;
+  sheet('Share with a friend', `<p class="muted">Sitting together? They can point their phone’s camera at this. It opens a page that shows the app and how to get it.</p>
+    <img class="code" src="icons/welcome-code.png" width="492" height="492" alt="QR code that opens the welcome page">
+    <p class="muted link" id="shUrl">${esc(WELCOME_URL)}</p>
+    ${menu ? '<button class="btn primary" id="shSend">Send the link</button>' : ''}<button class="btn${menu ? '' : ' primary'}" id="shCopy">Copy link</button>
+    <p class="muted">Only the link is shared. Your log stays on your phone.</p>`);
+  if (menu) $('#shSend').addEventListener('click', sendLink); $('#shCopy').addEventListener('click', copyLink);
+}
+async function sendLink() {
+  try { await navigator.share({ title: APP_NAME, text: 'FMF Calories: a quiet calorie counter for your phone. Free, with no account.', url: WELCOME_URL }); }
+  catch (e) { if (e && ['AbortError', 'InvalidStateError'].includes(e.name)) return; copyLink(); }   // closed the menu, or it’s already open
+}
+async function copyLink() {
+  let ok = false; try { await navigator.clipboard.writeText(WELCOME_URL); ok = true; } catch (e) { }
+  const el = $('#shUrl'); if (!ok && el) { getSelection().selectAllChildren(el); try { ok = document.execCommand('copy'); } catch (e) { } }
+  toast(ok ? 'Link copied' : 'That didn’t copy. Press and hold the link to copy it.');
+}
 SCREENS.you = () => {
   const p = S.profile, t = targetOn(today()), st = S.settings, u = undoDate(), mine = S.foods.length + S.barcodes.length, row = (id, l, v) => `<button class="line" id="${id}"><span>${l}</span><span class="muted">${v}</span><i aria-hidden="true">›</i></button>`;
   return `<h1 class="title">${p.name ? esc(p.name) : 'You'}</h1>
     <section class="tile wide list">${row('yAbout', 'About you', p.cm ? `${ageOf(p) != null ? ageOf(p) + ' · ' : ''}${fmtH(p.cm)}` : 'Not set')}${row('yGoal', 'Goal', goalKnown() ? GOALS[p.goal][0] + (p.goalKg ? ` · ${fmtW(p.goalKg)}` : '') : 'Not set')}${row('yTarget', 'Daily target', t ? `${fmt(t.kcal)} cal` : 'Not set')}${row('yFoods', 'My foods and favorites', mine ? fmt(mine) : 'None yet')}</section>
-    ${FITNESS}
+    ${FITNESS}${SHARE_ROW}
     <h2 class="sec">Preferences</h2><section class="tile wide stack"><div class="f"><span>Units</span>${seg('pUnits', [['us', 'Pounds, inches'], ['metric', 'Kilos, cm']], st.units, 'Units')}</div><div class="f"><span>Look</span>${seg('pTheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], st.theme, 'Look')}</div>
       <label class="tgl"><span>Soft sounds</span><input type="checkbox" id="pSound"${st.sound ? ' checked' : ''}></label></section>
     <h2 class="sec">Your data</h2><section class="tile wide stack"><p class="muted">Everything stays on this device. There’s no account, so a backup file (JSON) is your only other copy. It holds your log, favorites, foods, scanned products, weight, target and settings. Importing one replaces what’s here.${st.lastBackup ? ` Last backup: ${esc(shortDay(st.lastBackup))}.` : ''}</p>
@@ -86,7 +108,7 @@ AFTER.you = v => {
   const set = (k, x) => { S.settings[k] = x; save(); };
   $('#yAbout').addEventListener('click', () => formSheet('About you', aboutForm(false), () => wireAbout(), () => saveAbout(false), () => { if (!S.profile.goalSet) goalSheet(); }));
   $('#yGoal').addEventListener('click', () => goalSheet());
-  $('#yTarget').addEventListener('click', targetSheet); $('#yFoods').addEventListener('click', foodsSheet); $('#yHow').addEventListener('click', () => { guideFrom = '#you'; go('#howto/1'); }); const h = $('#yHome'); if (h) h.addEventListener('click', () => installSheet());
+  $('#yTarget').addEventListener('click', targetSheet); $('#yFoods').addEventListener('click', foodsSheet); $('#yShare').addEventListener('click', shareSheet); $('#yHow').addEventListener('click', () => { guideFrom = '#you'; go('#howto/1'); }); const h = $('#yHome'); if (h) h.addEventListener('click', () => installSheet());
   wireSeg('pUnits', x => { set('units', x); render(); }); wireSeg('pTheme', x => { set('theme', x); applyTheme(); }); $('#pSound').addEventListener('change', e => { set('sound', e.target.checked); Sfx.click(); });
   $('#exp').addEventListener('click', exportData); $('#imp').addEventListener('change', importData); const u = $('#undoImp'); if (u) u.addEventListener('click', undoImport); $('#reset').addEventListener('click', resetCache); $('#clrLog').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to clear the food log', () => S.log.length ? replaceAll(clearedLog, 'Food log cleared') : toast('The food log is already empty'))); $('#wipe').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again: this deletes everything', () => replaceAll(BLANK, 'Everything erased', '#welcome'))); $('#yUpd').addEventListener('click', checkUpdate); $('#yNews').addEventListener('click', () => newsSheet());
   storageStatus().then(s => { if (!v.isConnected) return; $('#stPersist', v).textContent = s.persisted; $('#stUse', v).textContent = s.use; });

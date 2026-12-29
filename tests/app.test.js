@@ -605,3 +605,22 @@ describe('start over', () => {
     const app = await ready(); await quick(app, 'mine', 200); await app.flush(); app.get('DB.set = async () => false'); await app.get("replaceAll(BLANK, 'x', '#welcome')"); expect(app.get('S.log.length')).toBe(1); expect(app.toast()).toMatch(/Nothing was changed/);
   });
 });
+
+describe('sharing the app', () => {
+  const LINK = 'https://jsquared6.github.io/calorie-counter/welcome/';
+  const open = async before => { const app = await ready({ before }); await app.go('#you'); await app.tap('#yShare'); return app; };
+  test('Send the link hands the phone the welcome page and nothing about the person', async () => {
+    const sent = [], app = await open(w => { w.navigator.share = async x => { sent.push(x); }; });
+    expect(app.$('.code').getAttribute('src')).toBe('icons/welcome-code.png'); expect(app.$('#shUrl').textContent).toBe(LINK); await app.tap('#shSend');
+    expect(sent).toHaveLength(1); expect(sent[0].url).toBe(LINK); expect(Object.keys(sent[0]).sort()).toEqual(['text', 'title', 'url']); expect(app.errors).toEqual([]);
+  });
+  test('changing your mind says nothing; a phone that refuses gets the link copied instead', async () => {
+    let why = 'AbortError'; const copied = [], app = await open(w => { w.navigator.share = async () => { throw new w.DOMException('no', why); }; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: async x => { copied.push(x); } } }); });
+    await app.tap('#shSend'); await sleep(10); expect(copied).toEqual([]); expect(app.$('#toast').classList.contains('on')).toBe(false);
+    why = 'NotAllowedError'; await app.tap('#shSend'); await sleep(10); expect(copied).toEqual([LINK]); expect(app.toast()).toMatch(/Link copied/); expect(app.errors).toEqual([]);
+  });
+  test('without a share menu there is only Copy; when copying fails too, the link is selected and the app says so', async () => {
+    const app = await open(); expect(app.$('#shSend')).toBe(null); app.w.document.execCommand = () => false;
+    await app.tap('#shCopy'); await sleep(10); expect(app.toast()).toMatch(/Press and hold/); expect(String(app.w.getSelection())).toBe(LINK); expect(app.errors).toEqual([]);
+  });
+});

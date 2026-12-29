@@ -9,6 +9,7 @@ Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together
 - What you type is kept as you go, so you can switch to the page the recipe is on and come back.
 - A recipe is saved with your favorites. Changing it later doesn't touch days already logged.
 - The saved record is now version 5: it can hold recipes and one unfinished recipe.
+- **Share with a friend**, under You: send a link to the welcome page through the phone's share menu, copy it, or show a QR code for a friend to scan. Only the link is shared, nothing from the log.
 
 ## v0.6.0: Scanning that knows your scoop
 - The app no longer asks any other website for anything. Barcodes are looked up in a list that comes with it: about 144,000 products sold in the United States, from Open Food Facts (13 MB on the phone, 6 MB to download, fetched after the app has opened). A product that isn't in the list is copied from its label once.
