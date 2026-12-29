@@ -58,5 +58,11 @@ describe('putting a recipe in', () => {
     app.get(`foodSheet('${f.id}')`); await app.tap('#rDel'); expect(app.snapshot().foods).toHaveLength(0); await app.tap('#undo'); expect(app.snapshot().foods).toEqual([g]);
     app.get('exportData()'); await sleep(30); const text = await app.exported(), other = await ready(); await other.importText(text); expect(other.snapshot().foods).toEqual([g]); expect([...app.errors, ...other.errors]).toEqual([]);
   });
+  test('regression (found by the monkey): a very long name, ingredient or list is kept as it is after a reload', async () => {
+    const app = await ready(), same = () => app.get('JSON.stringify(hydrate(JSON.parse(JSON.stringify(S)))) === JSON.stringify(S)'), long = 'a'.repeat(400), many = Array.from({ length: 100 }, (_, i) => `${i + 1} cups rice ${'b'.repeat(180)}`);
+    await open(app); app.w.__t = many; app.get("rec.lines = __t.map(t => toLine(t)); rec.text = ''; recipeReview()"); await app.tap('[data-back]'); expect(app.snapshot().draft.text.length).toBeGreaterThan(8000); expect(same()).toBe(true);
+    app.fill('#rText', `1 cup rice\n1 cup ${long}`); expect(same()).toBe(true); await app.submit('#rForm'); app.fill('#rName', long); expect(same()).toBe(true); await app.submit('#rForm'); expect(app.snapshot().foods[0].name).toHaveLength(60); expect(same()).toBe(true);
+    app.get("portionSheet('c:' + S.foods[0].id)"); await app.tap('#pSave'); expect(same()).toBe(true); expect(app.errors).toEqual([]);
+  });
   test('a recipe can’t smuggle in markup', async () => { const app = await ready(); await open(app); app.fill('#rText', '<img src=x onerror=1>\n2 cups <b>rice</b>'); await app.submit('#rForm'); expect(app.$('#rLines img')).toBe(null); await app.tap('[data-l="0"]'); expect(app.$('#sheetBody img')).toBe(null); });
 });

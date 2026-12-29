@@ -4,7 +4,8 @@
 
 let rec = null;   // the recipe on screen: { id: '' while it's new, name, makes, text: as typed, lines: null until they're read, fresh: servings nobody has set yet }
 let recT = null;
-const RECIPE_MAX = 8000, MAKES = 4, okMakes = v => typeof v === 'number' && v >= 0.5 && v <= 200;
+const RECIPE_MAX = 21000,   // 100 lines of 200, as hydrate() keeps
+  MAKES = 4, okMakes = v => typeof v === 'number' && v >= 0.5 && v <= 200;
 // A new recipe is kept as it's typed, so a look at the web page it comes from loses nothing. slow: while typing.
 function keepDraft(slow) {
   if (rec.id) return; const { name, makes, text, lines, fresh } = rec; S.draft = text.trim() || lines ? { name, makes, text, lines, fresh: !!fresh } : null;
@@ -23,11 +24,11 @@ function recipeText() {
   sheet('New recipe', `<form id="rForm" class="stack" autocomplete="off"><label class="f">Paste or type the ingredients, one on each line. No nutrition facts needed.<textarea id="rText" rows="9" maxlength="${RECIPE_MAX}" autocapitalize="sentences" placeholder="1 lb ground beef&#10;1 onion&#10;2 cans diced tomatoes&#10;8 oz spaghetti">${esc(rec.text)}</textarea></label>
     <button class="btn primary">Work out the calories</button></form><p class="center"><button type="button" class="linkbtn" id="rClear"${rec.text ? '' : ' hidden'}>Start again</button></p>`, { back: backToAdd, onClose: render });
   const box = $('#rText'); if (!rec.text) box.focus();
-  box.addEventListener('input', () => { rec.text = box.value; $('#rClear').hidden = !box.value; keepDraft(true); });
+  box.addEventListener('input', () => { rec.text = box.value.slice(0, RECIPE_MAX); $('#rClear').hidden = !box.value; keepDraft(true); });
   $('#rClear').addEventListener('click', () => { const was = S.draft; rec = { id: '', name: '', makes: MAKES, text: '', lines: null, fresh: true }; S.draft = null; save(); Haptic.tap(); recipeText(); toast('Cleared', () => { S.draft = was; afterUndo('Put back'); if (sheetEl().open) recipeSheet(); }); });
   $('#rForm').addEventListener('submit', e => {
     e.preventDefault(); const r = readRecipe(box.value); if (!r.lines.length) return toast('Add an ingredient, like 1 lb ground beef');
-    const had = rec.lines || []; rec.text = box.value; rec.lines = r.lines.map(t => had.find(l => l.text === tidy(t)) || toLine(t)); rec.left = r.left.length;
+    const had = rec.lines || []; rec.text = box.value.slice(0, RECIPE_MAX); rec.lines = r.lines.map(t => had.find(l => l.text === tidy(t)) || toLine(t)); rec.left = r.left.length;
     if (r.name) rec.name = r.name; if (r.makes) { rec.makes = r.makes; rec.fresh = false; }
     keepDraft(); askPersist(); Haptic.tap(); recipeReview();
   });
@@ -58,10 +59,10 @@ function recipeReview() {
   $('#rLines').addEventListener('click', e => { const t = e.target.closest('[data-l]'); if (t) { Haptic.tap(); lineSheet(+t.dataset.l, b.scrollTop); } });
   const keep = () => {
     if ($('#rAdd').value.trim()) addLine();   // typed, but Add not tapped yet
-    const name = $('#rName').value.trim(), makes = readNum($('#rMakes').value); if (!name) { $('#rName').focus(); toast('Give the recipe a name'); return null; }
+    const name = $('#rName').value.trim().slice(0, 60), makes = readNum($('#rMakes').value); if (!name) { $('#rName').focus(); toast('Give the recipe a name'); return null; }
     if (!okMakes(makes)) { toast('How many servings does it make?'); return null; } rec.makes = makes; const n = oneServing();
     if (n[0] == null) { toast('Add an ingredient first'); return null; } if (!nutsFit(n)) { toast('That’s a lot of food. Check the amounts.'); return null; }
-    const f = { id: rec.id || uid(), kind: 'meal', name, serving: '1 serving', g: null, n, items: rec.lines.filter(l => l.key).map(l => l.said || l.text).slice(0, 60), code: '', src: '', recipe: { makes, lines: rec.lines } };
+    const f = { id: rec.id || uid(), kind: 'meal', name, serving: '1 serving', g: null, n, items: rec.lines.filter(l => l.key).map(l => (l.said || l.text).slice(0, 160)).slice(0, 60), code: '', src: '', recipe: { makes, lines: rec.lines } };
     if (edit) S.foods = S.foods.map(x => x.id === f.id ? f : x); else { S.foods.push(f); S.draft = null; } clearTimeout(recT); save(); askPersist(); Haptic.win(); return f;
   };
   $('#rForm').addEventListener('submit', e => { e.preventDefault(); const f = keep(); if (!f) return; if (edit) { closeSheet(); toast('Saved'); } else { portionSheet('c:' + f.id); } });

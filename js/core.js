@@ -137,7 +137,7 @@ function hydrate(d) {
   b.foods = list(d.foods).slice(0, 5000).map(f => ({ id: id(f.id), kind: pick(f.kind, ['food', 'meal'], 'food'), name: str(f.name, 160, 'Food') || 'Food', serving: str(f.serving, 60) || '1 serving', g: fin(f.g, 0.01, 5000) ? f.g : null, n: nuts(f.n),
     items: (Array.isArray(f.items) ? f.items : []).filter(x => typeof x === 'string').slice(0, 60).map(x => x.slice(0, 160)), code: typeof f.code === 'string' && /^\d{6,14}$/.test(f.code) ? f.code : '', src: f.src === 'off' ? 'off' : '',
     ...(f.kind === 'meal' && Array.isArray(obj(f.recipe).lines) ? { recipe: { makes: makes(f.recipe.makes), lines: lines(f.recipe.lines) } } : {}) }));
-  const dr = obj(d.draft); if (typeof dr.text === 'string' && (dr.text.trim() || Array.isArray(dr.lines))) b.draft = { name: str(dr.name, 60), makes: makes(dr.makes), text: str(dr.text, 8000), lines: Array.isArray(dr.lines) ? lines(dr.lines) : null, fresh: bool(dr.fresh, false) };
+  const dr = obj(d.draft); if (typeof dr.text === 'string' && (dr.text.trim() || Array.isArray(dr.lines))) b.draft = { name: str(dr.name, 60), makes: makes(dr.makes), text: str(dr.text, 21000), lines: Array.isArray(dr.lines) ? lines(dr.lines) : null, fresh: bool(dr.fresh, false) };
   // profile
   const p = obj(d.profile), bp = b.profile;
   bp.name = str(p.name, 40);
