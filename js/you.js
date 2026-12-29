@@ -65,18 +65,41 @@ function replan() { const cur = targetOn(today()), next = planFor(S.profile, tre
 /* ---------- the screen ---------- */
 // The sister app. A web page can't install another app, so this opens its page, where it can be installed.
 const FITNESS = '<a class="note" id="fmf" href="https://jsquared6.github.io/fmf-program/" target="_blank" rel="noopener"><span><b>Get the FMF Fitness App</b><small>Workouts to go with your food. Opens its page, where you can install it.</small></span><i aria-hidden="true">›</i></a>';   // check:allow (a plain link)
+// Sharing sends one fixed link, the welcome page, and nothing about the person. icons/welcome-code.png is the same link as a QR code:
+// a new address needs a new picture (the smoke test reads it back).
+const WELCOME_URL = 'https://jsquared6.github.io/calorie-counter/welcome/';   // check:allow (only shown, copied or shared)
+const SHARE_ROW = '<button class="note" id="yShare"><span><b>Share with a friend</b><small>A link to send, or a code they can scan.</small></span><i aria-hidden="true">›</i></button>';
+function shareSheet() {
+  const menu = !!navigator.share;
+  sheet('Share with a friend', `<p class="muted">Sitting together? They can point their phone’s camera at this. It opens a page that shows the app and how to get it.</p>
+    <img class="code" src="icons/welcome-code.png" width="492" height="492" alt="QR code that opens the welcome page">
+    <p class="muted link" id="shUrl">${esc(WELCOME_URL)}</p>
+    ${menu ? '<button class="btn primary" id="shSend">Send the link</button>' : ''}<button class="btn${menu ? '' : ' primary'}" id="shCopy">Copy link</button>
+    <p class="muted">Only the link is shared. Your log stays on your phone.</p>`);
+  if (menu) $('#shSend').addEventListener('click', sendLink); $('#shCopy').addEventListener('click', copyLink);
+}
+async function sendLink() {
+  try { await navigator.share({ title: APP_NAME, text: 'FMF Calories: a quiet calorie counter for your phone. Free, with no account.', url: WELCOME_URL }); }
+  catch (e) { if (e && ['AbortError', 'InvalidStateError'].includes(e.name)) return; copyLink(); }   // closed the menu, or it’s already open
+}
+async function copyLink() {
+  let ok = false; try { await navigator.clipboard.writeText(WELCOME_URL); ok = true; } catch (e) { }
+  const el = $('#shUrl'); if (!ok && el) { getSelection().selectAllChildren(el); try { ok = document.execCommand('copy'); } catch (e) { } }
+  toast(ok ? 'Link copied' : 'That didn’t copy. Press and hold the link to copy it.');
+}
 SCREENS.you = () => {
   const p = S.profile, t = targetOn(today()), st = S.settings, u = undoDate(), mine = S.foods.length + S.barcodes.length, row = (id, l, v) => `<button class="line" id="${id}"><span>${l}</span><span class="muted">${v}</span><i aria-hidden="true">›</i></button>`;
   return `<h1 class="title">${p.name ? esc(p.name) : 'You'}</h1>
     <section class="tile wide list">${row('yAbout', 'About you', p.cm ? `${ageOf(p) != null ? ageOf(p) + ' · ' : ''}${fmtH(p.cm)}` : 'Not set')}${row('yGoal', 'Goal', goalKnown() ? GOALS[p.goal][0] + (p.goalKg ? ` · ${fmtW(p.goalKg)}` : '') : 'Not set')}${row('yTarget', 'Daily target', t ? `${fmt(t.kcal)} cal` : 'Not set')}${row('yFoods', 'My foods and favorites', mine ? fmt(mine) : 'None yet')}</section>
-    ${FITNESS}
+    ${FITNESS}${SHARE_ROW}
     <h2 class="sec">Preferences</h2><section class="tile wide stack"><div class="f"><span>Units</span>${seg('pUnits', [['us', 'Pounds, inches'], ['metric', 'Kilos, cm']], st.units, 'Units')}</div><div class="f"><span>Look</span>${seg('pTheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], st.theme, 'Look')}</div>
-      <label class="tgl"><span>Soft sounds</span><input type="checkbox" id="pSound"${st.sound ? ' checked' : ''}></label></section>
-    <h2 class="sec">Your data</h2><section class="tile wide stack"><p class="muted">Everything stays on this device. There’s no account, so a backup file (JSON) is your only other copy. It holds your log, favorites, foods, scanned products, weight, target and settings. Importing one replaces what’s here.${st.lastBackup ? ` Last backup: ${esc(shortDay(st.lastBackup))}.` : ''}</p>
+      <label class="tgl"><span>Soft sounds</span><input type="checkbox" id="pSound"${st.sound ? ' checked' : ''}></label>
+      <label class="tgl"><span>Water on Today</span><input type="checkbox" id="pWater"${st.water ? ' checked' : ''}></label></section>
+    <h2 class="sec">Your data</h2><section class="tile wide stack"><p class="muted">Everything stays on this device. There’s no account, so a backup file (JSON) is your only other copy. It holds your food and water log, favorites, foods, scanned products, weight, target and settings. Importing one replaces what’s here.${st.lastBackup ? ` Last backup: ${esc(shortDay(st.lastBackup))}.` : ''}</p>
       <div class="g2"><button class="btn" id="exp">Export backup</button><label class="btn">Import backup<input type="file" id="imp" accept=".json,application/json" class="vh"></label></div>
       ${u ? `<p class="muted">Restored on ${esc(shortDay(u))}. <button class="linkbtn" id="undoImp">Undo that</button></p>` : ''}</section>
-    <h2 class="sec">Start over</h2><section class="tile wide stack"><p class="muted">Clear food log empties every day you’ve logged. Your profile, target, weight, favorites and saved foods stay. Erase everything also removes those, then opens setup. Save a backup first if you may want it back.</p>
-      <button class="btn" id="clrLog">Clear food log</button><button class="btn del" id="wipe">Erase everything on this device</button></section>
+    <h2 class="sec">Start over</h2><section class="tile wide stack"><p class="muted">Clear food and water log empties every day you’ve logged. Your profile, target, weight, favorites and saved foods stay. Erase everything also removes those, then opens setup. Save a backup first if you may want it back.</p>
+      <button class="btn" id="clrLog">Clear food and water log</button><button class="btn del" id="wipe">Erase everything on this device</button></section>
     <h2 class="sec">App</h2><section class="tile wide list">${row('yHow', 'How to use the app', '')}${isStandalone() || !onPhone() ? '' : row('yHome', 'Add it to your home screen', '')}${row('yNews', `Version ${esc(APP_VERSION)}`, 'What’s new')}${updPending ? row('yUpd', '<b>Update available</b>', 'Tap to install') : row('yUpd', 'Check for updates', '')}</section>
     <details class="tile wide"><summary>About this app</summary><p class="muted">${esc(APP_NAME)} ${esc(APP_VERSION)}. Targets are estimates for healthy adults, not medical advice. If you’re pregnant, have a health condition, or counting starts to feel bad, talk to a doctor or dietitian.</p>
       <p class="muted">Food values: USDA National Nutrient Database SR28 and FNDDS 2017–2018, public domain. ${OFF_CREDIT} The barcode list is on your phone, so scanning sends nothing anywhere. Barcode reader: zxing-wasm, MIT licence.</p>
@@ -86,9 +109,9 @@ AFTER.you = v => {
   const set = (k, x) => { S.settings[k] = x; save(); };
   $('#yAbout').addEventListener('click', () => formSheet('About you', aboutForm(false), () => wireAbout(), () => saveAbout(false), () => { if (!S.profile.goalSet) goalSheet(); }));
   $('#yGoal').addEventListener('click', () => goalSheet());
-  $('#yTarget').addEventListener('click', targetSheet); $('#yFoods').addEventListener('click', foodsSheet); $('#yHow').addEventListener('click', () => { guideFrom = '#you'; go('#howto/1'); }); const h = $('#yHome'); if (h) h.addEventListener('click', () => installSheet());
-  wireSeg('pUnits', x => { set('units', x); render(); }); wireSeg('pTheme', x => { set('theme', x); applyTheme(); }); $('#pSound').addEventListener('change', e => { set('sound', e.target.checked); Sfx.click(); });
-  $('#exp').addEventListener('click', exportData); $('#imp').addEventListener('change', importData); const u = $('#undoImp'); if (u) u.addEventListener('click', undoImport); $('#reset').addEventListener('click', resetCache); $('#clrLog').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to clear the food log', () => S.log.length ? replaceAll(clearedLog, 'Food log cleared') : toast('The food log is already empty'))); $('#wipe').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again: this deletes everything', () => replaceAll(BLANK, 'Everything erased', '#welcome'))); $('#yUpd').addEventListener('click', checkUpdate); $('#yNews').addEventListener('click', () => newsSheet());
+  $('#yTarget').addEventListener('click', targetSheet); $('#yFoods').addEventListener('click', foodsSheet); $('#yShare').addEventListener('click', shareSheet); $('#yHow').addEventListener('click', () => { guideFrom = '#you'; go('#howto/1'); }); const h = $('#yHome'); if (h) h.addEventListener('click', () => installSheet());
+  wireSeg('pUnits', x => { set('units', x); render(); }); wireSeg('pTheme', x => { set('theme', x); applyTheme(); }); $('#pSound').addEventListener('change', e => { set('sound', e.target.checked); Sfx.click(); }); $('#pWater').addEventListener('change', e => { set('water', e.target.checked); Haptic.tap(); });
+  $('#exp').addEventListener('click', exportData); $('#imp').addEventListener('change', importData); const u = $('#undoImp'); if (u) u.addEventListener('click', undoImport); $('#reset').addEventListener('click', resetCache); $('#clrLog').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to clear the log', () => S.log.length || S.water.length ? replaceAll(clearedLog, 'Food and water log cleared') : toast('The log is already empty'))); $('#wipe').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again: this deletes everything', () => replaceAll(BLANK, 'Everything erased', '#welcome'))); $('#yUpd').addEventListener('click', checkUpdate); $('#yNews').addEventListener('click', () => newsSheet());
   storageStatus().then(s => { if (!v.isConnected) return; $('#stPersist', v).textContent = s.persisted; $('#stUse', v).textContent = s.use; });
 };
 const wireAbout = () => { wireSeg('ySex'); wireSeg('yAct'); };
@@ -109,6 +132,6 @@ function targetSheet() {
 }
 function foodsSheet() {
   const l = [...S.foods, ...S.barcodes.map(b => ({ id: 'b:' + b.code, name: b.name, serving: `${amountText(1, b.unitName)}, ${fmt(b.gramsPerUnit, 1)} g`, n: timesN(b.per100g, b.gramsPerUnit / 100) }))].sort((a, b) => a.name.localeCompare(b.name));
-  const b = sheet('My foods and favorites', (l.map(f => `<button class="food" data-f="${esc(f.id)}"><span class="t"><b>${esc(f.name)}</b><small>${f.kind === 'meal' ? 'Favorite' : esc(f.serving)}</small></span><span class="num">${fmt(f.n[0])}</span></button>`).join('') || '<p class="muted">Foods you scan, type in or save as a meal live here.</p>') + '<button class="btn" id="fNew">New food</button>', { onClose: render });
+  const b = sheet('My foods and favorites', (l.map(f => `<button class="food" data-f="${esc(f.id)}"><span class="t"><b>${esc(f.name)}</b><small>${f.recipe ? 'Recipe' : f.kind === 'meal' ? 'Favorite' : esc(f.serving)}</small></span><span class="num">${fmt(f.n[0])}</span></button>`).join('') || '<p class="muted">Foods you scan, type in or save as a meal live here.</p>') + '<button class="btn" id="fNew">New food</button>', { onClose: render });
   $('#fNew').addEventListener('click', () => { addTo = { date: today(), meal: '', at: atNow() }; foodSheet(null); }); b.addEventListener('click', e => { const t = e.target.closest('[data-f]'); if (!t) return; const id = t.dataset.f; if (!id.startsWith('b:')) return foodSheet(id); const r = barcodeOf(id.slice(2)); if (r) labelSheet(r, { back: foodsSheet, done: x => { saveBarcode(x); foodsSheet(); toast('Saved'); }, del: () => { const back = takeOut('barcodes', r.code); closeSheet(); toast('Deleted', back); } }); });
 }

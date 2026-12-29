@@ -2,6 +2,19 @@
 
 Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.7.0: Recipes, water and sharing
+- **Recipe**, in the + Log tray and under Add food: paste or type the ingredients of something you cooked, say how many servings it makes, and the app works out the calories, protein, carbs and fat in one serving from its own food list. No nutrition facts needed.
+- It reads amounts the way recipes write them ("1½ cups", "2 x 400 g tins", "1 (14.5 oz) can", "juice of 1 lemon"), finds the title and the servings, and leaves out the cooking steps.
+- Anything it isn't sure of is marked "Check". Tap an ingredient to pick another food, change the amount, count it as zero or remove it. A food picked by hand is remembered for the next recipe.
+- What you type is kept as you go, so you can switch to the page the recipe is on and come back.
+- A recipe is saved with your favorites. Changing it later doesn't touch days already logged.
+- **Share with a friend**, under You: send a link to the welcome page through the phone's share menu, copy it, or show a QR code for a friend to scan. Only the link is shared, nothing from the log.
+- **Water** on Today: one tap on + adds a glass, with Undo. Tapping the card opens other sizes, the day's total, a daily goal and the size of a glass. It starts at 8 oz glasses and a 64 oz goal (250 ml and 2,000 ml in metric), and works for past days too.
+- Progress shows water as a bar for each day or week, once some has been logged. Searching for "water" under Add food offers to add a glass. The card can be turned off under You.
+- Backups include water. "Clear food log" is now "Clear food and water log", with the same Undo.
+- The saved record is now version 5: it can hold recipes, one unfinished recipe, and water.
+- Fixed: saving a goal in the instant its sheet was closing could fail with an error. A sheet that has closed no longer answers anything.
+
 ## v0.6.0: Scanning that knows your scoop
 - The app no longer asks any other website for anything. Barcodes are looked up in a list that comes with it: about 144,000 products sold in the United States, from Open Food Facts (13 MB on the phone, 6 MB to download, fetched after the app has opened). A product that isn't in the list is copied from its label once.
 - Scanned products are saved on the phone by barcode (`custom_barcodes`), with a name, a unit such as scoop or bottle, the grams in one, how many you usually have, and the nutrients per 100 g. A scan looks there first and shows a "Saved" badge. Changes are saved when the food is logged.

@@ -18,6 +18,7 @@ SCREENS.today = () => {
     <div class="week" role="group" aria-label="This week">${wk.map(x => `<button data-day="${x}"${x === d ? ' aria-current="date"' : ''} aria-label="${esc(dayName(x))}${logged.has(x) ? ', logged' : ''}"><span>${asDate(x).toLocaleDateString('en-US', { weekday: 'narrow' })}</span><i class="${logged.has(x) ? 'on' : ''}"></i></button>`).join('')}</div>
     <button class="hero" id="hero" aria-label="${fmt(big)} ${words}. Tap to switch between left and eaten."${t ? '' : ' disabled'}>${t ? arcSvg((eaten / t.kcal * 100).toFixed(1)) : ''}<b${big >= 9999.5 ? ' class="long"' : ''}>${fmt(big)}</b><span>${words}</span>${t ? `<small>${showLeft ? `${fmt(eaten)} eaten` : left < 0 ? `${fmt(-left)} over` : `${fmt(left)} left`} of ${fmt(t.kcal)}</small>` : ''}</button>
     <button class="macs" id="macs" aria-label="Protein, carbs and fat. Tap for more.">${macro('Protein', n[1], t && t.p)}${macro('Carbs', n[2], t && t.c)}${macro('Fat', n[3], t && t.f)}</button>
+    ${S.settings.water ? waterCard(d) : ''}
     ${offer ? '<button class="note" id="ciGo"><span><b>Your weekly check-in is ready</b><small>See what the last few weeks say about your target.</small></span><i aria-hidden="true">›</i></button>' : ''}
     ${t ? '' : '<a class="note" href="#welcome/1"><span><b>Want a daily target?</b><small>Tell the app a little about you. It takes a minute.</small></span><i aria-hidden="true">›</i></a>'}
     <div class="meals">${meals}</div>
@@ -34,7 +35,7 @@ function settle(v, d) {
 }
 let swept = [];   // where the arc and the rings stood last, so they sweep on from there
 function sweep(v) {
-  const l = $$('.hero .v,.mac .v', v), was = swept; swept = l.map(e => e.style.strokeDasharray);
+  const l = $$('.hero .v,.mac .v,.wat .v', v), was = swept; swept = l.map(e => e.style.strokeDasharray);
   l.forEach((e, i) => { const to = swept[i], from = was[i] || '0 200'; if (to === from) return; e.style.transition = 'none'; e.style.strokeDasharray = from; void e.getBoundingClientRect(); e.style.transition = ''; e.style.strokeDasharray = to; });
 }
 AFTER.today = v => {
@@ -50,6 +51,8 @@ AFTER.today = v => {
     else if (b.dataset.e) { const w = b.closest('.sw'); if (w.scrollLeft > 8) w.scrollLeft = 0; else entrySheet(b.dataset.e); }
     else if (b.dataset.group) { const g = dayGroups(d)[+b.dataset.group]; if (g) mealSheet(d, g); }
     else if (b.id === 'hero') { S.settings.show = S.settings.show === 'left' ? 'eaten' : 'left'; save(); Haptic.tap(); render(); }
+    else if (b.id === 'wAdd') { const kb = document.activeElement === b; if (addWater(d, glassMl())) { render(); if (kb) $('#wAdd').focus({ preventScroll: true }); } }
+    else if (b.id === 'wOpen') waterSheet(d);
     else if (b.id === 'macs') detailSheet(dayName(d), dayTotal(d));
     else if (b.id === 'ciGo') checkinSheet();
     else if (b.id === 'bkGo') exportData();

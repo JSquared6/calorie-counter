@@ -4,7 +4,7 @@
 let addTo = { date: '', meal: '', at: '' }, addText = '', addFrom = 'tray', addFavs = false;   // addFrom: where Back leads; addFavs: only favorites
 const foodRow = (r, i) => `<div class="pick"><button type="button" class="pick-t" data-open="${i}"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></button><button type="button" class="ic plus" data-quick="${i}" aria-pressed="false" aria-label="Add ${esc(r.name)}">+</button></div>`;
 
-const kindName = f => f.kind === 'meal' ? 'favorite' : 'food';
+const kindName = f => f.recipe ? 'recipe' : f.kind === 'meal' ? 'favorite' : 'food';
 const addedTo = (meal, at) => at ? `Added at ${fmtAt(at)}` : MEALS[meal] ? `Added to ${MEALS[meal].toLowerCase()}` : 'Added';
 // Foods as rows to add. They read addTo when tapped, so a time or meal picked later still counts.
 const usualRow = e => ({ name: e.name, sub: `${e.unit ? amountText(e.q, e.unit) + ' · ' : ''}${fmt(e.n[0])} cal`, key: e.key, entry: e, add: () => relog(e, addTo.date, addTo.meal, addTo.at) });
@@ -27,7 +27,7 @@ function wireRows(box) {
 
 /* ---------- + Log: the small tray by the thumb ---------- */
 const BUMPS = [['+100 cal', [100, null, null, null]], ['+250 cal', [250, null, null, null]], ['+10 g protein', [40, 10, null, null]]];   // 10 g of protein is 40 calories, as in readNut()
-const TRAY = [['tScan', 'Scan', 'M4 6v12M8 6v12M11.5 6v12M15 6v12M20 6v12'], ['tFav', 'Favorites', 'M12 4l2.4 5 5.6.7-4.1 3.9 1 5.5-4.9-2.7-4.9 2.7 1-5.5L4 9.7 9.6 9z'], ['tQuick', 'Quick', 'M13 3L6 13.5h5L10.5 21 18 10.5h-5z'], ['tFind', 'Search', 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.2 16.2L21 21']];
+const TRAY = [['tScan', 'Scan', 'M4 6v12M8 6v12M11.5 6v12M15 6v12M20 6v12'], ['tFav', 'Favorites', 'M12 4l2.4 5 5.6.7-4.1 3.9 1 5.5-4.9-2.7-4.9 2.7 1-5.5L4 9.7 9.6 9z'], ['tQuick', 'Quick', 'M13 3L6 13.5h5L10.5 21 18 10.5h-5z'], ['tRecipe', 'Recipe', 'M5 11h14v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM2.5 13H5M19 13h2.5M9 7.5V5M12 7.5V4M15 7.5V5'], ['tFind', 'Search', 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.2 16.2L21 21']];
 function traySheet(date, meal, at) {
   addTo = { date, meal, at }; addText = ''; addFrom = 'tray'; let bump = null;   // the entry the chips are adding to
   const past = dayGroups(addDays(date, -1)), which = () => { $('#tWhich').textContent = MEALS[addTo.meal] || 'Which meal?'; };
@@ -48,7 +48,7 @@ function traySheet(date, meal, at) {
     toast(`${fmt(n[0])} cal${n[1] ? `, ${fmt(n[1])} g protein` : ''} logged`, () => { S.log = was ? S.log.map(x => x.id === id ? was : x) : S.log.filter(x => x.id !== id); afterUndo('Taken back'); });
   });
   $('#tFind').addEventListener('click', () => { addSheet(addTo.date, addTo.meal, addTo.at); $('#aQ').focus(); }); $('#tFav').addEventListener('click', () => addSheet(addTo.date, addTo.meal, addTo.at, { favs: true }));
-  $('#tQuick').addEventListener('click', () => quickSheet()); $('#tScan').addEventListener('click', scanSheet);
+  $('#tQuick').addEventListener('click', () => quickSheet()); $('#tScan').addEventListener('click', scanSheet); $('#tRecipe').addEventListener('click', () => recipeSheet());
 }
 
 /* ---------- the day before, to have again: one meal or all of it, at the times it was eaten ---------- */
@@ -71,13 +71,14 @@ function addSheet(date, meal, at, { keep, favs } = {}) {
   sheet(addFavs ? 'Favorites' : 'Add food', `<div class="find"><input id="aQ" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" placeholder="Search foods" aria-label="Search foods" value="${esc(addText)}"><button type="button" class="btn" id="aScan">Scan</button></div>
     ${mealRow('aMeal', meal)}
     <div id="aList"></div>
-    <div class="links"><button type="button" class="linkbtn" id="aQuickN">Quick calories</button><button type="button" class="linkbtn" id="aNew">New food</button><button type="button" class="linkbtn" id="aFav">New favorite</button></div>`, { onClose: render, at: { id: 'aMeal', at } });
+    <div class="links"><button type="button" class="linkbtn" id="aQuickN">Quick calories</button><button type="button" class="linkbtn" id="aNew">New food</button><button type="button" class="linkbtn" id="aRecipe">New recipe</button><button type="button" class="linkbtn" id="aFav">New favorite</button></div>`, { onClose: render, at: { id: 'aMeal', at } });
   const show = wireRows($('#aList')), lastUse = new Map(); for (const e of S.log) if (e.key && e.unit) lastUse.set(e.key, e);   // each food's last amount
   const draw = () => {
     const q = $('#aQ').value.trim(); addText = q;
     if (q) {
       const found = searchFoods(q), rows = found.map(h => { const f = foodOf(h.key), { q: n, u } = usualAmount(f, lastUse.get(h.key) || null); return { name: h.name, sub: `${amountText(n, u.label)} · ${fmt(f.per(n, u)[0])} cal`, key: h.key, add: () => logFood(date, addTo.meal, f, n, u, addTo.at) }; });
-      return show(rows, rows.length ? (found.near ? '<p class="eyebrow">No exact match. These are close.</p>' : '') + rows.map(foodRow).join('') : `<p class="muted">Nothing called “${esc(q)}”. Try fewer words, or add it as a new food.</p>`);
+      const wet = S.settings.water && /^((plain|tap|ice|iced|bottled|drinking|sparkling) )?water$/i.test(q) ? `<button type="button" class="note" id="aWater"><span><b>Drank some water?</b><small>Add ${fmtV(glassMl())} to your water for the day.</small></span><i aria-hidden="true">+</i></button>` : '';
+      show(rows, wet + (rows.length ? (found.near ? '<p class="eyebrow">No exact match. These are close.</p>' : '') + rows.map(foodRow).join('') : `<p class="muted">Nothing called “${esc(q)}”. Try fewer words, or add it as a new food.</p>`)); const w = $('#aWater'); if (w) w.addEventListener('click', () => addWater(date, glassMl())); return;
     }
     const all = favorites(), fav = (addFavs ? all : all.slice(0, 3)).map(favRow), mine = new Set(all);
     if (addFavs) return show(fav, fav.map(foodRow).join('') || '<p class="muted">Foods and meals you have again and again live here. Open a food and tap its star ☆ to keep it here.</p>');
@@ -90,7 +91,7 @@ function addSheet(date, meal, at, { keep, favs } = {}) {
   };
   $('#aQ').addEventListener('input', draw); $('#aQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
   wireWhen('aMeal', (meal, at) => { const same = addTo.meal === meal; Object.assign(addTo, { meal, at }); if (!same) draw(); });
-  $('#aQuickN').addEventListener('click', () => quickSheet()); $('#aNew').addEventListener('click', () => foodSheet(null, { name: addText })); $('#aFav').addEventListener('click', newFavorite); $('#aScan').addEventListener('click', scanSheet);
+  $('#aQuickN').addEventListener('click', () => quickSheet()); $('#aNew').addEventListener('click', () => foodSheet(null, { name: addText })); $('#aFav').addEventListener('click', newFavorite); $('#aRecipe').addEventListener('click', () => recipeSheet()); $('#aScan').addEventListener('click', scanSheet);
   draw();
 }
 const backToAdd = () => addFrom === 'today' ? closeSheet() : addFrom === 'tray' ? traySheet(addTo.date, addTo.meal, addTo.at) : addSheet(addTo.date, addTo.meal, addTo.at, { keep: true });
@@ -239,7 +240,7 @@ function quickSheet(entry, copy) {
 }
 // A food of the user's own, copied from its label. seed: { name } from the search. Scanned products have labelSheet().
 function foodSheet(id, seed = {}, after) {
-  const cur = id ? S.foods.find(f => f.id === id) : null; if (id && !cur) return; const v = cur || seed;
+  const cur = id ? S.foods.find(f => f.id === id) : null; if (id && !cur) return; if (cur && cur.recipe) return recipeSheet(id); const v = cur || seed;
   sheet(cur ? `Edit ${kindName(cur)}` : 'New food', `<form id="fForm" class="stack" autocomplete="off">
     ${field('fName', 'Name', v.name || '', 'text', 'maxlength="120" placeholder="Oat bar"')}<div class="g2">${field('fServ', 'One serving is', v.serving || '', 'text', 'maxlength="60" placeholder="1 bar"')}${field('fG', 'Grams in a serving (optional)', v.g ? String(r2(v.g)) : '')}</div>
     <p class="eyebrow">In one serving</p>${nutFields(v.n, 8)}<button class="btn primary">${cur ? 'Save' : 'Save and add'}</button></form>${cur ? `<button class="btn plain" id="fDel">Delete this ${kindName(cur)}</button><p class="muted center">Days you already logged keep their numbers.</p>` : ''}${v.src === 'off' ? `<p class="muted center">${OFF_CREDIT}</p>` : ''}`, { back: cur ? null : backToAdd, onClose: render });

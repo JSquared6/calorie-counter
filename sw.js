@@ -1,7 +1,7 @@
 /* Service worker: precaches every app file so the app runs with no signal after the first open.
    Bump VERSION with APP_VERSION (js/core.js) on every release, or installed devices keep the old files. */
 const APP_ID = 'calorie-counter';                  // same as APP_ID in js/core.js
-const VERSION = APP_ID + '-v0.6.0';
+const VERSION = APP_ID + '-v0.7.0';
 const LARGE = APP_ID + '-large-v1';            // optional big files (PDFs, media): cached on first use, not precached
 // The barcode list (barcodes/, about 11 MB on the phone) changes rarely, so it has a cache of its own that app updates keep.
 // Bump BARS when tools/build-barcodes.mjs makes a new list.
@@ -11,9 +11,9 @@ const BARS = APP_ID + '-barcodes-2026-12-28', BAR_PARTS = 64, isBars = url => /\
 const ASSETS = [
   './', 'index.html', '404.html', 'styles.css', 'manifest.json',
   'js/core.js', 'js/foods-data.js', 'js/foods.js', 'js/barcodes.js', 'js/plan.js', 'js/sound.js', 'js/sheet.js', 'js/dials.js', 'js/backup.js', 'js/release.js',
-  'js/today.js', 'js/scan.js', 'js/bars.js', 'js/add.js', 'js/progress.js', 'js/you.js', 'js/guide.js', 'js/welcome.js', 'js/main.js',
+  'js/water.js', 'js/today.js', 'js/scan.js', 'js/bars.js', 'js/add.js', 'js/ingredients.js', 'js/recipe.js', 'js/progress.js', 'js/you.js', 'js/guide.js', 'js/welcome.js', 'js/main.js',
   'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm', 'vendor/zxing-LICENSE.txt',
-  'icons/gauge-192.png', 'icons/gauge-512.png', 'icons/gauge-maskable-512.png', 'icons/gauge-apple-180.png',
+  'icons/gauge-192.png', 'icons/gauge-512.png', 'icons/gauge-maskable-512.png', 'icons/gauge-apple-180.png', 'icons/welcome-code.png',
 ];
 
 self.addEventListener('install', e => {

@@ -84,6 +84,11 @@ describe('lose, maintain or gain', () => {
   test('regression (found in review): going back into setup moves the target with the answer', async () => {
     const app = await ready(); app.get(`${profile} S.profile.goalSet = true; putBody(today(), { kg: 76 }); replan()`); await app.go('#welcome/1'); await app.tap('#gGoal [data-v="keep"]'); await app.submit('#wForm'); expect(app.get('targetOn(today()).kcal')).toBe(app.get('planFor(S.profile, trendKg()).burn'));
   });
+  test('regression (found by the soak test): a sheet that has closed but is not yet emptied answers nothing, so it can’t read the next screen’s fields', async () => {
+    const app = await ready(); app.get("Object.assign(S.profile, { goal: 'lose', goalSet: true }); goalSheet()"); await app.tap('#sheet [data-v="keep"]'); const before = app.snapshot();
+    app.$('#sheet').removeAttribute('open'); app.get("location.hash = '#welcome/1'"); await sleep(20); app.get('render()');   // a real browser says "closed" a moment after closing
+    app.get("$('#sheet form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))"); expect(app.errors).toEqual([]); expect(app.snapshot()).toEqual(before);
+  });
   test('people set up on an earlier version are asked once, after what’s new; closing it keeps their plan', async () => {
     const idb = new IDBFactory(), a = await ready({ idb }); a.get(`${profile} putBody(today(), { kg: 76 }); replan(); delete S.profile.goalSet; S.schemaVersion = 2; S.settings.seen = '0.2.0'`); const was = a.get('targetOn(today()).kcal'); await a.flush();
     const b = await start({ idb, ls: a.lsDump() }); expect(b.$('#sheet').textContent).toMatch(/What’s new/); await b.tap('#newsOk'); await sleep(10); expect(b.$('#sheet').textContent).toMatch(/What would you like to do/); expect(b.$('#gGoal [aria-pressed=true]').dataset.v).toBe('lose');
@@ -521,7 +526,7 @@ describe('weigh-ins and progress', () => {
 describe('saved data', () => {
   test('everything survives a reload', async () => {
     const idb = new IDBFactory(), a = await ready({ idb }); await quick(a, 'first', 125);
-    a.get(`${profile} putBody(today(), { kg: 76, waist: 80 }); replan(); Object.assign(S.settings, { sound: false, theme: 'light', show: 'eaten', units: 'metric', checkin: today() }); S.foods.push({ id: 'z', kind: 'food', name: 'Bar', serving: '1 bar', g: 40, n: [1,2,3,4,5,6,7,8], items: [], code: '3017620422003', src: 'off' }); save()`);
+    a.get(`${profile} putBody(today(), { kg: 76, waist: 80 }); replan(); Object.assign(S.settings, { sound: false, theme: 'light', show: 'eaten', units: 'metric', checkin: today(), water: false, waterGoal: 2500, glass: 300 }); S.water.push({ date: today(), ml: 750 }); S.foods.push({ id: 'z', kind: 'food', name: 'Bar', serving: '1 bar', g: 40, n: [1,2,3,4,5,6,7,8], items: [], code: '3017620422003', src: 'off' }); save()`);
     await a.flush(); const before = a.snapshot(), ls = a.lsDump(); a.close(); apps = apps.filter(x => x !== a);
     const b = await start({ idb, ls }); expect(b.snapshot()).toEqual(before);   // a field missing from hydrate() would vanish here
   });
@@ -599,9 +604,28 @@ describe('start over', () => {
     await quick(app, 'mine', 200); await app.flush(); const before = app.snapshot(); await app.go('#you'); await app.tap('#clrLog'); expect(app.get('S.log.length')).toBe(1); await app.tap('#clrLog'); await sleep(80);
     const now = app.snapshot(); expect(now.log).toEqual([]); for (const k of ['body', 'foods', 'targets', 'profile']) expect(now[k]).toEqual(before[k]); expect(app.w.location.hash).toBe('#you'); expect(JSON.stringify(app.lsDump())).not.toMatch(/mine/);
     await app.tap('#undo'); await sleep(80); expect(app.snapshot()).toEqual(before);
-    app.get('S.log = []; render()'); await app.go('#you'); await app.tap('#clrLog'); await app.tap('#clrLog'); expect(app.toast()).toMatch(/already empty/); expect(app.errors).toEqual([]);
+    app.get('S.log = []; S.water = []; render()'); await app.go('#you'); await app.tap('#clrLog'); await app.tap('#clrLog'); expect(app.toast()).toMatch(/already empty/); expect(app.errors).toEqual([]);
   });
   test('when the device can’t save, nothing is cleared', async () => {
     const app = await ready(); await quick(app, 'mine', 200); await app.flush(); app.get('DB.set = async () => false'); await app.get("replaceAll(BLANK, 'x', '#welcome')"); expect(app.get('S.log.length')).toBe(1); expect(app.toast()).toMatch(/Nothing was changed/);
+  });
+});
+
+describe('sharing the app', () => {
+  const LINK = 'https://jsquared6.github.io/calorie-counter/welcome/';
+  const open = async before => { const app = await ready({ before }); await app.go('#you'); await app.tap('#yShare'); return app; };
+  test('Send the link hands the phone the welcome page and nothing about the person', async () => {
+    const sent = [], app = await open(w => { w.navigator.share = async x => { sent.push(x); }; });
+    expect(app.$('.code').getAttribute('src')).toBe('icons/welcome-code.png'); expect(app.$('#shUrl').textContent).toBe(LINK); await app.tap('#shSend');
+    expect(sent).toHaveLength(1); expect(sent[0].url).toBe(LINK); expect(Object.keys(sent[0]).sort()).toEqual(['text', 'title', 'url']); expect(app.errors).toEqual([]);
+  });
+  test('changing your mind says nothing; a phone that refuses gets the link copied instead', async () => {
+    let why = 'AbortError'; const copied = [], app = await open(w => { w.navigator.share = async () => { throw new w.DOMException('no', why); }; Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: async x => { copied.push(x); } } }); });
+    await app.tap('#shSend'); await sleep(10); expect(copied).toEqual([]); expect(app.$('#toast').classList.contains('on')).toBe(false);
+    why = 'NotAllowedError'; await app.tap('#shSend'); await sleep(10); expect(copied).toEqual([LINK]); expect(app.toast()).toMatch(/Link copied/); expect(app.errors).toEqual([]);
+  });
+  test('without a share menu there is only Copy; when copying fails too, the link is selected and the app says so', async () => {
+    const app = await open(); expect(app.$('#shSend')).toBe(null); app.w.document.execCommand = () => false;
+    await app.tap('#shCopy'); await sleep(10); expect(app.toast()).toMatch(/Press and hold/); expect(String(app.w.getSelection())).toBe(LINK); expect(app.errors).toEqual([]);
   });
 });

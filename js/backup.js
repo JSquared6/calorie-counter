@@ -58,7 +58,7 @@ async function undoImport() {
 }
 // Start over, two sizes like the FMF Program: the food log alone, or everything (BLANK, then setup). The empty
 // record takes the old one's place everywhere, so nothing old stays in storage: only this moment's Undo still has it.
-const clearedLog = () => ({ ...S, log: [], settings: { ...S.settings, checkin: '', entriesAtBackup: 0 } });
+const clearedLog = () => ({ ...S, log: [], water: [], settings: { ...S.settings, checkin: '', entriesAtBackup: 0 } });
 async function replaceAll(next, said, to = '#you') {
   if (swapping) return; swapping = true; cleared++;
   await flush();   // finished first, so a slow or failed save of the old record can't land on top of the new one
