@@ -84,6 +84,11 @@ describe('lose, maintain or gain', () => {
   test('regression (found in review): going back into setup moves the target with the answer', async () => {
     const app = await ready(); app.get(`${profile} S.profile.goalSet = true; putBody(today(), { kg: 76 }); replan()`); await app.go('#welcome/1'); await app.tap('#gGoal [data-v="keep"]'); await app.submit('#wForm'); expect(app.get('targetOn(today()).kcal')).toBe(app.get('planFor(S.profile, trendKg()).burn'));
   });
+  test('regression (found by the soak test): a sheet that has closed but is not yet emptied answers nothing, so it can’t read the next screen’s fields', async () => {
+    const app = await ready(); app.get("Object.assign(S.profile, { goal: 'lose', goalSet: true }); goalSheet()"); await app.tap('#sheet [data-v="keep"]'); const before = app.snapshot();
+    app.$('#sheet').removeAttribute('open'); app.get("location.hash = '#welcome/1'"); await sleep(20); app.get('render()');   // a real browser says "closed" a moment after closing
+    app.get("$('#sheet form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))"); expect(app.errors).toEqual([]); expect(app.snapshot()).toEqual(before);
+  });
   test('people set up on an earlier version are asked once, after what’s new; closing it keeps their plan', async () => {
     const idb = new IDBFactory(), a = await ready({ idb }); a.get(`${profile} putBody(today(), { kg: 76 }); replan(); delete S.profile.goalSet; S.schemaVersion = 2; S.settings.seen = '0.2.0'`); const was = a.get('targetOn(today()).kcal'); await a.flush();
     const b = await start({ idb, ls: a.lsDump() }); expect(b.$('#sheet').textContent).toMatch(/What’s new/); await b.tap('#newsOk'); await sleep(10); expect(b.$('#sheet').textContent).toMatch(/What would you like to do/); expect(b.$('#gGoal [aria-pressed=true]').dataset.v).toBe('lose');

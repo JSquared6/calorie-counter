@@ -13,6 +13,7 @@ Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together
 - Progress shows water as a bar for each day or week, once some has been logged. Searching for "water" under Add food offers to add a glass. The card can be turned off under You.
 - Backups include water. "Clear food log" is now "Clear food and water log", with the same Undo.
 - The saved record is now version 5: it can hold recipes, one unfinished recipe, and water.
+- Fixed: saving a goal in the instant its sheet was closing could fail with an error. A sheet that has closed no longer answers anything.
 
 ## v0.6.0: Scanning that knows your scoop
 - The app no longer asks any other website for anything. Barcodes are looked up in a list that comes with it: about 144,000 products sold in the United States, from Open Food Facts (13 MB on the phone, 6 MB to download, fetched after the app has opened). A product that isn't in the list is copied from its label once.

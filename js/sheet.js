@@ -28,6 +28,8 @@ function emptySheet() {
 function closeSheet() { const d = sheetEl(); if (d.open) d.close(); }
 sheetEl().addEventListener('close', () => { if (!sheetEl().open) emptySheet();
   document.body.append($('#toast')); const f = sheetGone; sheetGone = null; if (f) f(); updSync(); });
+// The browser reports the closing a moment later, and only then is the form emptied. Until then a closed sheet answers nothing.
+['click', 'submit', 'input', 'change'].forEach(t => sheetEl().addEventListener(t, e => { if (!sheetEl().open) { e.preventDefault(); e.stopImmediatePropagation(); } }, true));
 sheetEl().addEventListener('click', e => { if (e.target === sheetEl()) closeSheet(); });   // a tap outside
 // Drag the sheet's top edge down to close it.
 (() => {
