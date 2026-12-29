@@ -2,6 +2,14 @@
 
 Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.7.0: Recipes
+- **Recipe**, in the + Log tray and under Add food: paste or type the ingredients of something you cooked, say how many servings it makes, and the app works out the calories, protein, carbs and fat in one serving from its own food list. No nutrition facts needed.
+- It reads amounts the way recipes write them ("1½ cups", "2 x 400 g tins", "1 (14.5 oz) can", "juice of 1 lemon"), finds the title and the servings, and leaves out the cooking steps.
+- Anything it isn't sure of is marked "Check". Tap an ingredient to pick another food, change the amount, count it as zero or remove it. A food picked by hand is remembered for the next recipe.
+- What you type is kept as you go, so you can switch to the page the recipe is on and come back.
+- A recipe is saved with your favorites. Changing it later doesn't touch days already logged.
+- The saved record is now version 4: it can hold recipes and one unfinished recipe.
+
 ## v0.5.1: No offline claims
 - The install banner, the home screen steps, the app's description and the README no longer say that the app is offline or works with no signal: looking up a new barcode needs the internet.
 - Messages that help when there is no signal stay, such as what to do when a barcode can't be looked up. How the app works is unchanged.

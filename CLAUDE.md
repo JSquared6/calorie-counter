@@ -12,6 +12,8 @@ Classic scripts sharing one global scope, loaded in this order. A new file goes 
 | `js/core.js` | Names and versions, helpers, the saved shape (`BLANK`, `hydrate`, `MIGRATIONS`, `LIMITS`), storage, `save()` |
 | `js/foods-data.js` | The built-in food list. Generated: `tools/build-foods.py` with `common-foods.tsv` (everyday names), `dishes.tsv` (prepared dishes) and `mixes.tsv` (simple meals from ingredients) |
 | `js/foods.js` | Search (other names, typos, near matches), portions, the log |
+| `js/ingredients.js` | Reads recipe lines typed or pasted by a person: the amount, the unit, and the food it most likely is (`GROCERY`). `ask` marks a guess |
+| `js/recipe.js` | The recipe screens: paste, look it over, change one ingredient. A recipe is a saved meal with `recipe: { makes, lines }` |
 | `js/plan.js` | Units, weight trend, targets, learned burn, the weekly check-in |
 | `js/dials.js` | The calorie arc, the macro rings, and the ruler that sets an amount |
 | `js/guide.js` | The walkthrough after setup, and the home screen steps for iPhone and Android |

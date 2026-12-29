@@ -109,6 +109,6 @@ function targetSheet() {
 }
 function foodsSheet() {
   const l = [...S.foods].sort((a, b) => a.name.localeCompare(b.name));
-  const b = sheet('My foods and favorites', (l.map(f => `<button class="food" data-f="${esc(f.id)}"><span class="t"><b>${esc(f.name)}</b><small>${f.kind === 'meal' ? 'Favorite' : esc(f.serving)}</small></span><span class="num">${fmt(f.n[0])}</span></button>`).join('') || '<p class="muted">Foods you scan, type in or save as a meal live here.</p>') + '<button class="btn" id="fNew">New food</button>', { onClose: render });
+  const b = sheet('My foods and favorites', (l.map(f => `<button class="food" data-f="${esc(f.id)}"><span class="t"><b>${esc(f.name)}</b><small>${f.recipe ? 'Recipe' : f.kind === 'meal' ? 'Favorite' : esc(f.serving)}</small></span><span class="num">${fmt(f.n[0])}</span></button>`).join('') || '<p class="muted">Foods you scan, type in or save as a meal live here.</p>') + '<button class="btn" id="fNew">New food</button>', { onClose: render });
   $('#fNew').addEventListener('click', () => { addTo = { date: today(), meal: '', at: atNow() }; foodSheet(null); }); b.addEventListener('click', e => { const t = e.target.closest('[data-f]'); if (t) foodSheet(t.dataset.f); });
 }

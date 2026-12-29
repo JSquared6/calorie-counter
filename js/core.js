@@ -7,8 +7,8 @@
 // It must never start with "fmf-": the FMF Program's service worker deletes every old cache whose name starts that way.
 const APP_ID = 'calorie-counter';
 const APP_NAME = 'FMF Calories';
-const APP_VERSION = '0.5.1';   // bump together with VERSION in sw.js, once per release
-const SCHEMA_VERSION = 3;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
+const APP_VERSION = '0.7.0';   // bump together with VERSION in sw.js, once per release
+const SCHEMA_VERSION = 4;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
 
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__"
@@ -81,6 +81,8 @@ const BLANK = () => ({
   // --- the user's own foods and saved meals ---
   foods: [],     // { id, kind: 'food' | 'meal', name, serving, g: grams per serving | null, n: [8 per serving], items: [names],
                  //   code: barcode digits | '', src: 'off' when the numbers came from Open Food Facts }
+                 //   recipe: { makes: servings, lines: [{ text, said, key, q, unit, ug, n, ask, mine }] }, only on a meal made from one (js/ingredients.js)
+  draft: null,   // the recipe being put in: { name, makes, text, lines: [as above] | null, fresh }
   // --- profile: all optional ---
   profile: { name: '', sex: '', born: null, cm: null, activity: 'light', goal: 'keep', goalSet: false, pace: 0.5, goalKg: null, burn: null },   // goalSet: they have answered lose, maintain or gain
   // --- settings ---
@@ -94,6 +96,8 @@ const MIGRATIONS = {
   // 3 added goalSet. Losing used to be the goal before anyone chose it, so with no target built on it and no goal weight it
   // wasn't a choice: those people start at maintaining until they answer. Someone with a target keeps it, and is asked once.
   2: d => { const p = d.profile, had = Array.isArray(d.targets) && d.targets.length > 0; if (p && typeof p === 'object' && !Array.isArray(p) && !had) { if (p.goal === 'lose' && !p.goalKg) p.goal = 'keep'; else p.goalSet = p.goal === 'lose' || p.goal === 'gain'; } return d; },
+  // 4 added recipes: `recipe` on a saved meal, and `draft`. Nothing older has either.
+  3: d => d,
 };
 // The version a file says it has. Only a number or a string of one counts: turning a hostile object into a number throws.
 const schemaOf = v => (typeof v === 'number' || typeof v === 'string') && Number.isInteger(+v) && +v > 0 ? +v : 1;
@@ -128,8 +132,12 @@ function hydrate(d) {
     .filter(e => ['kg', 'fat', ...Object.keys(SIZES)].some(k => e[k] != null));
   const byDate = new Map(); list(d.targets).filter(t => isDay(t.date) && fin(t.kcal, 800, 20000)).slice(0, 5000).forEach(t => byDate.set(t.date, { date: t.date, kcal: t.kcal, p: lim(t.p, 'g') ?? 0, c: lim(t.c, 'g') ?? 0, f: lim(t.f, 'g') ?? 0, by: pick(t.by, ['plan', 'checkin', 'own'], 'own') }));
   b.targets = [...byDate.values()].sort((x, y) => x.date < y.date ? -1 : 1);
+  const line = l => ({ text: str(l.text, 200), said: str(l.said, 60), key: /^[uc]:[\w-]{1,40}$/.test(l.key) ? l.key : '', q: lim(l.q, 'q') ?? 1, unit: str(l.unit, 60), ug: fin(l.ug, 0.01, 5000) ? l.ug : null, n: nuts(l.n), ask: pick(l.ask, ['', 'food', 'amount'], ''), mine: bool(l.mine, false) });
+  const lines = v => list(v).slice(0, 100).map(line), makes = v => fin(v, 0.5, 200) ? v : 1;
   b.foods = list(d.foods).slice(0, 5000).map(f => ({ id: id(f.id), kind: pick(f.kind, ['food', 'meal'], 'food'), name: str(f.name, 160, 'Food') || 'Food', serving: str(f.serving, 60) || '1 serving', g: fin(f.g, 0.01, 5000) ? f.g : null, n: nuts(f.n),
-    items: (Array.isArray(f.items) ? f.items : []).filter(x => typeof x === 'string').slice(0, 60).map(x => x.slice(0, 160)), code: typeof f.code === 'string' && /^\d{6,14}$/.test(f.code) ? f.code : '', src: f.src === 'off' ? 'off' : '' }));
+    items: (Array.isArray(f.items) ? f.items : []).filter(x => typeof x === 'string').slice(0, 60).map(x => x.slice(0, 160)), code: typeof f.code === 'string' && /^\d{6,14}$/.test(f.code) ? f.code : '', src: f.src === 'off' ? 'off' : '',
+    ...(f.kind === 'meal' && Array.isArray(obj(f.recipe).lines) ? { recipe: { makes: makes(f.recipe.makes), lines: lines(f.recipe.lines) } } : {}) }));
+  const dr = obj(d.draft); if (typeof dr.text === 'string' && (dr.text.trim() || Array.isArray(dr.lines))) b.draft = { name: str(dr.name, 60), makes: makes(dr.makes), text: str(dr.text, 8000), lines: Array.isArray(dr.lines) ? lines(dr.lines) : null, fresh: bool(dr.fresh, false) };
   // profile
   const p = obj(d.profile), bp = b.profile;
   bp.name = str(p.name, 40);

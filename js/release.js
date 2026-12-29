@@ -74,6 +74,7 @@ $('#updX').addEventListener('click', () => { updLater = true; updSync(); toast('
 /* ---------- what's new: shown once after every update, and any time from You ---------- */
 // Newest first, in plain words, for the person using the app. Every release adds one (a test checks).
 const NEWS = [
+  { v: '0.7.0', what: ['Cooked supper from a recipe? Tap + Log, then Recipe, and paste or type the ingredients. The app works out the calories in a serving. No nutrition facts needed.', 'It marks anything it isn’t sure of, so you can fix it with a tap. It remembers the foods you pick for next time.', 'Recipes are saved with your favorites, so having it again takes one tap.'] },
   { v: '0.5.1', what: ['The app no longer describes itself as working with no signal, because looking up a new barcode needs the internet.', 'Nothing else has changed. Products you’ve already scanned are still saved on your phone.'] },
   { v: '0.5.0', what: ['A calmer + Log button, with “Same as yesterday” in it: take one meal, or the whole day.', 'Foods start at a size you can picture, such as 6 pieces of sushi. Oat milk is in the list too.', 'Your calories in bigger, bolder type. They count to the new number when you log.', 'Tap a bar on Progress to see that day, and open it.', 'After a few weeks, Progress tells you something about how you eat.'] },
   { v: '0.4.3', what: ['There’s now a welcome page to share with a friend: jsquared6.github.io/calorie-counter/welcome/', 'Nothing else in the app has changed.'] },
