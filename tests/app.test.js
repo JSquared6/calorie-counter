@@ -521,7 +521,7 @@ describe('weigh-ins and progress', () => {
 describe('saved data', () => {
   test('everything survives a reload', async () => {
     const idb = new IDBFactory(), a = await ready({ idb }); await quick(a, 'first', 125);
-    a.get(`${profile} putBody(today(), { kg: 76, waist: 80 }); replan(); Object.assign(S.settings, { sound: false, theme: 'light', show: 'eaten', units: 'metric', checkin: today() }); S.foods.push({ id: 'z', kind: 'food', name: 'Bar', serving: '1 bar', g: 40, n: [1,2,3,4,5,6,7,8], items: [], code: '3017620422003', src: 'off' }); save()`);
+    a.get(`${profile} putBody(today(), { kg: 76, waist: 80 }); replan(); Object.assign(S.settings, { sound: false, theme: 'light', show: 'eaten', units: 'metric', checkin: today(), water: false, waterGoal: 2500, glass: 300 }); S.water.push({ date: today(), ml: 750 }); S.foods.push({ id: 'z', kind: 'food', name: 'Bar', serving: '1 bar', g: 40, n: [1,2,3,4,5,6,7,8], items: [], code: '3017620422003', src: 'off' }); save()`);
     await a.flush(); const before = a.snapshot(), ls = a.lsDump(); a.close(); apps = apps.filter(x => x !== a);
     const b = await start({ idb, ls }); expect(b.snapshot()).toEqual(before);   // a field missing from hydrate() would vanish here
   });
@@ -599,7 +599,7 @@ describe('start over', () => {
     await quick(app, 'mine', 200); await app.flush(); const before = app.snapshot(); await app.go('#you'); await app.tap('#clrLog'); expect(app.get('S.log.length')).toBe(1); await app.tap('#clrLog'); await sleep(80);
     const now = app.snapshot(); expect(now.log).toEqual([]); for (const k of ['body', 'foods', 'targets', 'profile']) expect(now[k]).toEqual(before[k]); expect(app.w.location.hash).toBe('#you'); expect(JSON.stringify(app.lsDump())).not.toMatch(/mine/);
     await app.tap('#undo'); await sleep(80); expect(app.snapshot()).toEqual(before);
-    app.get('S.log = []; render()'); await app.go('#you'); await app.tap('#clrLog'); await app.tap('#clrLog'); expect(app.toast()).toMatch(/already empty/); expect(app.errors).toEqual([]);
+    app.get('S.log = []; S.water = []; render()'); await app.go('#you'); await app.tap('#clrLog'); await app.tap('#clrLog'); expect(app.toast()).toMatch(/already empty/); expect(app.errors).toEqual([]);
   });
   test('when the device can’t save, nothing is cleared', async () => {
     const app = await ready(); await quick(app, 'mine', 200); await app.flush(); app.get('DB.set = async () => false'); await app.get("replaceAll(BLANK, 'x', '#welcome')"); expect(app.get('S.log.length')).toBe(1); expect(app.toast()).toMatch(/Nothing was changed/);

@@ -48,6 +48,7 @@ SCREENS.progress = () => {
       <button class="btn primary" id="weigh">${last ? 'Add weight or measurements' : 'Add your first weigh-in'}</button></section>
     <section class="tile wide"><span class="muted">Average day</span><b class="huge">${fmt(mean)}<small> cal</small></b>
       <p class="muted">${t ? `Target ${fmt(t.kcal)} · ` : ''}logged ${seven} of the last 7 days</p>${days.length ? `<div class="spread pickline"><span id="barSay" aria-live="polite">${range === 28 ? 'Tap a bar to see its day' : 'Tap a bar to see its week'}</span><button class="linkbtn" id="barGo" hidden>Open day</button></div><div id="bars">${barChart(bars, { ref: t && t.kcal, labels: spanLabels(from), name: 'Calories eaten' })}</div>` : '<p class="muted">Log a few days and they’ll show up here.</p>'}</section>
+    ${waterTile(from)}
     ${habit ? `<section class="tile wide"><span class="muted">Something about you</span><p class="lead-in">${esc(habit)}</p></section>` : ''}
     <section class="tile wide"><span class="muted">What your body burns</span>
       ${l.ready ? `<b class="huge">${fmt(l.est)}<small> cal a day</small></b><p class="muted">Worked out from ${l.n} days of food and ${l.w} weigh-ins. It’s an estimate, and it gets steadier each week.${l.fresh ? '' : ' Your next check-in comes after a few more days of logging and a recent weigh-in.'}</p>`
@@ -62,7 +63,7 @@ AFTER.progress = v => {
     const say = i => `${range === 28 ? dayName(barDay(i)) : `Week to ${shortDay(barDay(i))}`}: ${bars[i] == null ? 'nothing logged' : `${fmt(bars[i])} cal${range === 28 ? '' : ' a day'}`}`;
     wireBars(box, bars.length, i => { day = barDay(i); $('#barSay').textContent = say(i); go1.hidden = range !== 28; }, say); go1.addEventListener('click', () => goDay(day));
   }
-  $$('[data-size]', v).forEach(b => b.addEventListener('click', () => sizeSheet(b.dataset.size)));
+  wireWaterTile(addDays(today(), 1 - range)); $$('[data-size]', v).forEach(b => b.addEventListener('click', () => sizeSheet(b.dataset.size)));
 };
 function sizeSheet(k) {
   const l = trendLine(S.body.filter(b => b[k] != null).sort((a, b) => a.date < b.date ? -1 : 1), k); if (!l.length) return render();   // deleted a moment ago, or cleared in another tab: the tile is out of date
