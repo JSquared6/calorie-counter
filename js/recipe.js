@@ -74,7 +74,7 @@ function recipeReview() {
 // Its own portions, then the kitchen measures that make sense for it.
 function lineUnits(f, l) {
   const words = nameWords(l.text), x = shelf().find(x => x.key === f.key) || null, out = l.unit && l.key === f.key ? [{ label: l.unit, ug: l.ug }] : [], put = (label, ug) => { if (ug !== undefined && !out.some(u => u.label === label)) out.push({ label, ug }); };
-  for (const u of f.units) put(u.label, u.ug); if (f.own && !f.own.g) return out;
+  for (const u of f.units) put(u.label, u.ug); if (f.own && !f.units[0].ug) return out;
   for (const u of ['cup', 'tbsp', 'tsp']) { const g = spoonGrams(f, x, u, words); if (g != null) put(u, g * SPOON[u]); } put('g', 1); put('oz', OZ); put('lb', WEIGH.lb); return out;
 }
 function lineSheet(i, at) {

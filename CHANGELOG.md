@@ -8,7 +8,17 @@ Each release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together
 - Anything it isn't sure of is marked "Check". Tap an ingredient to pick another food, change the amount, count it as zero or remove it. A food picked by hand is remembered for the next recipe.
 - What you type is kept as you go, so you can switch to the page the recipe is on and come back.
 - A recipe is saved with your favorites. Changing it later doesn't touch days already logged.
-- The saved record is now version 4: it can hold recipes and one unfinished recipe.
+- The saved record is now version 5: it can hold recipes and one unfinished recipe.
+
+## v0.6.0: Scanning that knows your scoop
+- The app no longer asks any other website for anything. Barcodes are looked up in a list that comes with it: about 144,000 products sold in the United States, from Open Food Facts (13 MB on the phone, 6 MB to download, fetched after the app has opened). A product that isn't in the list is copied from its label once.
+- Scanned products are saved on the phone by barcode (`custom_barcodes`), with a name, a unit such as scoop or bottle, the grams in one, how many you usually have, and the nutrients per 100 g. A scan looks there first and shows a "Saved" badge. Changes are saved when the food is logged.
+- Serving sizes such as "2 scoops (36 g)" are read into a unit and its weight.
+- Fixed: a product with no serving size came up as 100 g without a word, so a 140-calorie bottle of tea showed 28. The app now says that the size is missing, asks for the calories on the label, and works out the rest. It does the same when a product's numbers can't be right.
+- 0.5×, 1×, 1.5× and 2× buttons and a switch between the unit and grams, for new food and for food already in the log. Everything follows as you change it.
+- Search and Scan sit at the bottom of Today. A star on any food makes it a favorite, and each row in the log shows its grams.
+- "Export backup" and "Import backup" under You cover everything, scanned products and favorites included.
+- The saved data is now version 4. Products scanned before move over by themselves, and backups from earlier versions still restore.
 
 ## v0.5.1: No offline claims
 - The install banner, the home screen steps, the app's description and the README no longer say that the app is offline or works with no signal: looking up a new barcode needs the internet.

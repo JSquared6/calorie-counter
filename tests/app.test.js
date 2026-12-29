@@ -186,7 +186,7 @@ describe('logging food', () => {
   });
   test('favorites: made from a meal already eaten, in their own list, added with one tap', async () => {
     const app = await ready(); await quick(app, 'Oats', 300); await quick(app, 'Coffee', 50); await app.tap('#addBtn'); await app.tap('#tFav'); expect(app.$('#aList').textContent).toMatch(/again and again/);
-    await app.tap('#aFav'); await app.tap('#sheet [data-i="0"]'); app.fill('#mName', 'Morning'); await app.submit('#mSave'); expect(app.get('favorites().map(f => [f.name, f.n[0]])')).toEqual([['Morning', 350]]);
+    await app.tap('#aFav'); await app.tap('#sheet [data-i="0"]'); app.fill('#mName', 'Morning'); await app.submit('#mSave'); expect(app.get('favorites().map(k => [foodOf(k).name, foodOf(k).own.n[0]])')).toEqual([['Morning', 350]]);
     await add(app, 's'); expect(app.$('#aList').textContent).toMatch(/Morning/); await app.tap('[data-quick="0"]'); expect(app.get('S.log.at(-1)')).toMatchObject({ name: 'Morning', meal: 's' });
   });
   test('portion maths: 2 large eggs, then the same food in grams', async () => {
@@ -306,7 +306,7 @@ describe('the tray, the ruler and the swipe', () => {
   test('the ruler sets the amount, a typed one is kept exactly, and the button says the total', async () => {
     const app = await ready(); await add(app); app.get("portionSheet('u:01123')"); expect(app.$('#pQ').value).toBe('1'); await drag(app, '#pR', 7); expect(app.$('#pQ').value).toBe('2'); expect(app.$('#pSave').textContent).toBe('Add · 143 cal');
     app.fill('#pQ', '0.33'); await sleep(5); app.$('#pR').dispatchEvent(new app.w.Event('scroll')); expect(app.$('#pQ').value).toBe('0.33'); expect(app.$('#pSave').textContent).toMatch(/· 24 cal/);
-    const u = app.$('#pU'); u.value = [...u.options].find(o => o.textContent === 'g').value; u.dispatchEvent(new app.w.Event('change', { bubbles: true })); await app.tap('#pX [data-q="100"]'); expect(app.$('#pQ').value).toBe('100'); await drag(app, '#pR', 20); expect(app.$('#pQ').value).toBe('105');
+    const u = app.$('#pU'); u.value = [...u.options].find(o => o.textContent === 'g').value; u.dispatchEvent(new app.w.Event('change', { bubbles: true })); app.fill('#pQ', '100'); expect(app.$('#pQ').value).toBe('100'); await drag(app, '#pR', 20); expect(app.$('#pQ').value).toBe('105');
     app.$('#pR').dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); expect(app.$('#pQ').value).toBe('100'); expect(app.$('#pR').getAttribute('aria-valuetext')).toBe('100 g'); await app.tap('#pSave'); expect(app.get('S.log[0]')).toMatchObject({ q: 100, unit: 'g' });
   });
   test('behind a row: Duplicate adds the same again, Delete takes it out, and each can be undone', async () => {
@@ -338,34 +338,84 @@ describe('barcodes', () => {
     const app = await ready(); const c = t => app.get(`cleanCode(${JSON.stringify(t)})`);
     expect(c('3017620422003')).toBe('3017620422003'); expect(c('3017620422004')).toBe(''); expect(c('036000291452')).toBe('0036000291452'); expect(c('0036000291452')).toBe('0036000291452'); expect(c('96385074')).toBe('96385074'); expect(c('abc')).toBe('');
   });
-  const old = { product: { product_name: 'Hazel spread', brands: 'Brand, Other', serving_size: '15 g', serving_quantity: '15', nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9, sugars_100g: 56.3, 'saturated-fat_100g': 10.6, sodium_100g: 0.0428 } } };
-  test('reads both Open Food Facts shapes, and refuses junk', async () => {
-    const app = await ready(); const r = j => { app.w.__j = j; return app.get('readProduct(__j)'); };
-    const a = r(old); expect(a).toMatchObject({ name: 'Hazel spread, Brand', serving: '15 g', g: 15 }); expect(a.n[0]).toBeCloseTo(80.85, 2); expect(a.n[7]).toBeCloseTo(6.42, 2);
-    expect(r({ product: { product_name: 'New', nutrition: { aggregated_set: { nutrients: { 'energy-kcal': { value: 200 }, proteins: { value: 5 } } } } } })).toMatchObject({ g: 100, n: [200, 5, null, null, null, null, null, null] });
-    expect(r({ product: { product_name: 'kJ only', nutriments: { 'energy-kj_100g': 418.4 } } }).n[0]).toBe(100);
-    for (const j of [null, {}, { status: 0 }, { product: 5 }, { product: { product_name: 'x' } }, { product: { product_name: '', nutriments: { 'energy-kcal_100g': 5 } } }, { product: { product_name: 'x', nutriments: { 'energy-kcal_100g': 5000 } } }, { product: { product_name: 'x', nutriments: { 'energy-kcal_100g': -1 } } }]) expect(r(j)).toBe(null);
+  // what tools/build-barcodes.mjs hands over for one product: numbers per 100 g
+  const p = o => `readProduct(${JSON.stringify({ code: '3017620422003', name: 'Hazel spread', brand: 'Brand, Other', serving: '15 g', grams: 15, kj: null, n: [539, 6.3, 57.5, 30.9, null, 56.3, 10.6, 42.8], ...o })})`;
+  test('serving sizes are read the way people write them, and a missing one is never taken for 100 g', async () => {
+    const app = await ready(), s = (t, g) => app.get(`servingOf(${JSON.stringify(t)}, ${g})`), is = (unitName, gramsPerUnit, defaultUnits = 1) => ({ unitName, gramsPerUnit, defaultUnits });
+    expect(s('2 SCOOPS (36 g)')).toEqual(is('scoop', 18, 2)); expect(s('1 bottle (500 ml)', 500)).toEqual(is('bottle', 500)); expect(s('0.25 cup (45 g)')).toEqual(is('1/4 cup', 45)); expect(s('95 g (1 PIECE)')).toEqual(is('piece', 95)); expect(s('12 OZA (355 ml)', 355)).toEqual(is('serving', 355)); expect(s('30.0g')).toEqual(is('serving', 30));
+    for (const t of ['', '100 g', '100ml', '1 can', 'nonsense', '0 g']) expect(s(t)).toBe(null); expect(s('', 40)).toEqual(is('serving', 40));
+    const w = t => app.get(`readWeight(${JSON.stringify(t)}, true)`); expect(w('16.9 fl oz')).toBeCloseTo(499.8, 0); expect(w('32')).toBe(32); expect(w('1,5 l')).toBe(1500); expect(w('1.1 oz')).toBeCloseTo(31.2, 1); expect(w('two')).toBe(null);
   });
-  // a real record: a 355 ml can whose label numbers (10 calories, 3 g carbs) were typed in as if they were for 100 g
-  const can = { product: { product_name: 'Energy drink', serving_size: '1 can (355 ml)', serving_quantity: 355, nutriments: { 'energy-kcal_100g': 10, 'energy-kj_100g': 14.37, proteins_100g: 0, carbohydrates_100g: 3, fat_100g: 0, sugars_100g: 0, sodium_100g: 0.0507 } } };
+  test('products from the list are checked, and junk is refused', async () => {
+    const app = await ready(), r = o => app.get(p(o));
+    expect(r()).toMatchObject({ name: 'Hazel spread, Brand', unitName: 'serving', gramsPerUnit: 15, check: '', src: 'off' }); expect(r({ name: 'SWEET TEA', brand: 'PURE LEAF' }).name).toBe('Sweet Tea, Pure Leaf'); expect(r({ name: 'Cheerios', brand: 'Cheerios' }).name).toBe('Cheerios');
+    expect(r({ n: [null, 1, 2, 3], kj: 418.4 }).per100g[0]).toBe(100); expect(r({ n: [39, null, null, null, null, null, null, 12676] }).per100g[7]).toBe(null);
+    for (const o of [{ n: [] }, { name: '', brand: '' }, { n: [5000] }, { n: [-1] }, { n: ['5'] }, { n: [50, 200] }]) expect(r(o)).toBe(null);
+    expect(r({ serving: '', grams: null }).check).toBe('size'); expect(r({ n: [40, 6.3, 57.5, 30.9] }).check).toBe('numbers'); expect(r({ n: [100, 60, 60, 0] }).check).toBe('numbers');
+    expect(r({ n: [0, 0, 0, 0], serving: '', grams: null }).check).toBe('');   // water and diet drinks: the size changes nothing worth asking about
+  });
   test('regression (reported by the owner): label numbers entered as "per 100 g" are not multiplied by the serving', async () => {
-    const app = await ready(); const r = (n, sq) => { app.w.__j = { product: { product_name: 'x', serving_quantity: sq, nutriments: n } }; return app.get('readProduct(__j)'); };
-    app.w.__j = can; const f = app.get('readProduct(__j)'); expect(f.n.slice(0, 4)).toEqual([10, 0, 3, 0]); expect(f.n[7]).toBeCloseTo(180, 0); expect(f.alt[0]).toBeCloseTo(35.5, 1);
-    // records that agree with themselves are left alone, big and small servings alike
-    expect(r({ 'energy-kcal_100g': 42, 'energy-kj_100g': 176, carbohydrates_100g: 10.6 }, 355).n[0]).toBeCloseTo(149.1, 1); expect(r({ 'energy-kcal_100g': 539, 'energy-kj_100g': 2255, fat_100g: 30.9 }, 15).n[0]).toBeCloseTo(80.85, 1);
-    // a wrong kilojoule number that doesn't fit the serving changes nothing; calories alone can be per serving while the grams are per 100
-    expect(r({ 'energy-kcal_100g': 42, 'energy-kj_100g': 42 }, 355).n[0]).toBeCloseTo(149.1, 1);
-    const m = r({ 'energy-kcal_100g': 150, 'energy-kj_100g': 176, carbohydrates_100g: 10.6 }, 355); expect(m.n[0]).toBe(150); expect(m.n[2]).toBeCloseTo(37.63, 1);
+    const app = await ready(), one = o => { app.w.__r = app.get(p(o)); return app.get('foodFrom(__r).per(__r.defaultUnits, foodFrom(__r).units[0])'); };
+    const f = one({ serving: '1 can (355 ml)', grams: 355, kj: 14.37, n: [10, 0, 3, 0, null, 0, null, 50.7] }); expect(f.slice(0, 4)).toEqual([10, 0, 3, 0]); expect(f[7]).toBeCloseTo(180, 0);
+    expect(one({ grams: 355, kj: 176, n: [42, 0, 10.6, 0] })[0]).toBeCloseTo(149.1, 1); expect(one({ grams: 355, kj: 42, n: [42, 0, 10.6, 0] })[0]).toBeCloseTo(149.1, 1); expect(one({ kj: 2255 })[0]).toBeCloseTo(80.85, 1);
+    const m = one({ grams: 355, kj: 176, n: [150, null, 10.6, null] }); expect(m[0]).toBeCloseTo(150, 0); expect(m[2]).toBeCloseTo(37.63, 1);
   });
-  test('the label form offers the other reading of a scanned product, and swaps back', async () => {
-    const app = await ready(); app.w.AbortController = globalThis.AbortController; app.w.fetch = async () => ({ ok: true, status: 200, json: async () => old });
-    app.get("lookUp('3017620422003')"); await sleep(30); expect(+app.$('#n_kcal').value).toBeCloseTo(80.85, 1); expect(app.$('#fAlt').textContent).toBe('Try 539 calories');
-    await app.tap('#fAlt'); expect(app.$('#n_kcal').value).toBe('539'); expect(app.$('#fAlt').textContent).toBe('Try 81 calories'); await app.tap('#fAlt'); expect(+app.$('#n_kcal').value).toBeCloseTo(80.85, 1);
-    await app.tap('#fAlt'); await app.submit('#fForm'); expect(app.get('S.foods[0].n[0]')).toBe(539); expect(app.get("'alt' in S.foods[0]")).toBe(false);
+  // the real record behind the owner's photo: 28 calories in 100 g, and nothing about the size
+  const TEA = '0012000173196', tea = `${TEA}\tSweet Tea, Pure Leaf\t\t100\t\ts\t28\t0\t7.6\t0\t0\t7.6\t0\t0`, SPREAD = '3017620422003', spread = `${SPREAD}\tHazel spread, Brand\tscoop\t15\t2\t\t539\t6.3\t57.5\t30.9\t\t56.3\t10.6\t42.8`;
+  const list = app => { const asked = []; app.w.fetch = async u => { asked.push(u); return { ok: true, text: async () => [tea, spread].join('\n') + '\n' }; }; return asked; };
+  const scan = async (app, code) => { app.get(`lookUp('${code}')`); await sleep(30); };
+  test('regression (reported by the owner): a bottle with no size in the list asks for the label’s calories, and gets everything else from them', async () => {
+    const app = await ready(), asked = list(app); await add(app, 'b'); await scan(app, TEA); expect(asked).toEqual([app.get(`listFile('${TEA}')`)]); expect(asked[0]).toMatch(/^barcodes\/\d+\.txt$/);
+    expect(app.$('.ask').textContent).toMatch(/doesn’t say how big/); expect(app.$('#pQ').value).toBe('100'); expect(app.$('#pSum').textContent).toMatch(/^100 g/);   // never "1 serving" for a guess
+    expect(app.$('#pAskU [aria-pressed=true]').textContent).toBe('bottle'); app.fill('#pAsk', '140'); expect(app.$('#pQ').value).toBe('1'); expect(app.$('#pSum').textContent).toMatch(/1 bottle · 500 g0 g protein · 38 g carbs.*Sugar 38 g/); expect(app.$('#pSave').textContent).toBe('Add · 140 cal');
+    await app.tap('#pSave'); expect(app.get('S.log[0]')).toMatchObject({ key: 'b:' + TEA, unit: 'bottle', q: 1, ug: 500 }); expect(app.get('S.log[0].n[0]')).toBe(140); expect(app.get('S.barcodes[0]')).toMatchObject({ unitName: 'bottle', gramsPerUnit: 500, check: '' });
+    await scan(app, TEA); expect(asked).toHaveLength(1); expect(app.$('.ask')).toBe(null); expect(app.$('.tag').textContent).toBe('Saved'); expect(app.$('#pSave').textContent).toBe('Add · 140 cal'); expect(app.errors).toEqual([]);
   });
-  test('regression (found on live data and by fuzzing): grams of sodium listed as milligrams, a brand said twice, and objects where numbers should be', async () => {
-    const app = await ready(); const r = (n, brand = 'Cheerios') => { app.w.__j = { product: { product_name: 'Cheerios', brands: brand, nutriments: n } }; return app.get('readProduct(__j)'); };
-    const c = r({ 'energy-kcal_100g': 39, sodium_100g: 12.676 }); expect(c.n[7]).toBe(null); expect(c.name).toBe('Cheerios'); expect(r({ 'energy-kcal_100g': { toString: null } })).toBe(null); expect(r({ 'energy-kcal_100g': [5] })).toBe(null);
+  test('numbers that don’t add up are settled by the label too: typed for a serving, wrong calories alone, or a changed recipe', async () => {
+    const app = await ready(), l = (o, k) => { app.w.__r = app.get(p(o)); const r = app.get(`fromLabel(__r, ${k})`); return r && r.per100g.map(v => v == null ? null : +(v * r.gramsPerUnit / 100).toFixed(1)); };
+    expect(l({ serving: '1 bar (50 g)', grams: 50, n: [200, 10, 60, 45] }, 200)).toEqual([200, 10, 60, 45, null, null, null, null]);   // the label's own numbers, listed as if for 100 g
+    expect(l({ serving: '1 bar (50 g)', grams: 50, n: [40, 10, 60, 20] }, 230).slice(0, 4)).toEqual([230, 5, 30, 10]); expect(l({ n: [null, 1, 1, 1], kj: 60 }, 0)).toBe(null); expect(l({ serving: '', grams: null }, 1e6)).toBe(null);
+  });
+  test('a label’s 3 g reads 3 again, not the 3.01 that going through 100 g makes of it', async () => {
+    const app = await ready(); expect(app.get('[3.008, .992, 1.984, .25, 0, null].map(v => asLabel(v, 2))')).toEqual([3, 1, 2, .25, 0, null]); expect(app.get('[asLabel(119.97, 0), asLabel(4.4, 0)]')).toEqual([120, 4.4]);
+  });
+  test('a saved product comes first, starts at its usual amount, and an edit is saved when it is logged, not before', async () => {
+    const app = await ready(), asked = list(app); await add(app, 'b'); await scan(app, SPREAD); expect(app.$('#pQ').value).toBe('2'); expect(app.$('.tag')).toBe(null); expect(app.$('#sheet').textContent).toMatch(/New to you.*Open Database License/s);
+    await app.tap('#pEdit'); expect(app.$('#n_kcal').value).toBe('81'); await app.tap('#fUnits [data-u="slice"]'); app.fill('#n_na', '12'); app.fill('#fG', '20'); expect(app.$('#n_kcal').value).toBe('108'); expect(app.$('#n_na').value).toBe('12'); app.fill('#fDef', '3');   // numbers nobody touched follow the weight
+    await app.submit('#fForm'); expect(app.get('S.barcodes')).toEqual([]); expect(app.$('#pQ').value).toBe('3'); await app.tap('#pSave');
+    const r = app.get('S.barcodes[0]'); expect(r).toMatchObject({ code: SPREAD, unitName: 'slice', gramsPerUnit: 20, defaultUnits: 3, check: '' }); expect(r.per100g[0]).toBe(539); expect(r.per100g[7]).toBe(60);
+    app.get(`relog(S.log[0], today(), 'l')`); app.get('S.log.at(-1).q = 1'); await scan(app, SPREAD); expect(asked).toHaveLength(1); expect(app.$('.tag').textContent).toBe('Saved'); expect(app.$('#pQ').value).toBe('3'); expect(app.$('#pU').selectedOptions[0].textContent).toBe('slice (20 g)');
+  });
+  test('custom_barcodes: its own store, one row for each barcode, and it survives a reload, a backup and an erase', async () => {
+    const idb = new IDBFactory(), app = await ready({ idb }); list(app); await add(app, 'b'); await scan(app, SPREAD); await app.tap('#pSave'); await app.flush();
+    const rows = a => a.get("new Promise(ok => { const t = DB.db.transaction(['kv', 'custom_barcodes']), r = t.objectStore('custom_barcodes').getAll(), k = t.objectStore('custom_barcodes').getAllKeys(), s = t.objectStore('kv').get('state'); t.oncomplete = () => ok({ r: r.result, k: k.result, inState: 'barcodes' in s.result }); })");
+    expect(await rows(app)).toMatchObject({ k: [SPREAD], r: [{ name: 'Hazel spread, Brand', unitName: 'scoop', gramsPerUnit: 15, defaultUnits: 2 }], inState: false });
+    const b = await start({ idb }); expect(b.snapshot().barcodes).toEqual(app.snapshot().barcodes); expect(b.snapshot().log).toEqual(app.snapshot().log);
+    const text = b.get('backupText()'), c = await ready(); expect(await c.importText(text)).toBe('Backup restored'); expect(c.snapshot().barcodes).toEqual(b.snapshot().barcodes); expect((await rows(c)).k).toEqual([SPREAD]); await c.get('undoImport()'); await sleep(80); expect((await rows(c)).k).toEqual([]);
+    await b.get("replaceAll(BLANK, 'Everything erased', '#welcome')"); await sleep(80); expect((await rows(b)).k).toEqual([]); expect([...app.errors, ...b.errors, ...c.errors]).toEqual([]);
+  });
+  test('updating from 0.5.1: scanned products move to the new store, the log keeps its numbers, and what has no weight stays', async () => {
+    const idb = new IDBFactory(); await new Promise(ok => { const q = idb.open('calorie-counter', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => { const food = (id, o) => ({ id, kind: 'food', name: id, serving: '1 serving', g: null, n: [100, 1, 2, 3, null, null, null, null], items: [], code: '', src: '', ...o }), e = (id, key, unit, ug) => ({ id, date: '2026-12-28', at: '', meal: 'b', name: id, key, q: 1, unit, ug, n: [81, 1, 2, 3, null, null, null, null] });
+      const t = q.result.transaction('kv', 'readwrite'); t.objectStore('kv').put({ schemaVersion: 3, _saved: 5, settings: { welcomed: true, seen: '0.5.1' }, profile: { goalSet: true }, foods: [food('bar', { code: SPREAD, src: 'off', serving: '1 bar (40 g)', g: 40 }), food('tea', { code: TEA, src: 'off', serving: '100 g', g: 100 }), food('soup', { code: '96385074' }), food('own')], log: [e('l1', 'c:bar', '1 bar (40 g)', 40), e('l2', 'c:own', '1 serving', null)] }, 'state'); t.oncomplete = () => { q.result.close(); ok(); }; }; });
+    const app = await start({ idb }); expect(app.get('S.barcodes.map(b => [b.name, b.unitName, b.gramsPerUnit, b.per100g[0], b.check])')).toEqual([['bar', 'bar', 40, 250, ''], ['tea', 'serving', 100, 100, 'size']]); expect(app.get('S.foods.map(f => f.id)')).toEqual(['soup', 'own']);
+    expect(app.get('S.log.map(e => [e.key, e.n[0]])')).toEqual([['b:' + SPREAD, 81], ['c:own', 81]]); app.get('closeSheet()'); app.get("entrySheet('l1')"); expect(app.$('#pU').selectedOptions[0].textContent).toBe('bar (40 g)'); expect(app.$('#pSave').textContent).toBe('Save · 81 cal'); expect(app.errors).toEqual([]);
+  });
+  test('0.5×, 1×, 1.5× and 2×, by the scoop or in grams, for a new food and for one already logged', async () => {
+    const app = await ready(); app.get("S.barcodes.push({ code: '96385074', name: 'Whey', unitName: 'scoop', gramsPerUnit: 32, defaultUnits: 1, per100g: [375, 75, 10, 5, null, 5, null, 400], src: '', check: '' }); addTo = { date: today(), meal: '', at: '' }; portionSheet('b:96385074')");
+    const x = async k => { await app.tap(`#pX [data-x="${k}"]`); return [app.$('#pQ').value, app.$('#pSum').textContent, app.$('#pSave').textContent]; };
+    expect(await x(1.5)).toEqual(['1.5', '1.5 scoops · 48 g36 g protein · 5 g carbs · 2 g fatSugar 2.4 g · Sodium 192 mg', 'Add · 180 cal']); await app.tap('#pMode [data-v=g]'); expect(app.$('#pQ').value).toBe('48'); expect(app.$('#pSum').textContent).toMatch(/^48 g · 1.5 scoops/); expect(app.$('#pX [aria-pressed=true]').dataset.x).toBe('1.5');
+    expect((await x(2))[0]).toBe('64'); await app.tap('#pMode [data-v=u]'); expect(app.$('#pQ').value).toBe('2'); await app.tap('#pSave'); expect(app.get('S.log[0]')).toMatchObject({ q: 2, unit: 'scoop', ug: 32 });
+    app.get('closeSheet(); render()'); expect(app.$('.food small').textContent).toBe('2 scoops · 64 g'); app.get('entrySheet(S.log[0].id)'); expect((await x(0.5))[2]).toBe('Save · 60 cal'); await app.tap('#pMode [data-v=g]'); await app.tap('#pSave'); expect(app.get('S.log[0]')).toMatchObject({ q: 16, unit: 'g', ug: 1 }); expect(app.get('S.log[0].n[0]')).toBe(60);
+    // a food deleted since, and a quick entry, scale too
+    app.get("S.barcodes = []; entrySheet(S.log[0].id)"); app.fill('#pQ', '32'); await app.tap('#pSave'); expect(app.get('S.log[0].n[0]')).toBe(120); app.get("S.log.push({ id: 'qq', date: today(), at: '', meal: '', name: 'Dinner out', key: '', q: 1, unit: '', ug: null, n: [500, 20, null, null, 4, null, null, null] }); entrySheet('qq')"); await app.tap('#qX [data-x="1.5"]'); expect(app.$('#n_kcal').value).toBe('750'); await app.submit('#qForm'); expect(app.get("S.log.find(e => e.id === 'qq').n")).toEqual([750, 30, null, null, 6, null, null, null]); expect(app.errors).toEqual([]);
+  });
+  test('the star: one tap makes any food a favorite, which is then one tap to add, and it survives a reload', async () => {
+    const idb = new IDBFactory(), app = await ready({ idb }); list(app); await add(app, 'b'); app.get("portionSheet('u:01123')"); await app.tap('#pFav'); expect(app.get('S.favs')).toEqual(['u:01123']); expect(app.$('#pFav').getAttribute('aria-pressed')).toBe('true'); await scan(app, SPREAD); await app.tap('#pFav'); await app.flush();
+    const b = await start({ idb }); await b.tap('#addBtn'); await b.tap('#tFav'); expect([...b.w.document.querySelectorAll('#aList .pick-t b')].map(e => e.textContent)).toEqual(['Hazel spread, Brand', b.get("foodOf('u:01123').name")]); await b.tap('[data-quick="0"]'); expect(b.get('S.log[0]')).toMatchObject({ key: 'b:' + SPREAD, q: 2, unit: 'scoop' });
+    b.get("portionSheet('u:01123')"); await b.tap('#pFav'); expect(b.get('S.favs')).toEqual(['b:' + SPREAD]);
+  });
+  test('Today has search and scan one tap away, and a scan from there comes back to Today', async () => {
+    const app = await ready(); list(app); await app.tap('#qFind'); expect(app.$('#aQ')).toBeTruthy(); app.get('closeSheet()'); await sleep(10); await app.tap('#qScan'); expect(app.$('#camN')).toBeTruthy(); await scan(app, SPREAD); await app.tap('#pSave'); await sleep(10); expect(app.$('#sheet').hasAttribute('open')).toBe(false); expect(app.$('#view').textContent).toMatch(/Hazel spread, Brand2 scoops · 30 g/);
   });
   test('regression (found by the long soak): a closed sheet leaves no form behind to be read or sent later', async () => {
     const app = await ready(); await app.go('#you'); app.$('#yAbout').click(); await sleep(20); expect(app.$('#ySheet')).toBeTruthy(); app.get('closeSheet()'); await sleep(20); expect(app.$('#ySheet')).toBe(null); expect(app.$('#yFt')).toBe(null);
@@ -378,20 +428,12 @@ describe('barcodes', () => {
   test('regression (found by the deep fuzzing): grams that add up past the calorie limit are refused, not lost later', async () => {
     const app = await ready(); app.get('quickSheet()'); app.$('#n_p').value = '1900'; app.$('#n_c').value = '1990'; app.$('#n_f').value = '1990'; expect(typeof app.get('readNut(4)')).toBe('string');
   });
-  test('scan, check, save; the next scan of it needs no network', async () => {
-    const app = await ready(); let calls = 0; app.w.AbortController = globalThis.AbortController;
-    app.w.fetch = async u => { calls++; expect(u).toMatch(/^https:\/\/world\.openfoodfacts\.org\/api\/v2\/product\/3017620422003\?/); return { ok: true, status: 200, json: async () => old }; };
-    await add(app, 'b'); app.get("lookUp('3017620422003')"); await sleep(30);
-    expect(app.$('#fName').value).toBe('Hazel spread, Brand'); await app.submit('#fForm'); await app.tap('#pSave');
-    expect(app.get('S.foods[0]')).toMatchObject({ code: '3017620422003', src: 'off', g: 15 }); expect(app.get('S.log[0].n[0]')).toBeCloseTo(80.85, 1);
-    app.get("lookUp('3017620422003')"); await sleep(20); expect(calls).toBe(1); expect(app.$('#pSave')).toBeTruthy(); expect(app.$('#sheet').textContent).toMatch(/Open Database License/);
-  });
-  test('no signal, not found, busy: always the label form, saved under the barcode', async () => {
-    const app = await ready(); app.w.AbortController = globalThis.AbortController;
-    for (const f of [async () => { throw new Error('offline'); }, async () => ({ ok: false, status: 404, json: async () => ({ status: 0 }) }), async () => ({ ok: false, status: 429 })]) {
-      app.w.fetch = f; app.get("addSheet(today(), 'b'); lookUp('96385074')"); await sleep(30); expect(app.$('#fForm')).toBeTruthy(); expect(app.$('#sheet').textContent).toMatch(/saved under this barcode/);
+  test('not in the list, or the list not here yet: the label is typed in once, and saved under the barcode', async () => {
+    const app = await ready();
+    for (const [f, said] of [[async () => { throw new Error('offline'); }, /isn’t on this phone yet/], [async () => ({ ok: false, status: 404 }), /isn’t on this phone yet/], [async () => ({ ok: true, text: async () => '' }), /^$/]]) {
+      app.$('#toast').textContent = ''; app.w.fetch = f; app.get("addSheet(today(), 'b'); lookUp('96385074')"); await sleep(30); expect(app.$('#fForm')).toBeTruthy(); expect(app.$('#sheetBody').textContent).toMatch(/saved under this barcode/); expect(app.toast()).toMatch(said);
     }
-    app.fill('#fName', 'Crackers'); app.fill('#n_kcal', '70'); await app.submit('#fForm'); expect(app.get('S.foods[0].code')).toBe('96385074'); expect(app.errors).toEqual([]);
+    app.fill('#fName', 'Crackers'); app.fill('#n_kcal', '70'); await app.submit('#fForm'); expect(app.toast()).toMatch(/grams or mL/); app.fill('#fG', '0.5 oz'); await app.submit('#fForm'); expect(app.$('#pSave').textContent).toBe('Add · 70 cal'); expect(app.get('S.barcodes')).toEqual([]); await app.tap('#pSave'); expect(app.get('S.barcodes[0]')).toMatchObject({ code: '96385074', gramsPerUnit: 14.2, unitName: 'serving' }); expect(app.errors).toEqual([]);
   });
   test('short codes on cans (UPC-E) become the full number, and an EAN-8 stays what it is', async () => {
     const app = await ready(); const c = (t, f) => app.get(`cleanCode(${JSON.stringify(t)}, ${JSON.stringify(f || '')})`);

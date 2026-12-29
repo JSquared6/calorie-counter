@@ -396,22 +396,22 @@ function shelf() {
 }
 
 /* ---------- one line: the amount, the unit, and what is left ---------- */
-const FRACTIONS = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6', '⅚': '5/6', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8' };
+const FRACS = { '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6', '⅚': '5/6', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8' };
 const NUM = '(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d{1,3}(?:,\\d{3})+|\\d*[.,]\\d+|\\d+)', NUMBER_WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, eight: 8, ten: 10, twelve: 12, dozen: 12, 'a dozen': 12, 'half a': .5, 'half an': .5, 'a half': .5, 'a couple': 2, 'a couple of': 2, 'a few': 3 };
 const toNum = s => { s = s.trim(); const m = s.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/); return m ? (+m[1] || 0) + (+m[3] ? m[2] / m[3] : 0) : readNum(s); };
 // grams, or teaspoons, in one of each
 const WEIGH = { g: 1, kg: 1000, mg: .001, oz: OZ, lb: 453.6 }, SPOON = { tsp: 1, tbsp: 3, cup: 48, 'fl oz': 6, pint: 96, quart: 192, gallon: 768, ml: .2, l: 200, dl: 20, pinch: .06, dash: .12, drizzle: 2, splash: 2, knob: 3, handful: 12 };
-const UNIT_WORDS = [['fl oz', 'fl\\.? ?oz\\.?|fluid ounces?'], ['tbsp', 'tablespoons?|tbsps?\\.?|tbs\\.?|tbl\\.?'], ['tsp', 'teaspoons?|tsps?\\.?'], ['cup', 'cups?|c\\.?(?= )'], ['kg', 'kilograms?|kilos?|kgs?\\.?'], ['mg', 'mg'], ['g', 'grams?|gr?m?s?\\.?'], ['lb', 'pounds?|lbs?\\.?|#'], ['oz', 'ounces?|ozs?\\.?'], ['ml', 'millilit(?:er|re)s?|mls?\\.?'], ['dl', 'dls?'], ['l', 'lit(?:er|re)s?|l'], ['pint', 'pints?|pts?\\.?'], ['quart', 'quarts?|qts?\\.?'], ['gallon', 'gallons?|gals?\\.?'],
+const MEASURES = [['fl oz', 'fl\\.? ?oz\\.?|fluid ounces?'], ['tbsp', 'tablespoons?|tbsps?\\.?|tbs\\.?|tbl\\.?'], ['tsp', 'teaspoons?|tsps?\\.?'], ['cup', 'cups?|c\\.?(?= )'], ['kg', 'kilograms?|kilos?|kgs?\\.?'], ['mg', 'mg'], ['g', 'grams?|gr?m?s?\\.?'], ['lb', 'pounds?|lbs?\\.?|#'], ['oz', 'ounces?|ozs?\\.?'], ['ml', 'millilit(?:er|re)s?|mls?\\.?'], ['dl', 'dls?'], ['l', 'lit(?:er|re)s?|l'], ['pint', 'pints?|pts?\\.?'], ['quart', 'quarts?|qts?\\.?'], ['gallon', 'gallons?|gals?\\.?'],
   ['pinch', 'pinch(?:es)?'], ['dash', 'dash(?:es)?'], ['drizzle', 'drizzle'], ['splash', 'splash'], ['knob', 'knob'], ['handful', 'handfuls?']].map(([u, w]) => [u, new RegExp(`^(?:${w})(?![a-z])\\s*(?:of\\s+)?`)]);
 const PACKS = /^(cans?|tins?|jars?|packages?|sleeves?|packets?|pkgs?\.?|pks?\.?|packs?|boxe?s?|bags?|cartons?|bottles?|containers?|tubs?|envelopes?|pouch(?:es)?|blocks?|tubes?|logs?|sachets?)(?![a-z])\s*(?:of\s+)?/;
 const COUNTS = /^(cloves?|slices?|stalks?|ribs?|heads?|bunch(?:es)?|ears?|fillets?|filets?|sticks?|sprigs?|leaf|leaves|pieces?|links?|sheets?|lo(?:af|aves)|rashers?|strips?|scoops?|balls?|squares?|cubes?|bulbs?|wedges?|rounds?)(?![a-z])\s*(?:of\s+)?/;
 const single = w => ({ leaves: 'leaf', loaves: 'loaf', bunches: 'bunch', boxes: 'box', pouches: 'pouch', filet: 'fillet', filets: 'fillet', rasher: 'slice', rashers: 'slice' })[w] || w.replace(/\.$/, '').replace(/s$/, '');
-const tidy = s => String(s).replace(/(\d)?\s?([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])\s*/g, (m, d, f) => `${d ? d + ' ' : ' '}${FRACTIONS[f]} `).normalize('NFKC').replace(/⁄/g, '/').replace(/[\u200b-\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+const tidy = s => String(s).replace(/(\d)?\s?([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])\s*/g, (m, d, f) => `${d ? d + ' ' : ' '}${FRACS[f]} `).normalize('NFKC').replace(/⁄/g, '/').replace(/[\u200b-\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim();
 // "2 x 400g tins", "1 (14.5 oz) can", "3 cloves", "1 cup (125 g)". Returns { q, unit, kind: 'weigh' | 'spoon' | 'pack' | 'count' | '', g: grams the line itself gives | null, size, rest }
 function readAmount(line) {
   let s = tidy(line).replace(/^[^\p{L}\p{N}(.]+/u, '').replace(/^\.(?!\d)/, '').replace(/(\d)\s*-\s*(\d+\/\d+)/, '$1 $2').replace(/(\d)\s*[–—]\s*(\d)/g, '$1-$2');
   s = s.replace(/^(\d*\s*\d*\/?\d*\s*)T(?:bs)?\.? (?=[a-zA-Z])/, '$1tbsp ').replace(/^(\d[\d\s/.]*)t\.? (?=[a-zA-Z])/, '$1tsp ').toLowerCase();
-  const out = { q: null, unit: '', kind: '', g: null, size: '', rest: '' }, unitAt = t => { for (const [u, re] of UNIT_WORDS) { const m = t.match(re); if (m) return [u, t.slice(m[0].length)]; } return null; };
+  const out = { q: null, unit: '', kind: '', g: null, size: '', rest: '' }, unitAt = t => { for (const [u, re] of MEASURES) { const m = t.match(re); if (m) return [u, t.slice(m[0].length)]; } return null; };
   const juice = s.match(/^(?:the )?(juice|zest)(?: and (?:juice|zest))?(?: (?:of|from))? (.*)$/); if (juice) { const a = readAmount(juice[2]); return { ...a, q: a.q ?? 1, rest: `${a.rest.replace(/s$/, '')} ${/juice/.test(s.slice(0, 20)) ? 'juice' : 'zest'}` }; }
   s = s.replace(/^(?:about|approximately|approx\.?|around|scant|heaping|generous|a generous|a good|a scant|a heaping|up to)\s+/, '');
   let m = s.match(new RegExp(`^(${NUM})(?!\\s*%)(?:\\s*(?:-|to|or)\\s*(${NUM})(?!\\s*%)(?!\\s*-?\\s*(?:oz|ounce|lb|pound|g\\b|inch)[^a-z]*(?:can|jar|pack|pkg|tin|box|bag)))?\\s*`));
@@ -463,6 +463,7 @@ function whatFood(rest, a) {
   if (isNothing(bare) || isNothing(first) || / or /.test(first) && isNothing(first.split(' or ')[0])) return { said, key: '', x: null, sure: true, nothing: true };
   const before = pickedBefore(said); if (before) return { said, key: before, x: null, sure: true, mine: true };
   const same = key1(said), own1 = S.foods.findLast(f => key1(wordsOf(f.name)) === same); if (own1) return { said, key: 'c:' + own1.id, x: null, sure: true };
+  const scan1 = S.barcodes.findLast(b => key1(wordsOf(b.name)) === same); if (scan1) return { said, key: 'b:' + scan1.code, x: null, sure: true };
   const tries = [first, ...(/ (?:or|with|in|from|like|such as) /.test(first) ? [first.split(/ (?:or|with|in|from|like|such as) /)[0]] : [])].map(t => onShelf(nameWords(t))), hit = tries.find(t => t && t.sure);
   if (hit) {
     let x = hit.x; if (x.key === 'u:23567') { const m = rest.match(/(\d\d)\s*(?:%|\/\s*\d\d)/); if (m) { const v = +m[1] < 50 ? 100 - m[1] : +m[1]; x = { ...x, key: 'u:' + LEAN.find(l => v >= l[0])[1] }; } }
@@ -500,13 +501,13 @@ function toLine(text, forced) {
   const f = w.key && foodOf(w.key), words = nameWords(text);
   if (w.nothing || (w.x && w.x.s && a.q == null && a.g == null)) return { ...line, n: FREE(), ask: '' }; if (!f) return line;
   const done = (q, unit, ug, ok) => { q = Math.min(1e4, Math.max(.01, r2(q))); ug = ug == null ? null : Math.min(5000, Math.max(.01, Math.round(ug * 1000) / 1000)); const n = f.per(q, { label: unit, ug }); if (!nutsFit(n)) return { ...line, key: w.key, n: NONE(), ask: 'amount' }; return { ...line, key: w.key, q, unit, ug, n, ask: !w.sure ? 'food' : ok ? '' : 'amount', mine: !!w.mine }; };
-  if (f.own && !f.own.g) { const plainOne = !a.kind || a.unit === 'serving'; return done(a.q ?? 1, f.units[0].label, null, plainOne && a.q != null); }
+  if (f.own && !f.units[0].ug) { const plainOne = !a.kind || a.unit === 'serving'; return done(a.q ?? 1, f.units[0].label, null, plainOne && a.q != null); }
   if (a.g) return done(a.kind === 'pack' && a.unit !== 'bag' && w.x && w.x.d ? a.g * w.x.d : a.g, 'g', 1, true);   // a can's label counts the liquid too
   if (a.kind === 'weigh') { if (a.unit === 'mg') return done(a.q / 1000, 'g', 1, true); return done(a.q, a.unit, WEIGH[a.unit], true); }
   const tsp = u => spoonGrams(f, w.x, u, words);
   if (a.kind === 'spoon') { const g = tsp(a.unit), per = (g ?? 5) * SPOON[a.unit]; return done(a.q, a.unit, per, g != null); }
   if (a.q == null) { const g = tsp('tbsp'), [one] = g ? [0] : oneGrams(f, w.x, a, words); return g ? done(1, 'tbsp', g * 3, false) : done(1, 'whole', one, false); }
-  const [g, ok] = f.own ? [f.own.g, !a.kind] : oneGrams(f, w.x, a, words); return done(a.q, a.unit || a.size || (f.own ? f.units[0].label : 'whole'), g, ok);
+  const [g, ok] = f.own ? [f.units[0].ug, !a.kind || a.unit === f.units[0].label] : oneGrams(f, w.x, a, words); return done(a.q, a.unit || a.size || (f.own ? f.units[0].label : 'whole'), g, ok);
 }
 
 /* ---------- a whole recipe, typed or pasted from anywhere ---------- */

@@ -64,5 +64,10 @@ describe('putting a recipe in', () => {
     app.fill('#rText', `1 cup rice\n1 cup ${long}`); expect(same()).toBe(true); await app.submit('#rForm'); app.fill('#rName', long); expect(same()).toBe(true); await app.submit('#rForm'); expect(app.snapshot().foods[0].name).toHaveLength(60); expect(same()).toBe(true);
     app.get("portionSheet('c:' + S.foods[0].id)"); await app.tap('#pSave'); expect(same()).toBe(true); expect(app.errors).toEqual([]);
   });
+  test('a scanned product goes in a recipe by name, and its key survives a reload', async () => {
+    const app = await ready(); app.get("S.barcodes.push({ code: '0036000291452', name: 'House salsa', unitName: 'jar', gramsPerUnit: 400, defaultUnits: 1, per100g: [50, 1, 10, 0, null, null, null, null], src: '', check: '' })");
+    await open(app); app.fill('#rText', '100 g house salsa\n1 cup rice'); await app.submit('#rForm'); expect(app.get('rec.lines[0]')).toMatchObject({ key: 'b:0036000291452', ask: '' }); expect(app.get('rec.lines[0].n[0]')).toBe(50);
+    await app.tap('[data-l="0"]'); expect(app.$('#lU').options.length).toBeGreaterThan(2); await app.tap('#lOk'); expect(app.get('hydrate(JSON.parse(JSON.stringify(S))).draft.lines[0].key')).toBe('b:0036000291452'); expect(app.errors).toEqual([]);
+  });
   test('a recipe can’t smuggle in markup', async () => { const app = await ready(); await open(app); app.fill('#rText', '<img src=x onerror=1>\n2 cups <b>rice</b>'); await app.submit('#rForm'); expect(app.$('#rLines img')).toBe(null); await app.tap('[data-l="0"]'); expect(app.$('#sheetBody img')).toBe(null); });
 });

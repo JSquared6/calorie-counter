@@ -7,9 +7,7 @@ const path = require('path'), fs = require('fs'); const FIX = path.join(__dirnam
     ok('first visit to a wrong address opens the app', p.url().startsWith(base + '#') && !e.length, p.url() + e); await c.close(); }
 
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['camera'] }), p = await ctx.newPage(), errs = watch(p), external = [];
-  const off = { product: { product_name: 'Test spread', brands: 'Brand', serving_size: '15 g', serving_quantity: 15, nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9 } } };
-  await ctx.route('https://world.openfoodfacts.org/**', r => { external.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(off) }); });
-  p.on('request', r => { if (!r.url().startsWith(new URL(base).origin) && !/^(data|blob):|openfoodfacts/.test(r.url())) external.push('OTHER ' + r.url()); });
+  p.on('request', r => { if (!r.url().startsWith(new URL(base).origin) && !/^(data|blob):/.test(r.url())) external.push('OTHER ' + r.url()); });
 
   // sizes and overflow on every screen and sheet the walk passes through
   const small = [], wide = [], zoom = [], tight = [];
@@ -27,6 +25,7 @@ const path = require('path'), fs = require('fs'); const FIX = path.join(__dirnam
     r.small.forEach(x => small.push(name + ':' + x)); if (r.wide) wide.push(name); if (r.zoom) zoom.push(name); await narrow(name); };
 
   await p.goto(base); await ready(p); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller); await look('welcome');
+  await p.waitForFunction(async () => { const k = (await caches.keys()).find(k => k.includes('-barcodes-')); return k && (await (await caches.open(k)).keys()).length === 64; }, null, { timeout: 30000 }).catch(() => { }); ok('the whole barcode list is on the phone after the first visit', await p.evaluate(async () => (await (await caches.open((await caches.keys()).find(k => k.includes('-barcodes-')))).keys()).length) === 64);
   await ctx.setOffline(true); const before = st.hits;
   // the whole first day, in airplane mode
   await p.click('#wForm .primary'); await p.waitForSelector('#gGoal'); await look('goal'); await p.click('#gGoal [data-v=lose]'); await p.click('#wForm .primary'); await p.waitForSelector('#yBorn'); await look('about'); await p.click('#ySex [data-v=M]'); await p.fill('#yBorn', '1988'); await p.fill('#yFt', '5'); await p.fill('#yIn', '10'); await p.fill('#yKg', '190'); await p.click('#wForm .primary');
@@ -58,12 +57,14 @@ const path = require('path'), fs = require('fs'); const FIX = path.join(__dirnam
 
   // the barcode reader itself, offline: a photo, then an unknown product with no signal
   await p.evaluate(() => { location.hash = '#today'; }); await p.waitForSelector('#addBtn'); await p.evaluate(() => { navigator.mediaDevices._g = navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('off')); }); await p.click('#addBtn'); await p.click('#tScan'); await look('scan');
-  await p.setInputFiles('#camF', path.join(FIX, 'barcode.png')); await p.waitForSelector('#fForm', { timeout: 15000 }); await look('label'); ok('offline: a photo of a barcode is read, and the label form opens', /No signal|didn’t go through/.test(await p.textContent('#sheet')));
-  await p.click('[data-close]'); await ctx.setOffline(false);
-  // live camera, online
-  await p.evaluate(() => { navigator.mediaDevices.getUserMedia = navigator.mediaDevices._g; }); await p.waitForTimeout(100); await p.click('#addBtn'); await p.click('#tScan'); await p.waitForSelector('#fForm', { timeout: 25000 }).catch(() => { });
-  ok('live camera reads a barcode and looks it up', external.length === 1 && external[0].includes('/product/3017620422003?'), JSON.stringify(external) + await p.textContent('#sheet'));
-  if (external.length) { await p.click('#fForm .primary'); await p.waitForSelector('#pSave'); await p.click('#pSave'); await p.click('#tScan'); await p.waitForSelector('#pSave', { timeout: 25000 }); ok('the second scan uses the saved product, no request', external.length === 1); await p.click('[data-back]'); await p.click('[data-close]'); }
+  await p.setInputFiles('#camF', path.join(FIX, 'barcode.png')); await p.waitForSelector('#pSave,#fForm', { timeout: 15000 }); ok('offline: a photo of a barcode is read, and a product that isn’t in the list (a French jar) asks for its label', /isn’t in the list yet/.test(await p.textContent('#sheet')), await p.textContent('#sheet')); await look('scanned');
+  await p.fill('#fName', 'Hazelnut spread'); await p.fill('#fG', '15 g'); await p.fill('#n_kcal', '80'); await p.fill('#n_c', '8.6'); await p.click('#fForm .primary'); await p.waitForSelector('#pEdit'); await p.click('#pEdit'); await p.waitForSelector('#fForm'); await look('unit and nutrition'); await p.fill('#fUnit', 'spoon'); await p.click('#fForm .primary'); await p.waitForSelector('#pX'); await p.click('#pX [data-x="1.5"]'); await p.click('#pSave'); await p.waitForTimeout(100); ok('offline: a typed and edited product is saved when it is logged', await p.evaluate(() => S.barcodes.length === 1 && S.barcodes[0].unitName === 'spoon' && S.log.at(-1).q === 1.5 && S.log.at(-1).n[0] === 120));
+  await p.evaluate(() => lookUp('0012000173196')); await p.waitForSelector('#pAsk'); await look('ask the label'); await p.fill('#pAsk', '140'); ok('offline: the tea bottle comes up as 1 bottle with the label’s numbers', /1 bottle · 500 g.*38 g carbs/.test(await p.textContent('#pSum')), await p.textContent('#pSum'));
+  await p.evaluate(() => lookUp('96385074')); await p.waitForSelector('#fForm'); await look('new product'); await p.evaluate(() => closeSheet()); await p.waitForTimeout(100); await ctx.setOffline(false);
+  // live camera: the product was saved above, so it comes up as the user's own
+  await p.evaluate(() => { navigator.mediaDevices.getUserMedia = navigator.mediaDevices._g; location.hash = '#today'; }); await p.waitForTimeout(100); await p.click('#qScan'); await p.waitForSelector('#pSave', { timeout: 25000 }).catch(() => { });
+  ok('live camera reads a barcode, one tap from Today, and the saved product comes up', await p.evaluate(() => { const t = document.querySelector('.tag'); return !!t && t.textContent === 'Saved' && /spoon/.test(document.querySelector('#pU').textContent); }), await p.textContent('#sheet'));
+  await p.evaluate(() => closeSheet()); await p.waitForTimeout(100);
 
   // hard barcodes in the live camera: a drawn scene stands in for the camera and, like one, gives the size it is asked for
   await p.evaluate(() => {

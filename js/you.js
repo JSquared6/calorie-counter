@@ -66,20 +66,20 @@ function replan() { const cur = targetOn(today()), next = planFor(S.profile, tre
 // The sister app. A web page can't install another app, so this opens its page, where it can be installed.
 const FITNESS = '<a class="note" id="fmf" href="https://jsquared6.github.io/fmf-program/" target="_blank" rel="noopener"><span><b>Get the FMF Fitness App</b><small>Workouts to go with your food. Opens its page, where you can install it.</small></span><i aria-hidden="true">›</i></a>';   // check:allow (a plain link)
 SCREENS.you = () => {
-  const p = S.profile, t = targetOn(today()), st = S.settings, u = undoDate(), mine = S.foods.length, row = (id, l, v) => `<button class="line" id="${id}"><span>${l}</span><span class="muted">${v}</span><i aria-hidden="true">›</i></button>`;
+  const p = S.profile, t = targetOn(today()), st = S.settings, u = undoDate(), mine = S.foods.length + S.barcodes.length, row = (id, l, v) => `<button class="line" id="${id}"><span>${l}</span><span class="muted">${v}</span><i aria-hidden="true">›</i></button>`;
   return `<h1 class="title">${p.name ? esc(p.name) : 'You'}</h1>
     <section class="tile wide list">${row('yAbout', 'About you', p.cm ? `${ageOf(p) != null ? ageOf(p) + ' · ' : ''}${fmtH(p.cm)}` : 'Not set')}${row('yGoal', 'Goal', goalKnown() ? GOALS[p.goal][0] + (p.goalKg ? ` · ${fmtW(p.goalKg)}` : '') : 'Not set')}${row('yTarget', 'Daily target', t ? `${fmt(t.kcal)} cal` : 'Not set')}${row('yFoods', 'My foods and favorites', mine ? fmt(mine) : 'None yet')}</section>
     ${FITNESS}
     <h2 class="sec">Preferences</h2><section class="tile wide stack"><div class="f"><span>Units</span>${seg('pUnits', [['us', 'Pounds, inches'], ['metric', 'Kilos, cm']], st.units, 'Units')}</div><div class="f"><span>Look</span>${seg('pTheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], st.theme, 'Look')}</div>
       <label class="tgl"><span>Soft sounds</span><input type="checkbox" id="pSound"${st.sound ? ' checked' : ''}></label></section>
-    <h2 class="sec">Your data</h2><section class="tile wide stack"><p class="muted">Everything stays on this device. There’s no account, so a backup file is your only other copy.${st.lastBackup ? ` Last backup: ${esc(shortDay(st.lastBackup))}.` : ''}</p>
-      <div class="g2"><button class="btn" id="exp">Save backup</button><label class="btn">Restore<input type="file" id="imp" accept=".json,application/json" class="vh"></label></div>
+    <h2 class="sec">Your data</h2><section class="tile wide stack"><p class="muted">Everything stays on this device. There’s no account, so a backup file (JSON) is your only other copy. It holds your log, favorites, foods, scanned products, weight, target and settings. Importing one replaces what’s here.${st.lastBackup ? ` Last backup: ${esc(shortDay(st.lastBackup))}.` : ''}</p>
+      <div class="g2"><button class="btn" id="exp">Export backup</button><label class="btn">Import backup<input type="file" id="imp" accept=".json,application/json" class="vh"></label></div>
       ${u ? `<p class="muted">Restored on ${esc(shortDay(u))}. <button class="linkbtn" id="undoImp">Undo that</button></p>` : ''}</section>
     <h2 class="sec">Start over</h2><section class="tile wide stack"><p class="muted">Clear food log empties every day you’ve logged. Your profile, target, weight, favorites and saved foods stay. Erase everything also removes those, then opens setup. Save a backup first if you may want it back.</p>
       <button class="btn" id="clrLog">Clear food log</button><button class="btn del" id="wipe">Erase everything on this device</button></section>
     <h2 class="sec">App</h2><section class="tile wide list">${row('yHow', 'How to use the app', '')}${isStandalone() || !onPhone() ? '' : row('yHome', 'Add it to your home screen', '')}${row('yNews', `Version ${esc(APP_VERSION)}`, 'What’s new')}${updPending ? row('yUpd', '<b>Update available</b>', 'Tap to install') : row('yUpd', 'Check for updates', '')}</section>
     <details class="tile wide"><summary>About this app</summary><p class="muted">${esc(APP_NAME)} ${esc(APP_VERSION)}. Targets are estimates for healthy adults, not medical advice. If you’re pregnant, have a health condition, or counting starts to feel bad, talk to a doctor or dietitian.</p>
-      <p class="muted">Food values: USDA National Nutrient Database SR28 and FNDDS 2017–2018, public domain. ${OFF_CREDIT} Scanning a new barcode sends only that number to Open Food Facts. Barcode reader: zxing-wasm, MIT licence.</p>
+      <p class="muted">Food values: USDA National Nutrient Database SR28 and FNDDS 2017–2018, public domain. ${OFF_CREDIT} The barcode list is on your phone, so scanning sends nothing anywhere. Barcode reader: zxing-wasm, MIT licence.</p>
       <p class="muted">Protected from clean-up: <span id="stPersist">…</span><br>Space used: <span id="stUse">…</span></p><button class="linkbtn" id="reset">Reload app files (keeps your data)</button></details>`;
 };
 AFTER.you = v => {
@@ -108,7 +108,7 @@ function targetSheet() {
     const [pr, c, f] = g; setTarget({ kcal: Math.round(k), p: pr ?? 0, c: c ?? 0, f: f ?? 0 }, 'own'); Sfx.click(); closeSheet(); toast('Saved'); });
 }
 function foodsSheet() {
-  const l = [...S.foods].sort((a, b) => a.name.localeCompare(b.name));
+  const l = [...S.foods, ...S.barcodes.map(b => ({ id: 'b:' + b.code, name: b.name, serving: `${amountText(1, b.unitName)}, ${fmt(b.gramsPerUnit, 1)} g`, n: timesN(b.per100g, b.gramsPerUnit / 100) }))].sort((a, b) => a.name.localeCompare(b.name));
   const b = sheet('My foods and favorites', (l.map(f => `<button class="food" data-f="${esc(f.id)}"><span class="t"><b>${esc(f.name)}</b><small>${f.recipe ? 'Recipe' : f.kind === 'meal' ? 'Favorite' : esc(f.serving)}</small></span><span class="num">${fmt(f.n[0])}</span></button>`).join('') || '<p class="muted">Foods you scan, type in or save as a meal live here.</p>') + '<button class="btn" id="fNew">New food</button>', { onClose: render });
-  $('#fNew').addEventListener('click', () => { addTo = { date: today(), meal: '', at: atNow() }; foodSheet(null); }); b.addEventListener('click', e => { const t = e.target.closest('[data-f]'); if (t) foodSheet(t.dataset.f); });
+  $('#fNew').addEventListener('click', () => { addTo = { date: today(), meal: '', at: atNow() }; foodSheet(null); }); b.addEventListener('click', e => { const t = e.target.closest('[data-f]'); if (!t) return; const id = t.dataset.f; if (!id.startsWith('b:')) return foodSheet(id); const r = barcodeOf(id.slice(2)); if (r) labelSheet(r, { back: foodsSheet, done: x => { saveBarcode(x); foodsSheet(); toast('Saved'); }, del: () => { const back = takeOut('barcodes', r.code); closeSheet(); toast('Deleted', back); } }); });
 }

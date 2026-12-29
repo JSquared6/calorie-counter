@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Strict CSP. Two deliberate exceptions, both for barcodes: 'wasm-unsafe-eval' runs the reader in vendor/, and
-     connect-src allows Open Food Facts, asked only when the user scans a new product (js/scan.js). Nothing else loads from another site, no inline script or style. Don't add 'unsafe-inline' or a CDN:
+<!-- Strict CSP. One deliberate exception: 'wasm-unsafe-eval' runs the barcode reader in vendor/.
+     Nothing loads from another site, the barcode list included (js/barcodes.js), and no inline script or style. Don't add 'unsafe-inline' or a CDN:
      use classes, data- attributes (paint() in js/core.js) or el.style from JS instead. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://world.openfoodfacts.org; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>FMF Calories</title>
@@ -46,6 +46,7 @@
 <script src="js/core.js"></script>
 <script src="js/foods-data.js"></script>
 <script src="js/foods.js"></script>
+<script src="js/barcodes.js"></script>
 <script src="js/plan.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/sheet.js"></script>
