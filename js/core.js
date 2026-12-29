@@ -7,8 +7,8 @@
 // It must never start with "fmf-": the FMF Program's service worker deletes every old cache whose name starts that way.
 const APP_ID = 'calorie-counter';
 const APP_NAME = 'FMF Calories';
-const APP_VERSION = '0.5.1';   // bump together with VERSION in sw.js, once per release
-const SCHEMA_VERSION = 3;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
+const APP_VERSION = '0.6.0';   // bump together with VERSION in sw.js, once per release
+const SCHEMA_VERSION = 4;      // bump when the saved shape changes, and add MIGRATIONS[n] (n → n+1)
 
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__"
@@ -75,12 +75,15 @@ const nutsFit = n => n.every((v, i) => v == null || inLim(v, i === 0 ? 'kcal' : 
 const BLANK = () => ({
   schemaVersion: SCHEMA_VERSION,
   // --- history ---
-  log: [],       // { id, date, at: 'HH:MM' eaten | '', meal: b|l|n|s | '' not said, name, key: 'u:id' built-in | 'c:id' own | '', q, unit, ug: grams per unit | null, n: [8 totals] }
+  log: [],       // { id, date, at: 'HH:MM' eaten | '', meal: b|l|n|s | '' not said, name, key: 'u:id' built-in | 'c:id' own | 'b:code' scanned | '', q, unit, ug: grams per unit | null, n: [8 totals] }
   body: [],      // { id, date, kg | null, fat: % | null, waist, hips, chest, arm, thigh, neck: cm | null }
   targets: [],   // { date, kcal, p, c, f, by: 'plan' | 'checkin' | 'own' }: each holds from its date until the next one
   // --- the user's own foods and saved meals ---
   foods: [],     // { id, kind: 'food' | 'meal', name, serving, g: grams per serving | null, n: [8 per serving], items: [names],
-                 //   code: barcode digits | '', src: 'off' when the numbers came from Open Food Facts }
+                 //   code: barcode digits | '' (only scans from before 0.6.0 that had no weight), src: 'off' when the numbers came from Open Food Facts }
+  barcodes: [],  // { code, name, unitName: 'scoop', gramsPerUnit: 32, defaultUnits: 1, per100g: [8], src, check: '' | 'size' | 'numbers' still to be settled }
+                 //   the user's own version of each scanned product. DB keeps these in their own store, custom_barcodes, keyed by the code
+  favs: [],      // food keys starred by the user, newest last. Saved meals are favorites without a star
   // --- profile: all optional ---
   profile: { name: '', sex: '', born: null, cm: null, activity: 'light', goal: 'keep', goalSet: false, pace: 0.5, goalKg: null, burn: null },   // goalSet: they have answered lose, maintain or gain
   // --- settings ---
@@ -94,7 +97,23 @@ const MIGRATIONS = {
   // 3 added goalSet. Losing used to be the goal before anyone chose it, so with no target built on it and no goal weight it
   // wasn't a choice: those people start at maintaining until they answer. Someone with a target keeps it, and is asked once.
   2: d => { const p = d.profile, had = Array.isArray(d.targets) && d.targets.length > 0; if (p && typeof p === 'object' && !Array.isArray(p) && !had) { if (p.goal === 'lose' && !p.goalKg) p.goal = 'keep'; else p.goalSet = p.goal === 'lose' || p.goal === 'gain'; } return d; },
+  // 4 gave scanned products their own list, with the weight of one unit and the numbers per 100 g. Those saved with a weight move there, and
+  // what was logged from them points to the new place; the logged numbers stay. Without a weight there is no per 100 g, so they stay as they are.
+  3: d => {
+    const l = Array.isArray(d.foods) ? d.foods : [], out = Array.isArray(d.barcodes) ? d.barcodes : [], codes = new Set(), keys = new Map();
+    for (const f of l) {
+      if (!f || typeof f !== 'object' || f.kind === 'meal' || typeof f.id !== 'string' || typeof f.code !== 'string' || !/^\d{6,14}$/.test(f.code) || codes.has(f.code) || !(typeof f.g === 'number' && f.g >= 0.1 && f.g <= 5000) || !Array.isArray(f.n)) continue;
+      const per = NUTS.map((_, i) => typeof f.n[i] === 'number' && isFinite(f.n[i]) ? Math.round(f.n[i] / f.g * 1e6) / 1e4 : null); if (!nutsFit(per)) continue;
+      const s = servingOf(f.serving, f.g), whole = s && s.defaultUnits === 1; codes.add(f.code); keys.set('c:' + f.id, 'b:' + f.code);
+      out.push({ code: f.code, name: f.name, unitName: whole ? s.unitName : 'serving', gramsPerUnit: f.g, defaultUnits: 1, per100g: per, src: f.src, check: !s && f.src === 'off' ? 'size' : '' });
+    }
+    if (codes.size) { d.foods = l.filter(f => !(f && keys.has('c:' + f.id))); for (const e of Array.isArray(d.log) ? d.log : []) if (e && keys.has(e.key)) e.key = keys.get(e.key); }
+    d.barcodes = out; return d;
+  },
 };
+// What one unit of a product is called. Grams and ounces are always offered beside it, so it can't be called that.
+const unitSaid = v => { v = v.trim(); return !v || /^(g|gr|grams?|oz|ounces?|ml)$/i.test(v) ? 'serving' : v; };
+const KEY = /^[ucb]:[\w-]{1,40}$/;   // what a logged food points to
 // The version a file says it has. Only a number or a string of one counts: turning a hostile object into a number throws.
 const schemaOf = v => (typeof v === 'number' || typeof v === 'string') && Number.isInteger(+v) && +v > 0 ? +v : 1;
 function migrate(d) {
@@ -122,7 +141,7 @@ function hydrate(d) {
   const pick = (v, all, def) => all.includes(v) ? v : def;
   const ids = new Set(), id = v => { let x = str(v, 40); if (!x || ids.has(x)) x = uid(); ids.add(x); return x; };   // ids are unique: edits and deletes act by id
   // history
-  b.log = list(d.log).filter(e => isDay(e.date)).slice(0, 300000).map(e => ({ id: id(e.id), date: e.date, at: isAt(e.at) ? e.at : '', meal: pick(e.meal, Object.keys(MEALS), ''), name: str(e.name, 160), key: /^[uc]:[\w-]{1,40}$/.test(e.key) ? e.key : '',
+  b.log = list(d.log).filter(e => isDay(e.date)).slice(0, 300000).map(e => ({ id: id(e.id), date: e.date, at: isAt(e.at) ? e.at : '', meal: pick(e.meal, Object.keys(MEALS), ''), name: str(e.name, 160), key: KEY.test(e.key) ? e.key : '',
     q: lim(e.q, 'q') ?? 1, unit: str(e.unit, 60), ug: fin(e.ug, 0.01, 5000) ? e.ug : null, n: nuts(e.n) }));
   b.body = list(d.body).filter(e => isDay(e.date)).slice(0, 20000).map(e => ({ id: id(e.id), date: e.date, kg: lim(e.kg, 'kg'), fat: lim(e.fat, 'fat'), ...Object.fromEntries(Object.keys(SIZES).map(k => [k, lim(e[k], 'size')])) }))
     .filter(e => ['kg', 'fat', ...Object.keys(SIZES)].some(k => e[k] != null));
@@ -130,6 +149,10 @@ function hydrate(d) {
   b.targets = [...byDate.values()].sort((x, y) => x.date < y.date ? -1 : 1);
   b.foods = list(d.foods).slice(0, 5000).map(f => ({ id: id(f.id), kind: pick(f.kind, ['food', 'meal'], 'food'), name: str(f.name, 160, 'Food') || 'Food', serving: str(f.serving, 60) || '1 serving', g: fin(f.g, 0.01, 5000) ? f.g : null, n: nuts(f.n),
     items: (Array.isArray(f.items) ? f.items : []).filter(x => typeof x === 'string').slice(0, 60).map(x => x.slice(0, 160)), code: typeof f.code === 'string' && /^\d{6,14}$/.test(f.code) ? f.code : '', src: f.src === 'off' ? 'off' : '' }));
+  const codes = new Set();
+  b.barcodes = list(d.barcodes).filter(x => typeof x.code === 'string' && /^\d{6,14}$/.test(x.code) && !codes.has(x.code) && codes.add(x.code)).slice(0, 20000).map(x => ({ code: x.code, name: str(x.name, 120) || 'Food', unitName: unitSaid(str(x.unitName, 30)),
+    gramsPerUnit: fin(x.gramsPerUnit, 0.01, 5000) ? x.gramsPerUnit : 100, defaultUnits: lim(x.defaultUnits, 'q') ?? 1, per100g: nuts(x.per100g), src: x.src === 'off' ? 'off' : '', check: pick(x.check, ['', 'size', 'numbers'], '') }));
+  b.favs = [...new Set((Array.isArray(d.favs) ? d.favs : []).filter(k => typeof k === 'string' && KEY.test(k)))].slice(0, 5000);
   // profile
   const p = obj(d.profile), bp = b.profile;
   bp.name = str(p.name, 40);
@@ -160,16 +183,19 @@ let loaded = false;   // true once the saved data has been read (js/main.js). No
 /* ======================= STORAGE: IndexedDB, with a localStorage mirror ======================= */
 // Database name, version and store are frozen once you ship: renaming them strands every user's data.
 const MIRROR_MAX = 1.5e6;   // characters
+// Two stores: 'kv' holds the record, and 'custom_barcodes' its scanned products, one row for each barcode. In memory they are one, S.
+// The version only goes up: an app that opens a lower one than the phone has gets no database at all. Bringing back an old release keeps this number.
+const DB_VERSION = 2, CODES = 'custom_barcodes';
 const DB = {
-  db: null, bc: null,
+  db: null, bc: null, rows: new Map(),   // rows: each barcode → what the store holds for it, as text, so a save writes only what changed
   // IndexedDB can be missing or blocked (private browsing, locked-down profiles). The app then runs on the mirror.
   open() {
     return new Promise(res => {
       const done = () => res(); const guard = setTimeout(done, 2500);   // never hang start-up on a stuck open
       try {
         if (!window.indexedDB) { clearTimeout(guard); return done(); }
-        const rq = indexedDB.open(APP_ID, 1);
-        rq.onupgradeneeded = () => { try { rq.result.createObjectStore('kv'); } catch (e) { } };
+        const rq = indexedDB.open(APP_ID, DB_VERSION);
+        rq.onupgradeneeded = () => { const d = rq.result, has = n => d.objectStoreNames.contains(n); if (!has('kv')) d.createObjectStore('kv'); if (!has(CODES)) d.createObjectStore(CODES, { keyPath: 'code' }); };
         rq.onsuccess = () => { clearTimeout(guard); DB.db = rq.result; DB.db.onversionchange = () => { try { DB.db.close(); } catch (e) { } DB.db = null; }; done(); };
         rq.onerror = rq.onblocked = () => { clearTimeout(guard); DB.db = null; done(); };
       } catch (e) { clearTimeout(guard); done(); }
@@ -181,7 +207,11 @@ const DB = {
     return new Promise(res => {
       if (!DB.db) { res(ls); return; }
       const pick = idb => res(!idb ? ls : !ls ? idb : ((ls._saved || 0) > (idb._saved || 0) ? ls : idb));
-      try { const rq = DB.db.transaction('kv').objectStore('kv').get(k); rq.onsuccess = () => pick(rq.result ?? null); rq.onerror = () => pick(null); } catch (e) { pick(null); }
+      try {
+        const main = k === 'state', tx = DB.db.transaction(main ? ['kv', CODES] : 'kv'), rq = tx.objectStore('kv').get(k), all = main ? tx.objectStore(CODES).getAll() : null;
+        tx.oncomplete = () => { const d = rq.result ?? null; if (main) { DB.rows = new Map(all.result.map(r => [r.code, JSON.stringify(r)])); if (d && !Array.isArray(d.barcodes) && schemaOf(d.schemaVersion) > 3) d.barcodes = all.result; } pick(d); };
+        tx.onerror = tx.onabort = () => pick(null);
+      } catch (e) { pick(null); }
     });
   },
   // Writes both copies, each all-or-nothing, so a failed write leaves the last good copy instead of half-written data.
@@ -198,9 +228,11 @@ const DB = {
       let settled = false;
       const end = (ok, err) => { if (settled) return; settled = true; if (!ok) { mirror(); ok = lsOk; } saveTrouble(ok, lsErr, err); res(ok); };
       try {
-        const tx = DB.db.transaction('kv', 'readwrite');
-        tx.objectStore('kv').put(v, k);   // the store makes its own copy
-        tx.oncomplete = () => end(true, null);
+        const tx = DB.db.transaction(['kv', CODES], 'readwrite'), { barcodes, ...rest } = v, st = tx.objectStore(CODES), rows = new Map(barcodes.map(b => [b.code, JSON.stringify(b)]));
+        tx.objectStore('kv').put(rest, k);   // the store makes its own copy
+        // both stores change together or not at all
+        if (!rows.size) st.clear(); else { for (const b of barcodes) if (DB.rows.get(b.code) !== rows.get(b.code)) st.put(b); for (const c of DB.rows.keys()) if (!rows.has(c)) st.delete(c); }
+        tx.oncomplete = () => { DB.rows = rows; end(true, null); };
         tx.onerror = tx.onabort = () => end(false, tx.error || new Error('write failed'));
       } catch (e) { end(false, e); }
     });

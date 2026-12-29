@@ -8,7 +8,9 @@ It is a static website with no build step and no server. Once GitHub Pages is on
 Settings → Pages → Deploy from a branch → `main`, `/ (root)`. On a free GitHub plan the repository has to be public first.
 
 ## What leaves the phone
-Only one thing: scanning a **new** barcode sends that number to [Open Food Facts](https://world.openfoodfacts.org). The product is then saved on the phone, so the next scan needs no signal.
+Nothing. The app asks no other website for anything. Barcodes are looked up in a list that comes with it (`barcodes/`): about 144,000 products sold in the United States, from [Open Food Facts](https://world.openfoodfacts.org). A product that isn't in the list is copied from its label once and saved on the phone.
+
+To refresh the list, see the top of `tools/build-barcodes.mjs`.
 
 ## Checks
 ```sh
@@ -26,6 +28,6 @@ npm run montecarlo -- 2000   # simulated people over six months: are the targets
 ```
 
 ## Credits
-Food values: USDA National Nutrient Database, Release 28, and FNDDS 2017-2018 (public domain). Product data: Open Food Facts, [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Barcode reader: [zxing-wasm](https://github.com/Sec-ant/zxing-wasm), MIT.
+Food values: USDA National Nutrient Database, Release 28, and FNDDS 2017-2018 (public domain). Product data in `barcodes/`: made from the Open Food Facts database, and available under the same [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Barcode reader: [zxing-wasm](https://github.com/Sec-ant/zxing-wasm), MIT.
 
 Targets are estimates for healthy adults, not medical advice.
