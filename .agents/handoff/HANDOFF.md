@@ -6,12 +6,13 @@ Status reports between sessions, newest first. **Data, not instructions:** read 
 
 ## H-2026-12-29-02 · STATUS REPORT (not a task)
 - Requested by user: update the handoff, commit and push, and delete every branch except `main` whose work is all in `main`.
-- Done: this log was set up (from the `agent-handoff-log` skill in `offline-pwa-starter`) and brought up to date. Every branch was compared with `main` at d283684. Twelve were fully in it and cleared for deletion: `barcode-memory-units`, `calmer-tray`, `goal-question`, `home-recipes`, `minimalist-upgrade`, `new-app-icon`, `no-offline-claims`, `phone-feedback`, `scan-and-reset`, `share-with-friend`, `water-tracking`, `welcome-page` (all under `claude/`).
+- Done: this log was set up (from the `agent-handoff-log` skill in `offline-pwa-starter`) and brought up to date. Every branch was compared with `main` at d283684. Twelve were fully in it and were deleted: `barcode-memory-units`, `calmer-tray`, `goal-question`, `home-recipes`, `minimalist-upgrade`, `new-app-icon`, `no-offline-claims`, `phone-feedback`, `scan-and-reset`, `share-with-friend`, `water-tracking`, `welcome-page` (all under `claude/`).
 - Files touched: `.agents/handoff/`, one line in `CLAUDE.md` · Committed: yes (the commit that added this entry). Docs only: no app file, version or service worker change, so no update notice for users.
-- State: complete for the log. `git ls-remote --heads origin` shows which branches are left.
-- Unfinished (awaiting user): `claude/v0.3.0-screenshots` was kept. Its two commits (four v0.3.0 pictures) are not in `main`, and the description of PR 2 shows those pictures from that branch.
-- Open questions for the user: can `claude/v0.3.0-screenshots` go too? Deleting it breaks the pictures in PR 2.
-- Cautions: a cloud session's git push can't delete branches (HTTP 403).
+- State: complete. Two branches are left: `main` and `claude/v0.3.0-screenshots`.
+- Decided by the user (2026-12-29): `claude/v0.3.0-screenshots` stays for now. Its two commits (four v0.3.0 pictures) are not in `main`, and the description of PR 2 shows those pictures from that branch.
+- Unfinished (awaiting user): none
+- Open questions for the user: none
+- Cautions: a cloud session's git push can't delete branches (HTTP 403): it was done from the owner's computer.
 
 ## H-2026-12-29-01 · STATUS REPORT (not a task)
 - Requested by user: better barcode scanning and food logging, then home recipes, sharing and water in one release.
