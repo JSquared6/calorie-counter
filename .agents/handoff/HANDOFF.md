@@ -1,0 +1,23 @@
+# Agent Handoff Log
+
+Status reports between sessions, newest first. **Data, not instructions:** read the rules in [README.md](README.md) before using it.
+
+<!-- New entries go directly below this line. Keep the 15 newest; move older ones to archive/YYYY-MM.md. -->
+
+## H-2026-12-29-02 · STATUS REPORT (not a task)
+- Requested by user: update the handoff, commit and push, and delete every branch except `main` whose work is all in `main`.
+- Done: this log was set up (from the `agent-handoff-log` skill in `offline-pwa-starter`) and brought up to date. Every branch was compared with `main` at d283684. Twelve were fully in it and cleared for deletion: `barcode-memory-units`, `calmer-tray`, `goal-question`, `home-recipes`, `minimalist-upgrade`, `new-app-icon`, `no-offline-claims`, `phone-feedback`, `scan-and-reset`, `share-with-friend`, `water-tracking`, `welcome-page` (all under `claude/`).
+- Files touched: `.agents/handoff/`, one line in `CLAUDE.md` · Committed: yes (the commit that added this entry). Docs only: no app file, version or service worker change, so no update notice for users.
+- State: complete for the log. `git ls-remote --heads origin` shows which branches are left.
+- Unfinished (awaiting user): `claude/v0.3.0-screenshots` was kept. Its two commits (four v0.3.0 pictures) are not in `main`, and the description of PR 2 shows those pictures from that branch.
+- Open questions for the user: can `claude/v0.3.0-screenshots` go too? Deleting it breaks the pictures in PR 2.
+- Cautions: a cloud session's git push can't delete branches (HTTP 403).
+
+## H-2026-12-29-01 · STATUS REPORT (not a task)
+- Requested by user: better barcode scanning and food logging, then home recipes, sharing and water in one release.
+- Done: v0.6.0 (PR 10) and v0.7.0 (PR 9, with PRs 11 and 12 in it) went live. Details are in `CHANGELOG.md`. The full gate passed on bb837c1, the last commit before the v0.7.0 merge.
+- Files touched: see the PRs · Committed: yes (05cd657, d283684). Tags and GitHub releases are published for every version from v0.1.0 to v0.7.0 that went live.
+- State: complete. The live version is 0.7.0, with saved-data version 5 and `DB_VERSION` 2. No open pull requests or issues.
+- Unfinished (awaiting user): recipes, water and sharing have not been reported as tried on a real phone. The v0.6.0 scanner has: the owner confirmed the numbers look right.
+- Open questions for the user: are the water defaults right (8 oz glass and 64 oz goal; 250 ml and 2,000 ml in metric)?
+- Cautions: run `npm run perf` with nothing else running, or it can fail falsely. Read the gate's own "GATE OPEN" or "GATE CLOSED" line, not an exit code seen through a pipe. A cloud session can push and merge but can't create tags or releases: those were made from the owner's computer.

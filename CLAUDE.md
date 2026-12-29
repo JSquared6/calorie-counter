@@ -4,6 +4,8 @@
 
 Load the `offline-pwa-core` and `mobile-tactile-ux` skills before editing app files. They come from `offline-pwa-starter` (`./install-skills.sh`).
 
+Multi-step work keeps a log in `.agents/handoff/` (rules in its README.md).
+
 ## Layout
 Classic scripts sharing one global scope, loaded in this order. A new file goes in `index.html` before `js/main.js` **and** in `ASSETS` in `sw.js`.
 
