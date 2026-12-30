@@ -39,6 +39,7 @@ function trendHtml(line) {
 const EMPTY_HTML =
   '<p>Your weight goes up and down from day to day. The trend line shows where it’s really heading.</p>';
 
+/** The card with the weight trend and the button to weigh in. */
 export function weightCardHtml() {
   const line = trendLine();
   const hasWeighIns = line.length > 0;
@@ -49,6 +50,7 @@ export function weightCardHtml() {
   </section>`;
 }
 
+/** Makes {@link weightCardHtml} work, once it is on the page. */
 export function wireWeightCard() {
   $('#weigh').addEventListener('click', () => openBody());
   $('#hist')?.addEventListener('click', openHistory);

@@ -154,8 +154,8 @@ const TEMPLATES = BLURS.map((blur) => ({
 /* ---------- One line across the bars ---------- */
 
 /**
- * Where a code lies on a line.
  * @typedef {object} Place
+ * Where a code lies on a line.
  * @property {number} start where the first bar begins, in pixels
  * @property {number} moduleWidth in pixels
  * @property {number} bend how far the middle is pushed along, in modules
@@ -434,8 +434,8 @@ function readLine(line) {
 /* ---------- Finding the bars in the picture ---------- */
 
 /**
- * A grey picture: one brightness (0 to 255) for each pixel, row by row.
  * @typedef {{ grey: Float32Array, width: number, height: number }} Picture
+ * A grey picture: one brightness (0 to 255) for each pixel, row by row.
  */
 
 const BLOCKS_PER_SIDE = 20;
@@ -522,8 +522,8 @@ const SAME_ANGLE = 0.16; // in radians, about 9 degrees
 const BLOCK_STRENGTH_SHARE = 0.12;
 
 /**
- * Where a barcode may be.
  * @typedef {object} BarArea
+ * Where a barcode may be.
  * @property {number} x
  * @property {number} y
  * @property {number} angle across the bars, in radians

@@ -11,6 +11,7 @@ const dialog = $('#sheet');
 /** @type {(() => void) | null} */
 let onSheetClose = null;
 
+/** True while a sheet covers the screen. */
 export const isSheetOpen = () => dialog.open;
 
 /** What to do once the sheet closes, however it closes. */
@@ -20,6 +21,7 @@ export function setOnSheetClose(handler) {
 
 /**
  * @typedef {object} SheetOptions
+ * What a sheet has besides its title and content.
  * @property {() => void} [onClose] runs once when the sheet closes. Left out, the handler of the last sheet stays.
  * @property {(() => void) | null} [back] adds a Back button that does this
  * @property {{ id: string, at: string }} [time] puts a time picker in the header (`ui/time-picker.js`)
@@ -71,6 +73,7 @@ export function openSheet(title, body, options = {}) {
   return newBody;
 }
 
+/** Closes the sheet, if one is open. */
 export function closeSheet() {
   if (dialog.open) dialog.close();
 }

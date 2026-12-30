@@ -43,7 +43,10 @@ function heightFields(cm) {
   </div></div>`;
 }
 
-/** @param {boolean} asksWeight setup also asks for the weight now */
+/**
+ * The fields about the person: name, sex, birth year, height and a normal week.
+ * @param {boolean} asksWeight setup also asks for the weight now
+ */
 export function aboutForm(asksWeight) {
   const { name, sex, born, cm, activity } = state.profile;
   const lastWeighIn = latestWeighIn();
@@ -67,6 +70,7 @@ export function aboutForm(asksWeight) {
     <div class="f"><span>A normal week</span>${choiceList('yAct', ACTIVITY_LEVELS, activity, 'A normal week')}</div>`;
 }
 
+/** Makes the choices of {@link aboutForm} work, once it is on the page. */
 export function wireAboutForm() {
   wireChoices('ySex');
   wireChoices('yAct');

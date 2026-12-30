@@ -18,10 +18,13 @@ const RULER = {
   others: { from: 0.25, step: 0.25, stepsPerLabel: 4 },
 };
 const RULER_END = { ounces: 32, others: 12 };
+/** The ruler reaches this many times the usual amount, when people usually have two or more. */
+const USUAL_AMOUNTS_ON_RULER = 3;
 
 /** True for a thing with a known weight: a cup of 240 g, but not a gram. */
 export const isWeighedThing = (unit) => Boolean(unit.ug) && !isWeightUnit(unit.label);
 
+/** The amount being chosen on the portion sheet: how many, and of what. */
 export class PortionAmount {
   /** @type {Unit[]} */
   units = [];
@@ -129,7 +132,10 @@ export class PortionAmount {
     const { label, usualQuantity = 0 } = this.unit;
     if (label === 'g') return { ...RULER.grams, unit: label };
     const usualMany = usualQuantity >= 2 ? usualQuantity : 0;
-    const to = label === 'oz' ? RULER_END.ounces : Math.max(RULER_END.others, usualMany * 3);
+    const to =
+      label === 'oz'
+        ? RULER_END.ounces
+        : Math.max(RULER_END.others, usualMany * USUAL_AMOUNTS_ON_RULER);
     return { ...RULER.others, to, unit: label };
   }
 }

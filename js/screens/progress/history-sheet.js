@@ -20,6 +20,7 @@ function recordRow(record) {
   return `<button class="food" data-b="${escapeHtml(record.id)}"><span class="t"><b>${escapeHtml(formatDayName(record.date))}</b>${sizes}</span><span class="num">${weight}</span></button>`;
 }
 
+/** Opens the list of weigh-ins and measurements. A tap on one changes it. */
 export function openHistory() {
   const records = [...state.body].sort(byDate).reverse().slice(0, ROWS_MAX);
   const rows = records.map(recordRow).join('');

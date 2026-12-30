@@ -41,4 +41,5 @@ def soften_capitals(name):
 
 
 def start_with_capital(text):
+    """The text with its first letter as a capital, and the rest as it is."""
     return text[:1].upper() + text[1:]

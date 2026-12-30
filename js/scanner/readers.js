@@ -16,7 +16,10 @@ import { codeNearestMiddle, greyLevelsOf, pixelsOf } from './pictures.js';
 const PHONE_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
 const PHONE_READER_TIMEOUT_MS = 3000;
 
-/** @type {Promise<any> | null} */
+/**
+ * The phone’s own reader, once someone has asked for it.
+ * @type {Promise<any> | null}
+ */
 export let phoneReaderPromise = null;
 
 /** The phone's barcode reader, or null when it has none that reads product codes. */
@@ -112,8 +115,8 @@ const BENT_READER_TIMEOUT_MS = 8000;
 const BENT_READER_CRASHES_MAX = 3;
 
 /**
- * What the reader for bent codes found.
  * @typedef {object} BentCode
+ * What the reader for bent codes found.
  * @property {string} code
  * @property {boolean} sure false when a second look has to agree
  * @property {number} x

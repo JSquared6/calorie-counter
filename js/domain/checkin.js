@@ -2,7 +2,7 @@
  * The weekly check-in: what the body really burns, worked out from what was eaten and how weight moved.
  * @module domain/checkin
  */
-import { addDays, daysBetween, today } from '../core/dates.js';
+import { addDays, DAYS_PER_WEEK, daysBetween, today } from '../core/dates.js';
 import { average, clamp, isNumberBetween, roundToTen } from '../core/numbers.js';
 import { state } from '../state/store.js';
 import { recentWeighInsFrom, trendKg, weighIns, weightSlope } from './body.js';
@@ -24,12 +24,15 @@ const LEARNING_DAYS = 28;
 /** A burn outside this range means some food went unlogged. */
 const BELIEVABLE_BURN = [1000, 6500];
 
-const DAYS_BETWEEN_CHECKINS = 7;
+/** Full days of food needed in the last two weeks and in the last one, and how old the last weigh-in may be. */
+const RECENT = { inTwoWeeks: 8, inOneWeek: 3, weighInDays: 10 };
+
+const DAYS_BETWEEN_CHECKINS = DAYS_PER_WEEK;
 const SMALLEST_CHANGE_KCAL = 50;
 
 /**
- * What the logs say about the burn.
  * @typedef {object} LearnedBurn
+ * What the logs say about the burn.
  * @property {boolean} isReady false until there is enough to go by; the fields after `isOdd` then don't exist
  * @property {number} dayCount full days of food
  * @property {number} weighInCount
@@ -47,7 +50,11 @@ const SMALLEST_CHANGE_KCAL = 50;
 function isRecentEnough(days) {
   const daysSince = (count) => days.filter(({ date }) => date >= addDays(today(), -count)).length;
   const lastWeighIn = weighIns().findLast(({ date }) => date <= today());
-  return daysSince(14) >= 8 && daysSince(7) >= 3 && daysBetween(lastWeighIn.date, today()) <= 10;
+  return (
+    daysSince(2 * DAYS_PER_WEEK) >= RECENT.inTwoWeeks &&
+    daysSince(DAYS_PER_WEEK) >= RECENT.inOneWeek &&
+    daysBetween(lastWeighIn.date, today()) <= RECENT.weighInDays
+  );
 }
 
 /**
@@ -83,8 +90,8 @@ export function learnBurn() {
 }
 
 /**
- * A new target to accept or turn down.
  * @typedef {object} CheckinOffer
+ * A new target to accept or turn down.
  * @property {LearnedBurn} learned
  * @property {number} burn the burn it is built on: the estimate, or one step toward it
  * @property {import('./targets.js').Plan} next

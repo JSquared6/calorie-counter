@@ -125,6 +125,7 @@ export const noteButton = (id, title, detail, sign = '›') =>
 export const icon = (path) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 
+/** The drawings for {@link icon}, on a grid of 24 by 24. */
 export const ICONS = {
   barcode: 'M4 6v12M8 6v12M11.5 6v12M15 6v12M20 6v12',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16.2 16.2L21 21',

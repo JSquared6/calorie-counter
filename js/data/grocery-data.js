@@ -5,8 +5,8 @@
  */
 
 /**
- * What is known about an ingredient besides its nutrients.
  * @typedef {object} GroceryFacts
+ * What is known about an ingredient besides its nutrients.
  * @property {number} [gramsEach] the weight of one
  * @property {number} [gramsPerPack] the weight of a can or package
  * @property {number} [gramsPerCup]

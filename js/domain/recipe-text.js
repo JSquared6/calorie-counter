@@ -8,8 +8,8 @@ import { NUMBER, tidyLine } from './ingredient-amount.js';
 import { parseRecipeLine } from './recipe-line.js';
 
 /**
- * A recipe as it was read.
  * @typedef {object} RecipeText
+ * A recipe as it was read.
  * @property {string} name `''` when none was found
  * @property {number | null} makes servings, null when it doesn't say
  * @property {string[]} lines the ingredients

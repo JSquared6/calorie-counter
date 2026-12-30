@@ -45,6 +45,7 @@ function ownTargetForm(target, isMainChoice) {
   </form>`;
 }
 
+/** Opens the sheet to set the daily target by hand, or go back to the suggested one. */
 export function openTarget() {
   const target = targetOn(today());
   const plan = planFor(state.profile, trendKg());

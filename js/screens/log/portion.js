@@ -66,6 +66,7 @@ const likelyUnitName = ({ unitName, name }) =>
 
 /**
  * @typedef {object} PortionOptions
+ * What the portion sheet opens with.
  * @property {LogEntry} [entry] an entry to change. Left out, the sheet adds a new one.
  * @property {Product} [product] a product just scanned, which isn't saved yet
  * @property {boolean} [isScan] starts from the usual amount instead of the last one

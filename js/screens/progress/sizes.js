@@ -31,12 +31,14 @@ function sizeTile(size, name) {
   return `<button class="tile" data-size="${size}"><span class="muted">${name}</span><b class="mid">${formatLength(last)}</b><small>${change}</small></button>`;
 }
 
+/** A tile for each body measurement that was ever taken. */
 export function sizesHtml() {
   const tiles = Object.entries(BODY_SIZES).map(([size, name]) => sizeTile(size, name));
   const html = tiles.join('');
   return html ? `<h2 class="sec">Measurements</h2><div class="bento">${html}</div>` : '';
 }
 
+/** Opens the chart of a measurement with a tap on its tile. */
 export function wireSizes(view) {
   for (const tile of $$('[data-size]', view)) {
     tile.addEventListener('click', () => openSize(tile.dataset.size));

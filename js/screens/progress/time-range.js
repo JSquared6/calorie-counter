@@ -18,6 +18,7 @@ export const TIME_RANGES = [
 /** How many days are shown. It is kept while the app is open. */
 export let daysShown = FOUR_WEEKS;
 
+/** Changes how many days the charts show. */
 export function setDaysShown(days) {
   daysShown = days;
 }

@@ -6,13 +6,17 @@ import { formatNumber } from '../core/numbers.js';
 import { state } from '../state/store.js';
 
 const KG_PER_POUND = 0.45359237;
+/** Centimetres in an inch. */
 export const CM_PER_INCH = 2.54;
+/** Inches in a foot. */
 export const INCHES_PER_FOOT = 12;
 
 /** True when pounds, inches and fluid ounces are shown. */
 export const usesUsUnits = () => state.settings.units === 'us';
 
+/** The unit for body weight, as chosen: `lb` or `kg`. */
 export const weightUnit = () => (usesUsUnits() ? 'lb' : 'kg');
+/** The unit for lengths, as chosen: `in` or `cm`. */
 export const lengthUnit = () => (usesUsUnits() ? 'in' : 'cm');
 
 /** Kilograms as the number to show. Null stays null, here and in the three below. */

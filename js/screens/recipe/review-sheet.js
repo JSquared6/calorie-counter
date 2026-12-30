@@ -78,7 +78,10 @@ function showRecipe() {
 
 /* ---------- the sheet ---------- */
 
-/** @param {import('./recipe.js').RecipeSteps} steps */
+/**
+ * Opens the sheet to look a recipe over: its ingredients, servings and calories.
+ * @param {import('./recipe.js').RecipeSteps} steps
+ */
 export function openRecipeReview(steps) {
   const isEditing = Boolean(recipe.id);
   const goBack = () => {

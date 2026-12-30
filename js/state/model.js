@@ -14,8 +14,8 @@ import { SCHEMA_VERSION } from '../config.js';
 /** @typedef {import('../core/nutrients.js').Nutrients} Nutrients */
 
 /**
- * One thing eaten.
  * @typedef {object} LogEntry
+ * One thing eaten.
  * @property {string} id
  * @property {string} date the day, as `2026-12-30`
  * @property {string} at when it was eaten, as `08:15`, or `''` when nobody said
@@ -29,8 +29,8 @@ import { SCHEMA_VERSION } from '../config.js';
  */
 
 /**
- * A weigh-in, tape measurements, or both. One record a day.
  * @typedef {object} BodyRecord
+ * A weigh-in, tape measurements, or both. One record a day.
  * @property {string} id
  * @property {string} date
  * @property {number | null} kg
@@ -44,8 +44,8 @@ import { SCHEMA_VERSION } from '../config.js';
  */
 
 /**
- * A daily target. It holds from its date until the next one.
  * @typedef {object} Target
+ * A daily target. It holds from its date until the next one.
  * @property {string} date
  * @property {number} kcal
  * @property {number} p protein in grams
@@ -55,8 +55,8 @@ import { SCHEMA_VERSION } from '../config.js';
  */
 
 /**
- * One line of a recipe, as typed and as it was understood.
  * @typedef {object} RecipeLine
+ * One line of a recipe, as typed and as it was understood.
  * @property {string} text the line as typed
  * @property {string} said the words taken to be the food
  * @property {string} key the food that was picked, or `''`
@@ -69,8 +69,8 @@ import { SCHEMA_VERSION } from '../config.js';
  */
 
 /**
- * A food of the person's own, or a saved meal.
  * @typedef {object} OwnFood
+ * A food of the person's own, or a saved meal.
  * @property {string} id
  * @property {'food' | 'meal'} kind
  * @property {string} name
@@ -84,8 +84,8 @@ import { SCHEMA_VERSION } from '../config.js';
  */
 
 /**
- * A scanned product.
  * @typedef {object} Product
+ * A scanned product.
  * @property {string} code barcode digits
  * @property {string} name
  * @property {string} unitName such as `scoop`
@@ -97,8 +97,8 @@ import { SCHEMA_VERSION } from '../config.js';
  */
 
 /**
- * The recipe being put in.
  * @typedef {object} RecipeDraft
+ * The recipe being put in.
  * @property {string} name
  * @property {number} makes servings
  * @property {string} text as typed
@@ -107,8 +107,8 @@ import { SCHEMA_VERSION } from '../config.js';
  */
 
 /**
- * About the person. Everything is optional.
  * @typedef {object} Profile
+ * About the person. Everything is optional.
  * @property {string} name
  * @property {'F' | 'M' | ''} sex
  * @property {number | null} born year of birth
@@ -122,8 +122,8 @@ import { SCHEMA_VERSION } from '../config.js';
  */
 
 /**
- * Preferences, and what the app remembers about itself.
  * @typedef {object} Settings
+ * Preferences, and what the app remembers about itself.
  * @property {'us' | 'metric'} units
  * @property {'system' | 'light' | 'dark'} theme
  * @property {boolean} sound
@@ -140,8 +140,8 @@ import { SCHEMA_VERSION } from '../config.js';
  */
 
 /**
- * The whole saved record.
  * @typedef {object} AppState
+ * The whole saved record.
  * @property {number} schemaVersion
  * @property {LogEntry[]} log
  * @property {BodyRecord[]} body

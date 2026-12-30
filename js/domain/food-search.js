@@ -11,19 +11,21 @@
  */
 import { hasOwn } from '../core/objects.js';
 import { singular, singularWords, toWords } from '../core/text.js';
+import { SYNONYMS } from '../data/synonyms.js';
 import { state } from '../state/store.js';
 import { builtInFoods, searchableNames } from './foods.js';
+import { guessWords, vocabulary } from './typos.js';
 
 /** @typedef {import('./foods.js').BuiltInFood} BuiltInFood */
 
 /**
- * A food that was found.
  * @typedef {{ key: string, name: string, score: number }} SearchHit
+ * A food that was found.
  */
 
 /**
- * One reading of a typed word: terms that must all fit, and what it costs to read it that way.
  * @typedef {{ terms: string[], cost: number }} Reading
+ * One reading of a typed word: terms that must all fit, and what it costs to read it that way.
  */
 
 /* ---------- words ---------- */
@@ -34,74 +36,6 @@ const WHOLE_WORD_END = /^(y|ies|s|es)? /;
 const LONGEST_ENDING = 5; // "ies" and the space, with one to spare
 
 const SMALL_WORDS = new Set('a an and the of with in on or for from n w my some'.split(' '));
-
-/** Other words for the same thing. The food list writes American English in full. */
-const SYNONYMS = {
-  yoghurt: 'yogurt',
-  prawn: 'shrimp',
-  aubergine: 'eggplant',
-  courgette: 'zucchini',
-  coke: 'cola',
-  pepsi: 'cola',
-  soda: 'cola,soft drink',
-  mince: 'ground',
-  minced: 'ground',
-  catsup: 'ketchup',
-  donut: 'doughnut',
-  doughnut: 'donut',
-  chilli: 'chili',
-  omelette: 'omelet',
-  lasagne: 'lasagna',
-  veggie: 'vegetable',
-  veg: 'vegetable',
-  crisp: 'potato chip',
-  coriander: 'cilantro',
-  rocket: 'arugula',
-  beetroot: 'beet',
-  swede: 'rutabaga',
-  garbanzo: 'chickpea',
-  chickpea: 'garbanzo',
-  porridge: 'oatmeal',
-  capsicum: 'pepper',
-  decaf: 'decaffeinated',
-  wholemeal: 'whole wheat',
-  wholegrain: 'whole grain',
-  bbq: 'barbecue',
-  choc: 'chocolate',
-  mayo: 'mayonnaise',
-  parm: 'parmesan',
-  mozz: 'mozzarella',
-  avo: 'avocado',
-  pb: 'peanut butter',
-  burger: 'hamburger,cheeseburger',
-  hamburger: 'burger',
-  skimmed: 'skim',
-  semi: 'reduced',
-  fatfree: 'fat free',
-  lowfat: 'low fat',
-  nonfat: 'skim,fat free',
-  fiber: 'fibre',
-  sub: 'submarine',
-  fry: 'fries',
-  grilled: 'broiled,roasted,cooked',
-  baked: 'roasted,cooked',
-  roasted: 'roast,cooked',
-  boiled: 'cooked',
-  steamed: 'cooked',
-  fried: 'fry,fast food',
-  homemade: 'home recipe',
-  takeout: 'restaurant,fast food',
-  takeaway: 'restaurant,fast food',
-  icecream: 'ice cream',
-  scallion: 'spring onion',
-  maize: 'corn',
-  filet: 'fillet',
-  wrap: 'tortilla',
-  smoothy: 'smoothie',
-  kebob: 'kebab',
-  wiener: 'frankfurter',
-  hotdog: 'hot dog',
-};
 
 /** The words to look for in place of a typed one, each as a list of terms that must all fit. */
 function synonymsOf(word, stem) {
@@ -131,92 +65,6 @@ export const toComparableName = (words) =>
     .filter((word) => !SMALL_WORDS.has(word))
     .map(singular)
     .join(' ');
-
-/* ---------- typos ---------- */
-
-const EVERYDAY_WORD_WEIGHT = 20;
-const OWN_WORD_WEIGHT = 40;
-
-/** @type {Map<string, number> | null} */
-let vocabularyCache = null;
-
-/** Every word of the built-in list, with how common it is. Everyday foods count most. */
-function vocabulary() {
-  if (vocabularyCache) return vocabularyCache;
-  vocabularyCache = new Map();
-  for (const food of builtInFoods()) {
-    const weight = food.isEveryday ? EVERYDAY_WORD_WEIGHT : 1;
-    for (const word of (food.searchName + food.searchOtherNames).split(' ')) {
-      if (word) vocabularyCache.set(word, (vocabularyCache.get(word) || 0) + weight);
-    }
-  }
-  return vocabularyCache;
-}
-
-/**
- * How many slips turn one word into another: a letter missing, extra or wrong, or two swapped. This is the
- * Damerau-Levenshtein distance, worked out row by row. It stops counting past `max`.
- */
-function countSlips(from, to, max) {
-  if (Math.abs(from.length - to.length) > max) return max + 1;
-  let twoRowsBack = [];
-  let previousRow = Array.from({ length: to.length + 1 }, (_, column) => column);
-  for (let i = 1; i <= from.length; i++) {
-    const row = [i];
-    let fewest = i;
-    for (let j = 1; j <= to.length; j++) {
-      const isSameLetter = from[i - 1] === to[j - 1];
-      let slips = Math.min(
-        previousRow[j] + 1,
-        row[j - 1] + 1,
-        previousRow[j - 1] + (isSameLetter ? 0 : 1),
-      );
-      const isSwapped = i > 1 && j > 1 && from[i - 1] === to[j - 2] && from[i - 2] === to[j - 1];
-      if (isSwapped) slips = Math.min(slips, twoRowsBack[j - 2] + 1);
-      row.push(slips);
-      fewest = Math.min(fewest, slips);
-    }
-    if (fewest > max) return max + 1;
-    twoRowsBack = previousRow;
-    previousRow = row;
-  }
-  return previousRow[to.length];
-}
-
-const OTHER_FIRST_LETTER_COST = 0.7;
-const HALF_TYPED_COST = 0.5;
-const NEARLY_AS_LIKELY = 0.2;
-const MOST_GUESSES = 5;
-
-/**
- * The likeliest words someone meant: the fewest slips, the same first letter, then the commonest word.
- * @param {string} word as typed
- * @param {Iterable<string>} ownWords words in the names of the person's own foods
- * @returns {string[]} in singular form, the likeliest first
- */
-function guessWords(word, ownWords) {
-  if (word.length < 4 || /\d/.test(word)) return [];
-  const maxSlips = word.length > 6 ? 2 : 1;
-  const guesses = [];
-  const consider = (candidate, weight) => {
-    if (candidate.length < 3 || candidate === word) return;
-    let slips = countSlips(word, candidate, maxSlips);
-    const mayBeHalfTyped = word.length > 4 && candidate.length > word.length;
-    if (slips > maxSlips && mayBeHalfTyped) {
-      slips = countSlips(word, candidate.slice(0, word.length), 1) + HALF_TYPED_COST;
-    }
-    if (slips > maxSlips) return;
-    const cost = slips + (candidate[0] === word[0] ? 0 : OTHER_FIRST_LETTER_COST);
-    guesses.push({ candidate, cost, weight });
-  };
-  for (const [candidate, weight] of vocabulary()) consider(candidate, weight);
-  for (const candidate of ownWords) consider(candidate, OWN_WORD_WEIGHT);
-  guesses.sort((a, b) => a.cost - b.cost || b.weight - a.weight);
-  return guesses
-    .filter(({ cost }) => cost <= guesses[0].cost + NEARLY_AS_LIKELY)
-    .slice(0, MOST_GUESSES)
-    .map(({ candidate }) => singular(candidate));
-}
 
 /* ---------- how well one word fits one food ---------- */
 
@@ -254,6 +102,7 @@ function costOfTerm(food, term, startOfWordCost) {
 
 /* ---------- one search ---------- */
 
+const SHORTEST_PART = 3; // of a word written as one: `cheese` + `burger`
 const MOST_WORDS = 12;
 const MOST_NEAR_HITS = 12;
 const ENOUGH_HITS = 3;
@@ -367,7 +216,7 @@ class FoodSearch {
   /** `cheeseburger` as `cheese` and `burger`. */
   splitInTwo(word) {
     const readings = [];
-    for (let at = 3; at <= word.length - 3; at++) {
+    for (let at = SHORTEST_PART; at <= word.length - SHORTEST_PART; at++) {
       const [first, second] = [word.slice(0, at), word.slice(at)];
       if (this.knownWords.has(first) && this.knownWords.has(second)) {
         readings.push({

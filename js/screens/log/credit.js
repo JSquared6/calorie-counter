@@ -3,6 +3,7 @@
  * @module screens/log/credit
  */
 
+/** The credit, to put inside a line of text. The license of the product list asks for it. */
 export const OPEN_FOOD_FACTS_CREDIT =
   'Product data from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">' + // check:allow (a plain link)
   'Open Food Facts</a>, under the Open Database License.';

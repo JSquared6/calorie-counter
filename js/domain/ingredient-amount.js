@@ -165,8 +165,8 @@ export const tidyLine = (text) =>
 /* ---------- reading a line, step by step ---------- */
 
 /**
- * An amount that was read.
  * @typedef {object} IngredientAmount
+ * An amount that was read.
  * @property {number | null} quantity null when the line gives none
  * @property {string} unit such as `cup`, `can` or `clove`, or `''`
  * @property {string} kind what sort of unit it is; `spoon` is any kitchen measure

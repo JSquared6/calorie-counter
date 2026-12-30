@@ -8,6 +8,7 @@ import { haptics } from '../../ui/sound.js';
 
 const MULTIPLES = [0.5, 1, 1.5, 2];
 
+/** Buttons for half, once, one and a half and twice the usual amount. */
 export const multipleChips = (id) =>
   `<div class="chips" id="${id}" role="group" aria-label="Times the usual amount">` +
   MULTIPLES.map(
@@ -17,6 +18,7 @@ export const multipleChips = (id) =>
   '</div>';
 
 /**
+ * Makes the buttons work.
  * @param {string} id
  * @param {(times: number) => void} onChoose
  */

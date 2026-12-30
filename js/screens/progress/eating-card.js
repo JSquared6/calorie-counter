@@ -2,7 +2,7 @@
  * The card on Progress about an average day of eating, with a bar for each day or week.
  * @module screens/progress/eating-card
  */
-import { addDays, today } from '../../core/dates.js';
+import { addDays, DAYS_PER_WEEK, today } from '../../core/dates.js';
 import { $ } from '../../core/dom.js';
 import { average, formatNumber } from '../../core/numbers.js';
 import { eatenDays, fullDays } from '../../domain/food-log.js';
@@ -34,10 +34,13 @@ function calorieBars() {
 
 /** How many of the last seven days have something logged. */
 function daysLoggedThisWeek() {
-  const recent = state.log.filter(({ date }) => date > addDays(today(), -7) && date <= today());
+  const recent = state.log.filter(
+    ({ date }) => date > addDays(today(), -DAYS_PER_WEEK) && date <= today(),
+  );
   return new Set(recent.map(({ date }) => date)).size;
 }
 
+/** The card with calories by day. */
 export function eatingCardHtml() {
   const { days, finishedDays } = readDays();
   const targetKcal = targetOn(today())?.kcal;

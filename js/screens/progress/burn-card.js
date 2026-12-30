@@ -24,6 +24,7 @@ function unknownHtml({ dayCount, weighInCount, isOdd }) {
   return `<p>${reason}</p><p class="muted">So far: ${days}, ${weighIns}.</p>`;
 }
 
+/** The card with what the body burns, learned from the logs. */
 export function burnCardHtml() {
   const learned = learnBurn();
   return `<section class="tile wide"><span class="muted">What your body burns</span>

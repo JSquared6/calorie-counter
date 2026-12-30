@@ -15,27 +15,33 @@ import { save, state } from '../state/store.js';
 /** @typedef {import('../state/model.js').OwnFood} OwnFood */
 
 /**
- * Something a food is counted in.
  * @typedef {object} Unit
+ * Something a food is counted in.
  * @property {string} label such as `large`, `cup` or `g`
  * @property {number | null} ug grams in one, null when nobody said
  * @property {number} [usualQuantity] how many people usually have
  */
 
 /**
- * A food ready to log.
  * @typedef {object} Food
+ * A food ready to log.
  * @property {string} key what a log entry points to
  * @property {string} name
  * @property {OwnFood | Product | null} own the person's own record; null for a built-in food
  * @property {Product} [product] only on a scanned product
  * @property {Unit[]} units the usual one first
- * @property {(quantity: number, unit: Unit) => Nutrients} nutrientsFor
+ * @property {(quantity: number, unit: Unit) => Nutrients} nutrientsFor what is in some of it
  */
 
-/** @type {Unit} */
+/**
+ * Every weighed food can be logged in grams.
+ * @type {Unit}
+ */
 export const GRAM = { label: 'g', ug: 1 };
-/** @type {Unit} */
+/**
+ * The ounce of weight. A fluid ounce belongs to a drink, and comes with it.
+ * @type {Unit}
+ */
 export const OUNCE = { label: 'oz', ug: GRAMS_PER_OUNCE };
 
 /** The units that are a weight, and not a thing. */
@@ -61,8 +67,8 @@ export const searchableNames = (name, otherNames = '') => ({
 });
 
 /**
- * A food of the built-in list.
  * @typedef {object} BuiltInFood
+ * A food of the built-in list.
  * @property {string} key
  * @property {string} name
  * @property {Nutrients} per100g

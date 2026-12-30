@@ -13,7 +13,10 @@ import { textField } from '../../ui/controls.js';
 
 const fieldId = (size) => 'b_' + size;
 
-/** @param {Partial<BodyRecord>} [record] what to fill in */
+/**
+ * One field for each tape measurement.
+ * @param {Partial<BodyRecord>} [record] what to fill in
+ */
 export function sizeFields(record) {
   const fields = Object.entries(BODY_SIZES).map(([size, name]) => {
     const value = record?.[size] == null ? '' : editableLength(record[size]);

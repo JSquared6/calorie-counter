@@ -6,8 +6,10 @@
 import { formatClockTime } from '../../core/dates.js';
 import { MEALS } from '../../state/model.js';
 
-/** @typedef {import('../../domain/food-log.js').LogPlace} LogPlace */
-
+/**
+ * Shared by the sheets for logging, so the place chosen in one holds in the next.
+ * @typedef {import('../../domain/food-log.js').LogPlace} LogPlace
+ */
 export const adding = {
   /** @type {LogPlace} the day, the meal and the time that food is added to */
   place: { date: '', meal: '', at: '' },

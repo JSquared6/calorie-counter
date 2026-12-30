@@ -15,7 +15,10 @@ import { clearDraft, keepDraft, readRecipeText, recipe, setRecipeText } from './
 
 const EXAMPLE = '1 lb ground beef&#10;1 onion&#10;2 cans diced tomatoes&#10;8 oz spaghetti';
 
-/** @param {import('./recipe.js').RecipeSteps} steps */
+/**
+ * Opens the sheet to type or paste the ingredients.
+ * @param {import('./recipe.js').RecipeSteps} steps
+ */
 export function openRecipeText(steps) {
   openSheet(
     'New recipe',

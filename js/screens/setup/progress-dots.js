@@ -4,6 +4,7 @@
  */
 
 /**
+ * The dots that show how far along someone is.
  * @param {string} word what one dot is: `Step` or `Page`
  * @param {number} number the present one, from 1
  * @param {number} count

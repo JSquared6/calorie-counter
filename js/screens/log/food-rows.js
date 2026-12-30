@@ -19,8 +19,8 @@ import { openQuickCalories } from './quick-calories.js';
 /** @typedef {import('../../domain/foods.js').Food} Food */
 
 /**
- * One row.
  * @typedef {object} FoodRow
+ * One row.
  * @property {string} name
  * @property {string} detail how much, and its calories
  * @property {string} key

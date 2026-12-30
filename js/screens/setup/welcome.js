@@ -69,14 +69,14 @@ function finishSetup(farewell) {
 }
 
 /**
- * One page of setup.
  * @typedef {object} SetupPage
+ * One page of setup.
  * @property {string} title
  * @property {string} text
  * @property {string} [body] its fields
  * @property {string} [button] the main button
  * @property {string} [skipButton]
- * @property {() => void} [wire]
+ * @property {() => void} [wire] adds the handlers of its fields
  * @property {() => string} [save] returns what needs fixing, or `''`
  * @property {boolean} [changesTarget] true when the daily target is worked out from its answers
  * @property {() => void} [next] where the main button leads, when that isn't simply the next page

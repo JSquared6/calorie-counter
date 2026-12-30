@@ -143,9 +143,11 @@ class StandardReference:
         self.weights.setdefault(food_id, []).append(Portion(without_separators(label), grams))
 
     def is_wanted(self, food_id):
+        """False for foods that nobody would look for, and all food for babies."""
         return self.groups[food_id] != BABY_FOODS and not UNWANTED.search(self.names[food_id])
 
     def tidy_name(self, food_id):
+        """The name without the parts that say nothing to someone looking for the food."""
         name = self.names[food_id]
         is_fast_food = re.match(r'Fast foods?, ', name, re.IGNORECASE)
         for clutter in CLUTTER:
@@ -170,6 +172,7 @@ class StandardReference:
 
 
 def tidy_portion(portion):
+    """`0.5 cup` of 78 g becomes `cup` of 156 g, and the labels of one measure become the same."""
     label, grams = portion.label, portion.grams
     part = re.match(r'(0\.\d+) (.+)', label)
     if part:  # "0.5 cup" of 78 g becomes "cup" of 156 g
@@ -183,5 +186,6 @@ def tidy_portion(portion):
 
 
 def place_in_order(portion):
+    """Where a portion goes in the list: the lowest number leads. See PORTION_ORDER."""
     label = portion.label.lower()
     return next((place for place, pattern in PORTION_ORDER if pattern.match(label)), WHOLE_THING)

@@ -124,8 +124,8 @@ const PLACEHOLDER_SERVING = /^(100(\.0+)?) ?(g|ml|gr|grams?)?$|^$/;
 const COUNT_AND_WORDS = /^(\d+(?:[.,]\d+)?|\d+ ?\/ ?\d+)? ?([a-z][a-z .,-]*)$/;
 
 /**
- * How a product is counted.
  * @typedef {object} ServingSize
+ * How a product is counted.
  * @property {string} unitName what one unit is called, such as `scoop` or `1/4 cup`
  * @property {number} gramsPerUnit
  * @property {number} defaultUnits how many units people usually have

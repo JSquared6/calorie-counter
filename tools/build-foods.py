@@ -35,6 +35,7 @@ OUTPUT = os.path.join(HERE, '..', 'js', 'data', 'foods-data.js')
 
 FNDDS_FIRST_ID = 1097510
 SMALLEST_PORTION_GRAMS = 0.1
+TABLE_COLUMNS = 4  # of every file in tools/foods/
 
 FILE_START = """/**
  * The built-in food list. Made by tools/build-foods.py from two public domain USDA databases (Standard Reference 28 and
@@ -47,18 +48,20 @@ FILE_START = """/**
 """
 
 
-def read_table(file_name, column_count):
+def read_table(file_name):
     """The rows of a file in tools/foods/. Cells left off at the end of a row are empty."""
     with open(os.path.join(HERE, 'foods', file_name), encoding='utf-8') as file:
         rows = [line.rstrip('\n').split('\t') for line in file if line.strip()]
-    return [(row + [''] * column_count)[:column_count] for row in rows]
+    return [(row + [''] * TABLE_COLUMNS)[:TABLE_COLUMNS] for row in rows]
 
 
 def number_text(value):
+    """The shortest text for a number, to one decimal."""
     return f'{round(value, 1):g}'
 
 
 def portion_text(portion):
+    """`label~grams`, or `label~grams~count` when people usually have more or less than one."""
     # A counted ounce keeps its two decimals: 3 of 28.35 g is not 3 of 28.4 g.
     is_counted_ounce = portion.label == 'oz' and portion.count is not None
     grams = f'{portion.grams:g}' if is_counted_ounce else number_text(portion.grams)
@@ -74,6 +77,7 @@ class FoodList:
         self.used_names = set()
 
     def add(self, food_id, name, nutrients, portions, other_names=''):
+        """Adds a food, unless its name is taken or it lacks calories or a macro."""
         if name.lower() in self.used_names or any(key not in nutrients for key in REQUIRED):
             return
         self.used_names.add(name.lower())
@@ -83,6 +87,7 @@ class FoodList:
 
 
 def add_chosen_foods(food_list, source, table):
+    """Adds the foods of a hand-made table, in its order. Stops when the source doesn't have one."""
     unknown = [food_id for food_id, *_ in table if food_id not in source.names]
     if unknown:
         sys.exit(f'ids that are not in the data: {unknown}')
@@ -92,6 +97,7 @@ def add_chosen_foods(food_list, source, table):
 
 
 def read_ingredient(text):
+    """Reads `id*grams`. An id such as `F12` is short for the twelfth food after FNDDS_FIRST_ID."""
     food_id, grams = text.split('*')
     if food_id.startswith('F'):
         food_id = str(FNDDS_FIRST_ID + int(food_id[1:]))
@@ -109,7 +115,8 @@ def mix_nutrients(ingredients, nutrients):
 
 
 def add_mixes(food_list, nutrients):
-    for name, portion_label, other_names, parts in read_table('mixes.tsv', 4):
+    """Adds the meals of mixes.tsv, each worked out from its ingredients."""
+    for name, portion_label, other_names, parts in read_table('mixes.tsv'):
         ingredients = [read_ingredient(part) for part in parts.split()]
         unknown = [food_id for food_id, _ in ingredients if food_id not in nutrients]
         if unknown:
@@ -132,6 +139,7 @@ def add_the_rest(food_list, sources, chosen_ids):
 
 
 def write_list(rows, everyday_count):
+    """Writes js/data/foods-data.js and returns the size of the list in bytes."""
     # Column by column: a download packs like with like, which makes it a fifth smaller.
     text = '\t'.join('\n'.join(column) for column in zip(*rows, strict=True))
     with open(OUTPUT, 'w', encoding='utf-8') as file:
@@ -147,10 +155,11 @@ def write_list(rows, everyday_count):
 
 
 def main():
+    """Reads both sources, then writes everyday foods, dishes, mixes and the rest, in that order."""
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     reference, studies = StandardReference(sys.argv[1]), DietaryStudies(sys.argv[2])
-    common_foods, dishes = read_table('common-foods.tsv', 4), read_table('dishes.tsv', 4)
+    common_foods, dishes = read_table('common-foods.tsv'), read_table('dishes.tsv')
 
     food_list = FoodList()
     add_chosen_foods(food_list, reference, common_foods)

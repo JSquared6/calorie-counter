@@ -17,8 +17,8 @@ export const rulerHtml = (id, label) =>
   `<div class="ruler" id="${id}" role="slider" tabindex="0" aria-label="${escapeHtml(label)}"></div>`;
 
 /**
- * What the ticks stand for.
  * @typedef {object} RulerScale
+ * What the ticks stand for.
  * @property {number} from
  * @property {number} to
  * @property {number} step
@@ -28,8 +28,9 @@ export const rulerHtml = (id, label) =>
 
 /**
  * @typedef {object} Ruler
- * @property {(scale: RulerScale) => void} setScale
- * @property {(value: number | null) => void} moveTo
+ * What {@link wireRuler} gives back, to change the ruler from outside.
+ * @property {(scale: RulerScale) => void} setScale draws other ticks, when the unit changes
+ * @property {(value: number | null) => void} moveTo puts a value under the needle
  * @property {(value: number) => boolean} covers whether a value is on the ruler
  */
 

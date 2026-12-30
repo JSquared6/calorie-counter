@@ -38,8 +38,8 @@ export const findEntry = (id) => state.log.find((entry) => entry.id === id);
 /* ---------- adding and changing ---------- */
 
 /**
- * Where something is logged: the day, the meal and the time.
  * @typedef {{ date: string, meal: string, at: string }} LogPlace
+ * Where something is logged: the day, the meal and the time.
  */
 
 /** Adds a finished entry and gives it an id. */
@@ -94,8 +94,8 @@ const SAME_MEAL_MINUTES = 30;
 const USUAL_TIME = { b: '08:00', l: '12:30', s: '15:30', n: '18:30', '': '23:59' };
 
 /**
- * Things eaten together.
  * @typedef {object} MealGroup
+ * Things eaten together.
  * @property {string} meal
  * @property {string} at the time of the first one, or `''`
  * @property {number} startsAt minutes since midnight
@@ -130,7 +130,10 @@ export const mealGroupName = ({ at, meal }) =>
 
 /* ---------- days of eating ---------- */
 
-/** @typedef {{ date: string, kcal: number }} EatenDay */
+/**
+ * @typedef {{ date: string, kcal: number }} EatenDay
+ * A day and what was eaten on it.
+ */
 
 /**
  * The days from one to another that have food logged, oldest first.

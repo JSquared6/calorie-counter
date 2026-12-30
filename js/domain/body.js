@@ -2,7 +2,7 @@
  * Weigh-ins and tape measurements, and the smoothed weight trend.
  * @module domain/body
  */
-import { addDays, byDate, dayNumber, daysBetween, today } from '../core/dates.js';
+import { addDays, byDate, dayNumber, DAYS_PER_WEEK, daysBetween, today } from '../core/dates.js';
 import { average, formatNumber } from '../core/numbers.js';
 import { newId } from '../core/objects.js';
 import { BODY_FIELDS } from '../state/model.js';
@@ -44,8 +44,8 @@ const TREND_DAYS = 7;
 const SHORTEST_GAP_DAYS = 0.5;
 
 /**
- * One point of a trend line.
  * @typedef {object} TrendPoint
+ * One point of a trend line.
  * @property {string} date
  * @property {number} value what was measured
  * @property {number} trend the smoothed value
@@ -110,8 +110,8 @@ export function weightSlope() {
 /** A pace in words: `Down 0.8 lb a week`, `Holding steady`, or `''` when it isn't known. */
 export function describeSlope(kgPerDay) {
   if (kgPerDay == null) return '';
-  const perWeek = Number(toShownWeight(kgPerDay * 7).toFixed(1));
-  if (Math.abs(perWeek) < 0.1) return 'Holding steady';
+  const perWeek = Number(toShownWeight(kgPerDay * DAYS_PER_WEEK).toFixed(1));
+  if (perWeek === 0) return 'Holding steady';
   const direction = perWeek < 0 ? 'Down' : 'Up';
   return `${direction} ${formatNumber(Math.abs(perWeek), 1)} ${weightUnit()} a week`;
 }

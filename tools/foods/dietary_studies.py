@@ -100,10 +100,12 @@ class DietaryStudies:
             portions.append(Portion(label, grams))
 
     def is_wanted(self, food_id):
+        """False for near copies, food for babies, and names too long to read on a phone."""
         name = self.names[food_id]
         return len(name) <= LONGEST_NAME and not UNWANTED.search(name)
 
     def tidy_name(self, food_id):
+        """The name as a person would say it, without the survey's abbreviations."""
         name = re.sub(r', NFS\b|\bNFS\b,? ?', '', self.names[food_id])
         name = re.sub(
             r'^Soft drink, (cola|pepper type|ginger ale|root beer|cream soda)',
@@ -136,6 +138,7 @@ class DietaryStudies:
 
 
 def tidy_label(label):
+    """`1 cup, NFS` becomes `cup`."""
     label = re.sub(r', NFS$|^1 (?=\D)|\s*\([^)]*("|dia|approx|inch)[^)]*\)', '', label)
     label = label.replace('tablespoon', 'tbsp').replace('teaspoon', 'tsp')
     label = re.sub(r'^1 (?=[\d.]+ (oz|fl))', '', label)
@@ -144,14 +147,17 @@ def tidy_label(label):
 
 
 def is_piece(label):
+    """True for something you can count: `cookie`, `wing`."""
     return not NOT_ONE_PIECE.search(label)
 
 
 def is_cup(label):
+    """True for a plain cup."""
     return re.match(r'cup\b', label) and not re.search('raw|miniature|ice', label)
 
 
 def is_tablespoon(label):
+    """True for a tablespoon."""
     return label == 'tbsp'
 
 
