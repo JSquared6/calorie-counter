@@ -3,8 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { APP } from '../../tools/server.js';
 import { modulesInOrder } from '../modules.js';
-import { APP, openBrowser, PHONE, runScript, waitForApp } from './browser.js';
+import { openBrowser, PHONE, runScript, waitForApp } from './browser.js';
 import { fillRecord } from './sample-data.js';
 
 const SLOWDOWN = 4;

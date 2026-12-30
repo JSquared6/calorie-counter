@@ -111,7 +111,7 @@ Reading goes through three steps, in this order: `migrate()` brings an older sha
 | Decision | Reason | Cost |
 | --- | --- | --- |
 | No framework, no build step | The app is served as it is by GitHub Pages. Nothing to install, upgrade or break in five years | HTML is written as text, so escaping is up to the author |
-| ES modules, 119 small files | Each file says what it uses, and editors can follow it | More files to fetch on the first visit. Measured at 1.8 s on a slow phone and connection, against 3.5 s for the old scripts |
+| ES modules, 120 small files | Each file says what it uses, and editors can follow it | More files to fetch on the first visit. Measured at 1.8 s on a slow phone and connection, against 3.5 s for the old scripts |
 | Plain JavaScript with types in JSDoc | Editors and `npm run types` check it, and the browser runs it unchanged | Longer comments than TypeScript would need |
 | Mutable state, no store library | One person, one record, one tab | Whoever changes `state` has to call `save()` |
 | Whole screens are drawn again | Easy to follow: what you see is what `html()` returned | Animations have to remember what was shown before (`js/screens/today/animations.js`) |

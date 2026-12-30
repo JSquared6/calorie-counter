@@ -17,7 +17,7 @@ export const APP_ID = 'calorie-counter';
 export const APP_NAME = 'FMF Calories';
 
 /** The released version. Change it together with `VERSION` in `sw.js`, once per release. */
-export const APP_VERSION = '0.7.0';
+export const APP_VERSION = '0.7.1';
 
 /** Version of the saved data's shape. When the shape changes, raise it and add a step to `MIGRATIONS`. */
 export const SCHEMA_VERSION = 5;
