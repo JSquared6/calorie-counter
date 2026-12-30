@@ -16,12 +16,20 @@ import { BARCODE_DIGITS } from './model.js';
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const listOf = (value) => (Array.isArray(value) ? value : []);
 
+// The numbers in this file are frozen. They describe how old data was brought up to date once, on people's phones, so they
+// stay as they are when the app's own limits change.
+
+/** When meals usually are, in hours of the day. What falls outside is a snack. */
+const BREAKFAST_ENDS = 10.5;
+const LUNCH_ENDS = 15;
+const DINNER = { starts: 17, ends: 21.5 };
+
 /** The meal that usually falls at a clock time. */
 function mealUsuallyAt(time) {
   const hour = minutesOfDay(time) / 60;
-  if (hour < 10.5) return 'b';
-  if (hour < 15) return 'l';
-  return hour >= 17 && hour < 21.5 ? 'n' : 's';
+  if (hour < BREAKFAST_ENDS) return 'b';
+  if (hour < LUNCH_ENDS) return 'l';
+  return hour >= DINNER.starts && hour < DINNER.ends ? 'n' : 's';
 }
 
 /**
@@ -54,6 +62,9 @@ function addGoalAnswered(data) {
   return data;
 }
 
+/** The weight of a serving a scan could have, in grams. */
+const SCANNED_SERVING_GRAMS = [0.1, 5000];
+
 /** True for a scanned product saved among the person's own foods, with the weight of a serving. */
 const isWeighedScan = (food) =>
   Boolean(food) &&
@@ -62,7 +73,7 @@ const isWeighedScan = (food) =>
   typeof food.id === 'string' &&
   typeof food.code === 'string' &&
   BARCODE_DIGITS.test(food.code) &&
-  isNumberBetween(food.g, 0.1, 5000) &&
+  isNumberBetween(food.g, ...SCANNED_SERVING_GRAMS) &&
   Array.isArray(food.n);
 
 /**

@@ -22,7 +22,7 @@ import { choiceRow, choiceValue, selectChoice } from './controls.js';
 import { haptics } from './sound.js';
 
 /** The height of one row of a wheel, as in styles.css (`.wheel span`). */
-const ROW_HEIGHT = 48;
+export const WHEEL_ROW_HEIGHT = 48;
 
 const usesTwelveHours = (() => {
   try {
@@ -122,7 +122,7 @@ function wireTime(id, tellChange) {
     wheel.setAttribute('aria-valuetext', WHEELS[wheel.dataset.w].rows[row]);
   };
   const scrollToRow = (wheel) => {
-    wheel.scrollTop = position[wheel.dataset.w] * ROW_HEIGHT;
+    wheel.scrollTop = position[wheel.dataset.w] * WHEEL_ROW_HEIGHT;
   };
   const turnTo = (wheel, wantedRow) => {
     const name = wheel.dataset.w;
@@ -169,7 +169,7 @@ function wireTime(id, tellChange) {
     };
     wheel.addEventListener('scroll', () => {
       if (wheel.isConnected && !panel.hidden)
-        turnTo(wheel, Math.round(wheel.scrollTop / ROW_HEIGHT));
+        turnTo(wheel, Math.round(wheel.scrollTop / WHEEL_ROW_HEIGHT));
     });
     wheel.addEventListener('click', (event) => {
       if (event.target.dataset.i) spinTo(Number(event.target.dataset.i));

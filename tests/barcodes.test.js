@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { sleep } from './harness.js';
-import { add, ready, start } from './app-driver.js';
+import { add, addProduct, ready, start } from './app-driver.js';
 
 describe('barcodes', () => {
   test('check digits: typos are caught, UPC-A and its 13-digit form are one product', async () => {
@@ -16,8 +16,16 @@ describe('barcodes', () => {
     expect(c('abc')).toBe('');
   });
   // what tools/build-barcodes.js hands over for one product: numbers per 100 g
-  const p = (o) =>
-    `parseProduct(${JSON.stringify({ code: '3017620422003', name: 'Hazel spread', brand: 'Brand, Other', serving: '15 g', grams: 15, kj: null, n: [539, 6.3, 57.5, 30.9, null, 56.3, 10.6, 42.8], ...o })})`;
+  const HAZEL_SPREAD = {
+    code: '3017620422003',
+    name: 'Hazel spread',
+    brand: 'Brand, Other',
+    serving: '15 g',
+    grams: 15,
+    kj: null,
+    n: [539, 6.3, 57.5, 30.9, null, 56.3, 10.6, 42.8],
+  };
+  const p = (details) => `parseProduct(${JSON.stringify({ ...HAZEL_SPREAD, ...details })})`;
   test('serving sizes are read the way people write them, and a missing one is never taken for 100 g', async () => {
     const app = await ready();
     const s = (t, g) => app.get(`parseServingSize(${JSON.stringify(t)}, ${g})`);
@@ -230,8 +238,17 @@ describe('barcodes', () => {
     await app.tap('#pSave');
     await app.flush();
     const rows = (a) =>
-      a.get(
-        "new Promise(ok => { const t = database.connection.transaction(['kv', 'custom_barcodes']), r = t.objectStore('custom_barcodes').getAll(), k = t.objectStore('custom_barcodes').getAllKeys(), s = t.objectStore('kv').get('state'); t.oncomplete = () => ok({ r: r.result, k: k.result, inState: 'barcodes' in s.result }); })",
+      a.run(
+        () =>
+          new Promise((resolve) => {
+            const transaction = database.connection.transaction(['kv', 'custom_barcodes']);
+            const products = transaction.objectStore('custom_barcodes');
+            const all = products.getAll();
+            const keys = products.getAllKeys();
+            const record = transaction.objectStore('kv').get('state');
+            transaction.oncomplete = () =>
+              resolve({ r: all.result, k: keys.result, inState: 'barcodes' in record.result });
+          }),
       );
     expect(await rows(app)).toMatchObject({
       k: [SPREAD],
@@ -329,9 +346,17 @@ describe('barcodes', () => {
   });
   test('0.5×, 1×, 1.5× and 2×, by the scoop or in grams, for a new food and for one already logged', async () => {
     const app = await ready();
-    app.get(
-      "state.barcodes.push({ code: '96385074', name: 'Whey', unitName: 'scoop', gramsPerUnit: 32, defaultUnits: 1, per100g: [375, 75, 10, 5, null, 5, null, 400], src: '', check: '' }); adding.place = { date: today(), meal: '', at: '' }; openPortion('b:96385074')",
-    );
+    addProduct(app, {
+      code: '96385074',
+      name: 'Whey',
+      unitName: 'scoop',
+      gramsPerUnit: 32,
+      per100g: [375, 75, 10, 5, null, 5, null, 400],
+    });
+    app.run(() => {
+      adding.place = { date: today(), meal: '', at: '' };
+      openPortion('b:96385074');
+    });
     const x = async (k) => {
       await app.tap(`#pX [data-x="${k}"]`);
       return [app.$('#pQ').value, app.$('#pSum').textContent, app.$('#pSave').textContent];

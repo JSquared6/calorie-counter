@@ -19,7 +19,8 @@
    npm run gate -- --full
    ```
 
-7. Open a pull request. The owner of the app decides when it goes live.
+7. Open a pull request, and wait for its `gate` check. The owner of the app decides when it goes live.
+8. Merge with **Create a merge commit**. Taking a release back, below, relies on it.
 
 ## After the merge
 
@@ -44,6 +45,10 @@ npm run gate
 
 - `DATABASE_VERSION` in `js/state/database.js` must never go down. A phone that has a higher one refuses to open the database.
 - `SCHEMA_VERSION` may go down: a newer record is read as far as the older code knows it. Fields it doesn't know are dropped at the next save, so avoid it when the new version already stored something that people would miss.
+
+## Where it is served
+
+GitHub Pages, set under Settings, Pages: "Deploy from a branch", `main`, `/ (root)`. A copy of the app under another account needs the same setting, a public repository on a free plan, and its own addresses in `404.html` and `WELCOME_URL` (`js/config.js`).
 
 ## Never
 

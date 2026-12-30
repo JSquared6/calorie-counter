@@ -55,9 +55,17 @@ describe('weigh-ins and progress', () => {
       }
     };
     await look();
-    app.get(
-      `${profile} for (let i = 400; i >= 0; i -= 2) { saveBodyRecord(addDays(today(), -i), { kg: 80 + Math.sin(i), waist: 90 }); state.log.push({ id: newId(), date: addDays(today(), -i), meal: 'l', name: 'x', key: '', q: 1, unit: '', ug: null, n: [1800, 90, null, 50, null, null, null, null] }); } updateTarget()`,
-    );
+    app.get(profile);
+    app.run(() => {
+      const entry = { meal: 'l', name: 'x', key: '', q: 1, unit: '', ug: null };
+      const n = [1800, 90, null, 50, null, null, null, null];
+      for (let daysAgo = 400; daysAgo >= 0; daysAgo -= 2) {
+        const date = addDays(today(), -daysAgo);
+        saveBodyRecord(date, { kg: 80 + Math.sin(daysAgo), waist: 90 });
+        state.log.push({ id: newId(), date, ...entry, n });
+      }
+      updateTarget();
+    });
     await look();
     expect(app.errors).toEqual([]);
   });

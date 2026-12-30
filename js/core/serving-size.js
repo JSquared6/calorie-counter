@@ -2,6 +2,7 @@
  * Reading serving sizes and weights the way labels, people and Open Food Facts write them.
  * @module core/serving-size
  */
+import { SERVING_GRAMS } from './limits.js';
 import { isNumberBetween, roundTo2 } from './numbers.js';
 import { hasOwn } from './objects.js';
 
@@ -115,7 +116,6 @@ const FRACTIONS = [
 ];
 const FRACTION_TOLERANCE = 0.012;
 
-const SERVING_GRAMS = [0.1, 5000];
 const MOST_UNITS_IN_A_SERVING = 100;
 const LIGHTEST_UNIT_GRAMS = 0.05;
 

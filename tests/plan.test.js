@@ -1,24 +1,26 @@
 // Targets, the learned burn and the weekly check-in.
 import { describe, expect, test } from 'vitest';
 import { sleep } from './harness.js';
-import { profile, ready } from './app-driver.js';
+import { logMonth, profile, ready } from './app-driver.js';
 
 describe('the plan', () => {
-  const plan = (app, p, kg) =>
-    app.get(
-      `planFor(Object.assign({}, state.profile, ${JSON.stringify({ born: new Date().getFullYear() - 36, cm: 170, activity: 'light', goal: 'lose', pace: 0.5, ...p })}), ${kg})`,
+  const THIS_YEAR = new Date().getFullYear();
+  const person = { born: THIS_YEAR - 36, cm: 170, activity: 'light', goal: 'lose', pace: 0.5 };
+  /** The plan for someone like `person`, apart from what `details` says. */
+  const plan = (app, details, kg, options) =>
+    app.run(
+      (given, weight, more) => planFor({ ...state.profile, ...given }, weight, more),
+      { ...person, ...details },
+      kg,
+      options ?? {},
     );
   test('regression (found by the Monte Carlo): someone at a low healthy weight, or under 18, is never held below what they burn, whatever the goal', async () => {
     const app = await ready();
-    const at = (p, kg, near) =>
-      app.get(
-        `planFor(Object.assign({}, state.profile, ${JSON.stringify({ born: new Date().getFullYear() - 36, cm: 170, activity: 'light', pace: 0.5, burn: 2050, ...p })}), ${kg}, { burn: 2050, currentKcal: ${near} })`,
-      ).kcal;
+    const at = (details, kg, currentKcal) =>
+      plan(app, { burn: 2050, ...details }, kg, { burn: 2050, currentKcal }).kcal;
     for (const goal of ['keep', 'gain', 'lose']) {
       expect(at({ goal }, 52, 1500)).toBeGreaterThanOrEqual(2050);
-      expect(at({ goal, born: new Date().getFullYear() - 16 }, 70, 1500)).toBeGreaterThanOrEqual(
-        2050,
-      );
+      expect(at({ goal, born: THIS_YEAR - 16 }, 70, 1500)).toBeGreaterThanOrEqual(2050);
     }
     expect(at({ goal: 'keep' }, 70, 1500)).toBe(1750); // everyone else still moves in steps
   });
@@ -26,12 +28,20 @@ describe('the plan', () => {
     const app = await ready();
     expect(plan(app, { sex: 'M', goal: 'keep' }, 80).kcal).toBe(2320); // (800 + 1062.5 − 180 + 5) × 1.375 = 2320.3
   });
+  test('the macros: 1.8 g of protein for each kg, 30% of the calories from fat, carbs for the rest', async () => {
+    const app = await ready();
+    const { kcal, p, c, f } = plan(app, { sex: 'M', goal: 'keep' }, 70);
+    expect(kcal).toBe(2180); // (700 + 1062.5 − 180 + 5) × 1.375 = 2182.8
+    expect(p).toBe(125); // 70 × 1.8 = 126, in steps of 5
+    expect(f).toBe(73); // 2180 × 0.3 ÷ 9 = 72.7
+    expect(Math.abs(p * 4 + c * 4 + f * 9 - kcal)).toBeLessThanOrEqual(20);
+  });
   test('never below the floor, never a deficit under 18 or at a low weight, never more than 750 off', async () => {
     const app = await ready();
     expect(
       plan(app, { sex: 'F', cm: 150, pace: 0.75, activity: 'sit' }, 48).kcal,
     ).toBeGreaterThanOrEqual(1200);
-    const teen = plan(app, { sex: 'M', born: new Date().getFullYear() - 15 }, 80);
+    const teen = plan(app, { sex: 'M', born: THIS_YEAR - 15 }, 80);
     expect(teen.goal).toBe('keep');
     expect(teen.kcal).toBe(teen.burn);
     expect(plan(app, { sex: 'F' }, 52).goal).toBe('keep');
@@ -61,17 +71,16 @@ describe('the plan', () => {
     expect(app.get('targetOn(today()).kcal')).toBe(1900);
     expect(app.get('checkinOffer()')).toBe(null);
   });
-  const month = (eat, perWeek) =>
-    `${profile} setTarget({ kcal: 1600, p: 130, c: 150, f: 50 }, 'plan'); state.targets[0].date = addDays(today(), -40); for (let i = 28; i >= 0; i--) { const d = addDays(today(), -i); if (i) state.log.push({ id: newId(), date: d, meal: 'b', name: 'x', key: '', q: 1, unit: '', ug: null, n: [${eat}, 0, 0, 0, 0, 0, 0, 0] }); state.body.push({ ...Object.fromEntries(['fat', ...Object.keys(BODY_SIZES)].map(k => [k, null])), id: newId(), date: d, kg: 80 + ${perWeek} / 7 * (28 - i) }); }`;
   test('burn from the log: eating 2,000 and losing 0.5 kg a week means about 2,550', async () => {
     const app = await ready();
-    app.get(month(2000, -0.5));
+    logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
     expect(app.get('learnBurn()')).toMatchObject({ isReady: true });
     expect(Math.abs(app.get('learnBurn().estimate') - 2550)).toBeLessThanOrEqual(10);
   });
   test('check-in: offered, declined, quiet for a week; accepted, it changes the target', async () => {
     const app = await ready();
-    app.get(month(2000, -0.5) + 'render()');
+    logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
+    app.get('render()');
     expect(app.$('#ciGo')).toBeTruthy();
     await app.tap('#ciGo');
     await app.tap('#ciNo');
@@ -88,7 +97,8 @@ describe('the plan', () => {
   });
   test('regression (found by the Monte Carlo): reaching the goal weight settles on keeping it, in steps', async () => {
     const app = await ready();
-    app.get(month(1500, -0.5) + 'state.profile.goalKg = 79;');
+    logMonth(app, { kcal: 1500, kgPerWeek: -0.5 });
+    app.get('state.profile.goalKg = 79;');
     const o = app.get('checkinOffer()');
     expect(o.next).toMatchObject({ reached: true, goal: 'keep' });
     expect(o.next.kcal - o.current.kcal).toBeLessThanOrEqual(250);
@@ -97,7 +107,8 @@ describe('the plan', () => {
   });
   test('the check-in says why the target sits below what they burn', async () => {
     const app = await ready();
-    app.get(month(2000, -0.5) + 'openCheckin()');
+    logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
+    app.get('openCheckin()');
     const t = app.$('#sheet').textContent;
     expect(t).toMatch(/below that on purpose/);
     expect(t).toMatch(/brings your weight down/);
@@ -110,20 +121,40 @@ describe('the plan', () => {
   });
   test('regression (found by the first score): no check-in from old numbers after days without logging', async () => {
     const app = await ready();
-    app.get(month(2000, -0.5));
+    logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
     expect(app.get('!!checkinOffer()')).toBe(true);
     app.get('state.log = state.log.filter(e => e.date < addDays(today(), -9))');
     expect(app.get('learnBurn().isReady')).toBe(true);
     expect(app.get('checkinOffer()')).toBe(null);
     await app.go('#progress');
     expect(app.$('#view').textContent).toMatch(/few more days of logging/);
-    app.get('state.log = []; state.body = []; state.targets = [];' + month(2000, -0.5));
+    app.get('state.log = []; state.body = []; state.targets = []');
+    logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
     app.get('state.body = state.body.filter(b => b.date < addDays(today(), -12))');
     expect(app.get('checkinOffer()')).toBe(null);
   });
+  test('no check-in for a change too small to matter: under 50 calories', async () => {
+    const app = await ready();
+    logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
+    // where the month points, however far the present target is from it
+    const next = app.run(() => {
+      const burn = dailyBurn(state.profile, trendKg()) + MAX_CHECKIN_STEP_KCAL;
+      return planFor(state.profile, trendKg(), { burn: Math.min(burn, learnBurn().estimate) }).kcal;
+    });
+    const offerAt = (kcal) => {
+      app.run((value) => {
+        state.targets[0].kcal = value;
+      }, kcal);
+      return app.get('Boolean(checkinOffer())');
+    };
+    expect(offerAt(next - 40)).toBe(false);
+    expect(offerAt(next + 40)).toBe(false);
+    expect(offerAt(next - 50)).toBe(true);
+  });
   test('half-logged days are left out of the average', async () => {
     const app = await ready();
-    app.get(month(2000, 0) + 'state.log.find(e => e.date === addDays(today(), -3)).n[0] = 300;');
+    logMonth(app, { kcal: 2000, kgPerWeek: 0 });
+    app.get('state.log.find(e => e.date === addDays(today(), -3)).n[0] = 300;');
     expect(app.get('learnBurn().eaten')).toBe(2000);
   });
 });

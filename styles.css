@@ -515,7 +515,7 @@ details > * + * {
 .sheet-h .at:last-child {
   margin-right: 10px;
 }
-/* three rows show; the middle one is chosen. ROW in js/sheet.js is the 48px row height. */
+/* three rows show; the middle one is chosen. WHEEL_ROW_HEIGHT in js/ui/time-picker.js is the 48px row height. */
 .wheels {
   position: relative;
   display: flex;
@@ -574,10 +574,6 @@ details > * + * {
 }
 .inset input {
   background: var(--bg-surface);
-}
-.wide-btn {
-  width: 100%;
-  margin-top: 12px;
 }
 .food {
   display: flex;
@@ -757,9 +753,6 @@ details > * + * {
 }
 .chip[aria-pressed='true'] {
   background: var(--accent-soft);
-}
-.pill {
-  border-radius: 999px;
 }
 .btn:disabled {
   opacity: 0.45;

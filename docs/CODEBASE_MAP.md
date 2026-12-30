@@ -18,7 +18,7 @@ Every claim carries a tag. **[EXTRACTED]** was read in the code or measured. **[
 | `welcome/index.html` | The page to share with friends. It stands alone |
 | `tools/gate.js` | The release checks |
 
-**Layers** [EXTRACTED], from the bottom up. `tools/check/architecture.js` fails the build when a module imports from a layer above its own, or in a circle.
+**Layers** [EXTRACTED], from the first to the last. `tools/check/architecture.js` fails the build when a module imports from a later layer, or in a circle.
 
 ```mermaid
 flowchart BT
@@ -104,7 +104,7 @@ All rows [EXTRACTED]. Dependencies name the nearest layers a component uses.
 
 | Where | Why it needs care | Tag |
 | --- | --- | --- |
-| `js/workers/bent-barcode.js` (691 lines) | Image processing with one unit test. The file is long because a Worker can't share the app's modules here | [EXTRACTED] |
+| `js/workers/bent-barcode.js` (703 lines) | Image processing with one unit test of 8 kinds of picture. The file is long because a Worker can't share the app's modules here | [EXTRACTED] |
 | `js/core/serving-size.js:150` `parseServingSize()` | The most branches of any function (18). Labels come in many shapes | [EXTRACTED] |
 | `js/domain/ingredient-amount.js`, `ingredient-food.js`, `recipe-text.js` | Regular expressions over 200 characters. Add a test line for each change | [EXTRACTED] |
 | `js/domain/targets.js:177` `planFor()` | The safe limits for people live here. Change it only with `npm run montecarlo` | [EXTRACTED] |
@@ -112,7 +112,7 @@ All rows [EXTRACTED]. Dependencies name the nearest layers a component uses.
 | `js/state/store.js:18` `state` | Any module can change it, and has to remember `save()`. Nothing checks that | [INFERRED] |
 | Screens written as text | A missing `escapeHtml()` would show typed text as HTML. The security policy stops scripts, not layout damage. `npm run fuzz` types hostile text | [INFERRED] |
 | `sw.js:7`, `:8` | Repeats the app's name and version, since a service worker can't read the app's modules. `npm run check` compares them | [EXTRACTED] |
-| `js/ui/ruler.js:13` `TICK_WIDTH` | The same 12 pixels as in `styles.css`. Nothing compares them | [EXTRACTED] |
+| `js/ui/ruler.js:13` `TICK_WIDTH` | The same 12 pixels as in `styles.css`. `npm run check` compares them | [EXTRACTED] |
 | `js/ui/ruler.js:77` | A key pressed before the ruler has a scale would fail. No way to reach it by hand was found | [AMBIGUOUS] |
 | `styles.css` (2,197 lines) | One file for every screen, in sections | [EXTRACTED] |
 | `package.json` | `npm audit` lists advisories in the test tools. None of them is part of what people download | [EXTRACTED] |

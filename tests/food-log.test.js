@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { sleep } from './harness.js';
-import { add, quick, ready, start } from './app-driver.js';
+import { add, addEntries, addOwnFoods, quick, ready, start } from './app-driver.js';
 
 describe('logging food', () => {
   test('search finds everyday foods first', async () => {
@@ -155,10 +155,10 @@ describe('logging food', () => {
     await add(app);
     expect(app.$('#aMeal [aria-pressed=true]')).toBe(null);
     expect(app.get("chosenTime('aMeal')")).toBe(app.get('clockTimeNow()'));
-    const spin = async (w, i) => {
-      const e = app.$(`#aMealD [data-w="${w}"]`);
-      e.scrollTop = i * 48;
-      e.dispatchEvent(new app.w.Event('scroll'));
+    const spin = async (name, row) => {
+      const wheel = app.$(`#aMealD [data-w="${name}"]`);
+      wheel.scrollTop = row * app.get('WHEEL_ROW_HEIGHT');
+      wheel.dispatchEvent(new app.w.Event('scroll'));
       await sleep(2);
     };
     await app.tap('#aMealT');
@@ -213,18 +213,29 @@ describe('logging food', () => {
     await add(app);
     expect(app.get("chosenTime('aMeal')")).toBe('');
   });
+  test('the search puts a food logged lately above one that fits as well', async () => {
+    const app = await ready();
+    const keys = () => app.get("searchFoods('chicken').hits.map((hit) => hit.key)");
+    const before = keys();
+    const lower = before[5];
+    addEntries(app, { name: 'Chicken', key: lower });
+    expect(keys().indexOf(lower)).toBeLessThan(5);
+  });
   test('regression (found in review): with no meal picked, foods without a meal are not favoured', async () => {
     const app = await ready();
-    app.get(
-      "for (const [name, meal] of [['Often', 'b'], ['Often', 'b'], ['Once', '']]) state.log.push({ id: newId(), date: today(), at: '', meal, name, key: '', q: 1, unit: '', ug: null, n: [name === 'Often' ? 1 : 2, null, null, null, null, null, null, null] })",
-    );
+    const often = { name: 'Often', meal: 'b', n: [1] };
+    addEntries(app, often, often, { name: 'Once', n: [2] });
     expect(app.get("usualFoods('').map(e => e.name)")).toEqual(['Often', 'Once']);
   });
   test('regression (found in review): a phone reader that never answers is dropped, and the scan goes on', async () => {
     const app = await ready();
-    app.get(
-      "within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms / 100))]); phoneReaderPromise = Promise.resolve({ detect: () => new Promise(() => { }) })",
-    );
+    app.run(() => {
+      const HURRY = 100; // so that the test doesn't wait as long as a person would
+      const giveUpAfter = (ms) =>
+        new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), ms / HURRY));
+      within = (promise, ms) => Promise.race([promise, giveUpAfter(ms)]);
+      phoneReaderPromise = Promise.resolve({ detect: () => new Promise(() => {}) });
+    });
     expect(
       await Promise.race([
         app.get('readWithPhone({ width: 9, height: 9 })'),
@@ -235,9 +246,9 @@ describe('logging food', () => {
   });
   test('regression (found by the soak test): one tap never logs more than a reload keeps', async () => {
     const app = await ready();
-    app.get(
-      "state.foods.push({ id: 'big1', kind: 'food', name: 'Zzbar', serving: '1 bar', g: null, n: [100, 150, 0, 0, null, null, null, null], items: [], code: '', src: '' }); state.log.push({ id: newId(), date: today(), at: '', meal: '', name: 'Zzbar', key: 'c:big1', q: 150, unit: '1 bar', ug: null, n: [100, 1, 0, 0, null, null, null, null] })",
-    );
+    const bar = { name: 'Zzbar', serving: '1 bar', n: [100, 150, 0, 0, null, null, null, null] };
+    addOwnFoods(app, { id: 'big1', ...bar });
+    addEntries(app, { name: 'Zzbar', key: 'c:big1', q: 150, unit: '1 bar', n: [100, 1, 0, 0] });
     await add(app);
     app.fill('#aQ', 'zzbar');
     await app.tap('[data-quick="0"]');
@@ -331,9 +342,17 @@ describe('logging food', () => {
   });
   test('the day runs by time: one meal within half an hour is one group, and old entries without a time keep their place', async () => {
     const app = await ready();
-    app.get(
-      "for (const [at, meal, name] of [['18:30', 'n', 'F'], ['08:20', 'b', 'B'], ['08:00', 'b', 'A'], ['09:10', 'b', 'C'], ['08:10', 's', 'S'], ['', 'l', 'L'], ['', '', 'Z']]) state.log.push({ id: newId(), date: today(), at, meal, name, key: '', q: 1, unit: '', ug: null, n: [1, null, null, null, null, null, null, null] }); render()",
+    addEntries(
+      app,
+      { at: '18:30', meal: 'n', name: 'F' },
+      { at: '08:20', meal: 'b', name: 'B' },
+      { at: '08:00', meal: 'b', name: 'A' },
+      { at: '09:10', meal: 'b', name: 'C' },
+      { at: '08:10', meal: 's', name: 'S' },
+      { at: '', meal: 'l', name: 'L' },
+      { at: '', meal: '', name: 'Z' },
     );
+    app.get('render()');
     expect(
       app.get("mealGroupsOn(today()).map(g => g.entries.map(e => e.name).join('')).join()"),
     ).toBe('AB,S,C,L,F,Z');
@@ -341,18 +360,27 @@ describe('logging food', () => {
   });
   test('entries from v0.1.0 keep everything, and get the time they were logged only when it fits', async () => {
     const app = await ready();
-    const r =
-      app.get(`(() => { const t = new Date(); t.setHours(8, 7, 0, 0); const id = t.getTime().toString(36) + 'abcd', e = { id, date: today(), meal: 'b', name: 'Egg', key: 'u:01123', q: 2, unit: 'large', ug: 50, n: [143, 1, 2, 3, 4, 5, 6, 7] };
-      return hydrate({ schemaVersion: 1, log: [e, { ...e, id: id + '1', meal: 'n' }, { ...e, id: id + '2', date: addDays(today(), -1) }, { ...e, id: 'x' }, null] }).log; })()`);
-    expect(r.map((e) => e.at)).toEqual(['08:07', '', '', '']);
-    expect(r[0]).toMatchObject({
+    const log = app.run(() => {
+      const loggedAt = new Date();
+      loggedAt.setHours(8, 7, 0, 0);
+      const id = loggedAt.getTime().toString(36) + 'abcd';
+      const food = { name: 'Egg', key: 'u:01123', q: 2, unit: 'large', ug: 50 };
+      const entry = { id, date: today(), meal: 'b', ...food, n: [143, 1, 2, 3, 4, 5, 6, 7] };
+      const atOddHour = { ...entry, id: id + '1', meal: 'n' };
+      const onOtherDay = { ...entry, id: id + '2', date: addDays(today(), -1) };
+      const withoutTime = { ...entry, id: 'x' };
+      return hydrate({ schemaVersion: 1, log: [entry, atOddHour, onOtherDay, withoutTime, null] })
+        .log;
+    });
+    expect(log.map((entry) => entry.at)).toEqual(['08:07', '', '', '']);
+    expect(log[0]).toMatchObject({
       meal: 'b',
       name: 'Egg',
       q: 2,
       unit: 'large',
       n: [143, 1, 2, 3, 4, 5, 6, 7],
     });
-    expect(r[1].meal).toBe('n');
+    expect(log[1].meal).toBe('n');
   });
   test('favorites: made from a meal already eaten, in their own list, added with one tap', async () => {
     const app = await ready();
@@ -389,9 +417,21 @@ describe('logging food', () => {
   test('every built-in food has a usable first portion, finite numbers and a unique key', async () => {
     const app = await ready();
     expect(
-      app.get(
-        'builtInFoods().filter(x => { const f = findFood(x.key), n = f && f.nutrientsFor(1, f.units[0]); return !f || !n || !(n[0] >= 0) || n.some(v => v != null && !isFinite(v)) || !f.units.every(u => u.ug > 0) || new Set(f.units.map(u => u.label)).size !== f.units.length; }).map(x => x.name)',
-      ),
+      app.run(() => {
+        const isUsable = ({ key }) => {
+          const food = findFood(key);
+          const n = food?.nutrientsFor(1, food.units[0]);
+          return (
+            n?.[0] >= 0 &&
+            n.every((value) => value == null || isFinite(value)) &&
+            food.units.every((unit) => unit.ug > 0) &&
+            new Set(food.units.map((unit) => unit.label)).size === food.units.length
+          );
+        };
+        return builtInFoods()
+          .filter((food) => !isUsable(food))
+          .map((food) => food.name);
+      }),
     ).toEqual([]);
     expect(app.get('new Set(builtInFoods().map(f => f.key)).size === builtInFoods().length')).toBe(
       true,
@@ -485,9 +525,10 @@ describe('logging food', () => {
     await app.tap('[data-group="0"]');
     expect(app.$('#sheet img')).toBe(null);
     app.get('closeSheet()');
-    app.get(
-      `state.profile.name = ${JSON.stringify(evil)}; state.foods.push({ id: 'a', kind: 'food', name: ${JSON.stringify(evil)}, serving: ${JSON.stringify(evil)}, g: 10, n: [1,1,1,1,1,1,1,1], items: [], code: '', src: '' })`,
-    );
+    app.run((name) => {
+      state.profile.name = name;
+    }, evil);
+    addOwnFoods(app, { id: 'a', name: evil, serving: evil, g: 10, n: Array(8).fill(1) });
     await app.go('#you');
     expect(app.$('#view img')).toBe(null);
     await app.tap('#yFoods');

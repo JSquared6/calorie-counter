@@ -18,6 +18,32 @@ const appNames = Object.fromEntries(
 /** What `tests/monkey.js` adds to the page. */
 const monkeyNames = { monkey: 'readonly', recordText: 'readonly', stateFaults: 'readonly' };
 
+/** Correct JavaScript that `tests/modules.js` can't read: it finds imports and exports by their first words. */
+const HARD_FOR_THE_TESTS = [
+  {
+    selector: 'ImportNamespaceSpecifier, ImportDefaultSpecifier',
+    message:
+      "Import names one by one, as in `import { a, b } from './file.js'`: the tests can't read other forms.",
+  },
+  {
+    selector:
+      'ExportNamedDeclaration[declaration=null], ExportDefaultDeclaration, ExportAllDeclaration',
+    message:
+      "Write `export` before the declaration, as in `export const a`: the tests can't read other forms.",
+  },
+];
+
+/** `import { a as b }`, which no selector can compare. */
+const noRenamedImports = {
+  create: (context) => ({
+    ImportSpecifier(node) {
+      if (node.imported.name === node.local.name) return;
+      const message = `Import ${node.imported.name} under its own name: the tests find it by that (tests/modules.js).`;
+      context.report({ node, message });
+    },
+  }),
+};
+
 export default [
   { ignores: ['vendor/', 'docs/reference/', 'js/data/foods-data.js'] },
   js.configs.recommended,
@@ -34,9 +60,11 @@ export default [
     files: APP_FILES,
     ignores: ['js/workers/**'],
     languageOptions: { sourceType: 'module', globals: globals.browser },
-    plugins: { jsdoc },
+    plugins: { jsdoc, app: { rules: { 'no-renamed-imports': noRenamedImports } } },
     settings: { jsdoc: { mode: 'typescript' } },
     rules: {
+      'app/no-renamed-imports': 'error',
+      'no-restricted-syntax': ['error', ...HARD_FOR_THE_TESTS],
       complexity: ['error', 20],
       'max-depth': ['error', 4],
       'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
@@ -82,7 +110,7 @@ export default [
     languageOptions: { sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
   },
   {
-    files: ['tests/monkey.js', 'tests/e2e/**/*.js'],
+    files: ['tests/*.test.js', 'tests/app-driver.js', 'tests/monkey.js', 'tests/e2e/**/*.js'],
     languageOptions: { globals: { ...appNames, ...monkeyNames } },
   },
 ];

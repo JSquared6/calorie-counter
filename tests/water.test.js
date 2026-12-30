@@ -177,8 +177,21 @@ describe('water', () => {
   test('damaged records are dropped, one total a day', async () => {
     const app = await ready();
     expect(
-      app.get(
-        `hydrate({ schemaVersion: 5, water: [{ date: '2026-02-01', ml: 500 }, { date: '2026-01-01', ml: 1 }, { date: '2026-02-01', ml: 700 }, { date: 'x', ml: 5 }, { date: '2026-03-01', ml: -5 }, { date: '2026-03-02', ml: '9' }, { date: '2026-03-03', ml: 0 }, null], settings: { glass: 1e9, waterGoal: 'a', water: 'no' } })`,
+      app.run(() =>
+        hydrate({
+          schemaVersion: 5,
+          water: [
+            { date: '2026-02-01', ml: 500 },
+            { date: '2026-01-01', ml: 1 },
+            { date: '2026-02-01', ml: 700 },
+            { date: 'x', ml: 5 },
+            { date: '2026-03-01', ml: -5 },
+            { date: '2026-03-02', ml: '9' },
+            { date: '2026-03-03', ml: 0 },
+            null,
+          ],
+          settings: { glass: 1e9, waterGoal: 'a', water: 'no' },
+        }),
       ),
     ).toMatchObject({
       water: [

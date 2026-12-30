@@ -3,7 +3,7 @@
  *
  * {@link hydrate} builds a fresh blank record and copies in each known field after checking it, so a damaged,
  * hand-edited or hostile backup can't crash a screen. A field that isn't read here is dropped: every new saved field
- * goes in `createBlankState()` and here. The test "settings survive a reload" catches a forgotten one.
+ * goes in `createBlankState()` and here. The test "everything survives a reload" (tests/saved-data.test.js) catches a forgotten one.
  * @module state/hydrate
  */
 import { byDate, isClockTime, isDateKey } from '../core/dates.js';

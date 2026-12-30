@@ -2,13 +2,27 @@
 import { describe, test, expect, beforeAll, afterAll } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { boot, sleep } from './harness.js';
-import { ready, start } from './app-driver.js';
+import { addProduct, ready, start } from './app-driver.js';
 
 const open = async (app) => {
   await app.tap('#addBtn');
   await app.tap('#tRecipe');
 };
-const STEW = `Grandma's Beef Stew\nPrep Time: 20 mins\nServings: 6 servings\n\nIngredients\n1x 2x 3x\nFor the stew:\n▢ 2 lbs beef stew meat\n▢ 3 Tbsp flour\n▢ 1 tsp salt\n▢ 4 medium potatoes, cubed\n▢ 2 tbsp moon dust\n\nInstructions\n1. Brown the beef in 2 tbsp oil for 5 minutes.`;
+const STEW = `Grandma's Beef Stew
+Prep Time: 20 mins
+Servings: 6 servings
+
+Ingredients
+1x 2x 3x
+For the stew:
+▢ 2 lbs beef stew meat
+▢ 3 Tbsp flour
+▢ 1 tsp salt
+▢ 4 medium potatoes, cubed
+▢ 2 tbsp moon dust
+
+Instructions
+1. Brown the beef in 2 tbsp oil for 5 minutes.`;
 
 describe('reading one line', () => {
   let app;
@@ -278,9 +292,13 @@ describe('putting a recipe in', () => {
   });
   test('a scanned product goes in a recipe by name, and its key survives a reload', async () => {
     const app = await ready();
-    app.get(
-      "state.barcodes.push({ code: '0036000291452', name: 'House salsa', unitName: 'jar', gramsPerUnit: 400, defaultUnits: 1, per100g: [50, 1, 10, 0, null, null, null, null], src: '', check: '' })",
-    );
+    addProduct(app, {
+      code: '0036000291452',
+      name: 'House salsa',
+      unitName: 'jar',
+      gramsPerUnit: 400,
+      per100g: [50, 1, 10, 0, null, null, null, null],
+    });
     await open(app);
     app.fill('#rText', '100 g house salsa\n1 cup rice');
     await app.submit('#rForm');

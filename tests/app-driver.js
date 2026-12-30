@@ -43,3 +43,59 @@ export async function quick(app, name, kcal) {
   app.fill('#n_kcal', String(kcal));
   await app.submit('#qForm');
 }
+
+/* ---------- filling the record without the screens ---------- */
+
+/** Adds entries to the log. What isn't given is empty, and the day is today. `n` may leave out its last nutrients. */
+export const addEntries = (app, ...entries) =>
+  app.run((list) => {
+    const empty = { at: '', meal: '', name: 'x', key: '', q: 1, unit: '', ug: null, n: [] };
+    for (const entry of list) {
+      const full = { id: newId(), date: today(), ...empty, ...entry };
+      full.n = Array.from({ length: 8 }, (_, index) => full.n[index] ?? null);
+      state.log.push(full);
+    }
+  }, entries);
+
+/** Adds foods of the person's own. */
+export const addOwnFoods = (app, ...foods) =>
+  app.run((list) => {
+    const empty = { kind: 'food', serving: '', g: null, items: [], code: '', src: '' };
+    for (const food of list) state.foods.push({ id: newId(), ...empty, ...food });
+  }, foods);
+
+/** Adds a scanned product, as if its label had been read before. */
+export const addProduct = (app, product) =>
+  app.run((given) => {
+    state.barcodes.push({ defaultUnits: 1, src: '', check: '', ...given });
+  }, product);
+
+/**
+ * Four weeks of someone at 80 kg with a target of 1,600 calories, up to yesterday.
+ * @param {object} habits
+ * @param {number} habits.kcal eaten a day
+ * @param {number} habits.kgPerWeek how their weight moves
+ */
+export function logMonth(app, { kcal, kgPerWeek }) {
+  app.get(profile);
+  app.run(
+    (eaten, change) => {
+      const DAYS = 28;
+      setTarget({ kcal: 1600, p: 130, c: 150, f: 50 }, 'plan');
+      state.targets[0].date = addDays(today(), -40);
+      const noSizes = Object.fromEntries(Object.keys(BODY_SIZES).map((size) => [size, null]));
+      for (let daysAgo = DAYS; daysAgo >= 0; daysAgo--) {
+        const date = addDays(today(), -daysAgo);
+        if (daysAgo > 0) {
+          const n = [eaten, 0, 0, 0, 0, 0, 0, 0];
+          const entry = { meal: 'b', name: 'x', key: '', q: 1, unit: '', ug: null, n };
+          state.log.push({ id: newId(), date, ...entry });
+        }
+        const kg = 80 + (change / 7) * (DAYS - daysAgo);
+        state.body.push({ id: newId(), date, kg, fat: null, ...noSizes });
+      }
+    },
+    kcal,
+    kgPerWeek,
+  );
+}

@@ -1,6 +1,6 @@
 // The release gate: every check must pass before a version goes live.   npm run gate
 //
-// Quick by default, about a minute. `npm run gate -- --full` runs the same checks for longer: ten times the fuzzing, 2,000
+// Quick by default, about two minutes. `npm run gate -- --full` runs the same checks for longer: ten times the fuzzing, 2,000
 // simulated people instead of 200, and a clumsy user for ten minutes.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
