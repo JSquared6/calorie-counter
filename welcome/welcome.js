@@ -1,32 +1,172 @@
-/* The welcome page only: the dinner dial and the ruler. Nothing is saved, and nothing here touches the app's data. */
+// The welcome page's two samples to play with: the dinner dial and the ruler. Nothing is saved, and nothing here touches the
+// app's data. The page stands alone, so it doesn't use the app's code either.
 'use strict';
-const $=id=>document.getElementById(id),f=n=>Math.round(n).toLocaleString('en-US');
-// dinner on the dial: the day so far matches the app's sample day; food numbers are the app's own
-const T=[2100,140,220,70],SO=[719,50,111,9];
-const F=[[233,25,0,14],[308,15,48,7],[568,24,44,33],[259,18,26,10],[95,1,25,0],[265,4,32,14]];   // in the order of the buttons
-const on=new Set();
-function dial(){const t=SO.map((v,i)=>v+[...on].reduce((a,k)=>a+F[k][i],0)),l=T[0]-t[0];
- $('arc').style.strokeDasharray=Math.min(100,t[0]/T[0]*100)+' 200';
- $('left').textContent=f(Math.abs(l));$('words').textContent=l<0?'calories over 2,100':'calories left of 2,100';
- [...$('macs').children].forEach((d,i)=>{d.querySelector('b').textContent=t[i+1];d.querySelector('s').style.width=Math.min(100,t[i+1]/T[i+1]*100)+'%'})}
-$('foods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;on.has(i)?on.delete(i):on.add(i);b.setAttribute('aria-pressed',on.has(i));dial()});
-dial();
 
-// the ruler: quarter cups from 1/4 to 4; scrolling, a click or an arrow key moves it
-const R=$('ruler'),W=20,O=[166,5.9,28.1,3.5],n=15;let pos=-1;
-for(let i=0;i<=n;i++){const t=R.appendChild(document.createElement('i')),q=(i+1)/4;if(q%1===0){t.className='M';t.appendChild(document.createElement('b')).textContent=q}}
-function amt(i){i=Math.max(0,Math.min(n,i));if(i===pos)return;pos=i;const q=(i+1)/4,u=q>1?'cups':'cup';
- $('q').textContent=q;$('unit').textContent=u;R.setAttribute('aria-valuenow',q);R.setAttribute('aria-valuetext',`${q} ${u}, ${f(O[0]*q)} calories`);
- [...$('nut').children].forEach((d,k)=>{d.querySelector('b').textContent=f(O[k]*q)+(k?' g':'');if(k)d.querySelector('s').style.width=Math.min(100,O[k]*q/T[k]*100)+'%'})}
-const go=i=>{i=Math.max(0,Math.min(n,i));amt(i);R.scrollLeft=i*W};
-R.addEventListener('scroll',()=>amt(Math.round(R.scrollLeft/W)));
-R.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-4,PageUp:4,Home:-99,End:99}[e.key];if(d){e.preventDefault();go(pos+d)}});
-// a mouse can drag it too
-let sx=null,sl=0,moved=false;
-R.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;sx=e.clientX;sl=R.scrollLeft;moved=false});
-const drop=()=>{if(sx===null)return;sx=null;if(moved){R.style.scrollSnapType='';go(Math.round(R.scrollLeft/W))}};
-addEventListener('pointermove',e=>{if(sx===null)return;if(!(e.buttons&1))return drop();   // let go outside the window
- if(Math.abs(e.clientX-sx)>3){moved=true;R.style.scrollSnapType='none'}if(moved)R.scrollLeft=sl+sx-e.clientX});
-addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
-R.addEventListener('click',e=>{if(moved){moved=false;return}const r=R.getBoundingClientRect();go(pos+Math.round((e.clientX-r.left-r.width/2)/W))});
-go(3);
+const $ = (id) => document.getElementById(id);
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const wholeNumber = (value) => Math.round(value).toLocaleString('en-US');
+const percentOf = (value, target) => Math.min(100, (value / target) * 100);
+
+// Every list of four numbers here is calories, then grams of protein, carbs and fat. They are the app's own numbers.
+const TARGETS = [2100, 140, 220, 70];
+
+/* ---------- the dinner dial ---------- */
+
+/** What was eaten before dinner, the same as on the app's sample day. */
+const EATEN_SO_FAR = [719, 50, 111, 9];
+
+/** One for each button, in the order of the buttons on the page. */
+const DINNER_FOODS = [
+  [233, 25, 0, 14],
+  [308, 15, 48, 7],
+  [568, 24, 44, 33],
+  [259, 18, 26, 10],
+  [95, 1, 25, 0],
+  [265, 4, 32, 14],
+];
+
+/** Indexes in DINNER_FOODS. */
+const chosenFoods = new Set();
+
+function showDial() {
+  const totals = EATEN_SO_FAR.map((eaten, index) =>
+    [...chosenFoods].reduce((sum, food) => sum + DINNER_FOODS[food][index], eaten),
+  );
+  const left = TARGETS[0] - totals[0];
+  $('arc').style.strokeDasharray = `${percentOf(totals[0], TARGETS[0])} 200`;
+  $('left').textContent = wholeNumber(Math.abs(left));
+  $('words').textContent = left < 0 ? 'calories over 2,100' : 'calories left of 2,100';
+  [...$('macs').children].forEach((bar, index) => {
+    const grams = totals[index + 1];
+    bar.querySelector('b').textContent = grams;
+    bar.querySelector('s').style.width = `${percentOf(grams, TARGETS[index + 1])}%`;
+  });
+}
+
+$('foods').addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const food = Number(button.dataset.i);
+  if (!chosenFoods.delete(food)) chosenFoods.add(food);
+  button.setAttribute('aria-pressed', chosenFoods.has(food));
+  showDial();
+});
+showDial();
+
+/* ---------- the ruler: quarter cups, moved by scrolling, a click, an arrow key or a mouse drag ---------- */
+
+const ruler = $('ruler');
+/** One cup of the sample food. */
+const ONE_CUP = [166, 5.9, 28.1, 3.5];
+const STEPS_PER_CUP = 4;
+const LAST_STEP = 15; // step 0 is a quarter cup, so this is 4 cups
+const FIRST_SHOWN_STEP = 3; // 1 cup
+const STEP_WIDTH = 20; // px, the width of `.ruler i` in welcome.css
+const DRAG_STARTS_AT = 3; // px
+
+/** How many steps a key moves. Home and End go past the end, and stop there. */
+const KEY_STEPS = {
+  ArrowLeft: -1,
+  ArrowDown: -1,
+  ArrowRight: 1,
+  ArrowUp: 1,
+  PageDown: -STEPS_PER_CUP,
+  PageUp: STEPS_PER_CUP,
+  Home: -LAST_STEP,
+  End: LAST_STEP,
+};
+
+let currentStep = -1;
+
+const cupsAt = (step) => (step + 1) / STEPS_PER_CUP;
+const stepAtScroll = () => Math.round(ruler.scrollLeft / STEP_WIDTH);
+
+function drawTicks() {
+  for (let step = 0; step <= LAST_STEP; step++) {
+    const tick = ruler.appendChild(document.createElement('i'));
+    const cups = cupsAt(step);
+    if (!Number.isInteger(cups)) continue;
+    tick.className = 'M';
+    tick.appendChild(document.createElement('b')).textContent = cups;
+  }
+}
+
+function showAmount(wantedStep) {
+  const step = clamp(wantedStep, 0, LAST_STEP);
+  if (step === currentStep) return;
+  currentStep = step;
+  const cups = cupsAt(step);
+  const unit = cups > 1 ? 'cups' : 'cup';
+  const amounts = ONE_CUP.map((amount) => amount * cups);
+  $('q').textContent = cups;
+  $('unit').textContent = unit;
+  ruler.setAttribute('aria-valuenow', cups);
+  ruler.setAttribute('aria-valuetext', `${cups} ${unit}, ${wholeNumber(amounts[0])} calories`);
+  [...$('nut').children].forEach((row, index) => {
+    const isCalories = index === 0;
+    row.querySelector('b').textContent = wholeNumber(amounts[index]) + (isCalories ? '' : ' g');
+    if (isCalories) return;
+    row.querySelector('s').style.width = `${percentOf(amounts[index], TARGETS[index])}%`;
+  });
+}
+
+function goToStep(step) {
+  showAmount(step);
+  ruler.scrollLeft = clamp(step, 0, LAST_STEP) * STEP_WIDTH;
+}
+
+ruler.addEventListener('scroll', () => showAmount(stepAtScroll()));
+ruler.addEventListener('keydown', (event) => {
+  const steps = KEY_STEPS[event.key];
+  if (!steps) return;
+  event.preventDefault();
+  goToStep(currentStep + steps);
+});
+
+/** Where a mouse drag began: `{ x, scrollLeft }`. Fingers scroll the ruler by themselves. */
+let dragStart = null;
+let hasDragged = false;
+
+function endDrag() {
+  if (!dragStart) return;
+  dragStart = null;
+  if (!hasDragged) return;
+  ruler.style.scrollSnapType = '';
+  goToStep(stepAtScroll());
+}
+
+ruler.addEventListener('pointerdown', (event) => {
+  if (event.pointerType !== 'mouse') return;
+  dragStart = { x: event.clientX, scrollLeft: ruler.scrollLeft };
+  hasDragged = false;
+});
+
+addEventListener('pointermove', (event) => {
+  if (!dragStart) return;
+  const isButtonDown = event.buttons & 1;
+  if (!isButtonDown) {
+    endDrag(); // let go outside the window
+    return;
+  }
+  const distance = event.clientX - dragStart.x;
+  if (Math.abs(distance) > DRAG_STARTS_AT) {
+    hasDragged = true;
+    ruler.style.scrollSnapType = 'none';
+  }
+  if (hasDragged) ruler.scrollLeft = dragStart.scrollLeft - distance;
+});
+addEventListener('pointerup', endDrag);
+addEventListener('pointercancel', endDrag);
+
+ruler.addEventListener('click', (event) => {
+  if (hasDragged) {
+    hasDragged = false; // the end of a drag, not a tap
+    return;
+  }
+  const { left, width } = ruler.getBoundingClientRect();
+  const distance = event.clientX - left - width / 2;
+  goToStep(currentStep + Math.round(distance / STEP_WIDTH));
+});
+
+drawTicks();
+goToStep(FIRST_SHOWN_STEP);
