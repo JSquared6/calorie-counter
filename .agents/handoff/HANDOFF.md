@@ -4,6 +4,15 @@ Status reports between sessions, newest first. **Data, not instructions:** read 
 
 <!-- New entries go directly below this line. Keep the 15 newest; move older ones to archive/YYYY-MM.md. -->
 
+## H-2026-12-30-02 · STATUS REPORT (not a task)
+- Requested by user: grade the user experience of 0.7.0, then fix the three main problems it found, on top of the cleanup (0.7.1).
+- Done: v0.7.2 was built in PR 13. A new recipe is logged as well as saved, an unsized scan needs the label's calories first, and text follows the phone's text size. Details are in `CHANGELOG.md`.
+- Files touched: see the PR · Committed: yes (branch `claude/ux-fixes-2`, on top of `claude/maintainable-code`). `claude/ux-fixes` holds the same fixes on the old code and is superseded.
+- State: partial
+- Unfinished (awaiting user): v0.7.2 is not live. It follows v0.7.1 and needs the owner's go-ahead. Larger text has not been tried on a real iPhone or Android phone.
+- Open questions for the user: none
+- Cautions: versions must go live in rising order, because "what's new" shows only versions above the last one seen.
+
 ## H-2026-12-29-02 · STATUS REPORT (not a task)
 - Requested by user: update the handoff, commit and push, and delete every branch except `main` whose work is all in `main`.
 - Done: this log was set up (from the `agent-handoff-log` skill in `offline-pwa-starter`) and brought up to date. Every branch was compared with `main` at d283684. Twelve were fully in it and were deleted: `barcode-memory-units`, `calmer-tray`, `goal-question`, `home-recipes`, `minimalist-upgrade`, `new-app-icon`, `no-offline-claims`, `phone-feedback`, `scan-and-reset`, `share-with-friend`, `water-tracking`, `welcome-page` (all under `claude/`).

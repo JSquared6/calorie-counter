@@ -2,6 +2,13 @@
 
 Each release bumps `APP_VERSION` (`js/config.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.7.2: Three fixes
+No change in what the app saves.
+- Fixed: **Save and log** on a new recipe only saved it. It now adds one serving to the meal and time that were picked, with Undo.
+- Fixed: a scanned product with no listed size, or with numbers that can't be right, could be added as a guess of 100 g. The app now adds it only once the calories from the label, or an amount in grams or ounces, have been entered. The + beside a favorite or a search result asks too.
+- Fixed: text now follows the text size set on the phone or in the browser, and the screens fit at 200%, down to phones 320 px wide. Nothing moves at the normal size.
+- The browser walkthrough checks the screens at 200% text size, against the real width of the screen.
+
 ## v0.7.1: Easier to maintain
 No change in what the app does or in what it saves.
 - The app is now 120 documented ES modules in layers, in place of 21 scripts sharing one scope. `docs/ARCHITECTURE.md` explains them.

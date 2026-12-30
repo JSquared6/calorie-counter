@@ -54,7 +54,7 @@ sequenceDiagram
 1. `openScanner()` (`js/screens/log/scan.js:35`) opens the camera sheet and starts a `LiveScan` (`js/scanner/live-scan.js:44`).
 2. `#readPicture()` (`js/scanner/live-scan.js:108`) tries the phone's own reader, then zxing, and after a while the reader for bent codes (`js/scanner/readers.js`). A short code has to be read twice.
 3. `lookUpProduct()` (`js/screens/log/product-lookup.js:20`) looks at the person's own products, then at an older scan, then in the shipped list (`findShippedProduct()`, `js/domain/shipped-products.js:41`). When none has it, the person copies the label (`js/screens/log/product-label.js`).
-4. `openPortion()` (`js/screens/log/portion.js:82`) asks how much.
+4. `openPortion()` (`js/screens/log/portion.js:83`) asks how much. A product with no known size, or with numbers that can't be right, can't be added until the calories from the label or an amount in grams are in.
 5. Saving calls `logFood()` (`js/domain/food-log.js:61`), which adds the entry with its nutrients (`addEntry()`, `:46`) and calls `save()` (`js/state/store.js:43`). It writes 150 ms later, and at once when the app is put away (`flush()`, `:58`).
 
 Searching (`openAddFood()`, `js/screens/log/add-food.js:51`, with `searchFoods()`, `js/domain/food-search.js:366`) joins this path at step 4.
@@ -65,6 +65,7 @@ Searching (`openAddFood()`, `js/screens/log/add-food.js:51`, with `searchFoods()
 2. `parseRecipeText()` (`js/domain/recipe-text.js:148`) finds the ingredient lines, the servings and the name in what was pasted.
 3. `parseRecipeLine()` (`js/domain/recipe-line.js:116`) reads one line: `parseAmount()` (`js/domain/ingredient-amount.js:358`) for "1½ cups", `matchIngredient()` (`js/domain/ingredient-food.js:215`) for the food, and `js/domain/ingredient-weight.js` for its weight in grams. Whatever is a guess is marked, and the review sheet asks.
 4. `saveRecipe()` (`js/screens/recipe/draft.js:139`) stores it among the person's own foods.
+5. When the recipe was made while adding food, `logNewRecipe()` (`js/screens/log/new-recipe.js`) adds one serving to the log.
 
 ### 4. The daily target [EXTRACTED]
 
@@ -93,6 +94,7 @@ All rows [EXTRACTED]. Dependencies name the nearest layers a component uses.
 | Charts, ruler, toasts | `js/ui/` | Shared pieces | core, state |
 | Backup | `js/app/backup.js`, `replace-record.js` | Export, import, undo, start over | state, ui |
 | Updates | `js/app/updates.js` | Offers a new version, and applies it on a tap | ui, `sw.js` |
+| Text size | `js/app/text-room.js` | Marks the page `narrow` or `tiny` for `styles.css`, by its width compared with its text | none |
 | Scanner | `js/scanner/` | Camera, zoom, light, and three readers | core, worker |
 | Screens | `js/screens/` | Today, logging, recipes, progress, water, you, setup | all above |
 | Service worker | `sw.js` | Keeps the app's files, updates, the barcode list | none |

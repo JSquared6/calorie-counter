@@ -7,6 +7,14 @@
 /** @type {{ version: string, changes: string[] }[]} */
 export const NEWS = [
   {
+    version: '0.7.2',
+    changes: [
+      '“Save and log” on a new recipe now does both: it saves the recipe and adds one serving to your day.',
+      'When a scanned product has no size listed, the app asks for the calories on the label before adding it, so a guess can’t end up in your log.',
+      'If you use larger text on your phone, the app now follows it, and the screens still fit.',
+    ],
+  },
+  {
     version: '0.7.1',
     changes: [
       'Nothing looks or works differently. The app was tidied up on the inside, so that it is easier to look after for years to come.',
