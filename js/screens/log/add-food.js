@@ -22,9 +22,9 @@ import { addWater } from '../water/add-water.js';
 import { adding } from './adding.js';
 import { entriesInWords, sameAsTitle } from './day-before.js';
 import { foodRowHtml, rowOfEntry, rowOfFavorite, rowOfFood, wireFoodRows } from './food-rows.js';
+import { logNewRecipe } from './new-recipe.js';
 import { openNewFavorite } from './new-favorite.js';
 import { openOwnFood } from './own-food.js';
-import { openPortion } from './portion.js';
 import { openQuickCalories } from './quick-calories.js';
 import { openScanner } from './scan.js';
 
@@ -89,9 +89,9 @@ export function openAddFood(place, { showsOnlyFavorites = false, searchText = ''
   $('#aScan').addEventListener('click', () => openScanner());
   $('#aQuickN').addEventListener('click', () => openQuickCalories());
   $('#aNew').addEventListener('click', () =>
-    openOwnFood({ name: adding.searchText, onCreated: openPortion }),
+    openOwnFood({ name: adding.searchText, onCreated: logNewRecipe }),
   );
-  $('#aRecipe').addEventListener('click', () => openRecipe({ onCreated: openPortion }));
+  $('#aRecipe').addEventListener('click', () => openRecipe({ onCreated: logNewRecipe }));
   $('#aFav').addEventListener('click', () => openNewFavorite({ addFood: openAddFood }));
 }
 

@@ -1,12 +1,14 @@
 // Looks at every screen and sheet the walk passes through: big enough to tap, readable, and nothing cut off or covered.
 
 const PHONE_SIZE = [390, 844];
-/** A small phone, a phone enlarged to 200%, and a phone on its side (two sizes). */
+const USUAL_TEXT = 16;
+/** A small phone, a phone enlarged to 200%, a phone on its side (two sizes), and text at twice the usual size. */
 const TIGHT_SIZES = [
   [320, 640],
   [195, 422],
   [844, 390],
   [740, 360],
+  [...PHONE_SIZE, 2 * USUAL_TEXT],
 ];
 
 /** Runs inside the page. Finds controls that are too small, a page that is too wide, and text that makes an iPhone zoom. */
@@ -38,8 +40,9 @@ function measureScreen() {
   return { small, isWide, makesPhoneZoom: zoomingFields.length > 0 };
 }
 
-/** Runs inside the page. Finds text outside its box, buttons out of reach, and things that lie over each other. */
-function findCutOff() {
+/** Runs inside the page. Finds text outside its box, buttons out of reach, and things that lie over each other.
+    A page too wide for a phone makes it zoom out, and innerWidth grows with it: so the real width is passed in. */
+function findCutOff(screenWidth) {
   const sheet = document.querySelector('#sheet');
   const root = sheet.open ? sheet : document.body;
   const found = new Set();
@@ -100,13 +103,16 @@ function findCutOff() {
   }
 
   const body = document.querySelector('#sheetBody');
-  if (document.documentElement.scrollWidth > innerWidth) found.add('page is wider');
+  if (Math.max(innerWidth, document.documentElement.scrollWidth) > screenWidth) {
+    found.add('page is wider');
+  }
   if (sheet.open && body.scrollWidth > body.clientWidth) found.add('sheet is wider');
   return [...found];
 }
 
 export class LayoutChecks {
   #page;
+  #browserSettings;
   #small = [];
   #wide = [];
   #zooming = [];
@@ -116,8 +122,17 @@ export class LayoutChecks {
     this.#page = page;
   }
 
-  async #setSize([width, height], settleMs) {
+  /** Sets the default text size, in px, as a person does in the browser's settings. */
+  async setTextSize(size) {
+    this.#browserSettings ??= await this.#page.context().newCDPSession(this.#page);
+    const fontSizes = { standard: size, fixed: size };
+    await this.#browserSettings.send('Page.setFontSizes', { fontSizes });
+    await this.#page.evaluate(() => dispatchEvent(new Event('resize')));
+  }
+
+  async #setSize([width, height, textSize = USUAL_TEXT], settleMs) {
     await this.#page.setViewportSize({ width, height });
+    await this.setTextSize(textSize);
     await this.#page.waitForTimeout(settleMs);
   }
 
@@ -131,10 +146,27 @@ export class LayoutChecks {
 
     for (const size of TIGHT_SIZES) {
       await this.#setSize(size, 120);
-      const found = await this.#page.evaluate(findCutOff);
-      this.#cutOff.push(...found.map((fault) => `${size[0]} ${name}: ${fault}`));
+      const found = await this.#page.evaluate(findCutOff, size[0]);
+      const where = `${size[0]}${size[2] ? ' large text' : ''} ${name}`;
+      this.#cutOff.push(...found.map((fault) => `${where}: ${fault}`));
     }
     await this.#setSize(PHONE_SIZE, 60);
+  }
+
+  /** Larger text in the browser's settings has to make the app's text larger too. */
+  async checkTextSize(check) {
+    const measure = () =>
+      this.#page.evaluate(() =>
+        ['body', 'h1', '.hero small'].map((selector) =>
+          parseFloat(getComputedStyle(document.querySelector(selector)).fontSize),
+        ),
+      );
+    const usual = await measure();
+    await this.setTextSize(1.5 * USUAL_TEXT);
+    const large = await measure();
+    await this.setTextSize(USUAL_TEXT);
+    const follows = large.every((size, index) => Math.abs(size / usual[index] - 1.5) < 0.01);
+    check('text follows the size set in the browser', follows, `${usual} became ${large}`);
   }
 
   report(check) {
@@ -143,7 +175,7 @@ export class LayoutChecks {
     check('nothing is wider than the screen', !this.#wide.length, some(this.#wide));
     check('every text field is 16px+ (no iOS zoom)', !this.#zooming.length, some(this.#zooming));
     check(
-      '320 px, 200% enlargement, and sideways: nothing spills, overlaps or slides off',
+      '320 px, 200% enlargement, text at 200%, and sideways: nothing spills, overlaps or slides off',
       !this.#cutOff.length,
       `${this.#cutOff.length}: ${some(this.#cutOff, 30)}`,
     );

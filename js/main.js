@@ -3,6 +3,7 @@
  * @module main
  */
 import { showNewsOnce } from './app/news.js';
+import { followTextSize } from './app/text-room.js';
 import { applyTheme } from './app/theme.js';
 import { registerServiceWorker } from './app/updates.js';
 import { APP_ID } from './config.js';
@@ -34,6 +35,8 @@ import { render } from './ui/router.js';
 import { closeSheet } from './ui/sheet.js';
 
 /* ---------- the page around the screens ---------- */
+
+followTextSize();
 
 addEventListener('hashchange', () => {
   closeSheet();

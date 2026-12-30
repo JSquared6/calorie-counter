@@ -19,6 +19,7 @@ import {
   formatAmount,
   isSavedMeal,
   isStarred,
+  isWeightUnit,
   productAsFood,
   saveProduct,
   setStarred,
@@ -99,6 +100,8 @@ class PortionSheet {
     this.isScan = isScan;
     this.isEdited = isEdited;
     this.amount = new PortionAmount(food, start ?? this.lastAmount());
+    /** True once the person has set the amount, so it isn't a guess any more. */
+    this.isOwnAmount = false;
   }
 
   /** What was logged last, or what the entry holds. A scan starts from the usual amount instead. */
@@ -118,6 +121,16 @@ class PortionSheet {
   nutrients() {
     const { quantity, unit } = this.amount;
     return isWithinLimit(quantity, 'q') ? this.nutrientsFor(quantity, unit) : null;
+  }
+
+  /**
+   * True while a product's label has to settle what is on screen, which is only a guess until then. When just its size is
+   * missing, grams or ounces that the person sets are right too. An entry in the log can always be changed.
+   */
+  get isGuess() {
+    const check = !this.entry && this.food.product?.check;
+    if (check !== 'size') return Boolean(check);
+    return !(this.isOwnAmount && isWeightUnit(this.amount.unit.label));
   }
 
   /* ---------- opening ---------- */
@@ -166,6 +179,7 @@ class PortionSheet {
     const input = $('#pQ');
     input.addEventListener('input', () => {
       this.amount.quantity = parseNumber(input.value);
+      this.isOwnAmount = true;
       this.showSummary();
       this.ruler.moveTo(this.amount.quantity);
     });
@@ -181,8 +195,10 @@ class PortionSheet {
     });
   }
 
+  /** Sets the amount the person picked on the ruler or the chips. */
   setQuantity(quantity) {
     this.amount.quantity = roundTo2(quantity);
+    this.isOwnAmount = true;
     this.showQuantity();
     this.showSummary();
   }
@@ -221,7 +237,8 @@ class PortionSheet {
   showSummary() {
     const { amount, entry } = this;
     const nutrients = this.nutrients();
-    $('#pSave').textContent = (entry ? 'Save' : 'Add') + caloriesOnButton(nutrients);
+    $('#pSave').textContent =
+      (entry ? 'Save' : 'Add') + caloriesOnButton(this.isGuess ? null : nutrients);
     markMultiples('pX', (times) => amount.timesUsual(times) === amount.quantity);
     $('#pSum').innerHTML = nutrients
       ? `<span>${this.amountInWords()}</span>${nutrientLines(nutrients)}`
@@ -252,6 +269,7 @@ class PortionSheet {
       this.food = productAsFood(this.unsavedProduct);
       this.amount = new PortionAmount(this.food, null);
       this.amount.homeIndex = 0;
+      this.isOwnAmount = false;
       this.showQuantity();
       this.showUnit();
     };
@@ -264,6 +282,22 @@ class PortionSheet {
       setPressed($$('#pAskU button'), (other) => other === chip);
       settle();
     });
+  }
+
+  /** Asks for what is missing instead of adding a guess. */
+  askForLabel() {
+    const answer = $('#pAsk');
+    if (answer.value.trim()) {
+      this.editFood();
+      showToast('That doesn’t settle it. Check the numbers against the label.');
+      return;
+    }
+    answer.focus();
+    showToast(
+      this.food.product.check === 'size'
+        ? 'First copy the calories from the label, or set the grams you had'
+        : 'First copy the calories from the label',
+    );
   }
 
   /* ---------- the star ---------- */
@@ -295,6 +329,10 @@ class PortionSheet {
   /* ---------- saving ---------- */
 
   save() {
+    if (this.isGuess) {
+      this.askForLabel();
+      return;
+    }
     const { amount, entry, food, unsavedProduct } = this;
     const nutrients = this.nutrients();
     if (!nutrients) {

@@ -45,6 +45,7 @@ runScript(async () => {
   await openAndGoOffline(phone);
   const requestsBefore = site.requests;
   await walkFirstDay(phone);
+  await layout.checkTextSize(check);
   await walkOtherScreens(phone);
   await checkReloadsOffline(phone);
   const requestsMade = site.requests - requestsBefore;

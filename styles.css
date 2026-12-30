@@ -27,7 +27,7 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
-  --tab-h: 76px;
+  --tab-h: max(76px, calc(47px + 1.2rem));
   --r: 20px;
   --shine: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
   color-scheme: light;
@@ -88,6 +88,13 @@
 [hidden] {
   display: none !important;
 }
+/* Text follows the size set on the phone or in the browser: font sizes are in rem, so nothing here sets one on html in px.
+   Android does it by the text-scale tag in index.html, an iPhone by its own body font. Computers don't have touch-callout. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+  }
+}
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -98,7 +105,7 @@ body {
   min-height: 100dvh;
   background: var(--bg-canvas);
   color: var(--text-primary);
-  font: 16px/1.45 var(--f-b);
+  font: 1rem/1.45 var(--f-b);
   overscroll-behavior-y: contain;
   -webkit-tap-highlight-color: transparent;
 }
@@ -114,10 +121,10 @@ h2 {
   font-weight: 650;
 }
 h2 {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 small {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 a {
   color: var(--accent-primary);
@@ -135,13 +142,13 @@ small {
   color: var(--text-muted);
 }
 .muted {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .center {
   text-align: center;
 }
 .eyebrow {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--text-muted);
   margin-top: 8px;
 }
@@ -154,20 +161,21 @@ small {
   clip: rect(0 0 0 0);
 }
 .title {
-  font-size: 28px;
+  font-size: 1.75rem;
+  overflow-wrap: anywhere;
   padding: 8px 4px 4px;
 }
 .sec {
   padding: 12px 4px 0;
 }
 .huge {
-  font: 650 38px/1.1 var(--f-d);
+  font: 650 min(2.375rem, 57px)/1.1 var(--f-d);
 }
 .huge small {
-  font: 400 16px var(--f-b);
+  font: 400 1rem var(--f-b);
 }
 .mid {
-  font: 650 20px/1.2 var(--f-d);
+  font: 650 1.25rem/1.2 var(--f-d);
 }
 
 /* ---------- layout ---------- */
@@ -259,7 +267,7 @@ details > * + * {
   flex: 1;
 }
 .daypick h1 {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 .daypick input {
   position: absolute;
@@ -285,7 +293,7 @@ details > * + * {
   min-height: 48px;
   align-content: center;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   padding: 0;
   border-radius: 14px;
 }
@@ -327,7 +335,7 @@ details > * + * {
   margin-top: 4px;
 }
 .hero > span {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .hero small {
   margin-top: 6px;
@@ -393,15 +401,15 @@ details > * + * {
   min-width: 0;
 }
 .mac span {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.3;
   color: var(--text-muted);
 }
 .mac b {
-  font: 650 16px/1.25 var(--f-d);
+  font: 650 1rem/1.25 var(--f-d);
 }
 .mac small {
-  font: 400 12px var(--f-b);
+  font: 400 0.75rem var(--f-b);
   white-space: nowrap;
 }
 /* water: tap the left for more, the right to add a glass */
@@ -429,7 +437,7 @@ details > * + * {
   min-width: 0;
 }
 .wat-t b {
-  font: 650 17px/1.3 var(--f-d);
+  font: 650 1.0625rem/1.3 var(--f-d);
 }
 .wat .btn {
   flex: none;
@@ -454,7 +462,7 @@ details > * + * {
   align-items: center;
   min-height: 48px;
   padding: 0 16px;
-  font: 650 17px var(--f-d);
+  font: 650 1.0625rem var(--f-d);
   text-align: left;
 }
 .meal-n b {
@@ -462,7 +470,7 @@ details > * + * {
   white-space: nowrap;
 }
 .meal-n i {
-  font: 400 15px var(--f-b);
+  font: 400 0.9375rem var(--f-b);
   color: var(--text-muted);
   flex: 1;
 }
@@ -490,11 +498,11 @@ details > * + * {
 }
 .act {
   flex: none;
-  width: 92px;
+  width: max(92px, 5.75rem);
   min-height: 52px;
   padding: 0;
   background: var(--bg-elevated);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 .act.del {
@@ -507,7 +515,7 @@ details > * + * {
   border-radius: 999px;
   background: var(--bg-elevated);
   white-space: nowrap;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .at b {
   font-weight: 650;
@@ -554,14 +562,14 @@ details > * + * {
   place-items: center;
   height: 48px;
   scroll-snap-align: center;
-  font: 500 20px var(--f-d);
+  font: 500 1.25rem var(--f-d);
   color: var(--text-muted);
   cursor: pointer;
 }
 .wheel .on {
   color: var(--text-primary);
   font-weight: 650;
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 .news {
   display: grid;
@@ -626,7 +634,7 @@ details > * + * {
 }
 .note i {
   font-style: normal;
-  font-size: 22px;
+  font-size: min(1.375rem, 34px);
   color: var(--text-muted);
 }
 .note.quiet {
@@ -666,7 +674,7 @@ details > * + * {
   color: var(--text-primary);
   border-radius: 999px;
   padding: 12px 18px;
-  font: 600 16px/1.2 var(--f-b);
+  font: 600 1rem/1.2 var(--f-b);
   text-align: center;
   cursor: pointer;
   position: relative;
@@ -699,7 +707,7 @@ details > * + * {
   height: 48px;
   flex: none;
   border-radius: 14px;
-  font-size: 22px;
+  font-size: min(1.375rem, 34px);
   color: var(--text-muted);
   padding: 0;
 }
@@ -708,11 +716,11 @@ details > * + * {
 }
 .plus {
   color: var(--accent-primary);
-  font-size: 26px;
+  font-size: min(1.625rem, 34px);
 }
 .plus.on {
   background: var(--accent-soft);
-  font-size: 20px;
+  font-size: 1.25rem;
   animation: pop 0.32s ease-out;
 }
 /* a small yes when food is logged: the tick springs, and on Today the new row settles in with a glow that fades */
@@ -752,7 +760,7 @@ details > * + * {
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--bg-elevated);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 .chip[aria-pressed='true'] {
@@ -818,14 +826,14 @@ details > * + * {
   left: 50%;
   top: 46px;
   transform: translateX(-50%);
-  font: 500 14px/1.3 var(--f-b);
+  font: 500 min(0.875rem, 20px)/1.3 var(--f-b);
   color: var(--text-muted);
   white-space: nowrap;
 }
 .f {
   display: grid;
   gap: 6px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--text-muted);
 }
 input,
@@ -897,7 +905,7 @@ textarea {
   padding: 4px 2px;
   border-radius: 999px;
   color: var(--text-muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
   min-width: 0;
 }
 .thumb {
@@ -992,7 +1000,7 @@ textarea {
   bottom: calc(var(--tab-h) + var(--safe-b) + 6px);
   z-index: 20;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   align-self: end;
 }
@@ -1042,7 +1050,7 @@ textarea {
   padding: 3px 11px;
   border-radius: 999px;
   background: var(--accent-soft);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .tags > :empty {
@@ -1050,10 +1058,10 @@ textarea {
 }
 .star {
   color: var(--accent-primary);
-  font-size: 26px;
+  font-size: min(1.625rem, 34px);
 }
 .ask p {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .ask .chip {
   background: var(--bg-surface);
@@ -1188,12 +1196,12 @@ textarea {
 }
 .sheet-h h2 {
   flex: 1;
-  font-size: 21px;
+  font-size: 1.3125rem;
   overflow-wrap: anywhere;
 }
 .sheet-h [data-back] {
   margin-left: -14px;
-  font-size: 30px;
+  font-size: min(1.875rem, 34px);
 }
 .find {
   display: grid;
@@ -1240,7 +1248,7 @@ textarea {
 }
 .lg {
   text-align: right;
-  font: 650 44px/1.1 var(--f-d);
+  font: 650 min(2.75rem, 59px)/1.1 var(--f-d);
   background: none;
   padding: 2px 4px;
 }
@@ -1263,18 +1271,18 @@ textarea {
   background: var(--accent-soft);
 }
 .sum b {
-  font: 650 32px/1.1 var(--f-d);
+  font: 650 min(2rem, 48px)/1.1 var(--f-d);
 }
 .sum span {
   display: block;
   margin-top: 4px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .tall {
   padding: 26px 12px;
 }
 .tall b {
-  font-size: 52px;
+  font-size: min(3.25rem, 70px);
   display: block;
 }
 .rows {
@@ -1383,7 +1391,7 @@ textarea {
   min-height: 68px;
   padding: 10px 0 8px;
   border-radius: 18px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .acts svg {
@@ -1411,7 +1419,7 @@ textarea {
   overflow: visible;
 }
 .chart text {
-  font: 11px var(--f-b);
+  font: min(0.6875rem, 14px) var(--f-b);
   fill: var(--text-muted);
 }
 .ln {
@@ -1442,11 +1450,11 @@ textarea {
 }
 .pickline {
   min-height: 28px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   flex-wrap: wrap;
 }
 .lead-in {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .ref {
   stroke: var(--text-muted);
@@ -1494,7 +1502,7 @@ main.s-howto {
 }
 .lead {
   color: var(--text-muted);
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .lead b {
   color: var(--text-primary);
@@ -1522,12 +1530,12 @@ main.s-howto {
   display: grid;
   place-items: center;
   min-width: 120px;
-  height: 52px;
+  min-height: 52px;
   padding: 0 22px;
   border-radius: 999px;
   background: var(--accent-primary);
   color: var(--accent-fg);
-  font: 650 17px var(--f-b);
+  font: 650 1.0625rem var(--f-b);
 }
 .g-amt {
   display: flex;
@@ -1537,7 +1545,7 @@ main.s-howto {
   gap: 10px;
 }
 .g-amt > b {
-  font: 650 44px/1.1 var(--f-d);
+  font: 650 min(2.75rem, 59px)/1.1 var(--f-d);
 }
 .g-amt > span:not(.at) {
   color: var(--text-muted);
@@ -1566,7 +1574,7 @@ main.s-howto {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .g-row .num {
   margin-right: 4px;
@@ -1603,7 +1611,7 @@ main.s-howto {
   border-radius: 50%;
   background: var(--accent-soft);
   font-weight: 650;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .how b {
   font-weight: 650;
@@ -1647,10 +1655,10 @@ main.s-howto {
   justify-items: center;
   align-content: center;
   gap: 1px;
-  height: 52px;
+  min-height: 52px;
   color: var(--text-muted);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 0.8125rem;
   border-radius: 999px;
 }
 .tabbar svg {
@@ -1669,12 +1677,12 @@ main.s-howto {
 /* solid, not see-through: white on see-through green falls under 4.5:1 */
 #addBtn {
   min-width: 104px;
-  height: 52px;
+  min-height: 52px;
   padding: 0 22px;
   border-radius: 999px;
   background: var(--accent-primary);
   color: var(--accent-fg);
-  font: 650 17px var(--f-b);
+  font: 650 1.0625rem var(--f-b);
   white-space: nowrap;
   box-shadow: var(--shine);
 }
@@ -1693,7 +1701,7 @@ main.s-howto {
   max-width: 92vw;
 }
 #updBanner button {
-  font-size: 15px;
+  font-size: 0.9375rem;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1740,7 +1748,7 @@ main.s-howto {
 .banner .t {
   flex: 1;
   gap: 2px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--text-muted);
 }
 .banner .t b {
@@ -1759,7 +1767,7 @@ main.s-howto {
   color: var(--bg-canvas);
   border-radius: 18px;
   padding: 11px 18px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   width: max-content;
   max-width: 88vw;
   text-align: center;
@@ -1836,7 +1844,7 @@ main.s-howto {
   animation-duration: 0.4s;
 }
 #moment b {
-  font: 650 20px/1.25 var(--f-d);
+  font: 650 1.25rem/1.25 var(--f-d);
 }
 @keyframes moment {
   0% {
@@ -1876,7 +1884,7 @@ textarea {
   font-size: max(16px, 1em);
 }
 .lg {
-  font-size: 44px;
+  font-size: min(2.75rem, 59px);
 }
 /* every control is at least 48×48 */
 .btn,
@@ -1897,190 +1905,200 @@ input:not([type='checkbox']):not([type='file']) {
   height: 48px;
   transform: translate(-50%, -50%);
 }
-/* narrow phones, and any phone with the page enlarged: nothing spills, everything stays tappable */
-@media (max-width: 360px) {
-  .acts {
-    grid-template-columns: repeat(5, minmax(48px, auto));
-  }
-  .acts button {
-    font-size: 13px;
-  }
-  .hero b {
-    font-size: 60px;
-    line-height: 68px;
-  }
-  .hero .long {
-    font-size: 46px;
-  }
-  .seg button {
-    padding: 4px 1px;
-    font-size: 14px;
-  }
-  .macs {
-    gap: 6px;
-  }
-  .mac {
-    gap: 6px;
-  }
-  .mac small {
-    display: block;
-  }
-  #addBtn {
-    min-width: 0;
-    padding: 0 16px;
-  }
-  .chip {
-    padding: 4px 6px;
-    font-size: 14px;
-  }
-  .tray .at,
-  .tray .spread .btn {
-    padding: 0 10px;
-    font-size: 14px;
-  }
+/* Little room for the text: a small phone, a page that is zoomed in, or large text. js/app/text-room.js sets the classes, as only a script
+   can compare the width with the text size on an iPhone. .tiny always comes with .narrow. Nothing spills, everything stays tappable. */
+:where(.narrow) .acts {
+  grid-template-columns: repeat(5, minmax(48px, auto));
 }
-@media (max-width: 300px) {
-  main {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-  .g2,
-  .bento,
-  .find {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .links {
-    flex-wrap: wrap;
-  }
-  .seg {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-radius: 20px;
-  }
-  .thumb {
-    display: none;
-  }
-  .seg [aria-pressed='true'] {
-    background: var(--pick);
-  }
-  .chips {
-    flex-wrap: wrap;
-  }
-  .acts,
-  .g3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .pick-t b,
-  .pick-t small,
-  .note small {
-    overflow-wrap: anywhere;
-  }
-  .links {
-    gap: 14px 28px;
-  }
-  .macs {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .mac small {
-    display: inline;
-  }
-  .hero {
-    padding: 10px 0 6px;
-  }
-  .hero b {
-    font-size: 44px;
-  }
-  .hero .long {
-    font-size: 36px;
-    line-height: 44px;
-  }
-  .hero > span {
-    font-size: 14px;
-  }
-  .arc {
-    margin-bottom: -52px;
-  }
-  .huge {
-    font-size: 32px;
-  }
-  .tall b {
-    font-size: 40px;
-  }
-  .lg {
-    font-size: 28px;
-  }
-  .amt {
-    gap: 6px;
-  }
-  .line {
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 0;
-    padding: 8px 0;
-  }
-  .line .muted {
-    grid-column: 1;
-    grid-row: 2;
-    text-align: left;
-    white-space: normal;
-  }
-  .line i {
-    grid-column: 2;
-    grid-row: 1/3;
-  }
-  .tabbar {
-    padding: 4px;
-  }
-  .tabbar a {
-    font-size: 0;
-  }
-  #addBtn {
-    padding: 0 9px;
-    font-size: 14px;
-  }
-  .wheels {
-    gap: 0;
-  }
-  .wheel {
-    width: 33%;
-  }
-  .meal-n {
-    flex-wrap: wrap;
-    gap: 0 10px;
-  }
-  .at {
-    padding: 0 8px;
-    font-size: 14px;
-  }
-  .tray .at {
-    white-space: normal;
-  }
-  .sheet-h {
-    flex-wrap: wrap;
-  }
-  .sheet-h h2 {
-    flex-basis: 50%;
-  }
-  .wat {
-    flex-wrap: wrap;
-    padding: 4px;
-  }
-  .wat-t {
-    padding: 4px 8px;
-  }
-  .wat .btn {
-    flex: 1 0 100%;
-  }
-  .food {
-    flex-wrap: wrap;
-    gap: 0 12px;
-  }
-  .btn {
-    padding: 12px 10px;
-    overflow-wrap: anywhere;
-  }
-  .banner {
-    flex-wrap: wrap;
-  }
+:where(.narrow) .acts button {
+  font-size: 0.8125rem;
+}
+:where(.narrow) .hero b {
+  font-size: 60px;
+  line-height: 68px;
+}
+:where(.narrow) .hero .long {
+  font-size: 46px;
+}
+:where(.narrow) .seg button {
+  padding: 4px 1px;
+  font-size: 0.875rem;
+}
+:where(.narrow) .macs {
+  gap: 6px;
+}
+:where(.narrow) .mac {
+  gap: 6px;
+}
+:where(.narrow) .mac small {
+  display: block;
+}
+:where(.narrow) #addBtn {
+  min-width: 0;
+  padding: 0 16px;
+}
+:where(.narrow) .chip {
+  padding: 4px 6px;
+  font-size: 0.875rem;
+}
+:where(.narrow) .tray .at,
+:where(.narrow) .tray .spread .btn {
+  padding: 0 10px;
+  font-size: 0.875rem;
+}
+:where(.tiny) main {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+:where(.tiny) .g2,
+:where(.tiny) .bento,
+:where(.tiny) .find {
+  grid-template-columns: minmax(0, 1fr);
+}
+:where(.tiny) .links {
+  flex-wrap: wrap;
+}
+:where(.tiny) .seg {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 20px;
+}
+:where(.tiny) .thumb {
+  display: none;
+}
+:where(.tiny) .seg [aria-pressed='true'] {
+  background: var(--pick);
+}
+:where(.tiny) .chips {
+  flex-wrap: wrap;
+}
+:where(.tiny) .acts,
+:where(.tiny) .g3 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:where(.tiny) .pick-t b,
+:where(.tiny) .pick-t small,
+:where(.tiny) .note small {
+  overflow-wrap: anywhere;
+}
+:where(.tiny) .links {
+  gap: 14px 28px;
+}
+:where(.tiny) .macs {
+  grid-template-columns: minmax(0, 1fr);
+}
+:where(.tiny) .mac small {
+  display: inline;
+}
+:where(.tiny) .hero {
+  padding: 10px 0 6px;
+}
+:where(.tiny) .hero b {
+  font-size: min(2.75rem, 59px);
+}
+:where(.tiny) .hero .long {
+  font-size: 36px;
+  line-height: 44px;
+}
+:where(.tiny) .hero > span {
+  font-size: 0.875rem;
+}
+:where(.tiny) .arc {
+  margin-bottom: -52px;
+}
+:where(.tiny) .huge {
+  font-size: min(2rem, 48px);
+}
+:where(.tiny) .tall b {
+  font-size: min(2.5rem, 54px);
+}
+:where(.tiny) .lg {
+  font-size: 28px;
+}
+:where(.tiny) .amt {
+  gap: 6px;
+}
+:where(.tiny) .line {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0;
+  padding: 8px 0;
+}
+:where(.tiny) .line .muted {
+  grid-column: 1;
+  grid-row: 2;
+  text-align: left;
+  white-space: normal;
+}
+:where(.tiny) .line i {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+:where(.tiny) .quick button {
+  padding: 0 12px;
+  gap: 6px;
+}
+:where(.tiny) .quick .more {
+  display: none;
+}
+:where(.tiny) #qScan span {
+  font-size: 0;
+}
+:where(.tiny) .title {
+  font-size: 1.5rem;
+}
+:where(.tiny) .tabbar {
+  padding: 4px;
+}
+:where(.tiny) .tabbar a {
+  font-size: 0;
+}
+:where(.tiny) #addBtn {
+  padding: 0 9px;
+  font-size: 0.875rem;
+}
+:where(.tiny) .wheels {
+  gap: 0;
+}
+:where(.tiny) .wheel {
+  width: 33%;
+}
+:where(.tiny) .meal-n {
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+:where(.tiny) .at {
+  padding: 0 8px;
+  font-size: 0.875rem;
+}
+:where(.tiny) .tray .at {
+  white-space: normal;
+}
+:where(.tiny) .sheet-h {
+  flex-wrap: wrap;
+}
+:where(.tiny) .sheet-h h2 {
+  flex-basis: 50%;
+}
+:where(.tiny) .wat {
+  flex-wrap: wrap;
+  padding: 4px;
+}
+:where(.tiny) .wat-t {
+  padding: 4px 8px;
+}
+:where(.tiny) .wat .btn {
+  flex: 1 0 100%;
+}
+:where(.tiny) .food {
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+:where(.tiny) .btn {
+  padding: 12px 10px;
+  overflow-wrap: anywhere;
+}
+:where(.tiny) .banner {
+  flex-wrap: wrap;
 }
 /* a phone on its side: the sheet uses the width, with the camera beside its controls instead of above them */
 @media (orientation: landscape) and (max-height: 520px) {

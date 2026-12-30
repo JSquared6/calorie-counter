@@ -18,14 +18,14 @@ import { openRecipeText } from './text-sheet.js';
  * @property {(scrollTop?: number) => void} toReview
  * @property {(index: number, scrollTop: number) => void} toIngredient
  * @property {() => void} restart opens the draft as it was saved
- * @property {(key: string) => void} [onCreated] runs after a new recipe was saved to log it
+ * @property {(key: string) => void} [onCreated] logs a new recipe that was just saved
  */
 
 /**
  * Opens a recipe.
  * @param {object} [options]
  * @param {string} [options.id] a saved recipe. Left out, it is a new one, or the draft of one.
- * @param {(key: string) => void} [options.onCreated] what comes after "Save and log"
+ * @param {(key: string) => void} [options.onCreated] logs the recipe, for "Save and log"
  */
 export function openRecipe({ id, onCreated } = {}) {
   startRecipe(id);

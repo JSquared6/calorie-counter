@@ -58,6 +58,11 @@ export async function checkProductsOffline({ page, check, look }) {
   await page.evaluate((code) => lookUpProduct(code), TEA);
   await nextSheet('#pAsk');
   await look('ask the label');
+  await page.click('#pSave');
+  const isWaiting = await page.evaluate(
+    () => $('#sheet').open && !state.log.some((entry) => /Tea/.test(entry.name)),
+  );
+  check('offline: it isn’t added before the label’s calories are in', isWaiting);
   await page.fill('#pAsk', '140');
   const amount = await page.textContent('#pSum');
   check(

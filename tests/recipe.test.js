@@ -127,9 +127,8 @@ describe('putting a recipe in', () => {
     app.fill('#rMakes', '3');
     expect(app.get('servingNutrients()[0]')).toBeGreaterThan(before * 1.9);
     await app.submit('#rForm');
-    expect(app.$('#pSave').textContent).toMatch(/^Add · \d/);
-    await app.tap('#pSave');
     const s = app.snapshot();
+    expect(s.log).toHaveLength(1);
     expect(s.foods).toHaveLength(1);
     expect(s.foods[0]).toMatchObject({ kind: 'meal', serving: '1 serving', recipe: { makes: 3 } });
     expect(s.log[0].n[0]).toBe(s.foods[0].n[0]);
@@ -142,6 +141,28 @@ describe('putting a recipe in', () => {
       key: s.foods[0].recipe.lines[4].key,
       ask: '',
     });
+    expect(app.errors).toEqual([]);
+  });
+  test('regression (found by the 0.7.0 score): "Save and log" puts one serving in the day by itself, at the time and meal picked before, and Undo takes only that back', async () => {
+    const app = await ready();
+    await app.tap('#addBtn');
+    app.$('#tMeal [data-v="n"]').click();
+    const { at } = app.$('#tMealT').dataset;
+    await app.tap('#tRecipe');
+    app.fill('#rText', 'Rice bowl\nserves 2\n2 cups rice\n1 tbsp olive oil');
+    await app.submit('#rForm');
+    expect(app.$('#rForm .primary').textContent).toBe('Save and log');
+    await app.submit('#rForm');
+    await sleep(10);
+    const { log, foods } = app.snapshot();
+    expect(log).toHaveLength(1);
+    expect(log[0]).toMatchObject({ name: 'Rice bowl', q: 1, meal: 'n', at, n: foods[0].n });
+    expect(app.$('#sheet').hasAttribute('open')).toBe(false);
+    expect(app.$('#view').textContent).toMatch(/Rice bowl/);
+    expect(app.toast()).toMatch(/^Saved\. 1 serving added at/);
+    await app.tap('#undo');
+    expect(app.snapshot().log).toHaveLength(0);
+    expect(app.snapshot().foods).toEqual(foods);
     expect(app.errors).toEqual([]);
   });
   test('what’s typed survives leaving the app, at either step, and Start again can be undone', async () => {
