@@ -1,0 +1,96 @@
+/**
+ * The day before, to have again: one meal or all of it, at the times it was eaten.
+ * @module screens/log/day-before
+ */
+import { addDays, today } from '../../core/dates.js';
+import { $, escapeHtml } from '../../core/dom.js';
+import { formatNumber } from '../../core/numbers.js';
+import { KCAL } from '../../core/nutrients.js';
+import {
+  logAgain,
+  mealGroupName,
+  mealGroupsOn,
+  removeEntries,
+  totalOf,
+} from '../../domain/food-log.js';
+import { askForPersistentStorage } from '../../state/store.js';
+import { render } from '../../ui/router.js';
+import { closeSheet, openSheet } from '../../ui/sheet.js';
+import { haptics, sounds } from '../../ui/sound.js';
+import { showToast } from '../../ui/toast.js';
+import { finishUndo, undoAdding } from '../../ui/undo.js';
+import { adding } from './adding.js';
+import { markAdded } from './food-rows.js';
+
+/** How much of a list of foods fits in a line. */
+const FOOD_NAMES_LENGTH = 90;
+
+/** `Same as yesterday`, or `Same as the day before` when another day is on. */
+export const sameAsTitle = (date) => `Same as ${date === today() ? 'yesterday' : 'the day before'}`;
+
+/** `Toast, Egg · 240 cal` */
+export function entriesInWords(entries) {
+  const names = entries.map(({ name }) => name).join(', ');
+  return `${escapeHtml(names.slice(0, FOOD_NAMES_LENGTH))} · ${formatNumber(totalOf(entries)[KCAL])} cal`;
+}
+
+function mealRow(group, index) {
+  const name = escapeHtml(mealGroupName(group));
+  return (
+    `<div class="pick"><span class="pick-t"><b>${name}</b><small>${entriesInWords(group.entries)}</small></span>` +
+    `<button type="button" class="ic plus" data-g="${index}" aria-pressed="false" aria-label="Add ${name}">+</button></div>`
+  );
+}
+
+/** Opens the meals of the day before the one that food is being added to. */
+export function openDayBefore() {
+  const { date } = adding.place;
+  const groups = mealGroupsOn(addDays(date, -1));
+  const hasMany = groups.length > 1;
+  const body = openSheet(
+    sameAsTitle(date),
+    `<div>${groups.map(mealRow).join('')}</div>${hasMany ? '<button type="button" class="btn" id="sAll">Add the whole day</button>' : ''}`,
+    { back: () => adding.goBack(), onClose: render },
+  );
+
+  /** The ids that each meal added. */
+  const addedIds = new Map();
+  const copy = ({ entries }) => entries.map((entry) => logAgain(entry, { date }).id);
+  const takeBack = (index) => {
+    removeEntries(addedIds.get(index) || []);
+    addedIds.delete(index);
+    const button = $(`[data-g="${index}"]`, body);
+    if (button) markAdded(button, false);
+    finishUndo('Taken back');
+  };
+
+  body.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-g]');
+    if (!button) return;
+    const index = Number(button.dataset.g);
+    if (addedIds.has(index)) {
+      takeBack(index);
+      return;
+    }
+    haptics.tap();
+    addedIds.set(index, copy(groups[index]));
+    askForPersistentStorage();
+    sounds.click();
+    markAdded(button, true);
+    showToast(`${mealGroupName(groups[index])} added`, () => takeBack(index));
+  });
+
+  $('#sAll')?.addEventListener('click', () => {
+    const missing = groups.filter((_, index) => !addedIds.has(index));
+    if (!missing.length) {
+      closeSheet();
+      return;
+    }
+    const ids = missing.flatMap(copy);
+    askForPersistentStorage();
+    sounds.click();
+    haptics.tap();
+    closeSheet();
+    showToast('The whole day added', () => undoAdding(ids));
+  });
+}

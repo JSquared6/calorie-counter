@@ -1,0 +1,200 @@
+/**
+ * The two charts: one quiet line, or a row of soft bars. Plain SVG.
+ * @module ui/charts
+ */
+import { $$, escapeHtml } from '../core/dom.js';
+import { average, clamp, formatNumber } from '../core/numbers.js';
+import { haptics } from './sound.js';
+
+/* The picture, in SVG units. The room at the right holds the numbers, the room at the bottom the dates. */
+const WIDTH = 320;
+const HEIGHT = 150;
+const LEFT = 6;
+const RIGHT = WIDTH - 38;
+const TOP = 12;
+const BOTTOM = HEIGHT - 22;
+const PLOT_WIDTH = RIGHT - LEFT;
+const PLOT_HEIGHT = BOTTOM - TOP;
+
+const NUMBERS_X = RIGHT + 6;
+const TEXT_DROP = 4; // moves a number down, so its middle is level with its line
+const DATES_Y = HEIGHT - 4;
+
+/** SVG coordinates, short enough to keep the HTML small. */
+const coordinate = (value) => value.toFixed(1);
+
+/**
+ * What goes with a chart.
+ * @typedef {object} ChartOptions
+ * @property {number | null} [reference] where to draw a dashed line, such as the goal
+ * @property {string[]} [labels] the words under the left and the right end
+ * @property {string} [name] what the chart shows, for screen readers
+ * @property {number} [decimals]
+ */
+
+function chartSvg(content, labels, description) {
+  const [first, last] = labels;
+  return (
+    `<svg class="chart" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="${escapeHtml(description)}">${content}` +
+    (first ? `<text x="${LEFT}" y="${DATES_Y}">${escapeHtml(first)}</text>` : '') +
+    (last ? `<text x="${RIGHT}" y="${DATES_Y}" text-anchor="end">${escapeHtml(last)}</text>` : '') +
+    '</svg>'
+  );
+}
+
+const numberAt = (y, text) =>
+  `<text x="${NUMBERS_X}" y="${coordinate(y + TEXT_DROP)}">${text}</text>`;
+
+const dashedLineAt = (y) =>
+  `<line x1="${LEFT}" x2="${RIGHT}" y1="${coordinate(y)}" y2="${coordinate(y)}" class="ref"/>`;
+
+/* ---------- the line ---------- */
+
+/** The dashed line is only drawn when it is this near: 1.5 times the height of the line plus 3. */
+const REFERENCE_REACH = 1.5;
+const REFERENCE_EXTRA = 3;
+const EDGE_SHARE = 0.12; // empty room above and below, as a part of the height
+
+/**
+ * @typedef {object} ChartPoint
+ * @property {number} x from 0 at the left to 1 at the right
+ * @property {number} value where the line goes
+ * @property {number | null} raw what was measured, drawn as a dot
+ */
+
+/**
+ * A line. Missing days are gaps it crosses, never zeros.
+ * @param {ChartPoint[]} points
+ * @param {ChartOptions} [options]
+ */
+export function lineChart(points, { reference, decimals = 0, labels = [], name = '' } = {}) {
+  const values = points.flatMap(({ value, raw }) => [value, raw]).filter((value) => value != null);
+  if (!values.length) return '';
+  let lowest = Math.min(...values);
+  let highest = Math.max(...values);
+  const reach = (highest - lowest + REFERENCE_EXTRA) * REFERENCE_REACH;
+  const hasReference =
+    reference != null && reference > lowest - reach && reference < highest + reach;
+  if (hasReference) {
+    lowest = Math.min(lowest, reference);
+    highest = Math.max(highest, reference);
+  }
+  const edge = (highest - lowest) * EDGE_SHARE || 1;
+  const bottomValue = lowest - edge;
+  const topValue = highest + edge;
+  const toX = (x) => LEFT + x * PLOT_WIDTH;
+  const toY = (value) => TOP + (1 - (value - bottomValue) / (topValue - bottomValue)) * PLOT_HEIGHT;
+
+  const dotAt = (x, value, radius, className) =>
+    `<circle cx="${coordinate(toX(x))}" cy="${coordinate(toY(value))}" r="${radius}" class="${className}"/>`;
+  const linePath = points
+    .map(
+      ({ x, value }, index) =>
+        `${index ? 'L' : 'M'}${coordinate(toX(x))},${coordinate(toY(value))}`,
+    )
+    .join('');
+  const last = points.at(-1);
+
+  const content = [
+    numberAt(toY(lowest), formatNumber(lowest, decimals)),
+    numberAt(toY(highest), formatNumber(highest, decimals)),
+    hasReference ? dashedLineAt(toY(reference)) : '',
+    ...points.map(({ x, raw }) => (raw == null ? '' : dotAt(x, raw, 2, 'raw'))),
+    points.length > 1 ? `<path d="${linePath}" class="ln"/>` : '',
+    dotAt(last.x, last.value, 4, 'pt'),
+  ];
+  const description =
+    `${name}: ${points.length} points, latest ${formatNumber(last.value, decimals)}` +
+    (hasReference ? `. Dashed line at ${formatNumber(reference, decimals)}` : '');
+  return chartSvg(content.join(''), labels, description);
+}
+
+/* ---------- the bars ---------- */
+
+const ROOM_ABOVE_BARS = 1.08;
+const BAR_MAX_WIDTH = 20;
+const BAR_SHARE = 0.62; // how much of its place a bar fills
+
+/**
+ * Bars, with a small dot where a value is missing. {@link wireBars} makes them tell their value.
+ * @param {(number | null)[]} values
+ * @param {ChartOptions} [options]
+ */
+export function barChart(values, { reference, labels = [], name = '' } = {}) {
+  const known = values.filter((value) => value != null);
+  if (!known.length) return '';
+  const topValue = Math.max(...known, reference || 0) * ROOM_ABOVE_BARS;
+  const placeWidth = PLOT_WIDTH / values.length;
+  const barWidth = Math.min(BAR_MAX_WIDTH, placeWidth * BAR_SHARE);
+  const toY = (value) => TOP + (1 - value / topValue) * PLOT_HEIGHT;
+
+  const bars = values.map((value, index) => {
+    const middle = LEFT + placeWidth * (index + 0.5);
+    if (value == null) {
+      return `<circle cx="${coordinate(middle)}" cy="${BOTTOM - 2}" r="1.5" class="raw"/>`;
+    }
+    return (
+      `<rect x="${coordinate(middle - barWidth / 2)}" y="${coordinate(toY(value))}" ` +
+      `width="${coordinate(barWidth)}" height="${coordinate(BOTTOM - toY(value))}" ` +
+      `rx="${coordinate(barWidth / 3)}" class="br" data-bar="${index}"/>`
+    );
+  });
+  const referenceLine = reference
+    ? dashedLineAt(toY(reference)) + numberAt(toY(reference), formatNumber(reference))
+    : '';
+  const description =
+    `${name}: ${known.length} of ${values.length} with data, average ${formatNumber(average(known))}` +
+    (reference ? `. Dashed line at ${formatNumber(reference)}` : '');
+  return chartSvg(bars.join('') + referenceLine, labels, description);
+}
+
+/**
+ * Lets the person pick a bar: with a tap, a finger drawn across, or the arrow keys.
+ * @param {HTMLElement} element holds the chart
+ * @param {number} count how many bars there are
+ * @param {(index: number) => void} onPick
+ * @param {(index: number) => string} describe a bar's value in words
+ */
+export function wireBars(element, count, onPick, describe) {
+  const last = count - 1;
+  let picked = -1;
+
+  const pick = (wanted) => {
+    const index = clamp(wanted, 0, last);
+    if (index === picked) return;
+    picked = index;
+    for (const bar of $$('[data-bar]', element)) {
+      bar.classList.toggle('on', Number(bar.dataset.bar) === index);
+    }
+    element.setAttribute('aria-valuenow', String(index));
+    element.setAttribute('aria-valuetext', describe(index));
+    haptics.tap();
+    onPick(index);
+  };
+  const pickAtPointer = ({ clientX }) => {
+    const { left, width } = element.getBoundingClientRect();
+    const x = ((clientX - left) / width) * WIDTH;
+    pick(Math.floor(((x - LEFT) / PLOT_WIDTH) * count));
+  };
+
+  const attributes = {
+    role: 'slider',
+    tabindex: 0,
+    'aria-valuemin': 0,
+    'aria-valuemax': last,
+    'aria-valuenow': last,
+    'aria-valuetext': describe(last),
+  };
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+
+  element.addEventListener('click', pickAtPointer);
+  element.addEventListener('pointermove', (event) => {
+    if (event.buttons || event.pointerType === 'touch') pickAtPointer(event);
+  });
+  element.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    pick(picked < 0 ? last : picked + step);
+  });
+}

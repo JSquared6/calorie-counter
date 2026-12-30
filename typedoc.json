@@ -1,0 +1,14 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "FMF Calories",
+  "entryPoints": ["js/config.js", "js/core", "js/state", "js/domain", "js/ui", "js/app", "js/scanner", "js/screens", "js/main.js"],
+  "entryPointStrategy": "expand",
+  "out": "docs/reference",
+  "readme": "docs/ARCHITECTURE.md",
+  "excludePrivate": false,
+  "includeVersion": false,
+  "hideGenerator": true,
+  "disableSources": false,
+  "gitRevision": "main",
+  "validation": { "notExported": false, "invalidLink": true, "notDocumented": true }
+}

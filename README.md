@@ -10,7 +10,7 @@ Settings → Pages → Deploy from a branch → `main`, `/ (root)`. On a free Gi
 ## What leaves the phone
 Nothing. The app asks no other website for anything. Barcodes are looked up in a list that comes with it (`barcodes/`): about 144,000 products sold in the United States, from [Open Food Facts](https://world.openfoodfacts.org). A product that isn't in the list is copied from its label once and saved on the phone.
 
-To refresh the list, see the top of `tools/build-barcodes.mjs`.
+To refresh the list, see the top of `tools/build-barcodes.js`.
 
 ## Checks
 ```sh

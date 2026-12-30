@@ -1,0 +1,500 @@
+// Finding food and logging it.
+import { describe, expect, test } from 'vitest';
+import { IDBFactory } from 'fake-indexeddb';
+import { sleep } from './harness.js';
+import { add, quick, ready, start } from './app-driver.js';
+
+describe('logging food', () => {
+  test('search finds everyday foods first', async () => {
+    const app = await ready();
+    const first = (q) => app.get(`searchFoods(${JSON.stringify(q)}).hits[0].name`);
+    expect(first('egg')).toBe('Egg, whole');
+    expect(first('eggs')).toBe('Egg, whole');
+    expect(first('rice')).toBe('White rice, cooked');
+    expect(first('pasta')).toBe('Pasta, cooked');
+    expect(first('banana')).toBe('Banana');
+    expect(first('tomatoes')).toBe('Tomato');
+    expect(first('blueberry')).toBe('Blueberries');
+    expect(first('chicken breast')).toMatch(/cooked, no skin/);
+    expect(first('milk')).toBe('Milk, whole');
+    expect(app.get("searchFoods('zzzz').hits.length")).toBe(0);
+    expect(app.get("searchFoods('***').hits.length")).toBe(0);
+  });
+  test('search in people’s own words: dishes, other names, typos, amounts, and near matches', async () => {
+    const app = await ready();
+    const names = (q, n = 3) =>
+      app.get(`searchFoods(${JSON.stringify(q)}).hits.slice(0, ${n}).map(h => h.name)`);
+    const first = (q, re) => expect(names(q)[0], q).toMatch(re);
+    for (const [q, re] of [
+      ['sushi', /^Sushi/],
+      ['avocado toast', /^Avocado toast/],
+      ['diet coke', /^Diet cola/],
+      ['chiken', /^Chicken/],
+      ['salad', /^Garden salad/],
+      ['burger', /^Hamburger/],
+      ['taco', /^Taco/],
+      ['coffee with milk', /^Coffee with milk/],
+      ['ham', /^Ham,/],
+      ['peas', /^Peas/],
+      ['jam', /^Jam$/],
+      ['brownies', /^Brownie/],
+      ['cookies', /cookie/i],
+      ['fries', /^French fries/],
+      ['omlette', /^Omelet/],
+      ['brocolli', /^Broccoli/],
+      ['yogourt', /yogurt/i],
+      ['cheese burger', /^Cheeseburger/],
+      ['2 eggs', /^Egg/],
+      ['a cup of rice', /^White rice/],
+      ['80/20 beef', /80\/20/],
+      ['1% milk', /^Milk, 1%/],
+      ['prawns', /shrimp/i],
+      ['spag bol', /spaghetti/i],
+      ['aubergine', /eggplant/i],
+      ['mac and cheese', /^Mac/],
+      ['nutella', /chocolate spread/i],
+      ['pb&j', /peanut butter/i],
+    ])
+      first(q, re);
+    expect(app.get("searchFoods('sushi').isNear")).toBe(false);
+    expect(app.get("searchFoods('brocolli chedder soup').isNear")).toBe(true);
+    expect(names('brocolli chedder soup', 12).join()).toMatch(/broccoli/i);
+    await add(app, 'l');
+    app.fill('#aQ', 'brocolli chedder soup');
+    expect(app.$('#aList').textContent).toMatch(/No exact match/);
+    app.fill('#aQ', 'zzzz');
+    expect(app.$('#aList').textContent).toMatch(/Nothing called/);
+  });
+  test('regression (found by the second score): one usual portion of a meal has the calories its name promises', async () => {
+    const app = await ready();
+    const one = (q) =>
+      app.get(
+        `(() => { const h = searchFoods(${JSON.stringify(q)}).hits[0], f = findFood(h.key); return [h.name, Math.round(f.nutrientsFor(1, f.units[0])[0])]; })()`,
+      );
+    for (const [q, lo, hi] of [
+      ['ramen', 320, 450],
+      ['instant ramen', 320, 450],
+      ['cup noodles', 240, 340],
+      ['tonkotsu ramen', 450, 800],
+      ['butter chicken', 300, 500],
+      ['chicken tikka masala', 300, 500],
+      ['vegetarian chili', 200, 350],
+      ['falafel', 130, 220],
+      ['gyoza', 120, 300],
+      ['elote', 150, 300],
+      ['taco', 180, 320],
+      ['bibimbap', 300, 700],
+      ['egg mcmuffin', 270, 330],
+      ['clif bar', 220, 270],
+      ['cheesecake', 300, 500],
+      ['burrito bowl', 500, 800],
+      ['steak', 200, 400],
+      ['pizza', 200, 700],
+      ['caesar salad with dressing', 200, 400],
+      ['big mac', 500, 600],
+    ]) {
+      const [n, k] = one(q);
+      expect(k, `${q} → ${n}`).toBeGreaterThanOrEqual(lo);
+      expect(k, `${q} → ${n}`).toBeLessThanOrEqual(hi);
+    }
+    expect(
+      app.get(
+        'builtInFoods().filter(f => /ramen noodle.*dry/i.test(f.name)).every(f => findFood(f.key).nutrientsFor(1, findFood(f.key).units[0])[0] > 100)',
+      ),
+    ).toBe(true);
+    expect(one('beyond burger')[0]).not.toMatch(/^Veggie burger patty/);
+  });
+  test('Undo: a deleted entry goes back to its place, and "Same as yesterday" comes off as one', async () => {
+    const app = await ready();
+    const foods = () => app.w.document.querySelectorAll('.food');
+    for (const [n, k] of [
+      ['A', 1],
+      ['B', 2],
+      ['C', 3],
+    ])
+      await quick(app, n, k);
+    const before = app.snapshot().log;
+    foods()[1].click();
+    await sleep(10);
+    await app.tap('#qDel');
+    expect(app.get("state.log.map(e => e.name).join('')")).toBe('AC');
+    await app.tap('#undo');
+    expect(app.snapshot().log).toEqual(before);
+    expect(foods().length).toBe(3);
+    expect(app.$('#undo')).toBe(null);
+    app.get('state.log.forEach(e => { e.date = addDays(today(), -1); }); render()');
+    await add(app, 'b');
+    await app.tap('#aSame');
+    expect(app.get('state.log.length')).toBe(6);
+    await app.tap('#undo');
+    expect(app.get('state.log.length')).toBe(3);
+    expect(app.get('entriesOn(today()).length')).toBe(0);
+    await app.go('#today/' + app.get('addDays(today(), -1)'));
+    await app.tap('[data-group="0"]');
+    await app.tap('#mCopy');
+    expect(app.get('entriesOn(today()).length')).toBe(3);
+    await app.tap('#undo');
+    expect(app.get('entriesOn(today()).length')).toBe(0);
+    app.get('saveBodyRecord(today(), { kg: 80 }); openBody(state.body[0].id)');
+    await app.tap('#bDel');
+    await app.tap('#bDel');
+    expect(app.get('state.body.length')).toBe(0);
+    await app.tap('#undo');
+    expect(app.get('state.body[0].kg')).toBe(80);
+  });
+  test('a plain message has no Undo, and a new message replaces an old Undo', async () => {
+    const app = await ready();
+    app.get("showToast('x', () => { state.log = []; })");
+    expect(app.$('#undo')).toBeTruthy();
+    app.get("showToast('y')");
+    expect(app.$('#undo')).toBe(null);
+    expect(app.$('#toast').classList.contains('act')).toBe(false);
+  });
+  test('the time is scrolled in, the meal is never guessed, and both survive a reload', async () => {
+    const app = await ready();
+    await add(app);
+    expect(app.$('#aMeal [aria-pressed=true]')).toBe(null);
+    expect(app.get("chosenTime('aMeal')")).toBe(app.get('clockTimeNow()'));
+    const spin = async (w, i) => {
+      const e = app.$(`#aMealD [data-w="${w}"]`);
+      e.scrollTop = i * 48;
+      e.dispatchEvent(new app.w.Event('scroll'));
+      await sleep(2);
+    };
+    await app.tap('#aMealT');
+    await spin('h', 8);
+    await spin('m', 5);
+    await spin('p', 1);
+    expect(app.get("chosenTime('aMeal')")).toBe('20:05');
+    expect(app.$('#aMeal [aria-pressed=true]')).toBe(null);
+    expect(app.$('#aMealT').textContent).toMatch(/8:05\sPM/);
+    await spin('h', 0);
+    expect(app.get("chosenTime('aMeal')")).toBe('12:05');
+    await spin('p', 0);
+    expect(app.get("chosenTime('aMeal')")).toBe('00:05');
+    await spin('h', 7);
+    await spin('m', 59);
+    await app.tap('#aQuickN');
+    app.fill('#n_kcal', '100');
+    await app.submit('#qForm');
+    expect(app.get('state.log[0]')).toMatchObject({ at: '07:59', meal: '' });
+    expect(app.get('hydrate(state).log[0]')).toMatchObject({ at: '07:59', meal: '' });
+    // the meal is given afterwards, from the heading; a second tap clears it
+    await app.tap('[data-group="0"]');
+    await app.tap('#mWhen [data-v="n"]');
+    expect(app.get('state.log[0].meal')).toBe('n');
+    await app.tap('#mWhen [data-v="n"]');
+    expect(app.get('state.log[0].meal')).toBe('');
+    expect(
+      app.get("hydrate({ log: [{ date: today(), at: '25:00', meal: 'zz' }] }).log[0]"),
+    ).toMatchObject({ at: '', meal: '' });
+  });
+  test('regression (found in review): opening the time wheels sets nothing, and a time can be left blank', async () => {
+    const app = await ready();
+    await quick(app, 'Toast', 200);
+    app.get("state.log[0].at = ''; render()");
+    await app.tap('[data-group="0"]');
+    await app.tap('#mWhenT');
+    expect(app.get('state.log[0].at')).toBe('');
+    await app.tap('#mWhenT');
+    expect(app.get('state.log[0].at')).toBe('');
+    await app.tap('#mWhenT');
+    await app.tap('#mWhenD .use');
+    expect(app.get('state.log[0].at')).toMatch(/^\d\d:\d\d$/);
+    expect(app.$('#mWhenD .use').textContent).toBe('Leave the time blank');
+    await app.tap('#mWhenD .use');
+    expect(app.get('state.log[0].at')).toBe('');
+    expect(app.$('#mWhenD').hidden).toBe(true);
+    expect(app.$('#mWhenT').textContent).toMatch(/Set a time/);
+  });
+  test('regression (found in review): food added to an earlier day does not get the time it is now', async () => {
+    const app = await ready();
+    await app.go('#today/' + app.get('addDays(today(), -1)'));
+    await add(app);
+    expect(app.get("chosenTime('aMeal')")).toBe('');
+  });
+  test('regression (found in review): with no meal picked, foods without a meal are not favoured', async () => {
+    const app = await ready();
+    app.get(
+      "for (const [name, meal] of [['Often', 'b'], ['Often', 'b'], ['Once', '']]) state.log.push({ id: newId(), date: today(), at: '', meal, name, key: '', q: 1, unit: '', ug: null, n: [name === 'Often' ? 1 : 2, null, null, null, null, null, null, null] })",
+    );
+    expect(app.get("usualFoods('').map(e => e.name)")).toEqual(['Often', 'Once']);
+  });
+  test('regression (found in review): a phone reader that never answers is dropped, and the scan goes on', async () => {
+    const app = await ready();
+    app.get(
+      "within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms / 100))]); phoneReaderPromise = Promise.resolve({ detect: () => new Promise(() => { }) })",
+    );
+    expect(
+      await Promise.race([
+        app.get('readWithPhone({ width: 9, height: 9 })'),
+        sleep(500).then(() => 'stuck'),
+      ]),
+    ).toBe('');
+    expect(await app.get('phoneReader()')).toBe(null);
+  });
+  test('regression (found by the soak test): one tap never logs more than a reload keeps', async () => {
+    const app = await ready();
+    app.get(
+      "state.foods.push({ id: 'big1', kind: 'food', name: 'Zzbar', serving: '1 bar', g: null, n: [100, 150, 0, 0, null, null, null, null], items: [], code: '', src: '' }); state.log.push({ id: newId(), date: today(), at: '', meal: '', name: 'Zzbar', key: 'c:big1', q: 150, unit: '1 bar', ug: null, n: [100, 1, 0, 0, null, null, null, null] })",
+    );
+    await add(app);
+    app.fill('#aQ', 'zzbar');
+    await app.tap('[data-quick="0"]');
+    expect(app.get('state.log.length')).toBe(1);
+    expect(app.toast()).toMatch(/Check the amount/);
+    expect(app.$('#pQ').value).toBe('150');
+  });
+  test('regression (found by the Monte Carlo test): ids made in the same millisecond never match', async () => {
+    const app = await ready();
+    expect(
+      app.get(
+        '(() => { const now = Date.now; Date.now = () => 1.8e12; const n = new Set(Array.from({ length: 20000 }, newId)).size; Date.now = now; return n; })()',
+      ),
+    ).toBe(20000);
+  });
+  test('You checks for an update, and offers one that is waiting', async () => {
+    const app = await ready();
+    await app.go('#you');
+    expect(app.$('#yUpd').textContent).toMatch(/Check for updates/);
+    app.get('registration = { update: async () => { }, waiting: null, installing: null }');
+    await app.tap('#yUpd');
+    await sleep(10);
+    expect(app.toast()).toMatch(/latest version/);
+    app.get("registration = { update: async () => { throw new Error('x'); } }");
+    await app.tap('#yUpd');
+    await sleep(10);
+    expect(app.toast()).toMatch(/Couldn’t check/);
+    app.get(
+      "window._m = ''; registration = { waiting: { postMessage: m => { window._m = m; } } }; offerUpdate()",
+    );
+    expect(app.$('#updBanner').hidden).toBe(false);
+    expect(app.$('#yUpd').textContent).toMatch(/Update available/);
+    await app.tap('#yUpd');
+    expect(app.get('window._m')).toBe('SKIP_WAITING');
+  });
+  test('after an update the app says what changed, once; You lists the version and its news', async () => {
+    const idb = new IDBFactory();
+    const a = await start({ idb });
+    expect(a.get('NEWS[0].version')).toBe(a.get('APP_VERSION'));
+    expect(a.$('#sheet').open).toBeFalsy();
+    await a.tap('#wSkip');
+    await a.flush(); // new here: nothing to announce
+    const b = await start({ idb, ls: a.lsDump() });
+    expect(b.$('#sheet').open).toBeFalsy();
+    b.get("state.settings.seen = ''");
+    b.get('save()');
+    await b.flush(); // as 0.1.0 leaves it
+    const c = await start({ idb, ls: b.lsDump() });
+    expect(c.$('#sheet').textContent).toMatch(/What’s new.*Version 0\.2\.0.*live camera/s);
+    expect(c.$('#sheet').textContent).not.toMatch(/Version 0\.1\.0/);
+    await c.tap('#newsOk');
+    await c.flush();
+    const d = await start({ idb, ls: c.lsDump() });
+    expect(d.$('#sheet').open).toBeFalsy();
+    await d.go('#you');
+    expect(d.$('#yNews').textContent).toMatch(/Version \d+\.\d+\.\d+/);
+    await d.tap('#yNews');
+    expect(d.$('#sheet').textContent).toMatch(/Version 0\.1\.0/);
+    expect(d.errors).toEqual([]);
+  });
+  test('You links to the FMF Fitness App, in its own window', async () => {
+    const app = await ready();
+    await app.go('#you');
+    const a = app.$('#fmf');
+    expect(a.href).toBe('https://jsquared6.github.io/fmf-program/');
+    expect(a.target).toBe('_blank');
+    expect(a.rel).toBe('noopener');
+  });
+  test('regression (found by the soak test): a wheel still rolling when the sheet changes does nothing', async () => {
+    const app = await ready();
+    await add(app);
+    await app.tap('#aMealT');
+    const w = app.$('#aMealD [data-w="m"]');
+    app.get('closeSheet()');
+    await sleep(5);
+    const was = w.getAttribute('aria-valuenow');
+    w.scrollTop = 48 * ((+was + 7) % 60);
+    w.dispatchEvent(new app.w.Event('scroll'));
+    expect(w.getAttribute('aria-valuenow')).toBe(was);
+    expect(app.errors).toEqual([]);
+  });
+  test('turning the wheel keeps the ticks on what was just added', async () => {
+    const app = await ready();
+    await quick(app, 'Toast', 200);
+    await add(app, 'b');
+    await app.tap('[data-quick="0"]');
+    await app.tap('#aMealT');
+    await app.tap('#aMealD [data-w="m"] [data-i="17"]');
+    await app.tap('[data-quick="0"]');
+    expect(app.get('state.log.length')).toBe(1);
+  });
+  test('the day runs by time: one meal within half an hour is one group, and old entries without a time keep their place', async () => {
+    const app = await ready();
+    app.get(
+      "for (const [at, meal, name] of [['18:30', 'n', 'F'], ['08:20', 'b', 'B'], ['08:00', 'b', 'A'], ['09:10', 'b', 'C'], ['08:10', 's', 'S'], ['', 'l', 'L'], ['', '', 'Z']]) state.log.push({ id: newId(), date: today(), at, meal, name, key: '', q: 1, unit: '', ug: null, n: [1, null, null, null, null, null, null, null] }); render()",
+    );
+    expect(
+      app.get("mealGroupsOn(today()).map(g => g.entries.map(e => e.name).join('')).join()"),
+    ).toBe('AB,S,C,L,F,Z');
+    expect(app.$('.meals').textContent).toMatch(/8:00\sAMBreakfast/);
+  });
+  test('entries from v0.1.0 keep everything, and get the time they were logged only when it fits', async () => {
+    const app = await ready();
+    const r =
+      app.get(`(() => { const t = new Date(); t.setHours(8, 7, 0, 0); const id = t.getTime().toString(36) + 'abcd', e = { id, date: today(), meal: 'b', name: 'Egg', key: 'u:01123', q: 2, unit: 'large', ug: 50, n: [143, 1, 2, 3, 4, 5, 6, 7] };
+      return hydrate({ schemaVersion: 1, log: [e, { ...e, id: id + '1', meal: 'n' }, { ...e, id: id + '2', date: addDays(today(), -1) }, { ...e, id: 'x' }, null] }).log; })()`);
+    expect(r.map((e) => e.at)).toEqual(['08:07', '', '', '']);
+    expect(r[0]).toMatchObject({
+      meal: 'b',
+      name: 'Egg',
+      q: 2,
+      unit: 'large',
+      n: [143, 1, 2, 3, 4, 5, 6, 7],
+    });
+    expect(r[1].meal).toBe('n');
+  });
+  test('favorites: made from a meal already eaten, in their own list, added with one tap', async () => {
+    const app = await ready();
+    await quick(app, 'Oats', 300);
+    await quick(app, 'Coffee', 50);
+    await app.tap('#addBtn');
+    await app.tap('#tFav');
+    expect(app.$('#aList').textContent).toMatch(/again and again/);
+    await app.tap('#aFav');
+    await app.tap('#sheet [data-i="0"]');
+    app.fill('#mName', 'Morning');
+    await app.submit('#mSave');
+    expect(app.get('favoriteKeys().map(k => [findFood(k).name, findFood(k).own.n[0]])')).toEqual([
+      ['Morning', 350],
+    ]);
+    await add(app, 's');
+    expect(app.$('#aList').textContent).toMatch(/Morning/);
+    await app.tap('[data-quick="0"]');
+    expect(app.get('state.log.at(-1)')).toMatchObject({ name: 'Morning', meal: 's' });
+  });
+  test('portion maths: 2 large eggs, then the same food in grams', async () => {
+    const app = await ready();
+    expect(
+      app.get(
+        "(() => { const f = findFood('u:01123'); return f.nutrientsFor(2, f.units[0]); })()",
+      )[0],
+    ).toBeCloseTo(143, 0);
+    expect(
+      app.get(
+        "(() => { const f = findFood('u:01123'); return f.nutrientsFor(100, f.units.find(u => u.label === 'g')); })()",
+      )[0],
+    ).toBeCloseTo(143, 0);
+  });
+  test('every built-in food has a usable first portion, finite numbers and a unique key', async () => {
+    const app = await ready();
+    expect(
+      app.get(
+        'builtInFoods().filter(x => { const f = findFood(x.key), n = f && f.nutrientsFor(1, f.units[0]); return !f || !n || !(n[0] >= 0) || n.some(v => v != null && !isFinite(v)) || !f.units.every(u => u.ug > 0) || new Set(f.units.map(u => u.label)).size !== f.units.length; }).map(x => x.name)',
+      ),
+    ).toEqual([]);
+    expect(app.get('new Set(builtInFoods().map(f => f.key)).size === builtInFoods().length')).toBe(
+      true,
+    );
+  });
+  test('add from search, change the amount, edit it, delete it', async () => {
+    const app = await ready();
+    await add(app, 'l');
+    app.fill('#aQ', 'banana');
+    await app.tap('[data-open="0"]');
+    app
+      .$('#pR')
+      .dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await app.tap('#pSave');
+    app.get('closeSheet()');
+    await sleep(5);
+    expect(app.get('state.log.length')).toBe(1);
+    expect(app.get('state.log[0]')).toMatchObject({ meal: 'l', q: 1.25, name: 'Banana' });
+    await app.tap('.food');
+    app.fill('#pQ', '2');
+    await app.tap('#pSave');
+    await sleep(5);
+    expect(app.get('state.log[0].q')).toBe(2);
+    expect(app.get('state.log[0].n[0]')).toBeCloseTo(210, 0);
+    await app.tap('.food');
+    await app.tap('#pDel');
+    expect(app.get('state.log.length')).toBe(0);
+    expect(app.toast()).toMatch(/Deleted/);
+  });
+  test('regression (found by fuzzing): an amount too big to keep is refused, not saved and then lost on reload', async () => {
+    const app = await ready();
+    await add(app, 'l');
+    app.fill('#aQ', 'banana');
+    await app.tap('[data-open="0"]');
+    app.fill('#pQ', '9000');
+    await app.tap('#pSave');
+    expect(app.toast()).toMatch(/a lot of food/);
+    expect(app.get('state.log.length')).toBe(0);
+  });
+  test('one tap adds a usual food, a second tap takes it back, and a double tap leaves nothing behind', async () => {
+    const app = await ready();
+    await quick(app, 'Toast', 200);
+    await add(app, 'b');
+    await app.tap('[data-quick="0"]');
+    expect(app.get('state.log.length')).toBe(2);
+    await app.tap('[data-quick="0"]');
+    expect(app.get('state.log.length')).toBe(1);
+  });
+  test('quick calories: grams alone are added up; nonsense is refused', async () => {
+    const app = await ready();
+    await add(app, 's');
+    await app.tap('#aQuickN');
+    await app.submit('#qForm');
+    expect(app.toast()).toMatch(/Enter the calories/);
+    app.fill('#n_kcal', 'lots');
+    await app.submit('#qForm');
+    expect(app.toast()).toMatch(/Check calories/);
+    app.fill('#n_kcal', '');
+    app.fill('#n_p', '10');
+    app.fill('#n_f', '10');
+    await app.submit('#qForm');
+    expect(app.get('state.log[0].n[0]')).toBe(130);
+  });
+  test('save a meal, add it, copy yesterday', async () => {
+    const app = await ready();
+    await quick(app, 'Oats', 300);
+    await quick(app, 'Coffee', 50);
+    await app.tap('[data-group="0"]');
+    await app.tap('#mFav');
+    app.fill('#mName', 'Usual breakfast');
+    await app.submit('#mSave');
+    expect(app.get('state.foods[0]')).toMatchObject({ kind: 'meal', name: 'Usual breakfast' });
+    expect(app.get('state.foods[0].n[0]')).toBe(350);
+    app.get('state.log.forEach(e => { e.date = addDays(today(), -1); }); render()');
+    await add(app, 'b');
+    await app.tap('#aSame');
+    expect(app.get('totalsOn(today())[0]')).toBe(350);
+  });
+  test('saved text is escaped everywhere it renders', async () => {
+    const app = await ready();
+    const evil = '<img src=x onerror=alert(1)>"\'&';
+    await quick(app, evil, 100);
+    expect(app.$('#view img')).toBe(null);
+    expect(app.$('.food b').textContent).toBe(evil);
+    await app.tap('#addBtn');
+    expect(app.$('#tList b').textContent).toBe(evil);
+    expect(app.$('#sheet img')).toBe(null);
+    await app.tap('[data-open="0"]');
+    expect(app.$('#sheet img')).toBe(null);
+    app.get('closeSheet()');
+    await app.tap('[data-group="0"]');
+    expect(app.$('#sheet img')).toBe(null);
+    app.get('closeSheet()');
+    app.get(
+      `state.profile.name = ${JSON.stringify(evil)}; state.foods.push({ id: 'a', kind: 'food', name: ${JSON.stringify(evil)}, serving: ${JSON.stringify(evil)}, g: 10, n: [1,1,1,1,1,1,1,1], items: [], code: '', src: '' })`,
+    );
+    await app.go('#you');
+    expect(app.$('#view img')).toBe(null);
+    await app.tap('#yFoods');
+    expect(app.$('#sheet img')).toBe(null);
+    await app.tap('[data-f="a"]');
+    expect(app.$('#sheet img')).toBe(null);
+    app.get("adding.place = { date: today(), meal: 'b', at: '' }; openPortion('c:a')");
+    expect(app.$('#sheet img')).toBe(null);
+  });
+});

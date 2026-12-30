@@ -1,0 +1,268 @@
+/**
+ * Every food the app knows, whichever list it comes from: the built-in list, the person's own foods and saved meals,
+ * and scanned products.
+ * @module domain/foods
+ */
+import { formatNumber } from '../core/numbers.js';
+import { KCAL, NUTRIENTS, scaleNutrients } from '../core/nutrients.js';
+import { GRAMS_PER_OUNCE } from '../core/serving-size.js';
+import { toWords } from '../core/text.js';
+import { EVERYDAY_FOOD_COUNT, FOODS_TEXT } from '../data/foods-data.js';
+import { save, state } from '../state/store.js';
+
+/** @typedef {import('../core/nutrients.js').Nutrients} Nutrients */
+/** @typedef {import('../state/model.js').Product} Product */
+/** @typedef {import('../state/model.js').OwnFood} OwnFood */
+
+/**
+ * Something a food is counted in.
+ * @typedef {object} Unit
+ * @property {string} label such as `large`, `cup` or `g`
+ * @property {number | null} ug grams in one, null when nobody said
+ * @property {number} [usualQuantity] how many people usually have
+ */
+
+/**
+ * A food ready to log.
+ * @typedef {object} Food
+ * @property {string} key what a log entry points to
+ * @property {string} name
+ * @property {OwnFood | Product | null} own the person's own record; null for a built-in food
+ * @property {Product} [product] only on a scanned product
+ * @property {Unit[]} units the usual one first
+ * @property {(quantity: number, unit: Unit) => Nutrients} nutrientsFor
+ */
+
+/** @type {Unit} */
+export const GRAM = { label: 'g', ug: 1 };
+/** @type {Unit} */
+export const OUNCE = { label: 'oz', ug: GRAMS_PER_OUNCE };
+
+/** The units that are a weight, and not a thing. */
+export const isWeightUnit = (label) => label === 'g' || label === 'oz';
+
+/** Keeps the first unit of each name. */
+export const withoutRepeats = (units) =>
+  units.filter((unit, index) => units.findIndex(({ label }) => label === unit.label) === index);
+
+/** Units with grams and ounces added, unless one of them is called that already. */
+export const withWeights = (units) => withoutRepeats([...units, GRAM, OUNCE]);
+
+/* ---------- the built-in list ---------- */
+
+/**
+ * What a search looks at: the words of the name, and the other names people use for it (`coke` for cola). Each has a
+ * space on both sides, so a word can be found by its start.
+ */
+export const searchableNames = (name, otherNames = '') => ({
+  searchName: ` ${toWords(name)} `,
+  searchOtherNames: otherNames ? ` ${toWords(otherNames)} ` : '',
+  otherNames,
+});
+
+/**
+ * A food of the built-in list.
+ * @typedef {object} BuiltInFood
+ * @property {string} key
+ * @property {string} name
+ * @property {Nutrients} per100g
+ * @property {string} portions as in the data file
+ * @property {number} position in the list, which starts with the everyday foods
+ * @property {boolean} isEveryday
+ * @property {string} searchName
+ * @property {string} searchOtherNames
+ * @property {string} otherNames separated by `;`
+ */
+
+/** @type {BuiltInFood[] | null} */
+let builtInList = null;
+/** @type {Map<string, BuiltInFood>} */
+const builtInByKey = new Map();
+
+/**
+ * The built-in list, read on first use, so opening the app never waits for it. The data file holds it column by
+ * column: id, name, one column for each nutrient, portions, other names.
+ */
+export function builtInFoods() {
+  if (builtInList) return builtInList;
+  const [ids, names, ...rest] = FOODS_TEXT.split('\t').map((column) => column.split('\n'));
+  const nutrientColumns = rest.slice(0, NUTRIENTS.length);
+  const [portions, otherNames] = rest.slice(NUTRIENTS.length);
+  builtInList = ids.map((id, position) => ({
+    key: 'u:' + id,
+    name: names[position],
+    per100g: nutrientColumns.map((column) =>
+      column[position] === '' ? null : Number(column[position]),
+    ),
+    portions: portions[position] || '',
+    position,
+    isEveryday: position < EVERYDAY_FOOD_COUNT,
+    ...searchableNames(names[position], otherNames[position]),
+  }));
+  for (const food of builtInList) builtInByKey.set(food.key, food);
+  return builtInList;
+}
+
+/** Reads `cup, diced~140|piece~20~6`: names with grams, and how many to start with where that isn't one. */
+function parsePortions(text) {
+  if (!text) return [];
+  return text.split('|').map((portion) => {
+    const [label, grams, usualQuantity] = portion.split('~');
+    const unit = { label, ug: Number(grams) };
+    if (usualQuantity) unit.usualQuantity = Number(usualQuantity);
+    return unit;
+  });
+}
+
+/** @returns {Food | null} */
+function findBuiltInFood(key) {
+  builtInFoods();
+  const food = builtInByKey.get(key);
+  if (!food) return null;
+  return {
+    key,
+    name: food.name,
+    own: null,
+    units: withWeights(parsePortions(food.portions)),
+    nutrientsFor: (quantity, unit) => scaleNutrients(food.per100g, (quantity * unit.ug) / 100),
+  };
+}
+
+/* ---------- the person's own ---------- */
+
+/** @returns {Food | null} */
+function findOwnFood(id) {
+  const own = state.foods.find((food) => food.id === id);
+  if (!own) return null;
+  const serving = { label: own.serving, ug: own.g };
+  return {
+    key: 'c:' + own.id,
+    name: own.name,
+    own,
+    units: own.g ? withWeights([serving]) : [serving],
+    nutrientsFor(quantity, unit) {
+      const isServings = unit.label === own.serving || !own.g;
+      return scaleNutrients(own.n, isServings ? quantity : (quantity * unit.ug) / own.g);
+    },
+  };
+}
+
+/** The person's own version of a scanned product, or null. */
+export const savedProduct = (code) =>
+  state.barcodes.find((product) => product.code === code) ?? null;
+
+/** Adds a product, or puts it in place of the one with the same barcode. */
+export function saveProduct(product) {
+  const isKnown = Boolean(savedProduct(product.code));
+  state.barcodes = isKnown
+    ? state.barcodes.map((other) => (other.code === product.code ? product : other))
+    : [...state.barcodes, product];
+  save();
+}
+
+/**
+ * A product as something to log: by its own unit, in grams or in ounces.
+ * @param {Product} product
+ * @returns {Food}
+ */
+export const productAsFood = (product) => ({
+  key: 'b:' + product.code,
+  name: product.name,
+  own: product,
+  product,
+  units: [
+    {
+      label: product.unitName,
+      ug: product.gramsPerUnit,
+      usualQuantity: product.defaultUnits,
+    },
+    GRAM,
+    OUNCE,
+  ],
+  nutrientsFor: (quantity, unit) => scaleNutrients(product.per100g, (quantity * unit.ug) / 100),
+});
+
+/**
+ * Finds a food by its key.
+ * @param {string} key
+ * @returns {Food | null}
+ */
+export function findFood(key) {
+  if (key.startsWith('u:')) return findBuiltInFood(key);
+  const id = key.slice(2);
+  if (key.startsWith('c:')) return findOwnFood(id);
+  if (!key.startsWith('b:')) return null;
+  const product = savedProduct(id);
+  return product && productAsFood(product);
+}
+
+/** The calories in some of a food. */
+export const kcalIn = (food, quantity, unit) => food.nutrientsFor(quantity, unit)[KCAL];
+
+/* ---------- favorites ---------- */
+
+/** True for a saved meal, recipes included. */
+export const isSavedMeal = (food) => food.own?.kind === 'meal';
+
+/** True for a food with a star. */
+export const isStarred = (key) => state.favs.includes(key);
+
+/** Stars a food, or takes the star off. */
+export function setStarred(key, isOn) {
+  state.favs = state.favs.filter((starred) => starred !== key);
+  if (isOn) state.favs.push(key);
+  save();
+}
+
+/** Keys of the favorites: saved meals, and any food with a star. The ones used last come first. */
+export function favoriteKeys() {
+  const lastUse = new Map();
+  state.log.forEach((entry, position) => {
+    if (entry.key) lastUse.set(entry.key, position);
+  });
+  const meals = state.foods.filter(({ kind }) => kind === 'meal').map(({ id }) => 'c:' + id);
+  const lastUseOf = (key) => lastUse.get(key) ?? -1;
+  return [...new Set([...meals, ...state.favs])]
+    .filter(findFood)
+    .reverse() // of those never used, the newest first
+    .sort((a, b) => lastUseOf(b) - lastUseOf(a));
+}
+
+/* ---------- amounts in words ---------- */
+
+const USUAL_GRAMS = 100;
+
+/**
+ * How much of a unit to start with: what people usually have (`6 pieces`, `1.25 cups`) where the list says so.
+ * @param {Unit} unit
+ */
+export const startingQuantity = (unit) =>
+  unit.usualQuantity || (unit.label === 'g' ? USUAL_GRAMS : 1);
+
+/** Unit names that get a plural: `2 cups, chopped`, but `2 large`. */
+const COUNTED_THINGS = new RegExp(
+  '^((?:crab|egg|pizza|baby|breakfast|small|medium|large|peanut butter) )?' +
+    '(cup|slice|piece|can|container|bar|cookie|cake|patty|fillet|bagel|muffin|tortilla|date|stalk|ear|serving|' +
+    'bottle|packet|burger|burrito|glass|shot|scoop|doughnut|pancake|waffle|pita|fruit|cracker|thigh|drumstick|' +
+    'sandwich|nugget|stick|wing|tender|link|egg|olive|meatball|roll|marshmallow|tamale|pastry|square|pouch|jar|' +
+    'tub|pack|package|bag|box|carton|bowl|tray|biscuit|crisp|chip|gummy|capsule|tablet|cube|shell|wafer|wrap|pie|' +
+    'pretzel|sachet|ball|bun|meal|jug|taco|cupcake|brownie)\\b',
+);
+
+function toPlural(word) {
+  if (/(patty|pastry|gummy)$/.test(word)) return word.slice(0, -1) + 'ies';
+  return word + (/(glass|sandwich|pouch|box)$/.test(word) ? 'es' : 's');
+}
+
+/**
+ * An amount in words: `2 large`, `150 g`, `2 cups, chopped`, `2 × 3 oz`.
+ * @param {number} quantity
+ * @param {string} unit
+ */
+export function formatAmount(quantity, unit) {
+  if (!unit) return '';
+  const count = formatNumber(quantity, 2);
+  const startsWithNumber = /^(\d|half)/.test(unit);
+  if (startsWithNumber) return quantity === 1 ? unit : `${count} × ${unit}`;
+  return `${count} ${quantity > 1 ? unit.replace(COUNTED_THINGS, toPlural) : unit}`;
+}

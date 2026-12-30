@@ -1,0 +1,76 @@
+/**
+ * The card on Progress about an average day of eating, with a bar for each day or week.
+ * @module screens/progress/eating-card
+ */
+import { addDays, today } from '../../core/dates.js';
+import { $ } from '../../core/dom.js';
+import { average, formatNumber } from '../../core/numbers.js';
+import { eatenDays, fullDays } from '../../domain/food-log.js';
+import { targetOn } from '../../domain/targets.js';
+import { state } from '../../state/store.js';
+import { barChart, wireBars } from '../../ui/charts.js';
+import { goToDay } from '../today/day.js';
+import {
+  areBarsDays,
+  barHint,
+  barValues,
+  chartLabels,
+  dayOfBar,
+  describeBar,
+  firstDayShown,
+} from './time-range.js';
+
+/** The days shown, and those of them to average: today isn't over yet. */
+function readDays() {
+  const days = eatenDays(firstDayShown(), today());
+  return { days, finishedDays: fullDays(days.filter(({ date }) => date !== today())) };
+}
+
+function calorieBars() {
+  const { days, finishedDays } = readDays();
+  const toAmount = ({ date, kcal }) => ({ date, amount: kcal });
+  return barValues(days.map(toAmount), finishedDays.map(toAmount));
+}
+
+/** How many of the last seven days have something logged. */
+function daysLoggedThisWeek() {
+  const recent = state.log.filter(({ date }) => date > addDays(today(), -7) && date <= today());
+  return new Set(recent.map(({ date }) => date)).size;
+}
+
+export function eatingCardHtml() {
+  const { days, finishedDays } = readDays();
+  const targetKcal = targetOn(today())?.kcal;
+  const chart = barChart(calorieBars(), {
+    reference: targetKcal,
+    labels: chartLabels(firstDayShown()),
+    name: 'Calories eaten',
+  });
+  const bars = `<div class="spread pickline"><span id="barSay" aria-live="polite">${barHint()}</span><button class="linkbtn" id="barGo" hidden>Open day</button></div>
+    <div id="bars">${chart}</div>`;
+  return `<section class="tile wide"><span class="muted">Average day</span>
+    <b class="huge">${formatNumber(average(finishedDays.map(({ kcal }) => kcal)))}<small> cal</small></b>
+    <p class="muted">${targetKcal ? `Target ${formatNumber(targetKcal)} · ` : ''}logged ${daysLoggedThisWeek()} of the last 7 days</p>
+    ${days.length ? bars : '<p class="muted">Log a few days and they’ll show up here.</p>'}
+  </section>`;
+}
+
+/** Tapping a bar says what it stands for, and offers to open its day. */
+export function wireEatingCard() {
+  const element = $('#bars');
+  if (!element) return;
+  const values = calorieBars();
+  const openButton = $('#barGo');
+  let pickedDay = '';
+  const describe = (index) => {
+    const kcal = values[index];
+    return describeBar(index, kcal == null ? null : `${formatNumber(kcal)} cal`);
+  };
+  const onPick = (index) => {
+    pickedDay = dayOfBar(index);
+    $('#barSay').textContent = describe(index);
+    openButton.hidden = !areBarsDays();
+  };
+  wireBars(element, values.length, onPick, describe);
+  openButton.addEventListener('click', () => goToDay(pickedDay));
+}
