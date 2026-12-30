@@ -7,6 +7,13 @@
 /** @type {{ version: string, changes: string[] }[]} */
 export const NEWS = [
   {
+    version: '0.7.1',
+    changes: [
+      'Nothing looks or works differently. The app was tidied up on the inside, so that it is easier to look after for years to come.',
+      'Everything you logged is still here.',
+    ],
+  },
+  {
     version: '0.7.0',
     changes: [
       'Cooked supper from a recipe? Tap + Log, then Recipe, and paste or type the ingredients. The app works out the calories in a serving. No nutrition facts needed.',

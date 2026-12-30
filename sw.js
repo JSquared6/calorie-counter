@@ -5,7 +5,7 @@
  */
 
 const APP_ID = 'calorie-counter'; // the same as APP_ID in js/config.js
-const VERSION = APP_ID + '-v0.7.0';
+const VERSION = APP_ID + '-v0.7.1';
 
 /** Big optional files, such as PDFs and videos. They are kept once opened, and not downloaded ahead. */
 const LARGE_FILES = APP_ID + '-large-v1';
