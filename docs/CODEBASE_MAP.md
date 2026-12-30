@@ -134,4 +134,4 @@ Tech stack: JavaScript ES modules, HTML, CSS, a service worker, IndexedDB, no fr
 Layers identified: 10
 Key flows traced: 4
 Hotspots flagged: 12
-Next: [CONTRIBUTING.md](../CONTRIBUTING.md) to make a change, `npm run docs` for every function
+Next: [audits](audits/) for how maintainable the code is, [CONTRIBUTING.md](../CONTRIBUTING.md) to make a change, `npm run docs` for every function
