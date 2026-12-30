@@ -7,9 +7,9 @@ import { isWithinLimit } from './limits.js';
 import { roundTo2 } from './numbers.js';
 
 /**
+ * @typedef {(number | null)[]} Nutrients
  * Eight numbers in the order of {@link NUTRIENTS}: calories, five in grams, saturated fat in grams, sodium in mg.
  * Null means unknown.
- * @typedef {(number | null)[]} Nutrients
  */
 
 /** The order of every nutrient list: calories, then grams, then sodium in milligrams. */
@@ -17,12 +17,19 @@ export const NUTRIENTS = ['kcal', 'p', 'c', 'f', 'fib', 'sug', 'sat', 'na'];
 
 /** Where each nutrient sits in a list. */
 export const KCAL = 0;
+/** Grams of protein. */
 export const PROTEIN = 1;
+/** Grams of carbohydrates. */
 export const CARBS = 2;
+/** Grams of fat. */
 export const FAT = 3;
+/** Grams of fibre. */
 export const FIBRE = 4;
+/** Grams of sugar. */
 export const SUGAR = 5;
+/** Grams of saturated fat. */
 export const SATURATED_FAT = 6;
+/** Milligrams of sodium: the only one that isn’t in grams. */
 export const SODIUM = 7;
 
 /** Energy in one gram of each. */

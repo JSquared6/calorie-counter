@@ -3,9 +3,15 @@
  * @module ui/route
  */
 
-/** @typedef {{ name: string, args: string[] }} Route */
+/**
+ * @typedef {{ name: string, args: string[] }} Route
+ * An address: `#recipe/new` is the name `recipe` with one argument, `new`.
+ */
 
-/** @type {Route} */
+/**
+ * The screen that shows.
+ * @type {Route}
+ */
 export let route = { name: 'today', args: [] };
 
 /**

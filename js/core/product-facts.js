@@ -41,6 +41,27 @@ const ratioGap = (a, b) => Math.abs(Math.log(a / b));
 const CLOSE_RATIO = 0.3;
 
 /**
+ * How far two numbers may differ, as a part of the second, and still be the same number on a label, or the same energy
+ * worked out from protein, carbs and fat. Labels round.
+ */
+const SAME_LABEL_NUMBER = 0.04;
+const SAME_ENERGY = 0.15;
+/** Kilojoules this close to the calories are calories, typed into the wrong box. */
+const SAME_TYPED_NUMBER = 0.03;
+
+const isWithin = (a, b, part) => Math.abs(a / b - 1) < part;
+
+/** A serving between these weights is too close to 100 g to tell which of the two was meant. */
+const NEAR_100G = { above: 67, below: 150 };
+
+/** Calories and what adds up to them may be this far apart: at least so many, or this part of the higher one. */
+const ENERGY_LEEWAY = { kcal: 30, part: 0.3 };
+const FIBRE_KCAL_PER_GRAM = 2;
+
+/** What one unit of a product can weigh. */
+const UNIT_GRAMS = { min: 0.5, max: 5000 };
+
+/**
  * Finds numbers that were typed for one serving as if they were for 100 g.
  *
  * People often copy a label that way. The source's kilojoules then disagree with its calories by just that much. When
@@ -54,8 +75,8 @@ const CLOSE_RATIO = 0.3;
 function fixPerServingNumbers(nutrients, kilojoules, servingGrams) {
   const kcal = nutrients[KCAL];
   if (!kcal || !(kilojoules > 0)) return null;
-  const isNear100g = servingGrams > 67 && servingGrams < 150; // too close to 100 g to tell the two apart
-  const isKcalInKilojouleBox = Math.abs(kilojoules / kcal - 1) < 0.03;
+  const isNear100g = servingGrams > NEAR_100G.above && servingGrams < NEAR_100G.below;
+  const isKcalInKilojouleBox = isWithin(kilojoules, kcal, SAME_TYPED_NUMBER);
   if (isNear100g || isKcalInKilojouleBox) return null;
 
   const kcalFromKilojoules = kilojoules / KILOJOULES_PER_KCAL;
@@ -84,11 +105,11 @@ function areNumbersImpossible(nutrients) {
   if (protein == null || carbs == null || fat == null) return false;
   // Labels may leave out the energy of fibre, so anything between with and without it is fine.
   const energy = energyFromMacros(nutrients);
-  const energyWithoutFibre = energy - (nutrients[FIBRE] || 0) * 2;
+  const energyWithoutFibre = energy - (nutrients[FIBRE] || 0) * FIBRE_KCAL_PER_GRAM;
   if (kcal < energy && kcal >= energyWithoutFibre) return false;
   const lowest = Math.min(energyWithoutFibre, kcal);
   const highest = Math.max(energy, kcal);
-  return highest - lowest > Math.max(30, highest * 0.3);
+  return highest - lowest > Math.max(ENERGY_LEEWAY.kcal, highest * ENERGY_LEEWAY.part);
 }
 
 /** `SWEET TEA` is a habit of data entry, not a name: it becomes `Sweet Tea`. */
@@ -108,8 +129,8 @@ function productName(title, brand) {
 }
 
 /**
- * What a source says about a product.
  * @typedef {object} ProductSource
+ * What a source says about a product.
  * @property {string} code barcode digits
  * @property {string} [name]
  * @property {string} [brand] one or more, separated by commas
@@ -186,15 +207,15 @@ export function correctFromLabel(product, labelKcal, unitName = product.unitName
 
   if (product.check === 'size') {
     const gramsPerUnit = Math.round((labelKcal / kcalPer100g) * 1000) / 10;
-    if (gramsPerUnit < 0.5 || gramsPerUnit > 5000) return null;
+    if (gramsPerUnit < UNIT_GRAMS.min || gramsPerUnit > UNIT_GRAMS.max) return null;
     return { ...product, unitName, gramsPerUnit, defaultUnits: 1, check: '' };
   }
 
   const realKcal = (labelKcal * 100) / product.gramsPerUnit;
   const energy = energyFromMacros(product.per100g);
-  const wereTypedPerServing = Math.abs(labelKcal / kcalPer100g - 1) < 0.04;
+  const wereTypedPerServing = isWithin(labelKcal, kcalPer100g, SAME_LABEL_NUMBER);
   const areOnlyCaloriesWrong =
-    !wereTypedPerServing && energy > 0 && Math.abs(energy / realKcal - 1) < 0.15;
+    !wereTypedPerServing && energy > 0 && isWithin(energy, realKcal, SAME_ENERGY);
   const per100g = product.per100g
     .map((value, index) => {
       if (value == null) return null;

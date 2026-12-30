@@ -13,8 +13,8 @@ import { save, state } from '../../state/store.js';
 /** @typedef {import('../../state/model.js').RecipeLine} RecipeLine */
 
 /**
- * A recipe being made or changed.
  * @typedef {object} OpenRecipe
+ * A recipe being made or changed.
  * @property {string} id `''` while it is new
  * @property {string} name
  * @property {number} makes servings
@@ -50,7 +50,10 @@ const blankRecipe = () => ({
   fresh: true,
 });
 
-/** @type {OpenRecipe} */
+/**
+ * The recipe that the recipe sheets work on.
+ * @type {OpenRecipe}
+ */
 export let recipe = blankRecipe();
 
 /** Starts with a saved recipe, or else with the draft, or else with an empty one. */

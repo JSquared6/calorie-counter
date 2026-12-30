@@ -40,6 +40,7 @@ const LAST_HINT_AFTER_MS = 14000;
 const stillCameraOf = (track) =>
   typeof ImageCapture === 'function' ? new ImageCapture(track) : null;
 
+/** Reads barcodes from a running camera until it finds one or is stopped. */
 export class LiveScan {
   isRunning = true;
   #timer = null;
@@ -67,13 +68,18 @@ export class LiveScan {
     this.video = video;
     this.box = box;
     this.track = track;
+    /** Told the barcode, once. */
     this.onFound = onFound;
+    /** Told what may help, such as more light, when it takes long. */
     this.onHint = onHint;
+    /** Told what the camera is really doing, to show when someone reports a problem. */
     this.onDetails = onDetails;
+    /** Told that reading has stopped working. */
     this.onFailed = onFailed;
     this.#stillCamera = stillCameraOf(track);
   }
 
+  /** Stops looking. The camera stays on: see `stopCamera()`. */
   stop() {
     this.isRunning = false;
     clearTimeout(this.#timer);

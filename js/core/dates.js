@@ -7,6 +7,10 @@
  */
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** Days in a week. */
+export const DAYS_PER_WEEK = 7;
+
 const DATE_KEY = /^\d{4}-\d\d-\d\d$/;
 const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const LOCALE = 'en-US';

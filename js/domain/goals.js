@@ -7,10 +7,16 @@ import { isWithinLimit } from '../core/limits.js';
 import { formatNumber } from '../core/numbers.js';
 import { save, state } from '../state/store.js';
 import { trendKg } from './body.js';
-import { KCAL_PER_KG, lowestHealthyWeight, planFor, setTarget, targetOn } from './targets.js';
+import {
+  lowestHealthyWeight,
+  planFor,
+  setTarget,
+  targetOn,
+  weightChangePerWeek,
+} from './targets.js';
 import { formatWeight, toShownWeight, weightUnit } from './units.js';
 
-/** @typedef {import('../state/model.js').Profile['goal']} Goal */
+/** @typedef {import('../state/model.js').Profile['goal']} Goal what the person wants, or `''` before they chose */
 
 /** How fast, as the percentage of body weight to lose or gain in a week. */
 const GENTLE = 0.25;
@@ -112,7 +118,8 @@ const HARDLY_A_DEFICIT_KCAL = 20;
 function formatWeeks(weeks) {
   if (weeks > FOUR_YEARS_IN_WEEKS) return '';
   if (weeks > HALF_A_YEAR_IN_WEEKS) return `${Math.round(weeks / WEEKS_PER_MONTH)} months`;
-  return weeks < 1.5 ? 'a week' : `${Math.round(weeks)} weeks`;
+  const wholeWeeks = Math.round(weeks);
+  return wholeWeeks <= 1 ? 'a week' : `${wholeWeeks} weeks`;
 }
 
 /**
@@ -139,7 +146,7 @@ export function describeGoal(goal, pace, goalKg) {
   }
 
   const isLosing = goal === 'lose';
-  const kgPerWeek = (Math.abs(plan.burn - plan.kcal) * 7) / KCAL_PER_KG;
+  const kgPerWeek = weightChangePerWeek(plan.burn - plan.kcal);
   const perWeek = `${formatNumber(toShownWeight(kgPerWeek), 1)} ${weightUnit()}`;
   const isAhead = isLosing ? goalKg < kg : goalKg > kg;
   const time = formatWeeks(Math.abs(kg - goalKg) / kgPerWeek);

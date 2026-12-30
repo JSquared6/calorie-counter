@@ -32,13 +32,13 @@ const OPEN_TIMEOUT_MS = 2500;
 const MIRROR_MAX_CHARACTERS = 1.5e6;
 
 /**
+ * @typedef {'ok' | 'low' | 'full' | 'failed'} SaveStatus
  * How saving is going.
  *
  * - `ok`: saved
  * - `low`: only the small mirror has it, because the database is full
  * - `full`: nothing was saved, for want of space
  * - `failed`: nothing was saved, for another reason
- * @typedef {'ok' | 'low' | 'full' | 'failed'} SaveStatus
  */
 
 /** @type {(status: SaveStatus) => void} */
@@ -109,6 +109,7 @@ function newerOf(mirror, stored) {
   return (mirror._saved || 0) > (stored._saved || 0) ? mirror : stored;
 }
 
+/** The one IndexedDB database of the app, with what everything in it needs: opening, reading and writing. */
 export const database = {
   /** @type {IDBDatabase | null} */
   connection: null,

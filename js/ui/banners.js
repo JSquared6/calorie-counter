@@ -36,7 +36,10 @@ export function putOffUpdate() {
 
 /* ---------- trouble saving ---------- */
 
-/** @typedef {'failed' | 'full' | 'low'} SaveTrouble */
+/**
+ * @typedef {'failed' | 'full' | 'low'} SaveTrouble
+ * What went wrong with saving. The same words as in `SaveStatus`.
+ */
 
 /** @type {Record<SaveTrouble, string>} */
 const SAVE_WARNINGS = {
@@ -51,7 +54,10 @@ let shownTrouble = '';
 /** @type {SaveTrouble | ''} */
 let dismissedTrouble = '';
 
-/** @param {SaveTrouble} trouble */
+/**
+ * Says that saving doesn’t work as it should, and offers a backup. A worse trouble replaces a lighter one.
+ * @param {SaveTrouble} trouble
+ */
 export function showSaveWarning(trouble) {
   const isUrgent = trouble !== 'low';
   const isShowingWorse = shownTrouble && shownTrouble !== 'low' && !isUrgent;

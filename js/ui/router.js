@@ -10,13 +10,16 @@ import { syncUpdateBanner } from './banners.js';
 import { isOnSetupScreen, readRoute, route } from './route.js';
 
 /**
- * A screen.
  * @typedef {object} Screen
+ * A screen.
  * @property {() => string} html its HTML. Everything from saved data has to go through `escapeHtml()`.
  * @property {(view: HTMLElement) => void} [wire] adds its handlers, once the HTML is on the page
  */
 
-/** @type {Map<string, Screen>} */
+/**
+ * Every screen by the name in its address (`#progress`). Each screen file adds itself.
+ * @type {Map<string, Screen>}
+ */
 export const screens = new Map();
 
 /**

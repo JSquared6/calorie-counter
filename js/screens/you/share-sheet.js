@@ -9,6 +9,7 @@ import { showToast } from '../../ui/toast.js';
 
 const MESSAGE = 'FMF Calories: a quiet calorie counter for your phone. Free, with no account.';
 
+/** Opens the sheet to share the app with a friend, by link or by QR code. */
 export function openShare() {
   const canSend = Boolean(navigator.share);
   openSheet(

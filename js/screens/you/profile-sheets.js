@@ -59,6 +59,7 @@ function savedMessage() {
   return `Saved. Your own target of ${formatNumber(target.kcal)} stays.`;
 }
 
+/** Opens the sheet to change what the app knows about the person. */
 export function openAbout() {
   openProfileForm('About you', aboutForm(false), {
     wire: wireAboutForm,
@@ -69,7 +70,10 @@ export function openAbout() {
   });
 }
 
-/** @param {string} [introduction] HTML above the question */
+/**
+ * Opens the sheet to choose another goal.
+ * @param {string} [introduction] HTML above the question
+ */
 export function openGoal(introduction = '') {
   openProfileForm(GOAL_QUESTION, introduction + goalForm(), {
     wire: wireGoalForm,

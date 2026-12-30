@@ -19,8 +19,11 @@ const DRINK_SIZES = { us: [8, 12, 16.9, 24], metric: [250, 330, 500, 750] };
 const inUnitsShown = (choices) => (usesUsUnits() ? choices.us : choices.metric);
 const decimalsShown = () => (usesUsUnits() ? 1 : 0);
 
+/** The unit for water, as chosen: `oz` or `ml`. */
 export const volumeUnit = () => (usesUsUnits() ? 'oz' : 'ml');
+/** Millilitres as the number to show in the chosen unit. */
 export const toShownVolume = (ml) => (usesUsUnits() ? ml / ML_PER_FLUID_OUNCE : ml);
+/** A number in the chosen unit as millilitres. */
 export const fromShownVolume = (volume) => (usesUsUnits() ? volume * ML_PER_FLUID_OUNCE : volume);
 
 /** `16.9` or `500`, without the unit. */

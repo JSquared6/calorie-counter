@@ -1,7 +1,17 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "name": "FMF Calories",
-  "entryPoints": ["js/config.js", "js/core", "js/state", "js/domain", "js/ui", "js/app", "js/scanner", "js/screens", "js/main.js"],
+  "entryPoints": [
+    "js/config.js",
+    "js/core",
+    "js/state",
+    "js/domain",
+    "js/ui",
+    "js/app",
+    "js/scanner",
+    "js/screens",
+    "js/main.js"
+  ],
   "entryPointStrategy": "expand",
   "out": "docs/reference",
   "readme": "docs/ARCHITECTURE.md",
@@ -10,5 +20,24 @@
   "hideGenerator": true,
   "disableSources": false,
   "gitRevision": "main",
-  "validation": { "notExported": false, "invalidLink": true, "notDocumented": true }
+  "validation": {
+    "notExported": false,
+    "invalidLink": true,
+    "notDocumented": true
+  },
+  "requiredToBeDocumented": [
+    "Module",
+    "Variable",
+    "Function",
+    "Class",
+    "Method",
+    "Interface",
+    "TypeAlias"
+  ],
+  "intentionallyNotDocumented": [
+    "state/migrations.MIGRATIONS.__type.1",
+    "state/migrations.MIGRATIONS.__type.2",
+    "state/migrations.MIGRATIONS.__type.3",
+    "state/migrations.MIGRATIONS.__type.4"
+  ]
 }

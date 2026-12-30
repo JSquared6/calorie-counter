@@ -5,7 +5,7 @@
  * The safety rules live here. A simulation of thousands of people (`npm run montecarlo`) checks them.
  * @module domain/targets
  */
-import { byDate, today } from '../core/dates.js';
+import { byDate, DAYS_PER_WEEK, today } from '../core/dates.js';
 import { clamp, formatNumber, roundToTen } from '../core/numbers.js';
 import { KCAL_PER_GRAM } from '../core/nutrients.js';
 import { save, state } from '../state/store.js';
@@ -18,6 +18,9 @@ export const MAX_CHECKIN_STEP_KCAL = 250;
 
 /** Energy in a kilogram of body weight: the usual 3,500 kcal per pound. */
 export const KCAL_PER_KG = 7700;
+
+/** Kilograms gained or lost in a week by eating so many calories a day more or less than the body burns. */
+export const weightChangePerWeek = (kcalADay) => (Math.abs(kcalADay) * DAYS_PER_WEEK) / KCAL_PER_KG;
 
 /** A normal week: how many times the resting burn it takes, and how it is described. */
 export const ACTIVITY_LEVELS = {
@@ -35,6 +38,7 @@ export const ACTIVITY_LEVELS = {
   },
 };
 
+/** What a person can ask of the app. */
 export const GOALS = {
   lose: { label: 'Lose weight', detail: 'Eat a little less than you burn' },
   keep: { label: 'Maintain weight', detail: 'Eat about what you burn' },
@@ -68,7 +72,7 @@ export const lowestHealthyWeight = (cm) => weightAtBmi(LOWEST_HEALTHY_BMI, cm);
 /** What the Mifflin-St Jeor formula adds for sex. Without one it uses the midpoint of the two. */
 const SEX_KCAL = { M: 5, F: -161, '': -78 };
 
-/** Calories burned in a day of rest, by the Mifflin-St Jeor formula. */
+/** Calories burned in a day of rest, by the Mifflin-St Jeor formula. The numbers in it are the formula's own. */
 const restingBurn = (profile, kg) =>
   10 * kg + 6.25 * profile.cm - 5 * ageOf(profile) + (SEX_KCAL[profile.sex] ?? SEX_KCAL['']);
 
@@ -90,6 +94,7 @@ export function dailyBurn(profile, kg) {
 const PROTEIN_G_PER_KG = 1.8;
 const MAX_PROTEIN_SHARE = 0.35;
 const FAT_SHARE = 0.3;
+const PROTEIN_STEP_G = 5; // targets are round numbers
 
 /** Protein goes by a frame-sized weight, at most this BMI, so it stays sensible at higher weights. */
 const FRAME_BMI = 27;
@@ -98,7 +103,8 @@ const FRAME_BMI = 27;
 function splitMacros(profile, kg, kcal) {
   const frameKg = profile.cm ? Math.min(kg, weightAtBmi(FRAME_BMI, profile.cm)) : kg;
   const mostProtein = (kcal * MAX_PROTEIN_SHARE) / KCAL_PER_GRAM.protein;
-  const protein = Math.round(Math.min(PROTEIN_G_PER_KG * frameKg, mostProtein) / 5) * 5;
+  const idealProtein = Math.min(PROTEIN_G_PER_KG * frameKg, mostProtein);
+  const protein = Math.round(idealProtein / PROTEIN_STEP_G) * PROTEIN_STEP_G;
   const fat = Math.round((kcal * FAT_SHARE) / KCAL_PER_GRAM.fat);
   const kcalLeft = kcal - protein * KCAL_PER_GRAM.protein - fat * KCAL_PER_GRAM.fat;
   return { p: protein, c: Math.max(0, Math.round(kcalLeft / KCAL_PER_GRAM.carbs)), f: fat };
@@ -139,15 +145,15 @@ function goalToPlanFor(profile, kg, isYoung, isLowWeight) {
 /** Calories to eat above what is burned (below it when negative) for a goal and a pace. */
 function kcalFromBurn(goal, pace, kg) {
   if (goal === 'keep') return 0;
-  const kcalPerDay = ((pace / 100) * kg * KCAL_PER_KG) / 7;
+  const kcalPerDay = ((pace / 100) * kg * KCAL_PER_KG) / DAYS_PER_WEEK;
   return goal === 'lose'
     ? -Math.min(kcalPerDay, MAX_DEFICIT_KCAL)
     : Math.min(kcalPerDay, MAX_SURPLUS_KCAL);
 }
 
 /**
- * A suggested daily target.
  * @typedef {object} Plan
+ * A suggested daily target.
  * @property {number} kcal
  * @property {number} p protein in grams
  * @property {number} c carbs in grams

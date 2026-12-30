@@ -22,6 +22,7 @@ export const isAppleMobile = () =>
   /iphone|ipad|ipod/i.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+/** True on a phone or tablet, where the app belongs on the home screen. */
 export const isPhone = () => isAppleMobile() || /android/i.test(navigator.userAgent);
 
 /** Shows the browser's install prompt, if there is one. */

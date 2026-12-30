@@ -43,6 +43,7 @@ export const entryButtons = (deleteId) =>
   '<div class="g2"><button type="button" class="btn plain" id="eDup">Duplicate</button>' +
   `<button type="button" class="btn plain" id="${deleteId}">Delete</button></div>`;
 
+/** Makes the Duplicate and Delete buttons work. */
 export function wireEntryButtons(deleteId, entryId) {
   $('#eDup').addEventListener('click', () => duplicateEntry(entryId));
   $('#' + deleteId).addEventListener('click', () => deleteEntry(entryId));

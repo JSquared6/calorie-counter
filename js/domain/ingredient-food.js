@@ -15,13 +15,13 @@ import { findFood } from './foods.js';
 /** @typedef {import('../data/grocery-data.js').GroceryFacts} GroceryFacts */
 
 /**
- * One name of an ingredient, with what is known about it.
  * @typedef {GroceryFacts & { key: string, words: string[] }} GroceryItem
+ * One name of an ingredient, with what is known about it.
  */
 
 /**
- * What a line was taken to be.
  * @typedef {object} IngredientMatch
+ * What a line was taken to be.
  * @property {string} said the words taken to be the food
  * @property {string} key the food, or `''`
  * @property {GroceryItem | null} item its row of the ingredient table

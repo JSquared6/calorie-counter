@@ -22,7 +22,10 @@ const CHECK_EVERY_MS = 30 * 60 * 1000;
 /** How often to look whether the person has finished what they were doing. */
 const BANNER_CHECK_MS = 2000;
 
-/** @type {ServiceWorkerRegistration | null} */
+/**
+ * The registered service worker, or null while there is none.
+ * @type {ServiceWorkerRegistration | null}
+ */
 export let registration = null;
 let isUpdateAccepted = false;
 let bannerTimer = null;

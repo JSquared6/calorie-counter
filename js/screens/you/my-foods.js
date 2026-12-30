@@ -43,6 +43,7 @@ function listFoods() {
 const foodRow = ({ id, name, detail, kcal }) =>
   `<button class="food" data-f="${escapeHtml(id)}"><span class="t"><b>${escapeHtml(name)}</b><small>${escapeHtml(detail)}</small></span><span class="num">${formatNumber(kcal)}</span></button>`;
 
+/** Opens the list of the person’s own foods, favorites, recipes and scanned products. */
 export function openMyFoods() {
   const rows = listFoods().map(foodRow).join('');
   const body = openSheet(

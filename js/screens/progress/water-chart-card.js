@@ -23,6 +23,7 @@ function waterBars() {
   return barValues(days, pastDays);
 }
 
+/** The card with water by day, or nothing when the person doesn’t track water. */
 export function waterChartCardHtml() {
   if (!state.settings.water || !state.water.length) return '';
   const { days, pastDays } = readDays();
@@ -45,6 +46,7 @@ export function waterChartCardHtml() {
   </section>`;
 }
 
+/** Draws the bars of {@link waterChartCardHtml}, once it is on the page. */
 export function wireWaterChartCard() {
   const element = $('#wBars');
   if (!element) return;

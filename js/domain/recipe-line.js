@@ -35,8 +35,8 @@ function amountFirst(text) {
 const GUESSED_GRAMS_PER_TEASPOON = 5; // that of water
 
 /**
- * How much of a food a line means.
  * @typedef {object} MeasuredAmount
+ * How much of a food a line means.
  * @property {number} quantity
  * @property {string} unit
  * @property {number | null} grams in one unit

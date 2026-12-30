@@ -24,8 +24,8 @@ const DATES_Y = HEIGHT - 4;
 const coordinate = (value) => value.toFixed(1);
 
 /**
- * What goes with a chart.
  * @typedef {object} ChartOptions
+ * What goes with a chart.
  * @property {number | null} [reference] where to draw a dashed line, such as the goal
  * @property {string[]} [labels] the words under the left and the right end
  * @property {string} [name] what the chart shows, for screen readers
@@ -57,6 +57,7 @@ const EDGE_SHARE = 0.12; // empty room above and below, as a part of the height
 
 /**
  * @typedef {object} ChartPoint
+ * One point of a line chart.
  * @property {number} x from 0 at the left to 1 at the right
  * @property {number} value where the line goes
  * @property {number | null} raw what was measured, drawn as a dot

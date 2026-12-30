@@ -5,6 +5,7 @@
 import { exportBackup, isBackupDue } from '../../app/backup.js';
 import {
   addDays,
+  DAYS_PER_WEEK,
   formatDayName,
   formatShortDate,
   isDateKey,
@@ -58,10 +59,10 @@ function dayHeader(date) {
 /** Seven days with a dot under each logged one: the last week, or the week up to an older day. */
 function weekStrip(date) {
   const now = today();
-  const lastDay = date >= addDays(now, -6) ? now : date;
+  const lastDay = date >= addDays(now, 1 - DAYS_PER_WEEK) ? now : date;
   const loggedDays = new Set(state.log.map((entry) => entry.date));
-  const days = [6, 5, 4, 3, 2, 1, 0].map((daysAgo) => {
-    const day = addDays(lastDay, -daysAgo);
+  const days = Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
+    const day = addDays(lastDay, index + 1 - DAYS_PER_WEEK);
     const isLogged = loggedDays.has(day);
     const letter = toDate(day).toLocaleDateString('en-US', { weekday: 'narrow' });
     return (

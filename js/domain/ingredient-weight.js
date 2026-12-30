@@ -14,7 +14,10 @@ import { wordsOfIngredient } from './ingredient-food.js';
 /** @typedef {import('./ingredient-amount.js').IngredientAmount} IngredientAmount */
 /** @typedef {import('./ingredient-food.js').GroceryItem} GroceryItem */
 
-/** @typedef {{ grams: number, isKnown: boolean }} UnitWeight */
+/**
+ * @typedef {{ grams: number, isKnown: boolean }} UnitWeight
+ * What one unit of an ingredient weighs, and whether that is known or a guess.
+ */
 
 const known = (grams) => ({ grams, isKnown: true });
 const guess = (grams) => ({ grams, isKnown: false });
@@ -27,6 +30,9 @@ const LONG_NAMES = { tablespoon: 'tbsp', teaspoon: 'tsp' };
 
 /** Portions that weigh something else than the ingredient as it goes into the pan. */
 const OTHER_STATE = /yield|cooked|dry,|pureed|popped/;
+
+/** How well a portion fits a line: the size counts most, then the same measure and each word they share. */
+const FIT = { sameSize: 4, sameMeasure: 2, sharedWord: 2 };
 
 const isSmallSpoon = (unit) => unit === 'tsp' || unit === 'tbsp';
 
@@ -51,7 +57,10 @@ export function gramsPerTeaspoon(food, item, unit, spoken) {
     const sharedWords = wordsOfIngredient(portion.label.slice(written.length)).filter((word) =>
       spoken.includes(word),
     );
-    const score = (isSameSize ? 4 : 0) + (measure === unit ? 2 : 0) + sharedWords.length * 2;
+    const score =
+      (isSameSize ? FIT.sameSize : 0) +
+      (measure === unit ? FIT.sameMeasure : 0) +
+      sharedWords.length * FIT.sharedWord;
     if (!best || score > best.score) {
       const grams = portion.ug / count / TEASPOONS_IN[measure];
       best = { score, grams, isCup: measure === 'cup' };

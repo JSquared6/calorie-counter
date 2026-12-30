@@ -12,11 +12,11 @@ import { openRecipeReview } from './review-sheet.js';
 import { openRecipeText } from './text-sheet.js';
 
 /**
- * The ways from one sheet to another.
  * @typedef {object} RecipeSteps
- * @property {() => void} toText
- * @property {(scrollTop?: number) => void} toReview
- * @property {(index: number, scrollTop: number) => void} toIngredient
+ * The ways from one sheet to another.
+ * @property {() => void} toText to the pasted text
+ * @property {(scrollTop?: number) => void} toReview to the list of ingredients
+ * @property {(index: number, scrollTop: number) => void} toIngredient to one ingredient, to change it
  * @property {() => void} restart opens the draft as it was saved
  * @property {(key: string) => void} [onCreated] logs a new recipe that was just saved
  */

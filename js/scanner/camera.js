@@ -30,6 +30,7 @@ function abilitiesOf(stream) {
 
 const canFocus = ({ focusMode }) => (focusMode || []).includes('continuous');
 
+/** Turns the camera off. */
 export const stopCamera = (stream) => stream?.getTracks().forEach((track) => track.stop());
 
 /** The main back camera, when the browser gave another one that can't focus. */

@@ -12,6 +12,7 @@ import { editableWeight, fromShownWeight, weightUnit } from '../../domain/units.
 import { state } from '../../state/store.js';
 import { choiceList, choiceRow, choiceValue, textField, wireChoices } from '../../ui/controls.js';
 
+/** The question above the three goals. */
 export const GOAL_QUESTION = 'What would you like to do?';
 
 /** The three goals. None is chosen until the person has answered. */
@@ -23,6 +24,7 @@ export const chosenGoal = () => choiceValue('gGoal');
 
 /* ---------- pace and goal weight ---------- */
 
+/** The fields that follow the goals of losing and gaining: how fast, and up to what weight. */
 export function paceForm(goal) {
   const { goal: savedGoal, goalKg } = state.profile;
   const hint = '<p class="muted" id="gHint" aria-live="polite"></p>';
@@ -65,8 +67,10 @@ export const savePaceForm = (goal) => saveGoal(readPaceForm(goal));
 
 /* ---------- both together ---------- */
 
+/** The goal, with room for the fields that follow from it. */
 export const goalForm = () => goalChoices() + '<div id="gMore" class="stack"></div>';
 
+/** Makes {@link goalForm} work: choosing a goal shows the fields that go with it. */
 export function wireGoalForm() {
   const showPaceForm = (goal) => {
     const more = $('#gMore');

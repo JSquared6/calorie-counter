@@ -11,7 +11,10 @@ import { createBlankState } from './model.js';
 
 /** @typedef {import('./model.js').AppState} AppState */
 
-/** @type {AppState} */
+/**
+ * The person’s whole record, as it is now. Change it in place and call {@link save}: the screens read it directly.
+ * @type {AppState}
+ */
 export let state = createBlankState();
 
 /** True once the saved data has been read. Nothing is written before that. */
@@ -92,7 +95,10 @@ export function connectTabs(onMessage) {
   }
 }
 
-/** @param {'saved' | 'cleared'} message */
+/**
+ * Tells other open tabs of the app that the saved data has changed, so they read it again.
+ * @param {'saved' | 'cleared'} message
+ */
 export function tellOtherTabs(message) {
   try {
     channel?.postMessage(message);

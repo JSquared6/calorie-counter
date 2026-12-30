@@ -4,3 +4,4 @@ node_modules/
 .DS_Store
 docs/reference/
 __pycache__/
+.ruff_cache/

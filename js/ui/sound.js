@@ -28,6 +28,7 @@ function quietly(play) {
   }
 }
 
+/** The short sounds of the app. They are made here, not played from files. */
 export const sounds = {
   /** @type {AudioContext | null} */
   context: null,
@@ -152,6 +153,7 @@ function vibrate(pattern) {
   quietly(() => navigator.vibrate(pattern));
 }
 
+/** The short vibrations of the app, on phones that can. */
 export const haptics = {
   /** For every button that does something. */
   tap: () => vibrate(10),

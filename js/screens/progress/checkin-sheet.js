@@ -7,7 +7,7 @@ import { $, escapeHtml } from '../../core/dom.js';
 import { formatNumber } from '../../core/numbers.js';
 import { describeSlope } from '../../domain/body.js';
 import { acceptCheckin, checkinOffer } from '../../domain/checkin.js';
-import { KCAL_PER_KG, MAX_CHECKIN_STEP_KCAL } from '../../domain/targets.js';
+import { MAX_CHECKIN_STEP_KCAL, weightChangePerWeek } from '../../domain/targets.js';
 import { toShownWeight, weightUnit } from '../../domain/units.js';
 import { save, state } from '../../state/store.js';
 import { render } from '../../ui/router.js';
@@ -25,7 +25,7 @@ const SAME_KCAL = 50;
  */
 export function explainGap(burn, { goal, kcal }) {
   const gap = burn - kcal;
-  const kgPerWeek = (Math.abs(gap) * 7) / KCAL_PER_KG;
+  const kgPerWeek = weightChangePerWeek(gap);
   const pace = `about ${formatNumber(toShownWeight(kgPerWeek), 1)} ${weightUnit()} a week`;
   if (goal === 'keep') {
     return Math.abs(gap) <= SAME_KCAL
