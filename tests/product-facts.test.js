@@ -61,6 +61,8 @@ describe('what a product can hold', () => {
   test('without a size it asks for one, except for drinks with next to no calories', () => {
     expect(open([3], { serving: '' })).toBe('size');
     expect(open([2.9], { serving: '' })).toBe('');
+    const drink = read({ n: [2.9], serving: '' });
+    expect(drink).toMatchObject({ unitName: 'serving', gramsPerUnit: 100, defaultUnits: 1 });
   });
 });
 

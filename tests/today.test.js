@@ -66,6 +66,18 @@ describe('the day and the week', () => {
     expect(app.$('#dayPicker').max).toBe(daysAgo(app, 0));
   });
 
+  test('the arrows go one day back and one day on', async () => {
+    const app = await ready();
+    /** The day shown after a tap on an arrow, as days ago. */
+    const after = async (label) => {
+      await app.tap(`.day-heading [aria-label="${label}"]`);
+      return app.get('daysBetween(shownDay(), today())');
+    };
+    expect(await after('Day before')).toBe(1);
+    expect(await after('Day before')).toBe(2);
+    expect(await after('Day after')).toBe(1);
+  });
+
   test('the strip is the last seven days, or the week up to an older day, with a dot where something is logged', async () => {
     const app = await ready();
     addEntries(app, { date: daysAgo(app, 6), n: [100] }, { date: daysAgo(app, 9), n: [100] });
@@ -94,6 +106,32 @@ describe('the day and the week', () => {
       dots: [9],
       said: [9],
     });
+  });
+});
+
+describe('what a tap does', () => {
+  test('a glass added with the keyboard leaves the focus on the button', async () => {
+    const app = await ready();
+    app.$('#waterAdd').focus();
+    await app.tap('#waterAdd');
+    expect(app.w.document.activeElement).toBe(app.$('#waterAdd'));
+    app.w.document.activeElement.blur();
+    await app.tap('#waterAdd');
+    expect(app.w.document.activeElement).not.toBe(app.$('#waterAdd'));
+  });
+
+  test('a day picked in the calendar opens, and an emptied field changes nothing', async () => {
+    const app = await ready();
+    /** The day shown after this was picked. */
+    const pick = (day) => {
+      const field = app.$('#dayPicker');
+      field.value = day;
+      field.dispatchEvent(new app.w.Event('change', { bubbles: true }));
+      return app.get('shownDay()');
+    };
+    const picked = daysAgo(app, 5);
+    expect(pick(picked)).toBe(picked);
+    expect(pick('')).toBe(picked);
   });
 });
 
