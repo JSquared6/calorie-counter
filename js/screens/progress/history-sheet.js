@@ -1,0 +1,34 @@
+/**
+ * The list of every weigh-in and measurement, newest first.
+ * @module screens/progress/history-sheet
+ */
+import { byDate, formatDayName } from '../../core/dates.js';
+import { escapeHtml } from '../../core/dom.js';
+import { formatWeight } from '../../domain/units.js';
+import { BODY_SIZES } from '../../state/model.js';
+import { state } from '../../state/store.js';
+import { render } from '../../ui/router.js';
+import { openSheet } from '../../ui/sheet.js';
+import { openBody } from './body-sheet.js';
+
+const ROWS_MAX = 400;
+
+function recordRow(record) {
+  const count = Object.keys(BODY_SIZES).filter((size) => record[size] != null).length;
+  const sizes = count ? `<small>${count} measurement${count > 1 ? 's' : ''}</small>` : '';
+  const weight = record.kg == null ? '' : formatWeight(record.kg);
+  return `<button class="food" data-b="${escapeHtml(record.id)}"><span class="t"><b>${escapeHtml(formatDayName(record.date))}</b>${sizes}</span><span class="num">${weight}</span></button>`;
+}
+
+/** Opens the list of weigh-ins and measurements. A tap on one changes it. */
+export function openHistory() {
+  const records = [...state.body].sort(byDate).reverse().slice(0, ROWS_MAX);
+  const rows = records.map(recordRow).join('');
+  const body = openSheet('History', rows || '<p class="muted">Nothing here yet.</p>', {
+    onClose: render,
+  });
+  body.addEventListener('click', (event) => {
+    const row = event.target.closest('[data-b]');
+    if (row) openBody(row.dataset.b);
+  });
+}

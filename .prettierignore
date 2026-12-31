@@ -1,0 +1,11 @@
+# Generated, or from others
+barcodes/
+docs/reference/
+js/data/foods-data.js
+vendor/
+package-lock.json
+
+# HTML and documents are laid out by hand
+*.html
+*.md
+*.json

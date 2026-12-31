@@ -1,62 +1,300 @@
-/* Service worker: precaches every app file so the app runs with no signal after the first open.
-   Bump VERSION with APP_VERSION (js/core.js) on every release, or installed devices keep the old files. */
-const APP_ID = 'calorie-counter';                  // same as APP_ID in js/core.js
-const VERSION = APP_ID + '-v0.7.0';
-const LARGE = APP_ID + '-large-v1';            // optional big files (PDFs, media): cached on first use, not precached
-// The barcode list (barcodes/, about 11 MB on the phone) changes rarely, so it has a cache of its own that app updates keep.
-// Bump BARS when tools/build-barcodes.mjs makes a new list.
-const BARS = APP_ID + '-barcodes-2026-12-28', BAR_PARTS = 64, isBars = url => /\/barcodes\/\d+\.txt$/.test(new URL(url).pathname);
-// install is all-or-nothing (cache.addAll): a missing file here means the update never installs;
-// a file missing from here works online and breaks offline. check.sh compares this list with the folder.
+/**
+ * The service worker: it keeps every file of the app on the phone, so the app opens without a connection.
+ *
+ * Raise VERSION together with APP_VERSION (js/config.js) on every release, or installed phones keep the old files.
+ */
+
+const APP_ID = 'calorie-counter'; // the same as APP_ID in js/config.js
+const VERSION = APP_ID + '-v0.7.1';
+
+/** Big optional files, such as PDFs and videos. They are kept once opened, and not downloaded ahead. */
+const LARGE_FILES = APP_ID + '-large-v1';
+
+/**
+ * The barcode list (barcodes/, about 11 MB on the phone) changes rarely, so it has a cache of its own that app updates
+ * keep. Change this name when tools/build-barcodes.js makes a new list.
+ */
+const BARCODES = APP_ID + '-barcodes-2026-12-28';
+const BARCODE_PARTS = 64;
+const DOWNLOADS_AT_ONCE = 4;
+
+const CURRENT_CACHES = [VERSION, LARGE_FILES, BARCODES];
+
+/**
+ * Every file of the app. An install is all or nothing: a file named here that doesn't exist stops the update, and a file
+ * missing here works online and breaks offline. `npm run check` compares this list with the folders.
+ */
 const ASSETS = [
-  './', 'index.html', '404.html', 'styles.css', 'manifest.json',
-  'js/core.js', 'js/foods-data.js', 'js/foods.js', 'js/barcodes.js', 'js/plan.js', 'js/sound.js', 'js/sheet.js', 'js/dials.js', 'js/backup.js', 'js/release.js',
-  'js/water.js', 'js/today.js', 'js/scan.js', 'js/bars.js', 'js/add.js', 'js/ingredients.js', 'js/recipe.js', 'js/progress.js', 'js/you.js', 'js/guide.js', 'js/welcome.js', 'js/main.js',
-  'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm', 'vendor/zxing-LICENSE.txt',
-  'icons/gauge-192.png', 'icons/gauge-512.png', 'icons/gauge-maskable-512.png', 'icons/gauge-apple-180.png', 'icons/welcome-code.png',
+  './',
+  'index.html',
+  '404.html',
+  'start-guard.js',
+  'styles.css',
+  'manifest.json',
+  'js/app/backup.js',
+  'js/app/install.js',
+  'js/app/news.js',
+  'js/app/replace-record.js',
+  'js/app/theme.js',
+  'js/app/updates.js',
+  'js/config.js',
+  'js/core/barcode.js',
+  'js/core/dates.js',
+  'js/core/dom.js',
+  'js/core/limits.js',
+  'js/core/numbers.js',
+  'js/core/nutrients.js',
+  'js/core/objects.js',
+  'js/core/product-facts.js',
+  'js/core/promises.js',
+  'js/core/serving-size.js',
+  'js/core/text.js',
+  'js/data/foods-data.js',
+  'js/data/grocery-data.js',
+  'js/data/news.js',
+  'js/data/synonyms.js',
+  'js/domain/body.js',
+  'js/domain/checkin.js',
+  'js/domain/food-log.js',
+  'js/domain/food-search.js',
+  'js/domain/foods.js',
+  'js/domain/goals.js',
+  'js/domain/habits.js',
+  'js/domain/ingredient-amount.js',
+  'js/domain/ingredient-food.js',
+  'js/domain/ingredient-weight.js',
+  'js/domain/recipe-line.js',
+  'js/domain/recipe-text.js',
+  'js/domain/shipped-products.js',
+  'js/domain/targets.js',
+  'js/domain/typos.js',
+  'js/domain/units.js',
+  'js/domain/water.js',
+  'js/main.js',
+  'js/scanner/camera.js',
+  'js/scanner/live-scan.js',
+  'js/scanner/photo.js',
+  'js/scanner/pictures.js',
+  'js/scanner/readers.js',
+  'js/screens/forms/about-form.js',
+  'js/screens/forms/goal-form.js',
+  'js/screens/forms/size-fields.js',
+  'js/screens/forms/unit-choices.js',
+  'js/screens/log/add-food.js',
+  'js/screens/log/adding.js',
+  'js/screens/log/credit.js',
+  'js/screens/log/day-before.js',
+  'js/screens/log/entry-actions.js',
+  'js/screens/log/entry.js',
+  'js/screens/log/food-rows.js',
+  'js/screens/log/label-fields.js',
+  'js/screens/log/meal.js',
+  'js/screens/log/multiples.js',
+  'js/screens/log/new-favorite.js',
+  'js/screens/log/nutrient-rows.js',
+  'js/screens/log/own-food.js',
+  'js/screens/log/portion-amount.js',
+  'js/screens/log/portion-html.js',
+  'js/screens/log/portion.js',
+  'js/screens/log/product-label.js',
+  'js/screens/log/product-lookup.js',
+  'js/screens/log/quick-calories.js',
+  'js/screens/log/scan.js',
+  'js/screens/log/tray.js',
+  'js/screens/progress/body-sheet.js',
+  'js/screens/progress/burn-card.js',
+  'js/screens/progress/checkin-sheet.js',
+  'js/screens/progress/eating-card.js',
+  'js/screens/progress/history-sheet.js',
+  'js/screens/progress/progress.js',
+  'js/screens/progress/sizes.js',
+  'js/screens/progress/time-range.js',
+  'js/screens/progress/water-chart-card.js',
+  'js/screens/progress/weight-card.js',
+  'js/screens/recipe/draft.js',
+  'js/screens/recipe/ingredient-sheet.js',
+  'js/screens/recipe/recipe.js',
+  'js/screens/recipe/review-sheet.js',
+  'js/screens/recipe/text-sheet.js',
+  'js/screens/setup/install-banner.js',
+  'js/screens/setup/install-sheet.js',
+  'js/screens/setup/progress-dots.js',
+  'js/screens/setup/walkthrough.js',
+  'js/screens/setup/welcome.js',
+  'js/screens/today/animations.js',
+  'js/screens/today/day.js',
+  'js/screens/today/meals.js',
+  'js/screens/today/today.js',
+  'js/screens/water/add-water.js',
+  'js/screens/water/water-card.js',
+  'js/screens/water/water-sheet.js',
+  'js/screens/you/my-foods.js',
+  'js/screens/you/profile-sheets.js',
+  'js/screens/you/share-sheet.js',
+  'js/screens/you/target-sheet.js',
+  'js/screens/you/you.js',
+  'js/state/database.js',
+  'js/state/hydrate.js',
+  'js/state/migrations.js',
+  'js/state/model.js',
+  'js/state/store.js',
+  'js/ui/banners.js',
+  'js/ui/charts.js',
+  'js/ui/controls.js',
+  'js/ui/dials.js',
+  'js/ui/route.js',
+  'js/ui/router.js',
+  'js/ui/ruler.js',
+  'js/ui/sheet.js',
+  'js/ui/sound.js',
+  'js/ui/time-picker.js',
+  'js/ui/toast.js',
+  'js/ui/undo.js',
+  'js/workers/bent-barcode.js',
+  'vendor/zxing-reader.js',
+  'vendor/zxing_reader.wasm',
+  'vendor/zxing-LICENSE.txt',
+  'icons/gauge-192.png',
+  'icons/gauge-512.png',
+  'icons/gauge-maskable-512.png',
+  'icons/gauge-apple-180.png',
+  'icons/welcome-code.png',
 ];
 
-self.addEventListener('install', e => {
-  // A new version downloads in the background and WAITS: the page shows "Update ready" and switches only when tapped.
-  // cache: 'reload' skips the HTTP cache, so a new version never gets stuck with an old file.
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
-});
-// Fetches the parts of the barcode list this phone doesn't have yet, a few at a time. The app works without them, so a poor
-// connection never blocks an install: the page asks again each time it opens, and what did arrive is kept.
-let filling = null;
-const fillBars = () => filling || (filling = (async () => {
-  const c = await caches.open(BARS), have = new Set((await c.keys()).map(r => new URL(r.url).pathname)), want = Array.from({ length: BAR_PARTS }, (_, i) => new URL(`barcodes/${i}.txt`, self.registration.scope).href).filter(u => !have.has(new URL(u).pathname));
-  await Promise.all(Array.from({ length: 4 }, async () => { for (let u; (u = want.pop());) await c.add(new Request(u, { cache: 'reload' })); }));
-})().catch(() => { }).then(() => { filling = null; }));
-self.addEventListener('message', e => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); if (e.data === 'FILL') e.waitUntil(fillBars()); });
-self.addEventListener('activate', e => {
-  // Only this app's old caches: other apps on the same origin (username.github.io) keep theirs.
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(APP_ID + '-') && k !== VERSION && k !== LARGE && k !== BARS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+/** Asks the server itself, so a new version never gets an old file from the browser's cache. */
+const freshRequest = (url) => new Request(url, { cache: 'reload' });
+
+/* ---------- installing and updating ---------- */
+
+async function downloadApp() {
+  const cache = await caches.open(VERSION);
+  await cache.addAll(ASSETS.map(freshRequest));
+}
+
+/** Only this app's old caches: other apps on the same origin (username.github.io) keep theirs. */
+async function deleteOldCaches() {
+  const names = await caches.keys();
+  const isOld = (name) => name.startsWith(APP_ID + '-') && !CURRENT_CACHES.includes(name);
+  await Promise.all(names.filter(isOld).map((name) => caches.delete(name)));
+}
+
+// A new version downloads in the background and then waits. The page shows "Update available" and sends SKIP_WAITING when
+// the person taps it.
+self.addEventListener('install', (event) => event.waitUntil(downloadApp()));
+
+self.addEventListener('activate', (event) =>
+  event.waitUntil(deleteOldCaches().then(() => self.clients.claim())),
+);
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data === 'FILL') event.waitUntil(downloadBarcodes());
 });
 
-// Look only in this app's own caches, never in another app's on the same origin.
-const fromCache = req => caches.open(VERSION).then(c => c.match(req, { ignoreSearch: true })).then(hit => hit || caches.open(LARGE).then(c => c.match(req, { ignoreSearch: true })));
-// A page request with no file behind it: offline, or the host answered 404 (an old link, a typo).
-// The app's own address gets the cached shell. Any other address is redirected to the app's address, because
-// index.html loads its files by relative paths and only works from its own folder.
-function appShell(req) {
-  const home = new URL(self.registration.scope), path = new URL(req.url).pathname;
-  if (path !== home.pathname && path !== home.pathname + 'index.html') return Response.redirect(home.href, 302);
-  return caches.open(VERSION).then(c => c.match('index.html')).then(r => r || Response.error());
+/* ---------- the barcode list ---------- */
+
+const isBarcodeFile = (url) => /\/barcodes\/\d+\.txt$/.test(new URL(url).pathname);
+
+/** The download that is running, if any. */
+let barcodeDownload = null;
+
+/**
+ * Downloads the parts of the list this phone doesn't have yet. The app works without them, so a poor connection never
+ * blocks an install: the page asks again each time it opens, and what did arrive is kept.
+ */
+function downloadBarcodes() {
+  barcodeDownload ??= downloadMissingParts()
+    .catch(() => {})
+    .then(() => {
+      barcodeDownload = null;
+    });
+  return barcodeDownload;
 }
-const isLarge = url => /\.(pdf|epub|mp4|webm|zip)$/i.test(new URL(url).pathname);
-// Cache first; network for anything not cached; page requests fall back to the app shell.
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  if (isBars(req.url)) return e.respondWith(caches.open(BARS).then(c => c.match(req).then(hit => hit || fetch(req).then(res => { if (res.status === 200) c.put(req, res.clone()).catch(() => { }); return res; }).catch(() => Response.error()))));
-  e.respondWith(
-    fromCache(req).then(hit => hit || fetch(req).then(res => {
-      if (res.status === 404 && req.mode === 'navigate') return appShell(req);
-      // only whole files are kept (a 206 partial response can't be cached)
-      if (res.status === 200 && isLarge(req.url)) { const copy = res.clone(); caches.open(LARGE).then(c => c.put(req, copy)).catch(() => { }); }
-      return res;
-    }).catch(() => req.mode === 'navigate' ? appShell(req) : Response.error()))
+
+async function downloadMissingParts() {
+  const cache = await caches.open(BARCODES);
+  const kept = new Set((await cache.keys()).map((request) => request.url));
+  const all = Array.from(
+    { length: BARCODE_PARTS },
+    (_, part) => new URL(`barcodes/${part}.txt`, self.registration.scope).href,
+  );
+  const missing = all.filter((url) => !kept.has(url));
+  const downloadInTurn = async () => {
+    while (missing.length) await cache.add(freshRequest(missing.pop()));
+  };
+  await Promise.all(Array.from({ length: DOWNLOADS_AT_ONCE }, downloadInTurn));
+}
+
+async function answerBarcodeFile(request) {
+  const cache = await caches.open(BARCODES);
+  const kept = await cache.match(request);
+  if (kept) return kept;
+  const response = await fetch(request);
+  if (response.status === 200) keep(BARCODES, request, response);
+  return response;
+}
+
+/* ---------- answering requests ---------- */
+
+const isLargeFile = (url) => /\.(pdf|epub|mp4|webm|zip)$/i.test(new URL(url).pathname);
+
+/** Keeps a copy. A full disk doesn't matter: the file is then fetched again next time. */
+function keep(cacheName, request, response) {
+  const copy = response.clone();
+  caches
+    .open(cacheName)
+    .then((cache) => cache.put(request, copy))
+    .catch(() => {});
+}
+
+/** Looks only in this app's own caches, never in those of another app on the same origin. */
+async function findInCaches(request) {
+  for (const name of [VERSION, LARGE_FILES]) {
+    const cache = await caches.open(name);
+    const kept = await cache.match(request, { ignoreSearch: true });
+    if (kept) return kept;
+  }
+  return undefined;
+}
+
+/**
+ * Answers a request for a page that has no file behind it: offline, or the server said 404 (an old link, a typo). The app's
+ * own address gets the app. Any other is sent on to that address, because index.html finds its files by relative paths and
+ * only works from its own folder.
+ */
+async function answerWithApp(request) {
+  const home = new URL(self.registration.scope);
+  const { pathname } = new URL(request.url);
+  const isHome = pathname === home.pathname || pathname === home.pathname + 'index.html';
+  if (!isHome) return Response.redirect(home.href, 302);
+  const cache = await caches.open(VERSION);
+  return (await cache.match('index.html')) || Response.error();
+}
+
+/** From the phone first. Only what isn't there comes from the network. */
+async function answer(request) {
+  const kept = await findInCaches(request);
+  if (kept) return kept;
+  const isPage = request.mode === 'navigate';
+  try {
+    const response = await fetch(request);
+    if (response.status === 404 && isPage) return answerWithApp(request);
+    // Only whole files are kept: a part of one (status 206) can't be.
+    if (response.status === 200 && isLargeFile(request.url)) keep(LARGE_FILES, request, response);
+    return response;
+  } catch {
+    return isPage ? answerWithApp(request) : Response.error();
+  }
+}
+
+// A hard reload (Ctrl+Shift+R) goes past every service worker, by design of the browsers, so it can't work offline.
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const isOwnFile = new URL(request.url).origin === location.origin;
+  if (request.method !== 'GET' || !isOwnFile) return;
+  event.respondWith(
+    isBarcodeFile(request.url)
+      ? answerBarcodeFile(request).catch(() => Response.error())
+      : answer(request),
   );
 });
-// Hard reload (Ctrl+Shift+R) bypasses every service worker by browser design, so it can't work offline. Phones have no hard reload.

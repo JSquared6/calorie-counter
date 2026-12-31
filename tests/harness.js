@@ -1,81 +1,187 @@
-// Boots the real, unmodified app scripts inside jsdom with a fake IndexedDB. Nothing here changes app code:
-// it only provides browser APIs jsdom lacks, plus helpers to drive the app like a user.
+// Runs the real, unmodified app inside jsdom with a fake IndexedDB. Nothing here changes the app: it only provides what
+// jsdom lacks, and helpers that drive the app like a person does.
 import { JSDOM } from 'jsdom';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { modulesInOrder, toScript } from './modules.js';
 
-export const APP = path.resolve(import.meta.dirname, '..');
-const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
-const code = scripts.map(s => [s, fs.readFileSync(path.join(APP, s), 'utf8')]);
-// served like GitHub Pages: https://<user>.github.io/<repo>/ (the repo path comes from 404.html)
-const repo = (fs.readFileSync(path.join(APP, '404.html'), 'utf8').match(/url=(\/[^"]*)"/) || [, '/app/'])[1];
-export const BASE = `https://example.github.io${repo}`;
-export const sleep = ms => new Promise(r => setTimeout(r, ms));
+const APP = path.resolve(import.meta.dirname, '..');
+const readAppFile = (name) => fs.readFileSync(path.join(APP, name), 'utf8');
 
-/** Start the app. Pass `idb` and `ls` (localStorage contents) to simulate a reload of the same device. */
-export async function boot({ idb = new IDBFactory(), ls = {}, hash = '#today', before } = {}) {
-  const dom = new JSDOM(html, { url: BASE + hash, runScripts: 'outside-only', pretendToBeVisual: true });
-  const w = dom.window;
-  for (const [k, v] of Object.entries(ls)) w.localStorage.setItem(k, v);
-  w.indexedDB = idb; w.IDBKeyRange = IDBKeyRange;
-  w.matchMedia = () => ({ matches: false, addEventListener() { }, removeEventListener() { } });
-  w.scrollTo = () => { };
-  // jsdom has no modal dialogs
-  const D = w.HTMLDialogElement.prototype; D.showModal = function () { this.setAttribute('open', ''); }; D.close = function () { if (!this.hasAttribute('open')) return; this.removeAttribute('open'); this.dispatchEvent(new w.Event('close')); };
-  if (before) before(w);
-  // export plumbing: record object URLs and download clicks
-  const urls = { created: new Map(), clicks: [] };
-  let n = 0;
-  w.URL.createObjectURL = blob => { const u = `blob:${BASE}${++n}`; urls.created.set(u, blob); return u; };
-  w.URL.revokeObjectURL = () => { };
-  w.HTMLAnchorElement.prototype.click = function () { urls.clicks.push({ href: this.href, download: this.download }); };
-  const errors = [];
-  w.addEventListener('error', e => errors.push(e.error || e.message));
-  w.addEventListener('unhandledrejection', e => errors.push(e.reason));
-  // classic scripts in one realm share top-level const/let, exactly as <script> tags do
-  const ctx = dom.getInternalVMContext();
-  for (const [name, src] of code) new vm.Script(src, { filename: name }).runInContext(ctx);
-  for (let i = 0; i < 50 && !w.eval('loaded && document.querySelector("#view").children.length'); i++) await sleep(20);
-  const app = {
-    dom, w, idb, urls, errors,
-    get: expr => w.eval(expr),
-    toast: () => w.document.querySelector('#toast').textContent,
-    $: s => w.document.querySelector(s),
-    /** Clean copy of the state for deep comparison (drops the save timestamp). */
-    snapshot() { const s = JSON.parse(JSON.stringify(w.eval('S'))); delete s._saved; return s; },
-    async flush() { w.eval('flush()'); await sleep(60); },
-    lsDump() { const o = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); o[k] = w.localStorage.getItem(k); } return o; },
-    async go(hash) { w.location.hash = hash; await sleep(20); },
-    /** Read the last exported backup file as text. */
-    exported() { const b = urls.created.get(urls.clicks.at(-1).href); return new Promise(res => { const r = new w.FileReader(); r.onload = () => res(r.result); r.readAsText(b); }); },
-    /** Import a file exactly as the file picker does; resolves once the toast changes and the save settles. */
-    async importText(text, name = 'backup.json') {
-      const input = { files: [new w.File([text], name, { type: 'application/json' })], value: 'C:\\fakepath\\' + name };
-      w.document.querySelector('#toast').textContent = '';
-      w.eval('importData')({ target: input });
-      for (let i = 0; i < 100 && !this.toast(); i++) await sleep(10);
-      await sleep(250);
-      return this.toast();
-    },
-    close() { w.close(); },
-    /** Type into a field, tap a button, submit a form: what a person does. */
-    fill(sel, v) { const e = w.document.querySelector(sel); if (!e) throw new Error('no field ' + sel); e.value = v; e.dispatchEvent(new w.Event('input', { bubbles: true })); e.dispatchEvent(new w.Event('change', { bubbles: true })); },
-    async tap(sel) { const e = typeof sel === 'string' ? w.document.querySelector(sel) : sel; if (!e) throw new Error('nothing to tap at ' + sel); e.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(5); },
-    async submit(sel) { const e = w.document.querySelector(sel); if (!e) throw new Error('no form ' + sel); e.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await sleep(5); },
-  };
-  return app;
+const html = readAppFile('index.html');
+const scripts = modulesInOrder(path.join(APP, 'js/main.js')).map(
+  (filename) => new vm.Script(toScript(fs.readFileSync(filename, 'utf8')), { filename }),
+);
+// Served like GitHub Pages: https://<user>.github.io/<repo>/. The repo's path comes from 404.html.
+const repoPath = readAppFile('404.html').match(/url=(\/[^"]*)"/)[1];
+const BASE = `https://example.github.io${repoPath}`;
+
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Waits until `check` is true, and gives up quietly: what the test then expects says what is wrong. */
+async function waitUntil(check, { every, atMost }) {
+  for (let waited = 0; waited < atMost && !check(); waited += every) await sleep(every);
 }
 
-/** The device's clock, moved by hand: every timer reads Date.now(). */
-export function clock(app) { let off = 0; const real = app.w.Date.now.bind(app.w.Date); app.w.Date.now = () => real() + off; return { jump: s => { off += s * 1000; } }; }
-/** Lock the screen / switch apps, and come back. */
+/** Browser parts that jsdom doesn't have. */
+function addMissingParts(window, idb) {
+  window.indexedDB = idb;
+  window.IDBKeyRange = IDBKeyRange;
+  window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  window.scrollTo = () => {};
+  const dialog = window.HTMLDialogElement.prototype;
+  dialog.showModal = function () {
+    this.setAttribute('open', '');
+  };
+  dialog.close = function () {
+    if (!this.hasAttribute('open')) return;
+    this.removeAttribute('open');
+    this.dispatchEvent(new window.Event('close'));
+  };
+}
+
+/** Records downloads instead of making them. */
+function recordDownloads(window) {
+  const downloads = { created: new Map(), clicks: [] };
+  window.URL.createObjectURL = (blob) => {
+    const url = `blob:${BASE}${downloads.created.size + 1}`;
+    downloads.created.set(url, blob);
+    return url;
+  };
+  window.URL.revokeObjectURL = () => {};
+  window.HTMLAnchorElement.prototype.click = function () {
+    downloads.clicks.push({ href: this.href, download: this.download });
+  };
+  return downloads;
+}
+
+/**
+ * Starts the app.
+ * @param {object} [options]
+ * @param {IDBFactory} [options.idb] with `ls`, from another app: the same phone after a reload
+ * @param {Record<string, string>} [options.ls] what is in localStorage
+ * @param {string} [options.hash] the address it opens on
+ * @param {(window: any) => void} [options.before] changes the browser before the app runs
+ */
+export async function boot({ idb = new IDBFactory(), ls = {}, hash = '#today', before } = {}) {
+  const dom = new JSDOM(html, {
+    url: BASE + hash,
+    runScripts: 'outside-only',
+    pretendToBeVisual: true,
+  });
+  const { window } = dom;
+  const { document } = window;
+  for (const [key, value] of Object.entries(ls)) window.localStorage.setItem(key, value);
+  addMissingParts(window, idb);
+  if (before) before(window);
+  const downloads = recordDownloads(window);
+
+  const errors = [];
+  window.addEventListener('error', (event) => errors.push(event.error || event.message));
+  window.addEventListener('unhandledrejection', (event) => errors.push(event.reason));
+  const context = dom.getInternalVMContext();
+  for (const script of scripts) script.runInContext(context);
+  const isOpen = 'isLoaded && document.querySelector("#view").children.length > 0';
+  await waitUntil(() => window.eval(isOpen), { every: 20, atMost: 1000 });
+
+  const $ = (selector) => document.querySelector(selector);
+  const find = (selector) => {
+    const element = $(selector);
+    if (!element) throw new Error(`nothing on screen fits ${selector}`);
+    return element;
+  };
+  const send = (element, type) =>
+    element.dispatchEvent(new window.Event(type, { bubbles: true, cancelable: true }));
+  const toast = () => $('#toast').textContent;
+
+  return {
+    w: window,
+    idb,
+    urls: downloads,
+    /** Everything that went wrong on the page. */
+    errors,
+    $,
+    /** The message at the bottom of the screen. */
+    toast,
+    /** Runs code inside the app, where every exported name can be used (see `modules.js`). */
+    get: (code) => window.eval(code),
+
+    /**
+     * Runs a function inside the page, where it can use every name the app exports. It sees nothing else of the test:
+     * what it needs goes in as `values`.
+     */
+    run: (action, ...values) => window.eval(`(${action})(...${JSON.stringify(values)})`),
+
+    /** A copy of the record to compare with, without the time it was saved. */
+    snapshot() {
+      const { _saved, ...record } = JSON.parse(JSON.stringify(window.eval('state')));
+      return record;
+    },
+    async flush() {
+      window.eval('flush()');
+      await sleep(60);
+    },
+    /** A copy of localStorage. */
+    lsDump: () => ({ ...window.localStorage }),
+    async go(address) {
+      window.location.hash = address;
+      await sleep(20);
+    },
+
+    /** The text of the last backup that was exported. */
+    exported() {
+      const blob = downloads.created.get(downloads.clicks.at(-1).href);
+      return new Promise((resolve) => {
+        const reader = new window.FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsText(blob);
+      });
+    },
+    /** Imports a file the way the file picker does. Resolves to the message once the save has settled. */
+    async importText(text) {
+      const file = new window.File([text], 'backup.json', { type: 'application/json' });
+      $('#toast').textContent = '';
+      window.eval('importBackup')({ target: { files: [file], value: file.name } });
+      await waitUntil(toast, { every: 10, atMost: 1000 });
+      await sleep(250);
+      return toast();
+    },
+
+    /* What a person does. */
+    fill(selector, value) {
+      const field = find(selector);
+      field.value = value;
+      send(field, 'input');
+      send(field, 'change');
+    },
+    async tap(target) {
+      const element = typeof target === 'string' ? find(target) : target;
+      element.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+      await sleep(5);
+    },
+    async submit(selector) {
+      send(find(selector), 'submit');
+      await sleep(5);
+    },
+
+    close: () => window.close(),
+  };
+}
+
+/** The phone's screen: locking it hides the app, and unlocking it brings the app back. */
 export function screen(app) {
-  let hidden = false; const d = app.w.document;
-  Object.defineProperty(d, 'hidden', { configurable: true, get: () => hidden });
-  Object.defineProperty(d, 'visibilityState', { configurable: true, get: () => hidden ? 'hidden' : 'visible' });
-  const fire = () => d.dispatchEvent(new app.w.Event('visibilitychange'));
-  return { lock() { hidden = true; fire(); }, unlock() { hidden = false; fire(); } };
+  const { document, Event } = app.w;
+  let isHidden = false;
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => isHidden });
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    get: () => (isHidden ? 'hidden' : 'visible'),
+  });
+  const change = (hidden) => {
+    isHidden = hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+  return { lock: () => change(true), unlock: () => change(false) };
 }

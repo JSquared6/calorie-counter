@@ -1,0 +1,377 @@
+/**
+ * How much of a food: the sheet that opens for every food, new or already in the log.
+ * @module screens/log/portion
+ */
+import { $, $$, applyDataStyles, escapeHtml } from '../../core/dom.js';
+import { isWithinLimit } from '../../core/limits.js';
+import { formatNumber, parseNumber, roundTo2 } from '../../core/numbers.js';
+import { areNutrientsWithinLimits, KCAL } from '../../core/nutrients.js';
+import { correctFromLabel } from '../../core/product-facts.js';
+import {
+  foodOfEntry,
+  lastEntryOf,
+  logFood,
+  nutrientsFromEntry,
+  updateEntries,
+} from '../../domain/food-log.js';
+import {
+  findFood,
+  formatAmount,
+  isSavedMeal,
+  isStarred,
+  productAsFood,
+  saveProduct,
+  setStarred,
+} from '../../domain/foods.js';
+import { askForPersistentStorage } from '../../state/store.js';
+import {
+  bigNumberInput,
+  choiceValue,
+  selectOnFocus,
+  setPressed,
+  wireChoices,
+} from '../../ui/controls.js';
+import { render } from '../../ui/router.js';
+import { rulerHtml, wireRuler } from '../../ui/ruler.js';
+import { closeSheet, openSheet } from '../../ui/sheet.js';
+import { haptics, sounds } from '../../ui/sound.js';
+import { chosenTime, mealChoices, wireMealAndTime } from '../../ui/time-picker.js';
+import { showToast } from '../../ui/toast.js';
+import { addedMessage, adding } from './adding.js';
+import { CREDIT_LINE } from './credit.js';
+import { entryButtons, wireEntryButtons } from './entry-actions.js';
+import { markMultiples, multipleChips, wireMultiples } from './multiples.js';
+import { kindName, openOwnFood } from './own-food.js';
+import { isWeighedThing, PortionAmount } from './portion-amount.js';
+import {
+  caloriesOnButton,
+  editableNumber,
+  gramsSwitch,
+  labelQuestion,
+  nutrientLines,
+  productNote,
+  unitOptions,
+} from './portion-html.js';
+import { openProductLabel } from './product-label.js';
+
+/** @typedef {import('../../state/model.js').LogEntry} LogEntry */
+/** @typedef {import('../../state/model.js').OwnFood} OwnFood */
+/** @typedef {import('../../state/model.js').Product} Product */
+
+/** What drinks are called, to ask for the calories in a bottle and not in a serving. */
+const DRINK = /\b(tea|water|soda|cola|juice|drink|lemonade|coffee|kombucha)\b/i;
+
+const likelyUnitName = ({ unitName, name }) =>
+  unitName === 'serving' && DRINK.test(name) ? 'bottle' : unitName;
+
+/**
+ * @typedef {object} PortionOptions
+ * What the portion sheet opens with.
+ * @property {LogEntry} [entry] an entry to change. Left out, the sheet adds a new one.
+ * @property {Product} [product] a product just scanned, which isn't saved yet
+ * @property {boolean} [isScan] starts from the usual amount instead of the last one
+ * @property {boolean} [isEdited] the person has changed the product's numbers
+ * @property {{ quantity: number, unit: string }} [start] the amount to come back to
+ */
+
+/**
+ * Opens the sheet for a food.
+ * @param {string} key
+ * @param {PortionOptions} [options]
+ */
+export function openPortion(key, options = {}) {
+  const { entry, product } = options;
+  let food = entry ? foodOfEntry(entry) : findFood(key);
+  if (product) food = productAsFood(product);
+  if (food) new PortionSheet(key, food, options).open();
+}
+
+class PortionSheet {
+  /**
+   * @param {string} key
+   * @param {import('../../domain/foods.js').Food} food
+   * @param {PortionOptions} options
+   */
+  constructor(key, food, { entry, product, isScan = false, isEdited = false, start }) {
+    this.key = key;
+    this.food = food;
+    this.entry = entry;
+    this.unsavedProduct = product;
+    this.isScan = isScan;
+    this.isEdited = isEdited;
+    this.amount = new PortionAmount(food, start ?? this.lastAmount());
+  }
+
+  /** What was logged last, or what the entry holds. A scan starts from the usual amount instead. */
+  lastAmount() {
+    const last = this.entry || (this.isScan ? null : lastEntryOf(this.key));
+    return last?.unit ? { quantity: last.q, unit: last.unit, ug: last.ug } : null;
+  }
+
+  /** An entry keeps its own numbers when the food has changed since, until the person changes them here. */
+  nutrientsFor(quantity, unit) {
+    const { entry, food, isEdited } = this;
+    const calculate = entry && !isEdited ? nutrientsFromEntry(entry, food) : food.nutrientsFor;
+    return calculate(quantity, unit);
+  }
+
+  /** The nutrients of what is typed now, or null when that isn't an amount. */
+  nutrients() {
+    const { quantity, unit } = this.amount;
+    return isWithinLimit(quantity, 'q') ? this.nutrientsFor(quantity, unit) : null;
+  }
+
+  /* ---------- opening ---------- */
+
+  open() {
+    const { entry, food } = this;
+    const { at } = entry || adding.place;
+    openSheet(food.name, this.html(), {
+      back: entry ? null : () => adding.goBack(),
+      onClose: render,
+      time: { id: 'pMeal', at },
+    });
+    this.ruler = wireRuler('pR', (quantity) => this.setQuantity(quantity));
+    this.wireAmount();
+    wireMealAndTime('pMeal');
+    if (food.product?.check) this.wireLabelQuestion();
+    if (food.key && !isSavedMeal(food)) this.addStar();
+    $('#pSave').addEventListener('click', () => this.save());
+    if (entry) wireEntryButtons('pDel', entry.id);
+    $('#pEdit')?.addEventListener('click', () => this.editFood());
+    this.showUnit();
+  }
+
+  html() {
+    const { food, entry, amount, isEdited, unsavedProduct } = this;
+    const { own, product } = food;
+    const editWords = product ? 'Edit unit or nutrition' : own && `Edit this ${kindName(own)}`;
+    const isSaved = !unsavedProduct;
+    const kcalInOne = product && this.nutrientsFor(1, amount.units[0])[KCAL];
+    return `${product ? productNote(product, { isSaved, isEdited, kcalInOne }) : ''}
+      ${product?.check ? labelQuestion(product.check, likelyUnitName(product)) : ''}
+      <div class="amt">${bigNumberInput('pQ', 'Amount', editableNumber(amount.quantity))}<select id="pU" aria-label="Portion"></select></div>
+      <div id="pM"></div>
+      ${rulerHtml('pR', 'Amount')}${multipleChips('pX')}
+      <div class="nut" id="pSum" aria-live="polite"></div>
+      ${mealChoices('pMeal', (entry || adding.place).meal)}
+      <button class="btn primary" id="pSave"></button>
+      ${entry ? entryButtons('pDel') : ''}
+      <div class="links">${own ? `<button type="button" class="linkbtn" id="pEdit">${editWords}</button>` : ''}</div>
+      ${own?.src === 'off' ? CREDIT_LINE : ''}`;
+  }
+
+  /* ---------- the amount ---------- */
+
+  wireAmount() {
+    const input = $('#pQ');
+    input.addEventListener('input', () => {
+      this.amount.quantity = parseNumber(input.value);
+      this.showSummary();
+      this.ruler.moveTo(this.amount.quantity);
+    });
+    selectOnFocus(input);
+    $('#pU').addEventListener('change', (event) => {
+      this.amount.chooseUnit(Number(event.target.value));
+      this.showQuantity();
+      this.showUnit();
+    });
+    wireMultiples('pX', (times) => {
+      this.setQuantity(this.amount.timesUsual(times));
+      this.ruler.moveTo(this.amount.quantity);
+    });
+  }
+
+  setQuantity(quantity) {
+    this.amount.quantity = roundTo2(quantity);
+    this.showQuantity();
+    this.showSummary();
+  }
+
+  showQuantity() {
+    $('#pQ').value = String(this.amount.quantity);
+  }
+
+  /** Draws the list of units and the Grams switch, and shows the unit on the ruler and in the summary. */
+  showUnit() {
+    const { amount } = this;
+    $('#pU').innerHTML = unitOptions(amount);
+    $('#pM').innerHTML = gramsSwitch(amount);
+    applyDataStyles($('#pM'));
+    if (amount.canSwitchToGrams) wireChoices('pMode', (mode) => this.switchMode(mode));
+    this.showScale();
+  }
+
+  showScale() {
+    this.ruler.setScale(this.amount.rulerScale);
+    this.ruler.moveTo(this.amount.quantity);
+    this.showSummary();
+  }
+
+  /** The Grams switch. It isn't drawn again, so its highlight can slide. */
+  switchMode(mode) {
+    const { amount } = this;
+    const index = mode === 'g' ? amount.gramsIndex : amount.homeIndex;
+    if (index === amount.unitIndex) return;
+    amount.convertTo(index);
+    $('#pU').value = String(index);
+    this.showQuantity();
+    this.showScale();
+  }
+
+  showSummary() {
+    const { amount, entry } = this;
+    const nutrients = this.nutrients();
+    $('#pSave').textContent = (entry ? 'Save' : 'Add') + caloriesOnButton(nutrients);
+    markMultiples('pX', (times) => amount.timesUsual(times) === amount.quantity);
+    $('#pSum').innerHTML = nutrients
+      ? `<span>${this.amountInWords()}</span>${nutrientLines(nutrients)}`
+      : '<span>Type an amount</span>';
+  }
+
+  /** `2 cups · 480 g`, or `480 g · 2 cups`. */
+  amountInWords() {
+    const { quantity, unit, homeUnit } = this.amount;
+    const words = escapeHtml(formatAmount(quantity, unit.label));
+    if (isWeighedThing(unit)) return `${words} · ${formatNumber(quantity * unit.ug, 1)} g`;
+    if (!unit.ug || !isWeighedThing(homeUnit)) return words;
+    const inHomeUnits = roundTo2((quantity * unit.ug) / homeUnit.ug);
+    return `${words} · ${escapeHtml(formatAmount(inHomeUnits, homeUnit.label))}`;
+  }
+
+  /* ---------- a product that needs its label ---------- */
+
+  /** The label's calories turn into the size of one, or into the right numbers, as they are typed. */
+  wireLabelQuestion() {
+    const doubtful = this.food.product;
+    let unitName = likelyUnitName(doubtful);
+    const settle = () => {
+      const kcal = parseNumber($('#pAsk').value);
+      const corrected = correctFromLabel(doubtful, kcal, unitName);
+      this.unsavedProduct = corrected ?? doubtful;
+      this.isEdited ||= Boolean(corrected);
+      this.food = productAsFood(this.unsavedProduct);
+      this.amount = new PortionAmount(this.food, null);
+      this.amount.homeIndex = 0;
+      this.showQuantity();
+      this.showUnit();
+    };
+    $('#pAsk').addEventListener('input', settle);
+    $('#pAskU').addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-u]');
+      if (!chip) return;
+      haptics.tap();
+      unitName = chip.dataset.u;
+      setPressed($$('#pAskU button'), (other) => other === chip);
+      settle();
+    });
+  }
+
+  /* ---------- the star ---------- */
+
+  /** Beside the name: one tap makes a food a favorite, another takes it out. */
+  addStar() {
+    $('#sheetBody h2').insertAdjacentHTML(
+      'afterend',
+      '<button type="button" class="ic star" id="pFav" aria-label="Favorite"></button>',
+    );
+    const star = $('#pFav');
+    const { key } = this.food;
+    const showStar = () => {
+      star.textContent = isStarred(key) ? '★' : '☆';
+      star.setAttribute('aria-pressed', String(isStarred(key)));
+    };
+    showStar();
+    star.addEventListener('click', () => {
+      const isOn = !isStarred(key);
+      if (this.unsavedProduct && isOn) saveProduct(this.unsavedProduct);
+      setStarred(key, isOn);
+      showStar();
+      haptics.tap();
+      sounds.click();
+      showToast(isOn ? 'In your favorites' : 'Taken out of favorites');
+    });
+  }
+
+  /* ---------- saving ---------- */
+
+  save() {
+    const { amount, entry, food, unsavedProduct } = this;
+    const nutrients = this.nutrients();
+    if (!nutrients) {
+      showToast('Enter an amount, like 1 or 1.5');
+      return;
+    }
+    if (!areNutrientsWithinLimits(nutrients)) {
+      showToast('That’s a lot of food. Check the amount.');
+      return;
+    }
+    const { quantity, unit } = amount;
+    const meal = choiceValue('pMeal');
+    const at = chosenTime('pMeal');
+    if (unsavedProduct) saveProduct(unsavedProduct); // as it was logged, for the next scan
+
+    if (entry) {
+      const name = unsavedProduct?.name ?? entry.name;
+      const changes = { name, meal, at, q: quantity, unit: unit.label, ug: unit.ug, n: nutrients };
+      updateEntries([entry.id], changes);
+    } else {
+      logFood({ date: adding.place.date, meal, at }, food, quantity, unit);
+      askForPersistentStorage();
+    }
+    sounds.click();
+    haptics.tap();
+    if (entry) {
+      closeSheet();
+      showToast('Saved');
+      return;
+    }
+    adding.searchText = '';
+    adding.place = { ...adding.place, meal, at };
+    adding.goBack();
+    showToast(addedMessage({ meal, at }));
+  }
+
+  /* ---------- changing the food itself ---------- */
+
+  editFood() {
+    if (this.food.product) this.editProduct();
+    else openOwnFood({ id: /** @type {OwnFood} */ (this.food.own).id });
+  }
+
+  /** Opens the product's label. Coming back, the amount, the meal and the time are as they were. */
+  editProduct() {
+    const { key, isScan, isEdited, unsavedProduct } = this;
+    const { product } = this.food;
+    const place = { meal: choiceValue('pMeal'), at: chosenTime('pMeal') };
+    if (!this.entry) adding.place = { ...adding.place, ...place };
+    const entry = this.entry && { ...this.entry, ...place };
+    const quantity = this.amount.quantity || 1;
+    const { label } = this.amount.unit;
+    const isInProductUnit = label === product.unitName;
+
+    openProductLabel(product, {
+      back: () =>
+        openPortion(key, {
+          entry,
+          product: unsavedProduct,
+          isScan,
+          isEdited,
+          start: { quantity, unit: label },
+        }),
+      onDone(changed) {
+        const hasNewUsualAmount = changed.defaultUnits !== product.defaultUnits;
+        const isNowSettled = changed.check !== product.check;
+        openPortion(key, {
+          entry,
+          product: changed,
+          isEdited: true,
+          start: {
+            quantity: hasNewUsualAmount && isInProductUnit ? changed.defaultUnits : quantity,
+            unit: isNowSettled || isInProductUnit ? changed.unitName : label,
+          },
+        });
+      },
+    });
+  }
+}

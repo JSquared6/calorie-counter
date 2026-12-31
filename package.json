@@ -1,23 +1,37 @@
 {
   "name": "calorie-counter",
   "private": true,
-  "description": "FMF Calories: the app ships as it is (no build step); these are only the test tools.",
+  "description": "FMF Calories: the app ships as it is (no build step); these are only the tools to check and document it.",
   "type": "module",
   "scripts": {
-    "check": "bash tools/check.sh .",
+    "start": "node tools/serve.js",
+    "check": "node tools/check.js",
+    "lint": "eslint . --max-warnings 0",
+    "types": "tsc -p .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "docs": "typedoc",
+    "docs:check": "typedoc --emit none --treatWarningsAsErrors",
     "test": "vitest run",
     "fuzz": "vitest run --config vitest.fuzz.config.js",
-    "e2e": "node tests/e2e/smoke.cjs",
-    "perf": "node tests/e2e/perf.cjs",
-    "soak": "node tests/e2e/soak.cjs",
-    "montecarlo": "node tests/montecarlo.mjs",
-    "gate": "node tools/gate.mjs"
+    "e2e": "node tests/e2e/smoke.js",
+    "perf": "node tests/e2e/perf.js",
+    "soak": "node tests/e2e/soak.js",
+    "montecarlo": "node tests/montecarlo.js",
+    "gate": "node tools/gate.js"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-jsdoc": "65.12.0",
     "fake-indexeddb": "^6.2.8",
     "fast-check": "^4.11.0",
+    "globals": "17.15.1",
     "jsdom": "^26.1.0",
     "playwright-core": "^1.65.2",
+    "prettier": "3.10.3",
+    "typedoc": "0.28.20",
+    "typescript": "6.0.3",
     "vitest": "^3.2.7"
   }
 }

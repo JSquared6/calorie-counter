@@ -1,0 +1,312 @@
+/**
+ * The only door into the app's state.
+ *
+ * {@link hydrate} builds a fresh blank record and copies in each known field after checking it, so a damaged,
+ * hand-edited or hostile backup can't crash a screen. A field that isn't read here is dropped: every new saved field
+ * goes in `createBlankState()` and here. The test "everything survives a reload" (tests/saved-data.test.js) catches a forgotten one.
+ * @module state/hydrate
+ */
+import { byDate, isClockTime, isDateKey } from '../core/dates.js';
+import {
+  isRecipeServings,
+  isWithinLimit,
+  MEAL_ITEMS_MAX,
+  RECIPE_LINES_MAX,
+  TEXT_MAX,
+  UNIT_GRAMS,
+} from '../core/limits.js';
+import { isNumberBetween } from '../core/numbers.js';
+import { limitOfNutrient, NUTRIENTS } from '../core/nutrients.js';
+import { newId } from '../core/objects.js';
+import { cleanUnitName } from '../core/serving-size.js';
+import { migrate } from './migrations.js';
+import {
+  BARCODE_DIGITS,
+  BODY_FIELDS,
+  BODY_SIZES,
+  CHOICES,
+  createBlankState,
+  FOOD_KEY,
+  MEALS,
+} from './model.js';
+
+/** @typedef {import('./model.js').AppState} AppState */
+
+/** The most records read of each kind, far above what years of use make. */
+const MOST = {
+  log: 300000,
+  body: 20000,
+  targets: 5000,
+  water: 20000,
+  foods: 5000,
+  products: 20000,
+  favorites: 5000,
+};
+
+const TARGET_KCAL = [800, 20000];
+const BURN_KCAL = [800, 8000];
+const EARLIEST_BIRTH_YEAR = 1900;
+const LATEST_TIMESTAMP = 8.64e15; // the last moment a Date can hold
+const VERSION_NUMBER = /^\d{1,3}(\.\d{1,3}){2}$/;
+
+/* ---------- checking one value: the value if it is fine, else a safe default ---------- */
+
+const textOr = (value, maxLength, fallback = '') =>
+  typeof value === 'string' ? value.slice(0, maxLength) : fallback;
+const booleanOr = (value, fallback) => (typeof value === 'boolean' ? value : fallback);
+const choiceOr = (value, choices, fallback) => (choices.includes(value) ? value : fallback);
+const numberOrNull = (value, limit) => (isWithinLimit(value, limit) ? value : null);
+const gramsOrNull = (value) => (isNumberBetween(value, ...UNIT_GRAMS) ? value : null);
+const quantityOf = (value) => numberOrNull(value, 'q') ?? 1;
+const recordOf = (value) =>
+  value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+const recordsOf = (value) =>
+  (Array.isArray(value) ? value : []).filter(
+    (item) => item && typeof item === 'object' && !Array.isArray(item),
+  );
+const foodKeyOf = (value) => (FOOD_KEY.test(value) ? value : '');
+const sourceOf = (value) => /** @type {'' | 'off'} */ (value === 'off' ? 'off' : '');
+const nutrientsOf = (value) =>
+  NUTRIENTS.map((_, index) =>
+    numberOrNull(Array.isArray(value) ? value[index] : null, limitOfNutrient(index)),
+  );
+
+/** Gives every record an id of its own, because edits and deletes act by id. */
+function makeIdChecker() {
+  const taken = new Set();
+  return (value) => {
+    let id = textOr(value, TEXT_MAX.id);
+    if (!id || taken.has(id)) id = newId();
+    taken.add(id);
+    return id;
+  };
+}
+
+/** One record a day, the last one read, oldest first. */
+const onePerDay = (records) =>
+  [...new Map(records.map((record) => [record.date, record])).values()].sort(byDate);
+
+/* ---------- one branch at a time ---------- */
+
+const readLog = (data, uniqueId) =>
+  recordsOf(data)
+    .filter((entry) => isDateKey(entry.date))
+    .slice(0, MOST.log)
+    .map((entry) => ({
+      id: uniqueId(entry.id),
+      date: entry.date,
+      at: isClockTime(entry.at) ? entry.at : '',
+      meal: choiceOr(entry.meal, Object.keys(MEALS), ''),
+      name: textOr(entry.name, TEXT_MAX.foodName),
+      key: foodKeyOf(entry.key),
+      q: quantityOf(entry.q),
+      unit: textOr(entry.unit, TEXT_MAX.unit),
+      ug: gramsOrNull(entry.ug),
+      n: nutrientsOf(entry.n),
+    }));
+
+/** @returns {Record<keyof typeof BODY_SIZES, number | null>} */
+const readSizes = (record) =>
+  /** @type {any} */ (
+    Object.fromEntries(
+      Object.keys(BODY_SIZES).map((size) => [size, numberOrNull(record[size], 'size')]),
+    )
+  );
+
+const readBody = (data, uniqueId) =>
+  recordsOf(data)
+    .filter((record) => isDateKey(record.date))
+    .slice(0, MOST.body)
+    .map((record) => ({
+      id: uniqueId(record.id),
+      date: record.date,
+      kg: numberOrNull(record.kg, 'kg'),
+      fat: numberOrNull(record.fat, 'fat'),
+      ...readSizes(record),
+    }))
+    .filter((record) => BODY_FIELDS.some((field) => record[field] != null));
+
+const readTargets = (data) =>
+  onePerDay(
+    recordsOf(data)
+      .filter((target) => isDateKey(target.date) && isNumberBetween(target.kcal, ...TARGET_KCAL))
+      .slice(0, MOST.targets)
+      .map((target) => ({
+        date: target.date,
+        kcal: target.kcal,
+        p: numberOrNull(target.p, 'g') ?? 0,
+        c: numberOrNull(target.c, 'g') ?? 0,
+        f: numberOrNull(target.f, 'g') ?? 0,
+        by: choiceOr(target.by, ['plan', 'checkin', 'own'], 'own'),
+      })),
+  );
+
+const readWater = (data) =>
+  onePerDay(
+    recordsOf(data)
+      .filter((day) => isDateKey(day.date) && numberOrNull(day.ml, 'ml'))
+      .slice(0, MOST.water)
+      .map(({ date, ml }) => ({ date, ml })),
+  );
+
+const readRecipeLines = (data) =>
+  recordsOf(data)
+    .slice(0, RECIPE_LINES_MAX)
+    .map((line) => ({
+      text: textOr(line.text, TEXT_MAX.recipeLine),
+      said: textOr(line.said, TEXT_MAX.unit),
+      key: foodKeyOf(line.key),
+      q: quantityOf(line.q),
+      unit: textOr(line.unit, TEXT_MAX.unit),
+      ug: gramsOrNull(line.ug),
+      n: nutrientsOf(line.n),
+      ask: choiceOr(line.ask, ['', 'food', 'amount'], ''),
+      mine: booleanOr(line.mine, false),
+    }));
+
+const servingsOr1 = (value) => (isRecipeServings(value) ? value : 1);
+
+const readFoods = (data, uniqueId) =>
+  recordsOf(data)
+    .slice(0, MOST.foods)
+    .map((food) => {
+      const read = {
+        id: uniqueId(food.id),
+        kind: choiceOr(food.kind, ['food', 'meal'], 'food'),
+        name: textOr(food.name, TEXT_MAX.foodName, 'Food') || 'Food',
+        serving: textOr(food.serving, TEXT_MAX.unit) || '1 serving',
+        g: gramsOrNull(food.g),
+        n: nutrientsOf(food.n),
+        items: (Array.isArray(food.items) ? food.items : [])
+          .filter((item) => typeof item === 'string')
+          .slice(0, MEAL_ITEMS_MAX)
+          .map((item) => item.slice(0, TEXT_MAX.foodName)),
+        code: typeof food.code === 'string' && BARCODE_DIGITS.test(food.code) ? food.code : '',
+        src: sourceOf(food.src),
+      };
+      const { makes, lines } = recordOf(food.recipe);
+      if (food.kind === 'meal' && Array.isArray(lines)) {
+        read.recipe = { makes: servingsOr1(makes), lines: readRecipeLines(lines) };
+      }
+      return read;
+    });
+
+function readDraft(data) {
+  const { name, makes, text, lines, fresh } = recordOf(data);
+  const hasLines = Array.isArray(lines);
+  if (typeof text !== 'string' || !(text.trim() || hasLines)) return null;
+  return {
+    name: textOr(name, TEXT_MAX.recipeName),
+    makes: servingsOr1(makes),
+    text: textOr(text, TEXT_MAX.recipeText),
+    lines: hasLines ? readRecipeLines(lines) : null,
+    fresh: booleanOr(fresh, false),
+  };
+}
+
+function readProducts(data) {
+  const codes = new Set();
+  const isNewCode = (code) => !codes.has(code) && Boolean(codes.add(code));
+  return recordsOf(data)
+    .filter(({ code }) => typeof code === 'string' && BARCODE_DIGITS.test(code) && isNewCode(code))
+    .slice(0, MOST.products)
+    .map((product) => ({
+      code: product.code,
+      name: textOr(product.name, TEXT_MAX.productName) || 'Food',
+      unitName: cleanUnitName(textOr(product.unitName, TEXT_MAX.productUnit)),
+      gramsPerUnit: gramsOrNull(product.gramsPerUnit) ?? 100,
+      defaultUnits: quantityOf(product.defaultUnits),
+      per100g: nutrientsOf(product.per100g),
+      src: sourceOf(product.src),
+      check: choiceOr(product.check, ['', 'size', 'numbers'], ''),
+    }));
+}
+
+const readFavorites = (data) =>
+  [
+    ...new Set(
+      (Array.isArray(data) ? data : []).filter(
+        (key) => typeof key === 'string' && FOOD_KEY.test(key),
+      ),
+    ),
+  ].slice(0, MOST.favorites);
+
+function readProfile(data) {
+  const profile = recordOf(data);
+  const isBirthYear =
+    Number.isInteger(profile.born) &&
+    isNumberBetween(profile.born, EARLIEST_BIRTH_YEAR, new Date().getFullYear());
+  return {
+    name: textOr(profile.name, TEXT_MAX.personName),
+    sex: choiceOr(profile.sex, ['M', 'F'], ''),
+    born: isBirthYear ? profile.born : null,
+    cm: numberOrNull(profile.cm, 'cm'),
+    activity: choiceOr(profile.activity, CHOICES.activity, CHOICES.activity[0]),
+    goal: choiceOr(profile.goal, CHOICES.goal, CHOICES.goal[0]),
+    goalSet: booleanOr(profile.goalSet, false),
+    pace: choiceOr(profile.pace, CHOICES.pace, CHOICES.pace[0]),
+    goalKg: numberOrNull(profile.goalKg, 'kg'),
+    burn: isNumberBetween(profile.burn, ...BURN_KCAL) ? profile.burn : null,
+  };
+}
+
+function readSettings(data) {
+  const settings = recordOf(data);
+  const dayOrBlank = (value) => (isDateKey(value) ? value : '');
+  const isVersion = typeof settings.seen === 'string' && VERSION_NUMBER.test(settings.seen);
+  const isCount = Number.isInteger(settings.entriesAtBackup) && settings.entriesAtBackup >= 0;
+  return {
+    units: choiceOr(settings.units, CHOICES.units, CHOICES.units[0]),
+    theme: choiceOr(settings.theme, CHOICES.theme, CHOICES.theme[0]),
+    sound: booleanOr(settings.sound, true),
+    show: choiceOr(settings.show, CHOICES.show, CHOICES.show[0]),
+    welcomed: booleanOr(settings.welcomed, false),
+    checkin: dayOrBlank(settings.checkin),
+    installDismissed: dayOrBlank(settings.installDismissed),
+    lastBackup: dayOrBlank(settings.lastBackup),
+    entriesAtBackup: isCount ? settings.entriesAtBackup : 0,
+    seen: isVersion ? settings.seen : '',
+    water: booleanOr(settings.water, true),
+    waterGoal: numberOrNull(settings.waterGoal, 'wGoal'),
+    glass: numberOrNull(settings.glass, 'glass'),
+  };
+}
+
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const MAY_HOLD_UNSAFE_KEYS = /__proto__|constructor|prototype|\\u/;
+
+/**
+ * A deep copy without keys that could tamper with every object. The slow key-by-key pass runs only when such a word is
+ * in there at all: on years of data it made opening the app take a second longer on a slow phone.
+ */
+function copySafely(data) {
+  const json = JSON.stringify(data);
+  if (!MAY_HOLD_UNSAFE_KEYS.test(json)) return JSON.parse(json);
+  return JSON.parse(json, (key, value) => (UNSAFE_KEYS.has(key) ? undefined : value));
+}
+
+/**
+ * Turns saved or imported data into a record the app can trust.
+ * @param {unknown} input
+ * @returns {AppState}
+ */
+export function hydrate(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return createBlankState();
+  const data = migrate(copySafely(input));
+  const uniqueId = makeIdChecker();
+  const state = {
+    ...createBlankState(),
+    log: readLog(data.log, uniqueId),
+    body: readBody(data.body, uniqueId),
+    targets: readTargets(data.targets),
+    water: readWater(data.water),
+    foods: readFoods(data.foods, uniqueId),
+    draft: readDraft(data.draft),
+    barcodes: readProducts(data.barcodes),
+    favs: readFavorites(data.favs),
+    profile: readProfile(data.profile),
+    settings: readSettings(data.settings),
+  };
+  if (isNumberBetween(data._saved, 0, LATEST_TIMESTAMP)) state._saved = data._saved;
+  return state;
+}

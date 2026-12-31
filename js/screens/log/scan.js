@@ -1,0 +1,124 @@
+/**
+ * Scanning a barcode: with the camera, from a photo, or by typing its number. The readers and the product list ship with the
+ * app, so a scan asks nothing of any other site.
+ * @module screens/log/scan
+ */
+import { normalizeBarcode } from '../../core/barcode.js';
+import { $ } from '../../core/dom.js';
+import { openCamera, stopCamera } from '../../scanner/camera.js';
+import { LiveScan } from '../../scanner/live-scan.js';
+import { readPhoto } from '../../scanner/photo.js';
+import { render } from '../../ui/router.js';
+import { openSheet } from '../../ui/sheet.js';
+import { haptics, sounds } from '../../ui/sound.js';
+import { showToast } from '../../ui/toast.js';
+import { adding } from './adding.js';
+import { lookUpProduct } from './product-lookup.js';
+
+const HTML = `<div class="scan">
+  <div class="cam" id="cam"><video id="camV" playsinline muted autoplay></video><i aria-hidden="true"></i></div>
+  <div class="stack">
+    <p class="muted center" id="camT" role="status">Opening the camera…</p>
+    <label class="btn">Take a photo instead<input type="file" id="camF" accept="image/*" capture="environment" class="vh"></label>
+    <form id="camN" class="find" autocomplete="off"><input id="camC" type="text" inputmode="numeric" maxlength="18" placeholder="Or type the number" aria-label="Barcode number"><button class="btn">Look up</button></form>
+    <small class="center" id="camD" hidden></small>
+  </div>
+</div>`;
+
+/** Shows what is happening. The sheet may have closed in the meantime. */
+function showStatus(text) {
+  const status = $('#camT');
+  if (status && status.textContent !== text) status.textContent = text;
+}
+
+/** Opens the scanner. */
+export function openScanner() {
+  let isOpen = true;
+  /** @type {MediaStream | null} */
+  let stream = null;
+  /** @type {LiveScan | null} */
+  let liveScan = null;
+
+  const stop = () => {
+    isOpen = false;
+    liveScan?.stop();
+    stopCamera(stream);
+    stream = null;
+  };
+  const onFound = (code) => {
+    if (!isOpen) return;
+    stop();
+    sounds.click();
+    haptics.tap();
+    lookUpProduct(code);
+  };
+  openSheet('Scan a barcode', HTML, {
+    back() {
+      stop();
+      adding.goBack();
+    },
+    onClose() {
+      stop();
+      render();
+    },
+  });
+
+  $('#camF').addEventListener('change', (event) => readPickedPhoto(event.target, onFound));
+  $('#camN').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const code = normalizeBarcode($('#camC').value);
+    if (code) onFound(code);
+    else showToast('That number doesn’t look right. Check it and try again.');
+  });
+
+  const startCamera = async () => {
+    const opened = await openCamera();
+    if (!isOpen) {
+      stopCamera(opened);
+      return;
+    }
+    stream = opened;
+    const video = $('#camV');
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+    showStatus('Point at the barcode, any way up');
+    liveScan = new LiveScan({
+      video,
+      box: $('#cam'),
+      track: stream.getVideoTracks()[0],
+      onFound,
+      onHint: showStatus,
+      onDetails: showCameraDetails,
+      onFailed: () => showStatus('The scanner couldn’t start. Type the number instead.'),
+    });
+    if (isOpen) liveScan.readNext();
+  };
+  startCamera().catch(() => {
+    if (!isOpen) return;
+    const box = $('#cam');
+    if (box) box.hidden = true;
+    showStatus('No camera here, or it isn’t allowed. Take a photo or type the number.');
+  });
+}
+
+async function readPickedPhoto(input, onFound) {
+  const [photo] = input.files;
+  input.value = ''; // so the same photo can be picked again
+  if (!photo) return;
+  showStatus('Reading the photo…');
+  try {
+    const code = await readPhoto(photo);
+    if (code) onFound(code);
+    else showStatus('No barcode found. Try again with it flat, sharp and filling the photo.');
+  } catch {
+    showStatus('That photo couldn’t be read. Type the number instead.');
+  }
+}
+
+/** Shown once, the first time. */
+function showCameraDetails(details) {
+  const line = $('#camD');
+  if (!line?.hidden) return;
+  line.textContent = details;
+  line.hidden = false;
+}

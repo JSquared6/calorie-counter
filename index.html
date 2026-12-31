@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <!-- Strict CSP. One deliberate exception: 'wasm-unsafe-eval' runs the barcode reader in vendor/.
-     Nothing loads from another site, the barcode list included (js/barcodes.js), and no inline script or style. Don't add 'unsafe-inline' or a CDN:
-     use classes, data- attributes (paint() in js/core.js) or el.style from JS instead. -->
+     Nothing loads from another site, the barcode list included, and no inline script or style. Don't add 'unsafe-inline' or a
+     CDN: use classes, data- attributes (applyDataStyles() in js/core/dom.js) or element.style from JavaScript instead. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -22,6 +22,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/gauge-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/gauge-apple-180.png">
+<script src="start-guard.js"></script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -41,28 +42,8 @@
 <div id="moment" hidden role="status"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="1"/><path d="M15 25l6.5 6.5L34 18" pathLength="1"/></svg><b></b><small></small></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<!-- Classic scripts sharing one global scope, in load order. No build step: what you see is what ships.
-     Add a new file here AND to ASSETS in sw.js (check.sh fails otherwise). -->
-<script src="js/core.js"></script>
-<script src="js/foods-data.js"></script>
-<script src="js/foods.js"></script>
-<script src="js/barcodes.js"></script>
-<script src="js/plan.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/sheet.js"></script>
-<script src="js/dials.js"></script>
-<script src="js/backup.js"></script>
-<script src="js/release.js"></script>
-<script src="js/water.js"></script>
-<script src="js/today.js"></script>
-<script src="js/scan.js"></script>
-<script src="js/add.js"></script>
-<script src="js/ingredients.js"></script>
-<script src="js/recipe.js"></script>
-<script src="js/progress.js"></script>
-<script src="js/you.js"></script>
-<script src="js/guide.js"></script>
-<script src="js/welcome.js"></script>
-<script src="js/main.js"></script>
+<!-- The app is JavaScript modules, without a build step: what you see is what ships. main.js imports the rest.
+     A new file also goes into ASSETS in sw.js (npm run check says so when it is missing). -->
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

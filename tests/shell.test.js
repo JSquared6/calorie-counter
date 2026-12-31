@@ -1,0 +1,136 @@
+// Everything around the screens: messages, updates, installing, sharing.
+import { describe, expect, test } from 'vitest';
+import { sleep } from './harness.js';
+import { profile, quick, ready } from './app-driver.js';
+
+describe('calm moments', () => {
+  test('setup and a saved meal each get one, with the name escaped', async () => {
+    const app = await ready();
+    const m = () => (app.$('#moment').hidden ? '' : app.$('#moment').textContent);
+    expect(m()).toBe('');
+    app.get(`${profile} saveBodyRecord(today(), { kg: 76 }); state.settings.welcomed = false`);
+    await app.go('#welcome/5');
+    await app.submit('#wForm');
+    await sleep(20);
+    expect(m()).toBe('');
+    await app.tap('#gSkip');
+    expect(m()).toMatch(/all set.*calories a day/);
+    await quick(app, 'Oats', 300);
+    await app.tap('[data-group="0"]');
+    await app.tap('#mFav');
+    app.fill('#mName', '<b>Usual</b>');
+    await app.submit('#mSave');
+    expect(m()).toMatch(/<b>Usual<\/b> saved/);
+  });
+});
+
+describe('the shell', () => {
+  test('unknown routes go to today; the theme choice sets the page and the status bar', async () => {
+    const app = await ready();
+    await app.go('#nope/at/all');
+    expect(app.w.location.hash).toBe('#today');
+    await app.go('#you');
+    await app.tap('#pTheme [data-v="dark"]');
+    expect(app.w.document.documentElement.dataset.theme).toBe('dark');
+    expect(
+      [...app.w.document.querySelectorAll('meta[name=theme-color]')].map((m) => m.content),
+    ).toEqual(['#0E1110', '#0E1110']);
+  });
+  test('a screen that fails to draw shows a card with a way out, and the others still work', async () => {
+    const app = await ready();
+    app.run(() => {
+      screens.get('progress').html = () => {
+        throw new Error('made up by the test');
+      };
+    });
+    app.w.console.error = () => {}; // the app reports it there, as it should
+    await app.go('#progress');
+    expect(app.$('#view').textContent).toMatch(/Something went wrong.*Your data is safe/s);
+    expect(app.$('#crashReload')).toBeTruthy();
+    await app.go('#today');
+    expect(app.$('#hero')).toBeTruthy();
+  });
+  test('storage names never touch the FMF Program, which shares the origin', async () => {
+    const app = await ready();
+    await quick(app, 'x', 1);
+    await app.flush();
+    expect(Object.keys(app.lsDump()).every((k) => k.startsWith('calorie-counter-'))).toBe(true);
+    expect(app.get('APP_ID').startsWith('fmf-')).toBe(false);
+  });
+  test('sound and vibration are safe no-ops when the device has none', async () => {
+    const app = await ready();
+    app.w.dispatchEvent(new app.w.Event('pointerdown'));
+    app.w.AudioContext = class {
+      constructor() {
+        throw new Error('no');
+      }
+    };
+    app.get('sounds.context = null');
+    app.w.dispatchEvent(new app.w.Event('pointerdown'));
+    expect(() =>
+      app.get('sounds.click(); sounds.triad(); haptics.tap(); haptics.success()'),
+    ).not.toThrow();
+  });
+});
+
+describe('sharing the app', () => {
+  const LINK = 'https://jsquared6.github.io/calorie-counter/welcome/';
+  const open = async (before) => {
+    const app = await ready({ before });
+    await app.go('#you');
+    await app.tap('#yShare');
+    return app;
+  };
+  test('Send the link hands the phone the welcome page and nothing about the person', async () => {
+    const sent = [];
+    const app = await open((w) => {
+      w.navigator.share = async (x) => {
+        sent.push(x);
+      };
+    });
+    expect(app.$('.code').getAttribute('src')).toBe('icons/welcome-code.png');
+    expect(app.$('#shUrl').textContent).toBe(LINK);
+    await app.tap('#shSend');
+    expect(sent).toHaveLength(1);
+    expect(sent[0].url).toBe(LINK);
+    expect(Object.keys(sent[0]).sort()).toEqual(['text', 'title', 'url']);
+    expect(app.errors).toEqual([]);
+  });
+  test('changing your mind says nothing; a phone that refuses gets the link copied instead', async () => {
+    let why = 'AbortError';
+    const copied = [];
+    const app = await open((w) => {
+      w.navigator.share = async () => {
+        throw new w.DOMException('no', why);
+      };
+      Object.defineProperty(w.navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (x) => {
+            copied.push(x);
+          },
+        },
+      });
+    });
+    await app.tap('#shSend');
+    await sleep(10);
+    expect(copied).toEqual([]);
+    expect(app.$('#toast').classList.contains('on')).toBe(false);
+    why = 'NotAllowedError';
+    await app.tap('#shSend');
+    await sleep(10);
+    expect(copied).toEqual([LINK]);
+    expect(app.toast()).toMatch(/Link copied/);
+    expect(app.errors).toEqual([]);
+  });
+  test('without a share menu there is only Copy; when copying fails too, the link is selected and the app says so', async () => {
+    const app = await open();
+    expect(app.$('#shSend')).toBe(null);
+    app.w.document.execCommand = () => false;
+    await app.tap('#shCopy');
+    await sleep(10);
+    expect(app.toast()).toMatch(/Press and hold/);
+    expect(String(app.w.getSelection())).toBe(LINK);
+    expect(app.errors).toEqual([]);
+  });
+});

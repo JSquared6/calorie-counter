@@ -2,3 +2,6 @@ node_modules/
 .runs/
 *.log
 .DS_Store
+docs/reference/
+__pycache__/
+.ruff_cache/
