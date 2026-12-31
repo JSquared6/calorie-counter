@@ -287,7 +287,7 @@ describe('logging food', () => {
     app.get(
       "window._m = ''; registration = { waiting: { postMessage: m => { window._m = m; } } }; offerUpdate()",
     );
-    expect(app.$('#updBanner').hidden).toBe(false);
+    expect(app.$('#updPopup').open).toBe(true);
     expect(app.$('#yUpd').textContent).toMatch(/Update available/);
     await app.tap('#yUpd');
     expect(app.get('window._m')).toBe('SKIP_WAITING');
