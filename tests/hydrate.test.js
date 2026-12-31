@@ -170,6 +170,16 @@ describe('reading foods and products', () => {
 });
 
 describe('reading the profile and the settings', () => {
+  test('a recipe that was being put in is kept when there is something in it', () => {
+    /** The draft that is read. */
+    const draftOf = (draft) => read({ draft }).draft;
+    expect(draftOf({ text: '1 egg' })).toMatchObject({ text: '1 egg', lines: null, makes: 1 });
+    expect(draftOf({ text: '', lines: [] })).toMatchObject({ text: '', lines: [] });
+    expect(draftOf({ text: ' ' })).toBe(null);
+    expect(draftOf({ text: 5, lines: [] })).toBe(null);
+    expect(draftOf(null)).toBe(null);
+  });
+
   test('a birth year is a whole one, from 1900 to this year', () => {
     const thisYear = new Date().getFullYear();
     /** The birth year read for this value. */

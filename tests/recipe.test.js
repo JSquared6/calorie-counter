@@ -119,6 +119,37 @@ describe('reading one line', () => {
     app.w.__t = 'chicken, rice, cheese';
     expect([...app.get('parseRecipeText(__t)').lines]).toEqual(['chicken', 'rice', 'cheese']);
   });
+
+  /** The ingredients in a recipe with these rows, below a name. */
+  const linesOf = (...rows) => {
+    app.w.__t = ['Supper', '1 lb hamburger', ...rows].join('\n');
+    return app.get('parseRecipeText(__t)').lines.slice(1);
+  };
+  test('“For the …” names a part of the recipe in up to 6 words; longer than that it is an ingredient', () => {
+    expect(linesOf('For the creamy green pepper sauce')).toEqual([]);
+    const seven = 'For the pan butter or olive oil';
+    expect(linesOf(seven)).toEqual([seven]);
+  });
+  test('a numbered row is an ingredient in up to 6 words, and a step when it is longer', () => {
+    expect(linesOf('1. Salted butter at room temperature')).toHaveLength(1);
+    expect(linesOf('1. Salted butter goes in the large pan')).toEqual([]);
+  });
+  test('a row without an amount is an ingredient in up to 14 words; with one it can be longer', () => {
+    /** A row of so many words. */
+    const words = (count) => ['parsley', ...Array(count - 1).fill('leaves')].join(' ');
+    expect(linesOf(words(14))).toHaveLength(1);
+    expect(linesOf(words(15))).toEqual([]);
+    expect(linesOf(`2 ${words(15)}`)).toHaveLength(1);
+  });
+  test('three amounts on one row are three ingredients, and two are left as they were written', () => {
+    /** The ingredients in a recipe that is only this row. */
+    const split = (row) => {
+      app.w.__t = row;
+      return app.get('parseRecipeText(__t)').lines;
+    };
+    expect(split('1 onion, 2 carrots, 1 lb beef')).toEqual(['1 onion', '2 carrots', '1 lb beef']);
+    expect(split('1 onion, 2 carrots')).toEqual(['1 onion, 2 carrots']);
+  });
 });
 
 describe('putting a recipe in', () => {

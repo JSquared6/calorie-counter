@@ -29,6 +29,40 @@ describe('the plan', () => {
     const app = await ready();
     expect(plan(app, { sex: 'M', goal: 'keep' }, 80).kcal).toBe(2320); // (800 + 1062.5 − 180 + 5) × 1.375 = 2320.3
   });
+  test('without a sex the burn is the midpoint of the two', async () => {
+    const app = await ready();
+    expect(plan(app, { sex: '', goal: 'keep' }, 80).burn).toBe(2210); // (800 + 1062.5 − 180 − 78) × 1.375 = 2206.2
+  });
+  test('no burn is guessed while the weight, the height or the birth year is unknown', async () => {
+    const app = await ready();
+    /** The burn of someone about whom one thing isn’t known. */
+    const burn = (details, kg = 80) =>
+      app.run(
+        (given, weight) => dailyBurn({ ...state.profile, ...given }, weight),
+        { ...person, ...details },
+        kg,
+      );
+    expect(burn({})).toBeGreaterThan(2000);
+    expect([burn({}, null), burn({ cm: null }), burn({ born: null })]).toEqual([null, null, null]);
+    expect(burn({ cm: null, born: null, burn: 2345 }, null)).toBe(2345); // learned from the log, so it needs none of them
+  });
+  test('protein is never more than 35% of the calories', async () => {
+    const app = await ready();
+    const { kcal, p } = plan(
+      app,
+      { sex: 'F', cm: 175, born: THIS_YEAR - 60, activity: 'sit', pace: 1 },
+      80,
+    );
+    expect(80 * 1.8).toBeGreaterThan((kcal * 0.35) / 4);
+    expect(p).toBe(Math.round((kcal * 0.35) / 4 / 5) * 5);
+  });
+  test('at the goal weight or past it, the plan keeps it there', async () => {
+    const app = await ready();
+    /** The goal that is planned for, with 80 kg as the goal weight. */
+    const goalAt = (goal, kg) => plan(app, { sex: 'M', goal, goalKg: 80 }, kg).goal;
+    expect([81, 80, 79].map((kg) => goalAt('lose', kg))).toEqual(['lose', 'keep', 'keep']);
+    expect([79, 80, 81].map((kg) => goalAt('gain', kg))).toEqual(['gain', 'keep', 'keep']);
+  });
   test('how active a week is moves the burn by the usual factors', async () => {
     const app = await ready();
     /** The burn of someone whose body burns 1,687.5 a day at rest. */
@@ -108,6 +142,30 @@ describe('the plan', () => {
     const { dayCount, estimate } = app.get('learnBurn()');
     expect(dayCount).toBe(14);
     expect(Math.abs(estimate - (before + 2550) / 2)).toBeLessThanOrEqual(10);
+  });
+  test('nothing is learned from under 14 full days, from too few weigh-ins, or from numbers that can’t be right', async () => {
+    const app = await ready();
+    logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
+    /** What is learned from only the last so many days of food and weigh-ins. */
+    const learned = (days, weighIns) =>
+      app.run(
+        (foodDays, bodyDays) => {
+          const { log, body } = state;
+          state.log = log.filter((entry) => entry.date >= addDays(today(), -foodDays));
+          state.body = body.slice(-bodyDays);
+          const burn = learnBurn();
+          Object.assign(state, { log, body });
+          return burn;
+        },
+        days,
+        weighIns,
+      );
+    expect(learned(13, 28)).toEqual({ isReady: false, dayCount: 13, weighInCount: 28 });
+    expect(learned(14, 28)).toMatchObject({ isReady: true, dayCount: 14, weighInCount: 28 });
+    expect(learned(28, 2)).toEqual({ isReady: false, dayCount: 28, weighInCount: 2 });
+    app.get('for (const entry of state.log) entry.n[0] = 300');
+    expect(app.get('learnBurn()')).toMatchObject({ isReady: false, isOdd: true });
+    expect(app.get('checkinOffer()')).toBe(null);
   });
   test('check-in: offered, declined, quiet for a week; accepted, it changes the target', async () => {
     const app = await ready();
