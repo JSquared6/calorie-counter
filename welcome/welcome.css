@@ -1,4 +1,4 @@
-/* The welcome page only. The app's own styles are in ../styles.css; the colours here are the same ones. */
+/* The welcome page only. The app's own styles are in ../css/; the colours here are the same ones as in tokens.css there. */
 @font-face {
   font-family: Nun;
   src: url(nunito.woff2) format('woff2');

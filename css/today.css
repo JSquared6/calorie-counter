@@ -1,0 +1,225 @@
+/* Today: the days, the big number with its arc, protein, carbs and fat, water, and the meals. */
+
+.day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.day-picker {
+  position: relative;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+.day-picker h1 {
+  font-size: 1.375rem;
+}
+.day-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.day-picker:focus-within {
+  outline: 3px solid var(--accent-primary);
+  border-radius: 12px;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: -8px;
+}
+.week button {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  min-height: 48px;
+  align-content: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  padding: 0;
+  border-radius: 14px;
+}
+.week i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+  opacity: 0.55;
+}
+.week i.on {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  opacity: 1;
+}
+.week [aria-current] {
+  color: var(--text-primary);
+  font-weight: 700;
+  background: var(--bg-elevated);
+}
+.hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 16px 0;
+  border-radius: var(--corner-radius);
+  width: 100%;
+}
+.hero b {
+  font: 800 68px/1 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.hero .long {
+  font-size: 54px;
+  line-height: 68px;
+}
+.hero > span {
+  margin-top: 4px;
+}
+.hero > span {
+  font-size: 1rem;
+}
+.hero small {
+  margin-top: 6px;
+}
+/* the number sits inside the arc: the arc takes no room of its own past its top */
+.arc {
+  width: min(288px, 100%);
+  margin-bottom: -110px;
+}
+.arc path,
+.ring circle {
+  fill: none;
+  stroke: var(--bg-elevated);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.arc .arc-value {
+  stroke: var(--accent-primary);
+}
+.hero .arc-value,
+.macro .arc-value,
+.water-card .arc-value {
+  transition: stroke-dasharray 0.5s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.ring {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  transform: rotate(-90deg);
+}
+.ring circle {
+  stroke-width: 3.5;
+}
+.macro .arc-value {
+  stroke: var(--macro-protein);
+}
+.macro:nth-child(2) .arc-value {
+  stroke: var(--macro-carbs);
+}
+.macro:nth-child(3) .arc-value {
+  stroke: var(--macro-fat);
+}
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+  text-align: left;
+  border-radius: 14px;
+  min-height: 48px;
+  margin-top: -4px;
+  align-items: center;
+}
+.macro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.macro div {
+  display: grid;
+  min-width: 0;
+}
+.macro span {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.macro b {
+  font: 650 1rem/1.25 var(--font-display);
+}
+.macro small {
+  font: 400 0.75rem var(--font-body);
+  white-space: nowrap;
+}
+/* water: tap the left for more, the right to add a glass */
+.water-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--corner-radius);
+  background: var(--bg-surface);
+}
+.water-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  text-align: left;
+}
+.water-text span {
+  display: grid;
+  min-width: 0;
+}
+.water-text b {
+  font: 650 1.0625rem/1.3 var(--font-display);
+}
+.water-card .btn {
+  flex: none;
+}
+.water-card .arc-value {
+  stroke: var(--accent-primary);
+}
+.meals {
+  display: grid;
+  gap: 12px;
+}
+.meal {
+  background: var(--bg-surface);
+  border-radius: var(--corner-radius);
+  padding: 4px 0 8px;
+  overflow: hidden;
+}
+.meal-heading {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  font: 650 1.0625rem var(--font-display);
+  text-align: left;
+}
+.meal-heading b {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.meal-heading i {
+  font: 400 0.9375rem var(--font-body);
+  color: var(--text-muted);
+  flex: 1;
+}
+.first .plus {
+  font-style: normal;
+}

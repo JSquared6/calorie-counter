@@ -1,0 +1,59 @@
+/* The ruler that sets an amount or a weight. */
+
+/* the ruler: the needle stays put and the ticks scroll under it. 12px is the width of a tick in js/ui/ruler.js. */
+.ruler {
+  position: relative;
+  display: flex;
+  height: 76px;
+  margin: 0 -18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  cursor: grab;
+  border-radius: 14px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  background: linear-gradient(var(--accent-primary), var(--accent-primary)) center 2px/3px 42px
+    no-repeat;
+}
+.ruler::-webkit-scrollbar {
+  display: none;
+}
+.ruler::before,
+.ruler::after {
+  content: '';
+  flex: 0 0 calc(50% - 6px);
+}
+.ruler i {
+  position: relative;
+  flex: 0 0 12px;
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+.ruler i::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  width: 2px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--text-muted);
+  opacity: 0.4;
+}
+.ruler .major::before {
+  height: 30px;
+  opacity: 0.8;
+}
+.ruler i b {
+  position: absolute;
+  left: 50%;
+  top: 46px;
+  transform: translateX(-50%);
+  font: 500 min(0.875rem, 20px)/1.3 var(--font-body);
+  color: var(--text-muted);
+  white-space: nowrap;
+}

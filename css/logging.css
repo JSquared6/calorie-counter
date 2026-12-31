@@ -1,0 +1,113 @@
+/* Adding food: the way in from Today and the parts of the amount screen. */
+
+/* the way in from Today: search or scan, floating above the dock where the thumb is */
+.quick {
+  position: sticky;
+  bottom: calc(var(--dock-height) + var(--safe-bottom) + 6px);
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-self: end;
+}
+.quick button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 0 0 1px var(--border-hairline),
+    0 6px 20px rgba(0, 0, 0, 0.08);
+  color: var(--text-muted);
+  text-align: left;
+  transition: transform 0.1s ease-out;
+}
+#scanFood {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.quick button:active {
+  transform: scale(0.97);
+}
+.quick svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+/* logging: the Saved badge, the star, the question about the label, and the numbers as they change */
+.tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -8px;
+}
+.tag {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.tags > :empty {
+  display: none;
+}
+.star {
+  color: var(--accent-primary);
+  font-size: min(1.625rem, 34px);
+}
+.question p {
+  font-size: 0.9375rem;
+}
+.question .chip {
+  background: var(--bg-surface);
+}
+.question .chip[aria-pressed='true'] {
+  background: var(--accent-soft);
+}
+.chips.wrap {
+  flex-wrap: wrap;
+}
+.chips.wrap .chip {
+  flex: 0 1 auto;
+  padding: 4px 14px;
+}
+.chips.even .chip {
+  flex: 1 1 auto;
+  padding: 4px 8px;
+}
+.tightest {
+  gap: 8px;
+}
+.nutrient {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+.nutrient b {
+  font-weight: 600;
+}
+.nutrient > span {
+  color: var(--text-muted);
+}
+.nutrient small:empty {
+  display: none;
+}
+#portionNutrients:empty {
+  display: none;
+}
+#portionNutrients .segments button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

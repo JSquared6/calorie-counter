@@ -1,0 +1,67 @@
+/* Notes, what is new, and the code to share. */
+
+.news {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+}
+.inset {
+  background: var(--bg-elevated);
+}
+.inset input {
+  background: var(--bg-surface);
+}
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border-radius: var(--corner-radius);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  text-align: left;
+  text-decoration: none;
+}
+.note span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.note b {
+  font-weight: 650;
+}
+.note i {
+  font-style: normal;
+  font-size: min(1.375rem, 34px);
+  color: var(--text-muted);
+}
+.note.quiet {
+  background: none;
+}
+.note small {
+  color: var(--text-primary);
+  opacity: 0.85;
+}
+.note.quiet small {
+  color: var(--text-muted);
+  opacity: 1;
+}
+/* the code to scan: always dark on white, so cameras read it in the dark look too */
+.code {
+  display: block;
+  width: min(100%, 240px);
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--corner-radius);
+  image-rendering: pixelated;
+}
+.share-link {
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}

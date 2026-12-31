@@ -1,0 +1,72 @@
+/* The calm moment: a ring and a tick draw themselves, then it fades. It still shows, without moving, when motion is reduced. */
+#moment {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  z-index: 48;
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: min(300px, 88vw);
+  padding: 26px 30px 22px;
+  border-radius: 28px;
+  background: var(--glass);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 12px 40px var(--backdrop);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: moment 2.4s ease-out both;
+}
+#moment svg {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#moment circle {
+  fill: var(--accent-soft);
+}
+#moment path,
+#moment circle {
+  stroke-dasharray: 1;
+  animation: draw 0.7s ease-out both;
+}
+#moment path {
+  animation-delay: 0.35s;
+  animation-duration: 0.4s;
+}
+#moment b {
+  font: 650 1.25rem/1.25 var(--font-display);
+}
+@keyframes moment {
+  0% {
+    opacity: 0;
+    scale: 0.94;
+  }
+  14%,
+  82% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

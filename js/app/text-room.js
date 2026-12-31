@@ -1,7 +1,7 @@
 /**
  * Fits the layout to the text size. How much fits on a line depends on the width measured in letters: a small phone, a
  * zoomed page and large text all leave little room. A media query can't see the text size an iPhone uses, so this sets the
- * classes `.narrow` and `.tiny`, and styles.css says what they change.
+ * classes `.narrow` and `.tiny`, and css/small-screens.css says what they change.
  * @module app/text-room
  */
 

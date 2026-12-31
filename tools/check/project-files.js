@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /** The folders that belong to the app. */
-const APP_FOLDERS = ['js', 'vendor', 'icons'];
+const APP_FOLDERS = ['js', 'css', 'vendor', 'icons'];
 
 /**
  * The text of a file.
@@ -38,7 +38,6 @@ const appFiles = [
   'index.html',
   '404.html',
   'start-guard.js',
-  'styles.css',
   'manifest.json',
   ...APP_FOLDERS.flatMap(filesIn),
 ];
@@ -52,6 +51,7 @@ export const files = {
   welcomePage,
   /** Everything that people's phones run or show. */
   code: [...appFiles.filter(isCode), 'sw.js', 'manifest.json', ...welcomePage],
+  styles: filesIn('css'),
   pages: [...appFiles, ...welcomePage].filter((file) => file.endsWith('.html')),
   modules: filesIn('js').filter((file) => !file.startsWith('js/workers/')),
 };

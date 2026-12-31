@@ -1,0 +1,237 @@
+/* Little room for the text: a small phone, a page that is zoomed in, or large text. js/app/text-room.js sets the classes, as only a script
+   can compare the width with the text size on an iPhone. .tiny always comes with .narrow. Nothing spills, everything stays tappable. */
+:where(.narrow) .tray-actions {
+  grid-template-columns: repeat(5, minmax(48px, auto));
+  gap: 1px;
+}
+:where(.narrow) .tray-actions button {
+  font-size: 0.8125rem;
+}
+:where(.narrow) .hero b {
+  font-size: 60px;
+  line-height: 68px;
+}
+:where(.narrow) .hero .long {
+  font-size: 46px;
+}
+:where(.narrow) .segments button {
+  padding: 4px 1px;
+  font-size: 0.875rem;
+}
+:where(.narrow) .macros {
+  gap: 6px;
+}
+:where(.narrow) .macro {
+  gap: 6px;
+}
+:where(.narrow) .macro small {
+  display: block;
+}
+:where(.narrow) #logButton {
+  min-width: 0;
+  padding: 0 16px;
+}
+:where(.narrow) .chip {
+  padding: 4px 6px;
+  font-size: 0.875rem;
+}
+:where(.narrow) .tray .time-chip,
+:where(.narrow) .tray .spread .btn {
+  padding: 0 10px;
+  font-size: 0.875rem;
+}
+:where(.tiny) main {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+:where(.tiny) .two-columns,
+:where(.tiny) .bento,
+:where(.tiny) .find {
+  grid-template-columns: minmax(0, 1fr);
+}
+:where(.tiny) .links {
+  flex-wrap: wrap;
+}
+:where(.tiny) .segments {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 20px;
+}
+:where(.tiny) .thumb {
+  display: none;
+}
+:where(.tiny) .segments [aria-pressed='true'] {
+  background: var(--chosen);
+}
+:where(.tiny) .chips {
+  flex-wrap: wrap;
+}
+:where(.tiny) .tray-actions,
+:where(.tiny) .three-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:where(.tiny) .pick-text b,
+:where(.tiny) .pick-text small,
+:where(.tiny) .note small {
+  overflow-wrap: anywhere;
+}
+:where(.tiny) .links {
+  gap: 14px 28px;
+}
+:where(.tiny) .macros {
+  grid-template-columns: minmax(0, 1fr);
+}
+:where(.tiny) .macro small {
+  display: inline;
+}
+:where(.tiny) .hero {
+  padding: 10px 0 6px;
+}
+:where(.tiny) .hero b {
+  font-size: min(2.75rem, 59px);
+}
+:where(.tiny) .hero .long {
+  font-size: 36px;
+  line-height: 44px;
+}
+:where(.tiny) .hero > span {
+  font-size: 0.875rem;
+}
+:where(.tiny) .arc {
+  margin-bottom: -52px;
+}
+:where(.tiny) .huge-number {
+  font-size: min(2rem, 48px);
+}
+:where(.tiny) .tall b {
+  font-size: min(2.5rem, 54px);
+}
+:where(.tiny) .big-input {
+  font-size: 28px;
+}
+:where(.tiny) .amount-row {
+  gap: 6px;
+}
+:where(.tiny) .line {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0;
+  padding: 8px 0;
+}
+:where(.tiny) .line .muted {
+  grid-column: 1;
+  grid-row: 2;
+  text-align: left;
+  white-space: normal;
+}
+:where(.tiny) .line i {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+:where(.tiny) .quick button {
+  padding: 0 12px;
+  gap: 6px;
+}
+:where(.tiny) .quick .more {
+  display: none;
+}
+:where(.tiny) #scanFood span {
+  font-size: 0;
+}
+:where(.tiny) .title {
+  font-size: 1.5rem;
+}
+:where(.tiny) .tabbar {
+  padding: 4px;
+}
+:where(.tiny) .tabbar a {
+  font-size: 0;
+}
+:where(.tiny) #logButton {
+  padding: 0 9px;
+  font-size: 0.875rem;
+}
+:where(.tiny) .wheels {
+  gap: 0;
+}
+:where(.tiny) .wheel {
+  width: 33%;
+}
+:where(.tiny) .meal-heading {
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+:where(.tiny) .time-chip {
+  padding: 0 8px;
+  font-size: 0.875rem;
+}
+:where(.tiny) .tray .time-chip {
+  white-space: normal;
+}
+:where(.tiny) .sheet-heading {
+  flex-wrap: wrap;
+}
+:where(.tiny) .sheet-heading h2 {
+  flex-basis: 50%;
+}
+:where(.tiny) .water-card {
+  flex-wrap: wrap;
+  padding: 4px;
+}
+:where(.tiny) .water-text {
+  padding: 4px 8px;
+}
+:where(.tiny) .water-card .btn {
+  flex: 1 0 100%;
+}
+:where(.tiny) .food {
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+:where(.tiny) .btn {
+  padding: 12px 10px;
+  overflow-wrap: anywhere;
+}
+:where(.tiny) .banner {
+  flex-wrap: wrap;
+}
+/* a phone on its side: the sheet uses the width, with the camera beside its controls instead of above them */
+@media (orientation: landscape) and (max-height: 520px) {
+  main {
+    max-width: 860px;
+  }
+  main.s-today {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 20px;
+    grid-auto-flow: row dense;
+  }
+  main.s-today > * {
+    grid-column: 1;
+  }
+  main.s-today > .meals {
+    grid-column: 2;
+    grid-row: 1 / span 8;
+    align-self: start;
+  }
+  .hero {
+    padding-top: 6px;
+  }
+  #sheet {
+    max-width: min(860px, calc(100vw - var(--safe-left) - var(--safe-right)));
+    max-height: calc(100dvh - var(--safe-top) - 6px);
+  }
+  #sheetBody {
+    max-height: calc(100dvh - var(--safe-top) - 7px);
+    padding-bottom: calc(14px + var(--safe-bottom));
+  }
+  .sheet-heading {
+    padding: 8px 0 0;
+  }
+  .scan {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+  }
+  .camera {
+    height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 98px);
+  }
+}

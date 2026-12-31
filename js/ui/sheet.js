@@ -88,7 +88,7 @@ export function closeSheet() {
 
 /* ---------- closing ---------- */
 
-/** A little longer than the sheet takes to slide away (styles.css). */
+/** A little longer than the sheet takes to slide away (css/sheets.css). */
 const SLIDE_AWAY_MS = 260;
 
 /** True when the sheet slides out, so its content has to stay until it is gone. */

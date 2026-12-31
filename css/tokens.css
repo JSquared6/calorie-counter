@@ -1,0 +1,80 @@
+/* Colours, fonts and distances by name. Every other style file uses these names and sets no colour of its own. */
+
+:root {
+  --bg-canvas: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-elevated: #efece6;
+  --border-hairline: #e2ddd4;
+  --text-primary: #171a19;
+  --text-muted: #626b67;
+  --accent-primary: #15803d;
+  --accent-fg: #ffffff;
+  --accent-soft: #dff1e5;
+  --chart-soft: #6baa85;
+  --warning: #7a5200;
+  --danger: #b42318;
+  --glass: rgba(255, 255, 255, 0.88);
+  --chosen: #ffffff;
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --backdrop: rgba(23, 26, 25, 0.32);
+  --macro-protein: #0284c7;
+  --macro-carbs: #d97706;
+  --macro-fat: #e11d48;
+  --font-display:
+    ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --dock-height: max(76px, calc(47px + 1.2rem));
+  --corner-radius: 20px;
+  --button-shine: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg-canvas: #0e1110;
+    --bg-surface: #161b19;
+    --bg-elevated: #202724;
+    --border-hairline: #2b3430;
+    --text-primary: #f4f6f5;
+    --text-muted: #95a19c;
+    --accent-primary: #34d399;
+    --accent-fg: #0e1110;
+    --accent-soft: #163328;
+    --chart-soft: #2f8f6d;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --glass: rgba(22, 27, 25, 0.88);
+    --chosen: #38443f;
+    --glass-edge: rgba(255, 255, 255, 0.07);
+    --backdrop: rgba(0, 0, 0, 0.6);
+    --macro-protein: #38bdf8;
+    --macro-carbs: #fbbf24;
+    --macro-fat: #fb7185;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg-canvas: #0e1110;
+  --bg-surface: #161b19;
+  --bg-elevated: #202724;
+  --border-hairline: #2b3430;
+  --text-primary: #f4f6f5;
+  --text-muted: #95a19c;
+  --accent-primary: #34d399;
+  --accent-fg: #0e1110;
+  --accent-soft: #163328;
+  --chart-soft: #2f8f6d;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --glass: rgba(22, 27, 25, 0.88);
+  --chosen: #38443f;
+  --glass-edge: rgba(255, 255, 255, 0.07);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --macro-protein: #38bdf8;
+  --macro-carbs: #fbbf24;
+  --macro-fat: #fb7185;
+  color-scheme: dark;
+}

@@ -1,0 +1,74 @@
+/* How things answer to a press, to the keyboard and to a pointer. */
+
+/* press feedback: shrink in place, nothing around it moves. Wide things shrink less, or it looks like a jump. */
+.btn,
+.icon-button,
+.options button,
+#logButton,
+.tile[data-size],
+.chip,
+.tray-actions button,
+.time-chip,
+.row-action,
+.segments button,
+.tabbar a,
+.week button,
+.food,
+.pick-text,
+.meal-heading,
+.hero,
+.macros,
+.note,
+.line,
+.water-text {
+  transition: transform 0.1s ease-out;
+}
+.btn:active,
+.icon-button:active,
+.options button:active,
+#logButton:active,
+.tile[data-size]:active,
+.chip:active,
+.tray-actions button:active,
+.time-chip:active,
+.row-action:active,
+.segments button:active,
+.tabbar a:active,
+.week button:active {
+  transform: scale(0.96);
+}
+.food:active,
+.pick-text:active,
+.meal-heading:active,
+.hero:active,
+.macros:active,
+.note:active,
+.line:active,
+.water-text:active {
+  transform: scale(0.98);
+}
+/* keyboard users always see where they are */
+:focus-visible {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.btn:focus-within {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.btn:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (hover: hover) {
+  .btn:hover {
+    filter: brightness(1.05);
+  }
+}

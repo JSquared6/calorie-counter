@@ -25,7 +25,7 @@ import { haptics } from './sound.js';
 /** @typedef {import('../state/model.js').LogEntry} LogEntry */
 /** @typedef {'h' | 'm' | 'p'} WheelName hours, minutes, and AM or PM */
 
-/** The height of one row of a wheel, as in styles.css (`.wheel span`). */
+/** The height of one row of a wheel, as in css/times.css (`.wheel span`). */
 export const WHEEL_ROW_HEIGHT = 48;
 
 const usesTwelveHours = (() => {

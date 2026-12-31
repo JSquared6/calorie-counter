@@ -14,8 +14,12 @@ const TIMES_MEASURED = 5;
 
 /** What a phone downloads before the app can be used, in KB. */
 function firstDownload() {
-  const page = ['index.html', 'styles.css'].map((name) => path.join(APP, name));
-  const files = [...page, ...modulesInOrder(path.join(APP, 'js/main.js'))];
+  const styles = fs.readdirSync(path.join(APP, 'css')).map((name) => path.join(APP, 'css', name));
+  const files = [
+    path.join(APP, 'index.html'),
+    ...styles,
+    ...modulesInOrder(path.join(APP, 'js/main.js')),
+  ];
   const sizes = files.map((file) => zlib.gzipSync(fs.readFileSync(file)).length);
   return sizes.reduce((sum, size) => sum + size, 0) / 1024;
 }

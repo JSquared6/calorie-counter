@@ -9,7 +9,7 @@ import { $, escapeHtml } from '../core/dom.js';
 import { clamp, formatNumber, isNumberBetween, roundTo2 } from '../core/numbers.js';
 import { haptics } from './sound.js';
 
-/** The width of one tick, as in styles.css (`.ruler i`). */
+/** The width of one tick, as in css/ruler.css (`.ruler i`). */
 export const TICK_WIDTH = 12;
 
 /**

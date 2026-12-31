@@ -1,5 +1,5 @@
-// What styles.css and the scripts, or two parts of styles.css, have to say the same.
-import { read } from './project-files.js';
+// What the style files have to say the same: with index.html, with the scripts, and with each other.
+import { files, read } from './project-files.js';
 import { expectNone, fail, heading, pass } from './report.js';
 
 /**
@@ -28,16 +28,16 @@ function checkDarkColours(styles) {
     ...ofPhone.filter((declaration) => !chosen.includes(declaration)),
     ...chosen.filter((declaration) => !ofPhone.includes(declaration)),
   ];
-  if (!ofPhone.length || !chosen.length) fail('styles.css: a block of dark colours is missing');
+  if (!ofPhone.length || !chosen.length) fail('css/tokens.css: a block of dark colours is missing');
   else {
     expectNone(different, {
       good: 'both blocks of dark colours are the same',
-      bad: 'styles.css: these are in only one of the two blocks of dark colours',
+      bad: 'css/tokens.css: these are in only one of the two blocks of dark colours',
     });
   }
 }
 
-/** Sizes a script counts with, and the rule in styles.css that sets them. */
+/** Sizes a script counts with, and the rule in css/ that sets them. */
 const SHARED_SIZES = [
   { file: 'js/ui/ruler.js', name: 'TICK_WIDTH', selector: '.ruler i', property: 'flex' },
   {
@@ -59,16 +59,25 @@ function checkSharedSizes(styles) {
       text.startsWith(property + ':'),
     );
     if (size && declaration?.includes(`${size}px`))
-      pass(`${name} is ${size}px in ${file} and styles.css`);
-    else
-      fail(`${name} is ${size}px in ${file}, but styles.css has "${selector} { ${declaration} }"`);
+      pass(`${name} is ${size}px in ${file} and css/`);
+    else fail(`${name} is ${size}px in ${file}, but css/ has "${selector} { ${declaration} }"`);
   }
 }
 
-/** The checks on `styles.css`. */
+/** A style file that index.html doesn't link does nothing. The order there decides which rule wins, so it is written by hand. */
+function checkEveryStyleFileIsLinked() {
+  const page = read('index.html');
+  expectNone(
+    files.styles.filter((file) => !page.includes(`<link rel="stylesheet" href="${file}">`)),
+    { good: 'index.html links every style file', bad: 'in css/ but not linked in index.html' },
+  );
+}
+
+/** The checks on `css/`. */
 export function checkStyles() {
   heading('Styles');
-  const styles = read('styles.css');
+  const styles = files.styles.map(read).join('\n');
+  checkEveryStyleFileIsLinked();
   checkDarkColours(styles);
   checkSharedSizes(styles);
 }
