@@ -30,8 +30,7 @@ import {
 /* ---------- the pieces ---------- */
 
 /**
- * What a line was taken for: the food and its weight, or why it isn't counted.
- * What a line was taken for: `Onions, raw · 110 g`.
+ * What a line was taken for, as `Onions, raw · 110 g`, or why it isn't counted.
  * @param {RecipeLine} line
  */
 function lineDetail({ key, ask, said, q, ug }) {
