@@ -52,7 +52,7 @@ export function openWater(date) {
     <form id="waterForm" class="stack" autocomplete="off">
       <p class="eyebrow">Or set the day’s total</p>
       <div class="amount-row">${bigNumberInput('waterTotal', `Water this day (${unit})`, shownTotal)}<span>${unit}</span></div>
-      ${rulerHtml('wR', 'Water this day')}
+      ${rulerHtml('waterRuler', 'Water this day')}
       <details><summary>Daily goal and glass size</summary>
         <div class="two-columns">${textField('waterGoal', `Goal (${unit})`, shownGoal)}${textField('glassSize', `One glass (${unit})`, shownGlass)}</div>
         <p class="muted">The + button on Today adds one glass. How much water people need differs, so pick a goal that suits you.</p>
@@ -63,7 +63,7 @@ export function openWater(date) {
   );
 
   const totalInput = $('#waterTotal');
-  const ruler = wireRuler('wR', (volume) => {
+  const ruler = wireRuler('waterRuler', (volume) => {
     totalInput.value = String(volume);
   });
   ruler.setScale(usesUsUnits() ? RULER_SCALE.us : RULER_SCALE.metric);

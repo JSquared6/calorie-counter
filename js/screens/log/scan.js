@@ -16,7 +16,7 @@ import { adding } from './adding.js';
 import { lookUpProduct } from './product-lookup.js';
 
 const HTML = `<div class="scan">
-  <div class="camera" id="cam"><video id="cameraVideo" playsinline muted autoplay></video><i aria-hidden="true"></i></div>
+  <div class="camera" id="cameraBox"><video id="cameraVideo" playsinline muted autoplay></video><i aria-hidden="true"></i></div>
   <div class="stack">
     <p class="muted center" id="cameraText" role="status">Opening the camera…</p>
     <label class="btn">Take a photo instead<input type="file" id="photoFile" accept="image/*" capture="environment" class="visually-hidden"></label>
@@ -95,7 +95,7 @@ export function openScanner() {
     showStatus('Point at the barcode, any way up');
     liveScan = new LiveScan({
       video,
-      box: $('#cam'),
+      box: $('#cameraBox'),
       track: stream.getVideoTracks()[0],
       onFound,
       onHint: showStatus,
@@ -106,7 +106,7 @@ export function openScanner() {
   };
   startCamera().catch(() => {
     if (!isOpen) return;
-    const box = $('#cam');
+    const box = $('#cameraBox');
     if (box) box.hidden = true;
     showStatus('No camera here, or it isn’t allowed. Take a photo or type the number.');
   });

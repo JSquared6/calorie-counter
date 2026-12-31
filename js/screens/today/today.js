@@ -131,7 +131,7 @@ function macroRing(label, grams, goal) {
  * @param {Target | null} target
  */
 const macroRings = (totals, target) =>
-  '<button class="macros" id="macs" aria-label="Protein, carbs and fat. Tap for more.">' +
+  '<button class="macros" id="macroRings" aria-label="Protein, carbs and fat. Tap for more.">' +
   macroRing('Protein', totals[PROTEIN], target?.p) +
   macroRing('Carbs', totals[CARBS], target?.c) +
   macroRing('Fat', totals[FAT], target?.f) +
@@ -220,7 +220,7 @@ function openRow(button) {
  */
 const buttonActions = {
   hero: toggleBigNumber,
-  macs: (date) => openNutrients(formatDayName(date), totalsOn(date)),
+  macroRings: (date) => openNutrients(formatDayName(date), totalsOn(date)),
   waterAdd: addGlass,
   waterOpen: openWater,
   openCheckin: openCheckin,

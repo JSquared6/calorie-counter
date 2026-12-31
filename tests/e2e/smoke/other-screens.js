@@ -76,7 +76,7 @@ async function openMealAndDetail({ page, look }) {
   await page.click('#mealFavorite');
   await look('meal');
   await closeSheetAndSettle(page);
-  await page.click('#macs');
+  await page.click('#macroRings');
   await look('detail');
   await closeSheetAndSettle(page);
 }

@@ -73,7 +73,7 @@ function profileSection() {
 
 /** The sister app. A web page can't install another app, so this opens its page, where it can be installed. */
 const FITNESS_APP_LINK =
-  '<a class="note" id="fmf" href="https://jsquared6.github.io/fmf-program/" target="_blank" rel="noopener">' + // check:allow (a plain link)
+  '<a class="note" id="fitnessAppLink" href="https://jsquared6.github.io/fmf-program/" target="_blank" rel="noopener">' + // check:allow (a plain link)
   '<span><b>Get the FMF Fitness App</b><small>Workouts to go with your food. Opens its page, where you can install it.</small></span>' +
   '<i aria-hidden="true">›</i></a>';
 

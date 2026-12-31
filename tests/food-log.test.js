@@ -349,7 +349,7 @@ describe('logging food', () => {
   test('You links to the FMF Fitness App, in its own window', async () => {
     const app = await ready();
     await app.go('#you');
-    const a = app.$('#fmf');
+    const a = app.$('#fitnessAppLink');
     expect(a.href).toBe('https://jsquared6.github.io/fmf-program/');
     expect(a.target).toBe('_blank');
     expect(a.rel).toBe('noopener');

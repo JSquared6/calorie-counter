@@ -104,6 +104,8 @@ export async function boot({ idb = new IDBFactory(), ls = {}, hash = '#today', b
 
   /** The first element that fits, or null. */
   const $ = (selector) => document.querySelector(selector);
+  /** Every element that fits, in a list. */
+  const $$ = (selector) => [...document.querySelectorAll(selector)];
   /** The first element that fits. Its absence fails the test in plain words. */
   const find = (selector) => {
     const element = $(selector);
@@ -123,6 +125,7 @@ export async function boot({ idb = new IDBFactory(), ls = {}, hash = '#today', b
     /** Everything that went wrong on the page. */
     errors,
     $,
+    $$,
     /** The message at the bottom of the screen. */
     toast,
     /** Runs code inside the app, where every exported name can be used (see `modules.js`). */
