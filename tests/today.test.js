@@ -188,3 +188,14 @@ describe('the rings and the rows', () => {
     expect(app.$('.meals').textContent).toMatch(/Nothing logged this day/);
   });
 });
+
+test('the address can open a day before, but a day to come opens today', async () => {
+  const app = await ready();
+  const [yesterday, tomorrow] = app.get('[addDays(today(), -1), addDays(today(), 1)]');
+  await app.go(`#today/${yesterday}`);
+  expect(app.get('shownDay()')).toBe(yesterday);
+  for (const address of [`#today/${tomorrow}`, '#today/nonsense', '#today']) {
+    await app.go(address);
+    expect(app.get('shownDay()')).toBe(app.get('today()'));
+  }
+});

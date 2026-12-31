@@ -7,7 +7,7 @@ Everything you need is in this repository. You need Node.js 22 or newer, and Chr
 ```sh
 npm install      # the tools for checking. The app itself has no dependencies
 npm start        # the app at http://127.0.0.1:8080/calorie-counter/
-npm test         # about 15 seconds
+npm test         # about 30 seconds
 ```
 
 Change a file, reload the page, and you see it. `npm start` leaves the service worker out, because it would keep showing the old files. `npm start -- --offline` includes it.

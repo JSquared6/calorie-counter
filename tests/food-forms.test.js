@@ -211,3 +211,41 @@ describe('a row with a food', () => {
     expect(app.$('#nutrient_kcal').value).toBe('210');
   });
 });
+
+describe('a favorite made from a meal', () => {
+  test('has the calories of one serving, and needs a name and a number of servings', async () => {
+    const app = await ready();
+    addEntries(
+      app,
+      { name: 'Chili', meal: 'n', n: [1500, 80] },
+      { name: 'Rice', meal: 'n', n: [500, 10] },
+    );
+    app.get('render()');
+    await app.tap('#logButton');
+    await app.tap('#trayFavorites');
+    await app.tap('#newFavorite');
+    await app.tap('#sheet [data-meal="0"]');
+    /** Fills in the form, sends it, and gives the message. */
+    const save = async (name, servings) => {
+      app.fill('#favoriteName', name);
+      app.fill('#favoriteServings', servings);
+      await app.submit('#favoriteForm');
+      return app.toast();
+    };
+    expect(await save('', '4')).toBe('Give it a name');
+    expect(await save('Supper', '0')).toBe('Servings must be a number like 1 or 4');
+    expect(app.get('state.foods')).toEqual([]);
+    await save('Supper', '4');
+    const [favorite] = app.get('state.foods');
+    expect(favorite).toMatchObject({ kind: 'meal', name: 'Supper', items: ['Chili', 'Rice'] });
+    expect(favorite.n.slice(0, 2)).toEqual([500, 22.5]);
+  });
+});
+
+test('a scan finds a product that an older version kept among the foods', async () => {
+  const app = await ready();
+  addOwnFoods(app, { ...BAR, code: '4006381333931' });
+  await app.get("lookUpProduct('4006381333931')");
+  expect(app.$('#sheetBody h2').textContent).toBe('Oat bar');
+  expect(app.$('#portionQuantity')).not.toBe(null);
+});
