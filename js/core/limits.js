@@ -20,8 +20,20 @@ export const LIMITS = {
   glass: [10, 2000],
 };
 
+/** The most that one unit or one serving can weigh, in grams. */
+export const HEAVIEST_GRAMS = 5000;
+
 /** The weight of one unit of a food, in grams, as `[lowest, highest]`. */
-export const UNIT_GRAMS = [0.01, 5000];
+export const UNIT_GRAMS = [0.01, HEAVIEST_GRAMS];
+
+/** The weight of a serving read from a label. Less than a tenth of a gram is a mistake there. */
+export const SERVING_GRAMS = [0.1, HEAVIEST_GRAMS];
+
+/**
+ * The weight of one unit of a scanned product. Stricter than {@link UNIT_GRAMS}: a source that says a unit weighs less
+ * than half a gram has nearly always got it wrong.
+ */
+export const PRODUCT_UNIT_GRAMS = [0.5, HEAVIEST_GRAMS];
 
 /** How many servings a recipe can make, as `[lowest, highest]`. */
 export const RECIPE_SERVINGS = [0.5, 200];

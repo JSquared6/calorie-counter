@@ -28,6 +28,7 @@ const ASSETS = [
   './',
   'index.html',
   '404.html',
+  'start-guard.js',
   'styles.css',
   'manifest.json',
   'js/app/backup.js',

@@ -1,0 +1,62 @@
+// What styles.css and the scripts, or two parts of styles.css, have to say the same.
+import { read } from './project-files.js';
+import { expectNone, fail, heading, pass } from './report.js';
+
+/** The declarations of the first rule with this selector. */
+function declarationsOf(styles, selector) {
+  const start = styles.indexOf(`${selector} {`);
+  if (start < 0) return [];
+  const body = styles.slice(styles.indexOf('{', start) + 1, styles.indexOf('}', start));
+  return body
+    .split(';')
+    .map((declaration) => declaration.trim())
+    .filter(Boolean);
+}
+
+/** The dark colours are there twice: for phones that are dark, and for people who chose dark. CSS can't share them. */
+function checkDarkColours(styles) {
+  const ofPhone = declarationsOf(styles, ':root:not([data-theme])');
+  const chosen = declarationsOf(styles, ":root[data-theme='dark']");
+  const different = [
+    ...ofPhone.filter((declaration) => !chosen.includes(declaration)),
+    ...chosen.filter((declaration) => !ofPhone.includes(declaration)),
+  ];
+  if (!ofPhone.length || !chosen.length) fail('styles.css: a block of dark colours is missing');
+  else {
+    expectNone(different, {
+      good: 'both blocks of dark colours are the same',
+      bad: 'styles.css: these are in only one of the two blocks of dark colours',
+    });
+  }
+}
+
+/** Sizes a script counts with, and the rule in styles.css that sets them. */
+const SHARED_SIZES = [
+  { file: 'js/ui/ruler.js', name: 'TICK_WIDTH', selector: '.ruler i', property: 'flex' },
+  {
+    file: 'js/ui/time-picker.js',
+    name: 'WHEEL_ROW_HEIGHT',
+    selector: '.wheel span',
+    property: 'height',
+  },
+];
+
+function checkSharedSizes(styles) {
+  for (const { file, name, selector, property } of SHARED_SIZES) {
+    const size = read(file).match(new RegExp(`${name} = (\\d+)`))?.[1];
+    const declaration = declarationsOf(styles, selector).find((text) =>
+      text.startsWith(property + ':'),
+    );
+    if (size && declaration?.includes(`${size}px`))
+      pass(`${name} is ${size}px in ${file} and styles.css`);
+    else
+      fail(`${name} is ${size}px in ${file}, but styles.css has "${selector} { ${declaration} }"`);
+  }
+}
+
+export function checkStyles() {
+  heading('Styles');
+  const styles = read('styles.css');
+  checkDarkColours(styles);
+  checkSharedSizes(styles);
+}

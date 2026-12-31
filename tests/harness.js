@@ -108,6 +108,12 @@ export async function boot({ idb = new IDBFactory(), ls = {}, hash = '#today', b
     /** Runs code inside the app, where every exported name can be used (see `modules.js`). */
     get: (code) => window.eval(code),
 
+    /**
+     * Runs a function inside the page, where it can use every name the app exports. It sees nothing else of the test:
+     * what it needs goes in as `values`.
+     */
+    run: (action, ...values) => window.eval(`(${action})(...${JSON.stringify(values)})`),
+
     /** A copy of the record to compare with, without the time it was saved. */
     snapshot() {
       const { _saved, ...record } = JSON.parse(JSON.stringify(window.eval('state')));

@@ -70,7 +70,26 @@ Write a test that fails first, then fix it. The test stays.
 - **The same work looks the same.** `openX()` opens a sheet, `saveX()` returns what needs fixing or `''`, `xHtml()` returns HTML, `wireX()` adds its handlers, `parseX()` reads text.
 - **Escape what people type:** `escapeHtml()` around everything from `state` or a field.
 - **No inline styles or scripts.** The security policy blocks them.
+- **Import and export in the plain form only:** `import { a, b } from './file.js'` and `export const a`. No `import { a as b }`, no `import *`, no `export { a }` at the end. Browsers can read those, but `tests/modules.js` can't, and `npm run lint` refuses them. Exported names are unique for the same reason.
 - **Nothing new to install** in the app itself.
+
+## Short names on the page
+
+Element ids, classes and colour tokens are older than the rest and still short. An id is a letter for its sheet and a word or letter for its part: `pQ` is the quantity on the portion sheet. New ones get full words.
+
+| Prefix | Where | | Prefix | Where |
+| --- | --- | --- | --- | --- |
+| `a` | Add food | | `q` | Quick calories |
+| `b` | Weight and sizes | | `r` | Recipe text and review |
+| `cam` | Scanner | | `s` | Same as yesterday |
+| `ci` | Weekly check-in | | `sh` | Share |
+| `f` | A food of one's own, a product label | | `t` | Log tray, daily target |
+| `g` | Goal, walkthrough | | `w`, `wt` | Water, setup |
+| `l` | One ingredient | | `y` | You, and about you |
+| `m` | A logged meal | | `n_` | One field for each nutrient |
+| `p` | Portion, and preferences on You | | `e`, `h` | Behind a logged row, installing |
+
+After the prefix: `Q` quantity, `U` unit, `M` meal, `X` 0.5× to 2×, `Sum` the total line. In `styles.css`, `--m-p`, `--m-c` and `--m-f` are the colours of protein, carbs and fat, `--f-d` and `--f-b` the fonts for headings and text, `--r` the corner radius. `.sw` is a row that swipes, `.ic` an icon button, `.at` a time.
 
 ## How the tests are laid out
 
@@ -80,7 +99,7 @@ Write a test that fails first, then fix it. The test stays.
 | `tests/fuzz/` | Random input. When one fails it prints the smallest input that does |
 | `tests/e2e/` | A real browser: `smoke.js` walks through the app, `perf.js` times it, `soak.js` runs the clumsy user of `tests/monkey.js` |
 | `tests/montecarlo.js` | Simulated people over months |
-| `tests/modules.js` | Lets a test read what is inside the modules: `app.get('state.log.length')` |
+| `tests/modules.js` | Lets a test read what is inside the modules: `app.get('state.log.length')`. For more than one expression, `app.run((value) => { … }, value)` runs a function inside the page |
 
 ## When something is odd
 

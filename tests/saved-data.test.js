@@ -2,21 +2,54 @@
 import { describe, expect, test } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { screen, sleep } from './harness.js';
-import { profile, quick, ready, start } from './app-driver.js';
+import { addEntries, addOwnFoods, profile, quick, ready, start } from './app-driver.js';
 
 describe('saved data', () => {
   test('everything survives a reload', async () => {
     const idb = new IDBFactory();
     const a = await ready({ idb });
     await quick(a, 'first', 125);
-    a.get(
-      `${profile} saveBodyRecord(today(), { kg: 76, waist: 80 }); updateTarget(); Object.assign(state.settings, { sound: false, theme: 'light', show: 'eaten', units: 'metric', checkin: today(), water: false, waterGoal: 2500, glass: 300 }); state.water.push({ date: today(), ml: 750 }); state.foods.push({ id: 'z', kind: 'food', name: 'Bar', serving: '1 bar', g: 40, n: [1,2,3,4,5,6,7,8], items: [], code: '3017620422003', src: 'off' }); save()`,
-    );
+    a.get(profile);
+    a.run(() => {
+      saveBodyRecord(today(), { kg: 76, waist: 80 });
+      updateTarget();
+      const looks = { sound: false, theme: 'light', show: 'eaten', units: 'metric' };
+      const water = { water: false, waterGoal: 2500, glass: 300 };
+      Object.assign(state.settings, looks, water, { checkin: today() });
+      state.water.push({ date: today(), ml: 750 });
+    });
+    addOwnFoods(a, {
+      id: 'z',
+      name: 'Bar',
+      serving: '1 bar',
+      g: 40,
+      n: [1, 2, 3, 4, 5, 6, 7, 8],
+      code: '3017620422003',
+      src: 'off',
+    });
+    a.get('save()');
     await a.flush();
     const before = a.snapshot();
     const ls = a.lsDump();
     const b = await start({ idb, ls });
     expect(b.snapshot()).toEqual(before); // a field missing from hydrate() would vanish here
+  });
+  test('of the two saved copies, the app opens the one saved last', async () => {
+    const key = 'calorie-counter-state';
+    const idb = new IDBFactory();
+    const first = await ready({ idb });
+    await quick(first, 'in both copies', 100);
+    await first.flush();
+    const copy = JSON.parse(first.lsDump()[key]);
+    /** Opens the app with a copy in localStorage that was saved `ms` after the one in the database. */
+    const openWithCopy = async (ms) => {
+      const log = [{ ...copy.log[0], name: 'only in localStorage' }];
+      const changed = { ...copy, log, _saved: copy._saved + ms };
+      const app = await start({ idb, ls: { [key]: JSON.stringify(changed) } });
+      return app.get('state.log[0].name');
+    };
+    expect(await openWithCopy(-1000)).toBe('in both copies');
+    expect(await openWithCopy(1000)).toBe('only in localStorage');
   });
   test('regression: hiding the app while it is still opening must not write the empty record over the real one', async () => {
     const app = await ready();
@@ -76,9 +109,13 @@ describe('saved data', () => {
     await quick(a, 'small', 1);
     await a.flush();
     expect(a.lsDump()['calorie-counter-state']).toBeTruthy();
-    a.get(
-      "for (let i = 0; i < 14000; i++) state.log.push({ id: 'k' + i, date: addDays(today(), -(i % 900)), meal: 'l', name: 'Something with a longer name', key: '', q: 1, unit: 'serving', ug: null, n: [100, 1, 2, 3, 4, 5, 6, 7] })",
-    );
+    a.run(() => {
+      const entry = { meal: 'l', name: 'Something with a longer name', key: '', q: 1 };
+      const amount = { unit: 'serving', ug: null, n: [100, 1, 2, 3, 4, 5, 6, 7] };
+      for (let i = 0; i < 14000; i++) {
+        state.log.push({ id: 'k' + i, date: addDays(today(), -(i % 900)), ...entry, ...amount });
+      }
+    });
     await a.flush();
     await sleep(200);
     expect(a.lsDump()['calorie-counter-state']).toBeUndefined();
@@ -219,12 +256,40 @@ describe('start over', () => {
     await tab.get('loadNewerRecord()');
     expect(tab.get('isLoaded')).toBe(true);
   });
+  test('the reminder to back up comes with something to lose, and again after 30 days or 100 entries', async () => {
+    const app = await ready();
+    const isDue = () => app.get('isBackupDue()');
+    const backedUp = (daysAgo, entriesAtBackup) =>
+      app.run(
+        (days, entries) => {
+          state.settings.lastBackup = addDays(today(), -days);
+          state.settings.entriesAtBackup = entries;
+        },
+        daysAgo,
+        entriesAtBackup,
+      );
+    addEntries(app, {}, {}, {}, {});
+    expect(isDue()).toBe(false);
+    addEntries(app, {});
+    expect(isDue()).toBe(true); // five entries, and never a backup
+    backedUp(28, 5);
+    expect(isDue()).toBe(false);
+    backedUp(32, 5);
+    expect(isDue()).toBe(true);
+    backedUp(1, 5);
+    addEntries(app, ...Array(99).fill({}));
+    expect(isDue()).toBe(false);
+    addEntries(app, {});
+    expect(isDue()).toBe(true);
+  });
   test('Clear food log empties the days and keeps everything else, and can be undone', async () => {
     const app = await ready();
     app.get(profile);
-    app.get(
-      "state.body.push({ id: newId(), date: today(), kg: 70, fat: null, waist: null, hips: null, chest: null, arm: null, thigh: null, neck: null }); state.foods.push({ id: newId(), kind: 'food', name: 'Bar', serving: '1 bar', g: null, n: [200, null, null, null, null, null, null, null], items: [], code: '', src: '' }); setTarget({ kcal: 2000, p: 100, c: 200, f: 60 }, 'plan')",
-    );
+    app.run(() => {
+      saveBodyRecord(today(), { kg: 70 });
+      setTarget({ kcal: 2000, p: 100, c: 200, f: 60 }, 'plan');
+    });
+    addOwnFoods(app, { name: 'Bar', serving: '1 bar', n: [200, ...Array(7).fill(null)] });
     await quick(app, 'mine', 200);
     await app.flush();
     const before = app.snapshot();

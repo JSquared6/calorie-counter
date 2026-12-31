@@ -60,14 +60,14 @@ export async function openBrowser(args = []) {
 }
 
 /** Waits until the app has opened. */
-export const waitForApp = (page) =>
+export const waitForApp = (page, timeout = 15000) =>
   page.waitForFunction(
     () =>
       typeof isLoaded !== 'undefined' &&
       isLoaded &&
       document.querySelector('#view').children.length > 0,
     null,
-    { timeout: 15000 },
+    { timeout },
   );
 
 /** Collects everything that goes wrong on a page, in the list it returns. */

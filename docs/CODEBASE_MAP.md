@@ -13,12 +13,13 @@ Every claim carries a tag. **[EXTRACTED]** was read in the code or measured. **[
 | Entry | What starts there |
 | --- | --- |
 | `index.html` → `js/main.js:86` `start()` | The app |
-| `sw.js:182`, `:184`, `:188`, `:290` | Install, activate, messages and fetches of the service worker |
+| `start-guard.js` | Runs before the modules, and opens the page again when a file it needs got lost |
+| `sw.js:183`, `:185`, `:189`, `:291` | Install, activate, messages and fetches of the service worker |
 | `js/workers/bent-barcode.js` | The second barcode reader, started as a Worker by `js/scanner/readers.js` |
 | `welcome/index.html` | The page to share with friends. It stands alone |
 | `tools/gate.js` | The release checks |
 
-**Layers** [EXTRACTED], from the bottom up. `tools/check/architecture.js` fails the build when a module imports from a layer above its own, or in a circle.
+**Layers** [EXTRACTED], from the first to the last. `tools/check/architecture.js` fails the build when a module imports from a later layer, or in a circle.
 
 ```mermaid
 flowchart BT
@@ -106,17 +107,17 @@ All rows [EXTRACTED]. Dependencies name the nearest layers a component uses.
 
 | Where | Why it needs care | Tag |
 | --- | --- | --- |
-| `js/workers/bent-barcode.js` (691 lines) | Image processing with one unit test. The file is long because a Worker can't share the app's modules here | [EXTRACTED] |
+| `js/workers/bent-barcode.js` (703 lines) | Image processing with one unit test of 8 kinds of picture. The file is long because a Worker can't share the app's modules here | [EXTRACTED] |
 | `js/core/serving-size.js:150` `parseServingSize()` | The most branches of any function (18). Labels come in many shapes | [EXTRACTED] |
 | `js/domain/ingredient-amount.js`, `ingredient-food.js`, `recipe-text.js` | Regular expressions over 200 characters. Add a test line for each change | [EXTRACTED] |
 | `js/domain/targets.js:177` `planFor()` | The safe limits for people live here. Change it only with `npm run montecarlo` | [EXTRACTED] |
-| `js/screens/progress/` | 10 files and 3 unit tests of their own. The browser tests and the clumsy user cover the rest | [EXTRACTED] |
+| `js/screens/progress/` | 10 files and 4 unit tests of their own. The browser tests and the clumsy user cover the rest | [EXTRACTED] |
 | `js/state/store.js:18` `state` | Any module can change it, and has to remember `save()`. Nothing checks that | [INFERRED] |
 | Screens written as text | A missing `escapeHtml()` would show typed text as HTML. The security policy stops scripts, not layout damage. `npm run fuzz` types hostile text | [INFERRED] |
 | `sw.js:7`, `:8` | Repeats the app's name and version, since a service worker can't read the app's modules. `npm run check` compares them | [EXTRACTED] |
-| `js/ui/ruler.js:13` `TICK_WIDTH` | The same 12 pixels as in `styles.css`. Nothing compares them | [EXTRACTED] |
+| `js/ui/ruler.js:13` `TICK_WIDTH` | The same 12 pixels as in `styles.css`. `npm run check` compares them | [EXTRACTED] |
 | `js/ui/ruler.js:77` | A key pressed before the ruler has a scale would fail. No way to reach it by hand was found | [AMBIGUOUS] |
-| `styles.css` (2,197 lines) | One file for every screen, in sections | [EXTRACTED] |
+| `styles.css` (about 2,200 lines) | One file for every screen, in sections | [EXTRACTED] |
 | `package.json` | `npm audit` lists advisories in the test tools. None of them is part of what people download | [EXTRACTED] |
 
 There are no `TODO` or `FIXME` notes in the app: `npm run check` refuses them [EXTRACTED]. Put-off work is in `.agents/handoff/LATER.md`.
@@ -126,7 +127,7 @@ There are no `TODO` or `FIXME` notes in the app: `npm run check` refuses them [E
 1. **Update the test tools** (Vitest, and with it the advisories) as a change of its own.
 2. **Give the bent barcode reader more pictures to test against.** `tests/barcode-bars.js` draws them already.
 3. **Split `styles.css` by screen** when it next grows. Each file is one more to download first, so measure with `npm run perf`.
-4. **Add unit tests to `js/screens/progress/`** before changing a chart there.
+4. **Add more unit tests to `js/screens/progress/`** before changing a chart there.
 
 ---
 

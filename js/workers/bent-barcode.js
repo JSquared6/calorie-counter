@@ -206,6 +206,9 @@ class DarknessLine {
 const GUARD_MODULE_FROM = 0.15;
 const GUARD_MODULE_TO = 0.85;
 
+/** Below this, a sum is only what rounding left. */
+const ALMOST_ZERO = 1e-6;
+
 /** How well guard bars fit a place, from -1 to 1 (the correlation of dark and light with bar and space). */
 function guardFit(line, start, moduleWidth, guard, bend) {
   let bars = 0;
@@ -225,7 +228,7 @@ function guardFit(line, start, moduleWidth, guard, bend) {
   }
   const count = guard.length;
   const spread = (bars - (bars * bars) / count) * (darkSquares - (dark * dark) / count);
-  const isFlat = spread <= 1e-6;
+  const isFlat = spread <= ALMOST_ZERO;
   return isFlat ? 0 : (darkBars - (bars * dark) / count) / Math.sqrt(spread);
 }
 
@@ -599,6 +602,11 @@ function brightnessAt({ grey, width, height }, x, y) {
   return upper * (1 - down) + lower * down;
 }
 
+/** How far to each side points are averaged, in pixels: this part of the picture's short side, within limits. */
+const AVERAGED_PART = 40;
+const AVERAGED_MIN = 8;
+const AVERAGED_MAX = 24;
+
 /**
  * The darkness along a line across the bars. Every point is averaged along the bars, which takes the noise out.
  * @param {Picture} picture
@@ -608,7 +616,11 @@ function brightnessAt({ grey, width, height }, x, y) {
 function darknessAcross(picture, { x, y, cos, sin }) {
   const { width, height } = picture;
   const halfLength = Math.ceil(Math.hypot(width, height) / 2);
-  const reach = Math.max(8, Math.min(24, Math.round(Math.min(width, height) / 40)));
+  const shortSide = Math.min(width, height);
+  const reach = Math.max(
+    AVERAGED_MIN,
+    Math.min(AVERAGED_MAX, Math.round(shortSide / AVERAGED_PART)),
+  );
   const values = [];
   let from = 0;
   for (let along = -halfLength; along <= halfLength; along++) {

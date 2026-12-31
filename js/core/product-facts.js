@@ -3,8 +3,8 @@
  * one number from the label.
  * @module core/product-facts
  */
-import { TEXT_MAX } from './limits.js';
-import { isNumber, roundTo4 } from './numbers.js';
+import { PRODUCT_UNIT_GRAMS, TEXT_MAX } from './limits.js';
+import { isNumber, isNumberBetween, roundTo4 } from './numbers.js';
 import {
   areNutrientsWithinLimits,
   CARBS,
@@ -57,9 +57,6 @@ const NEAR_100G = { above: 67, below: 150 };
 /** Calories and what adds up to them may be this far apart: at least so many, or this part of the higher one. */
 const ENERGY_LEEWAY = { kcal: 30, part: 0.3 };
 const FIBRE_KCAL_PER_GRAM = 2;
-
-/** What one unit of a product can weigh. */
-const UNIT_GRAMS = { min: 0.5, max: 5000 };
 
 /**
  * Finds numbers that were typed for one serving as if they were for 100 g.
@@ -144,6 +141,8 @@ function productName(title, brand) {
  * Checks a product before anyone sees it. The record's `check` says what is still open: `size` when the source has no
  * serving size, `numbers` when they can't all be right. Logging it then asks for the one number that settles it, the
  * calories on the label.
+ *
+ * The app itself doesn't call this. `tools/build-barcodes.js` does, for every product in the list that ships with it.
  * @param {ProductSource} source
  * @returns {Product | null} null without a name and believable calories
  */
@@ -207,7 +206,7 @@ export function correctFromLabel(product, labelKcal, unitName = product.unitName
 
   if (product.check === 'size') {
     const gramsPerUnit = Math.round((labelKcal / kcalPer100g) * 1000) / 10;
-    if (gramsPerUnit < UNIT_GRAMS.min || gramsPerUnit > UNIT_GRAMS.max) return null;
+    if (!isNumberBetween(gramsPerUnit, ...PRODUCT_UNIT_GRAMS)) return null;
     return { ...product, unitName, gramsPerUnit, defaultUnits: 1, check: '' };
   }
 

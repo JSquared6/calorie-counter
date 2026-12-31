@@ -22,6 +22,7 @@ const isCode = (file) => /\.(js|css|html)$/.test(file);
 const appFiles = [
   'index.html',
   '404.html',
+  'start-guard.js',
   'styles.css',
   'manifest.json',
   ...APP_FOLDERS.flatMap(filesIn),

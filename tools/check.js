@@ -10,6 +10,7 @@ import { checkNoOutsideRequests } from './check/no-outside-requests.js';
 import { checkOfflineFiles } from './check/offline-files.js';
 import { anyFailed } from './check/report.js';
 import { checkSecurityPolicy } from './check/security-policy.js';
+import { checkStyles } from './check/styles.js';
 import { checkVersionsAndNames } from './check/versions.js';
 
 checkOfflineFiles();
@@ -19,6 +20,7 @@ checkAddresses();
 checkVersionsAndNames();
 checkInstall();
 checkArchitecture();
+checkStyles();
 checkLeftovers();
 
 console.log(anyFailed() ? '\nSome checks failed.' : '\nAll checks passed.');

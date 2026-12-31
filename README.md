@@ -2,10 +2,7 @@
 
 A quiet calorie counter. No account, no ads: what you log stays on your phone.
 
-It is a static website with no build step and no server. Once GitHub Pages is on, it lives at **https://jsquared6.github.io/calorie-counter/**. Open it on a phone and add it to the home screen.
-
-## Turn on GitHub Pages
-Settings → Pages → Deploy from a branch → `main`, `/ (root)`. On a free GitHub plan the repository has to be public first.
+It is a static website with no build step and no server. It lives at **https://jsquared6.github.io/calorie-counter/**. Open it on a phone and add it to the home screen.
 
 ## What leaves the phone
 Nothing. The app asks no other website for anything. Barcodes are looked up in a list that comes with it (`barcodes/`): about 144,000 products sold in the United States, from [Open Food Facts](https://world.openfoodfacts.org). A product that isn't in the list is copied from its label once and saved on the phone.

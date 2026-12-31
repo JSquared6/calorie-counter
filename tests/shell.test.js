@@ -36,6 +36,20 @@ describe('the shell', () => {
       [...app.w.document.querySelectorAll('meta[name=theme-color]')].map((m) => m.content),
     ).toEqual(['#0E1110', '#0E1110']);
   });
+  test('a screen that fails to draw shows a card with a way out, and the others still work', async () => {
+    const app = await ready();
+    app.run(() => {
+      screens.get('progress').html = () => {
+        throw new Error('made up by the test');
+      };
+    });
+    app.w.console.error = () => {}; // the app reports it there, as it should
+    await app.go('#progress');
+    expect(app.$('#view').textContent).toMatch(/Something went wrong.*Your data is safe/s);
+    expect(app.$('#crashReload')).toBeTruthy();
+    await app.go('#today');
+    expect(app.$('#hero')).toBeTruthy();
+  });
   test('storage names never touch the FMF Program, which shares the origin', async () => {
     const app = await ready();
     await quick(app, 'x', 1);

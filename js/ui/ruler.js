@@ -10,7 +10,7 @@ import { clamp, formatNumber, isNumberBetween, roundTo2 } from '../core/numbers.
 import { haptics } from './sound.js';
 
 /** The width of one tick, as in styles.css (`.ruler i`). */
-const TICK_WIDTH = 12;
+export const TICK_WIDTH = 12;
 
 /** An empty ruler. */
 export const rulerHtml = (id, label) =>

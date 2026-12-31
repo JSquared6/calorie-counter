@@ -1,17 +1,24 @@
 // The Log tray, the ruler that sets an amount, and swiping between days.
 import { describe, expect, test } from 'vitest';
 import { sleep } from './harness.js';
-import { add, profile, ready } from './app-driver.js';
+import { add, addEntries, profile, ready } from './app-driver.js';
 
 describe('the tray, the ruler and the swipe', () => {
-  const drag = async (app, id, i) => {
-    const e = app.$(id);
-    e.scrollLeft = i * 12;
-    e.dispatchEvent(new app.w.Event('scroll'));
+  const turnRulerTo = async (app, id, tick) => {
+    const ruler = app.$(id);
+    ruler.scrollLeft = tick * app.get('TICK_WIDTH');
+    ruler.dispatchEvent(new app.w.Event('scroll'));
     await sleep(2);
   };
-  const entry = (name, x = {}) =>
-    `state.log.push({ id: ${JSON.stringify(name)}, date: today(), at: '08:00', meal: 'b', name: ${JSON.stringify(name)}, key: '', q: 1, unit: '', ug: null, n: [100, 5, null, null, null, null, null, null], ...${JSON.stringify(x)} });`;
+  /** An entry of breakfast at eight. */
+  const breakfast = (name, details) => ({
+    id: name,
+    name,
+    at: '08:00',
+    meal: 'b',
+    n: [100, 5],
+    ...details,
+  });
   test('a wheel still turning, or a late tap, does nothing once its sheet is closed (found by the soak test)', async () => {
     const app = await ready();
     await app.tap('#addBtn');
@@ -47,8 +54,14 @@ describe('the tray, the ruler and the swipe', () => {
     const app = await ready();
     expect(app.get('builtInFoods().some(f => /typical/.test(f.ports))')).toBe(false);
     expect(
-      app.get(
-        "['pizza', 'sushi', 'soup', 'oat milk'].map(q => { const f = findFood(searchFoods(q).hits[0].key), u = f.units[0]; return [f.name, formatAmount(startingQuantity(u), u.label), Math.round(f.nutrientsFor(startingQuantity(u), u)[0])]; })",
+      app.run(() =>
+        ['pizza', 'sushi', 'soup', 'oat milk'].map((query) => {
+          const food = findFood(searchFoods(query).hits[0].key);
+          const [unit] = food.units;
+          const quantity = startingQuantity(unit);
+          const [kcal] = food.nutrientsFor(quantity, unit);
+          return [food.name, formatAmount(quantity, unit.label), Math.round(kcal)];
+        }),
       ),
     ).toEqual([
       ['Cheese pizza, from a restaurant', '1 slice', 317],
@@ -63,18 +76,26 @@ describe('the tray, the ruler and the swipe', () => {
   });
   test('an entry logged as a "typical serving" by an older version still opens and keeps its numbers', async () => {
     const app = await ready();
-    app.get(
-      "(() => { const f = findFood('u:1101972'); logFood({ date: today(), meal: 'n', at: '18:00' }, f, 1, { label: 'typical serving', ug: 238 }); openEntry(state.log[0].id); })()",
-    );
+    app.run(() => {
+      const oldUnit = { label: 'typical serving', ug: 238 };
+      logFood({ date: today(), meal: 'n', at: '18:00' }, findFood('u:1101972'), 1, oldUnit);
+      openEntry(state.log[0].id);
+    });
     expect(app.$('#pU').selectedOptions[0].textContent).toMatch(/typical serving/);
     await app.tap('#pSave');
     expect(app.get('Math.round(state.log[0].n[0])')).toBe(633);
   });
   test('"Same as yesterday" is in the tray: one meal or the whole day, at the times it was eaten, and each comes off again', async () => {
     const app = await ready();
-    app.get(
-      "(() => { const f = findFood('u:01123'), y = addDays(today(), -1); logFood({ date: y, meal: 'b', at: '07:30' }, f, 2, f.units[0]); logFood({ date: y, meal: 'n', at: '18:45' }, f, 1, f.units[0]); logFood({ date: y, meal: 'n', at: '18:50' }, f, 1, f.units[0]); render(); })()",
-    );
+    app.run(() => {
+      const egg = findFood('u:01123');
+      const [unit] = egg.units;
+      const date = addDays(today(), -1);
+      logFood({ date, meal: 'b', at: '07:30' }, egg, 2, unit);
+      logFood({ date, meal: 'n', at: '18:45' }, egg, 1, unit);
+      logFood({ date, meal: 'n', at: '18:50' }, egg, 1, unit);
+      render();
+    });
     const got = () => app.get('entriesOn(today()).map(e => [e.at, e.meal, e.q])');
     await app.tap('#addBtn');
     expect(app.$('#tWhich').textContent).toBe('Which meal?');
@@ -124,21 +145,41 @@ describe('the tray, the ruler and the swipe', () => {
   });
   test('the sentence about habits is said only when the log bears it out', async () => {
     const app = await ready();
-    const fill = (f) =>
-      app.get(
-        `(() => { state.log = []; for (let i = 1; i <= 42; i++) { const d = addDays(today(), -i), w = [0, 6].includes(toDate(d).getDay()); state.log.push({ id: newId(), date: d, at: '', meal: '', name: 'Dinner out', key: '', q: 1, unit: '', ug: null, n: [${f}, null, null, null, null, null, null, null] }); } return habitSentence(); })()`,
-      );
+    /** Logs six weeks of days, each with the calories `kcalOf` says, and gives the sentence that follows. */
+    const fill = (kcalOf) => {
+      const days = Array.from({ length: 42 }, (_, index) => {
+        const day = index + 1;
+        const date = app.get(`addDays(today(), -${day})`);
+        const isWeekend = [0, 6].includes(new Date(date + 'T12:00').getDay());
+        return { name: 'Dinner out', date, n: [kcalOf({ day, isWeekend })] };
+      });
+      app.get('state.log = []');
+      addEntries(app, ...days);
+      return app.get('habitSentence()');
+    };
     expect(app.get('habitSentence()')).toBe('');
-    expect(fill('w ? 2300 : 1900 + i % 3 * 40')).toMatch(
+    expect(fill(({ isWeekend, day }) => (isWeekend ? 2300 : 1900 + (day % 3) * 40))).toMatch(
       /about \d+ calories more a day on weekends|Your days are steady/,
     );
-    expect(fill('1500 + (i * 577) % 1400')).toBe('');
-    expect(fill('w ? 2600 : 1600 + i % 3 * 40')).toMatch(/more a day on weekends than on weekdays/);
-    app.get(
-      "state.log = state.log.flatMap((e, j) => [{ ...e, meal: 'n', n: [900, ...e.n.slice(1)] }, { ...e, id: newId(), meal: 'b', n: [200 + ((j + 1) * 7 % 10) * 80, ...e.n.slice(1)] }])",
+    expect(fill(({ day }) => 1500 + ((day * 577) % 1400))).toBe('');
+    expect(fill(({ isWeekend, day }) => (isWeekend ? 2600 : 1600 + (day % 3) * 40))).toMatch(
+      /more a day on weekends than on weekdays/,
     );
+    app.run(() => {
+      const withKcal = (entry, meal, kcal) => ({
+        ...entry,
+        id: newId(),
+        meal,
+        n: [kcal, ...entry.n.slice(1)],
+      });
+      state.log = state.log.flatMap((entry, index) => [
+        withKcal(entry, 'n', 900),
+        withKcal(entry, 'b', 200 + (((index + 1) * 7) % 10) * 80),
+      ]);
+    });
     expect(app.get('habitSentence()')).toMatch(/^Dinner is your biggest meal, with about 6\d%/);
-    expect(fill('i % 4 ? 2000 + i % 3 * 20 : 500')).toBe(''); // someone who fasts often isn't told their days are steady
+    // someone who fasts often isn't told their days are steady
+    expect(fill(({ day }) => (day % 4 ? 2000 + (day % 3) * 20 : 500))).toBe('');
   });
   test('+ Log opens the tray with nothing chosen for the user', async () => {
     const app = await ready();
@@ -221,7 +262,7 @@ describe('the tray, the ruler and the swipe', () => {
   });
   test('a bare number is not offered as a usual food; a named one is', async () => {
     const app = await ready();
-    app.get(entry('Quick calories') + entry('Dinner out'));
+    addEntries(app, breakfast('Quick calories'), breakfast('Dinner out'));
     expect(app.get("usualFoods('').map(e => e.name)")).toEqual(['Dinner out']);
   });
   test('the ruler sets the amount, a typed one is kept exactly, and the button says the total', async () => {
@@ -229,7 +270,7 @@ describe('the tray, the ruler and the swipe', () => {
     await add(app);
     app.get("openPortion('u:01123')");
     expect(app.$('#pQ').value).toBe('1');
-    await drag(app, '#pR', 7);
+    await turnRulerTo(app, '#pR', 7);
     expect(app.$('#pQ').value).toBe('2');
     expect(app.$('#pSave').textContent).toBe('Add · 143 cal');
     app.fill('#pQ', '0.33');
@@ -242,7 +283,7 @@ describe('the tray, the ruler and the swipe', () => {
     u.dispatchEvent(new app.w.Event('change', { bubbles: true }));
     app.fill('#pQ', '100');
     expect(app.$('#pQ').value).toBe('100');
-    await drag(app, '#pR', 20);
+    await turnRulerTo(app, '#pR', 20);
     expect(app.$('#pQ').value).toBe('105');
     app
       .$('#pR')
@@ -254,7 +295,8 @@ describe('the tray, the ruler and the swipe', () => {
   });
   test('behind a row: Duplicate adds the same again, Delete takes it out, and each can be undone', async () => {
     const app = await ready();
-    app.get(entry('A') + entry('B', { meal: '' }) + 'render()');
+    addEntries(app, breakfast('A'), breakfast('B', { meal: '' }));
+    app.get('render()');
     const before = app.snapshot().log;
     await app.tap('[data-dup="B"]');
     expect(
@@ -283,7 +325,8 @@ describe('the tray, the ruler and the swipe', () => {
   });
   test('scrolling a row open never deletes; a tap on an open row closes it instead of editing', async () => {
     const app = await ready();
-    app.get(entry('A') + 'render()');
+    addEntries(app, breakfast('A'));
+    app.get('render()');
     const w = app.$('.sw');
     w.scrollLeft = 900;
     w.dispatchEvent(new app.w.Event('scroll'));
@@ -297,7 +340,8 @@ describe('the tray, the ruler and the swipe', () => {
   });
   test('"Add food here" keeps the card’s day, time and meal', async () => {
     const app = await ready();
-    app.get(entry('A') + 'render()');
+    addEntries(app, breakfast('A'));
+    app.get('render()');
     await app.tap('[data-group="0"]');
     await app.tap('#mAdd');
     expect(app.get('({ ...adding.place })')).toEqual({
@@ -333,11 +377,9 @@ describe('the tray, the ruler and the swipe', () => {
       .$('#tR')
       .dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     expect(app.$('#tK').value).toBe('2025');
-    app.get(
-      'closeSheet(); ' +
-        entry('Feast', { n: [5000, 900, 1, 1, null, null, null, null] }) +
-        'render()',
-    );
+    app.get('closeSheet()');
+    addEntries(app, breakfast('Feast', { n: [5000, 900, 1, 1] }));
+    app.get('render()');
     expect(app.$('#hero .arc .v').style.strokeDasharray).toMatch(/^100 /);
     for (const e of app.w.document.querySelectorAll('#view .v'))
       expect(parseFloat(e.style.strokeDasharray)).toBeLessThanOrEqual(100);

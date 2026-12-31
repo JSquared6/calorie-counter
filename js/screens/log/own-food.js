@@ -3,7 +3,7 @@
  * @module screens/log/own-food
  */
 import { $ } from '../../core/dom.js';
-import { TEXT_MAX } from '../../core/limits.js';
+import { HEAVIEST_GRAMS, TEXT_MAX } from '../../core/limits.js';
 import { parseNumber, roundTo2 } from '../../core/numbers.js';
 import { newId } from '../../core/objects.js';
 import { askForPersistentStorage, save, state } from '../../state/store.js';
@@ -19,8 +19,6 @@ import { CREDIT_LINE } from './credit.js';
 import { ALL_FIELDS, nutrientFields, readNutrientFields } from './label-fields.js';
 
 /** @typedef {import('../../state/model.js').OwnFood} OwnFood */
-
-const SERVING_GRAMS_MAX = 5000;
 
 /** What one of the person's own foods is called in a button: `food`, `favorite` or `recipe`. */
 export function kindName(food) {
@@ -109,7 +107,7 @@ function readForm(current) {
   const grams = parseNumber($('#fG').value);
   if (!name) return { problem: 'Give the food a name' };
   if (problem) return { problem };
-  if (grams != null && !(grams > 0 && grams <= SERVING_GRAMS_MAX)) {
+  if (grams != null && !(grams > 0 && grams <= HEAVIEST_GRAMS)) {
     return { problem: 'Check the grams in a serving' };
   }
   return {

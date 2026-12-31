@@ -523,7 +523,7 @@ details > * + * {
 .sheet-h .at:last-child {
   margin-right: 10px;
 }
-/* three rows show; the middle one is chosen. ROW in js/sheet.js is the 48px row height. */
+/* three rows show; the middle one is chosen. WHEEL_ROW_HEIGHT in js/ui/time-picker.js is the 48px row height. */
 .wheels {
   position: relative;
   display: flex;
@@ -582,10 +582,6 @@ details > * + * {
 }
 .inset input {
   background: var(--bg-surface);
-}
-.wide-btn {
-  width: 100%;
-  margin-top: 12px;
 }
 .food {
   display: flex;
@@ -765,9 +761,6 @@ details > * + * {
 }
 .chip[aria-pressed='true'] {
   background: var(--accent-soft);
-}
-.pill {
-  border-radius: 999px;
 }
 .btn:disabled {
   opacity: 0.45;
@@ -973,7 +966,8 @@ textarea {
 }
 .line {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  /* a long name wraps, so what it says at the end of the line always shows whole */
+  grid-template-columns: minmax(0, auto) minmax(max-content, 1fr) auto;
   gap: 10px;
   align-items: center;
   min-height: 56px;
@@ -1909,6 +1903,7 @@ input:not([type='checkbox']):not([type='file']) {
    can compare the width with the text size on an iPhone. .tiny always comes with .narrow. Nothing spills, everything stays tappable. */
 :where(.narrow) .acts {
   grid-template-columns: repeat(5, minmax(48px, auto));
+  gap: 1px;
 }
 :where(.narrow) .acts button {
   font-size: 0.8125rem;

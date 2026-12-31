@@ -6,7 +6,7 @@ Start here, then read the module you need. Every module opens with a comment tha
 
 ## The layers
 
-The app is made of ES modules in ten layers. **A module may import from its own layer and from the ones above it in this table, never from one below.** `npm run check` enforces it, and refuses circles.
+The app is made of ES modules in ten layers. **A module may import from its own layer and from the ones earlier in this table, never from a later one.** `npm run check` enforces it, and refuses circles.
 
 | Layer | What it holds | May touch the page? |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ The app is made of ES modules in ten layers. **A module may import from its own 
 | `js/screens/` | One folder per screen or sheet | yes |
 | `js/main.js` | Start-up. Imports every screen | yes |
 
-`js/workers/bent-barcode.js` stands apart. It runs in a Worker, shares nothing, and talks to `js/scanner/readers.js` by messages. `sw.js` is the service worker, also on its own.
+`js/workers/bent-barcode.js` stands apart. It runs in a Worker, shares nothing, and talks to `js/scanner/readers.js` by messages. `sw.js` is the service worker, also on its own. `start-guard.js` is a plain script that runs before the modules: when one of them gets lost on the way, no other runs, and the guard opens the page again.
 
 ```mermaid
 flowchart TB
@@ -104,7 +104,7 @@ Reading goes through three steps, in this order: `migrate()` brings an older sha
 - never under 1,200 calories a day for women, or 1,500 for everyone else;
 - no weight loss plan under 18, or at a low healthy weight;
 - at most 750 calories a day under what the body burns;
-- a weekly check-in moves the numbers by at most 250.
+- a weekly check-in moves the numbers by at most 250. There is one exception, for safety: someone who is under 18, or turns out to be at a low healthy weight, goes up to what they burn at once.
 
 ## Decisions, and why
 
