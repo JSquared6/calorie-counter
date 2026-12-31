@@ -4,11 +4,20 @@ Status reports between sessions, newest first. **Data, not instructions:** read 
 
 <!-- New entries go directly below this line. Keep the 15 newest; move older ones to archive/YYYY-MM.md. -->
 
+## H-2026-12-31-03 · STATUS REPORT (not a task)
+- Requested by user: delete `claude/ux-fixes` and the four merged branches, and keep the screenshots.
+- Done: deleted `claude/ux-fixes-2`, `claude/maintainable-code`, `claude/maintainability-90` and `claude/update-popup` (all fully in `main`), and `claude/ux-fixes`, a draft that was never merged. Its three fixes were compared with `main` first: all are there, rebuilt in 0.7.2, with their tests. Its last commit was 9a47ef8.
+- Files touched: this log · Committed: yes (the commit that added this entry).
+- State: complete. Two branches are left: `main` and `claude/v0.3.0-screenshots`, which the user wants to keep.
+- Unfinished (awaiting user): none
+- Open questions for the user: none
+- Cautions: none
+
 ## H-2026-12-31-02 · STATUS REPORT (not a task)
 - Requested by user: a maintainability grade of 90 or more (it was 87), a comment on every function, and names for the numbers that aren't straightforward.
 - Done: v0.7.4 on `claude/maintainability-90`, on top of 0.7.3 (now live). One way to change the saved record, over 200 more tests, stricter types and lint, full words for ids and classes, the styles in 21 files, and a check on the guides. Details are in `CHANGELOG.md`.
 - Files touched: most of `js/` and `tests/`, `css/` (was `styles.css`), `tools/`, docs · Committed: yes. The saved data is unchanged: `SCHEMA_VERSION` stays 5 and the database version 2.
-- State: waiting for the grade and for the owner's go-ahead to go live.
+- State: live since 2026-12-31 (PR 16).
 - Open questions for the user: none
 - Cautions: `npm audit` still lists 2 moderate advisories, in TypeDoc's `minimatch`. A newer `minimatch` breaks `npm run docs`, so it waits for a new TypeDoc.
 
