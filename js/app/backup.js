@@ -10,7 +10,7 @@ import { APP_ID, APP_NAME, APP_VERSION, SCHEMA_VERSION } from '../config.js';
 import { MS_PER_DAY, today } from '../core/dates.js';
 import { $ } from '../core/dom.js';
 import { setSaveStatusListener } from '../state/database.js';
-import { flush, save, state } from '../state/store.js';
+import { changeSettings, flush, state } from '../state/store.js';
 import { clearSaveWarning, showSaveWarning } from '../ui/banners.js';
 import { render } from '../ui/router.js';
 import { showToast } from '../ui/toast.js';
@@ -32,9 +32,7 @@ export const backupText = () =>
 
 /** Notes when the backup was made and how much was logged by then, so the app knows when to remind. */
 function rememberBackup() {
-  state.settings.lastBackup = today();
-  state.settings.entriesAtBackup = state.log.length;
-  save();
+  changeSettings({ lastBackup: today(), entriesAtBackup: state.log.length });
   render();
 }
 

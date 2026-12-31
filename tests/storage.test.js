@@ -158,6 +158,17 @@ describe('the two copies', () => {
     expect(loggedNames(again)).toEqual(['first', 'second']);
   });
 
+  test('a record too long for localStorage goes there after all when the database fails', async () => {
+    const app = await ready();
+    app.w.__letters = 'x'.repeat(1_600_000);
+    app.get("state.foods = [{ id: 'long', kind: 'food', name: __letters }]");
+    expect(await app.get('flush()')).toBe(true);
+    expect(app.lsDump()).not.toHaveProperty(RECORD_KEY);
+    breakDatabase(app, new Error('write failed'));
+    expect(await app.get('flush()')).toBe(true);
+    expect(app.lsDump()).toHaveProperty(RECORD_KEY);
+  });
+
   test('a write that the browser stops halfway counts as failed, and is kept in localStorage', async () => {
     const app = await ready();
     const statuses = watchSaves(app);

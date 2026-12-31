@@ -9,8 +9,8 @@ import { areNutrientsWithinLimits, scaleNutrients } from '../../core/nutrients.j
 import { MEAL_ITEMS_MAX } from '../../core/limits.js';
 import { newId } from '../../core/objects.js';
 import { findEntry, logAgain, totalOf, updateEntries } from '../../domain/food-log.js';
+import { saveOwnFood } from '../../domain/foods.js';
 import { MEALS } from '../../state/model.js';
-import { save, state } from '../../state/store.js';
 import { textField } from '../../ui/controls.js';
 import { go, render } from '../../ui/router.js';
 import { closeSheet, openSheet } from '../../ui/sheet.js';
@@ -123,7 +123,7 @@ function saveFavorite(totals, names) {
   }
   const inOneServing = scaleNutrients(totals, 1 / servings);
   if (!areNutrientsWithinLimits(inOneServing)) return 'Check how many servings it makes';
-  state.foods.push({
+  saveOwnFood({
     id: newId(),
     kind: 'meal',
     name,
@@ -134,7 +134,6 @@ function saveFavorite(totals, names) {
     code: '',
     src: '',
   });
-  save();
   sounds.triad();
   haptics.success();
   closeSheet();

@@ -27,7 +27,6 @@ describe('saved data', () => {
       code: '3017620422003',
       src: 'off',
     });
-    a.get('save()');
     await a.flush();
     const before = a.snapshot();
     const ls = a.lsDump();

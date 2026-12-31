@@ -143,7 +143,7 @@ function createStores(connection) {
 
 /**
  * Every product as text by its barcode, to see which ones changed.
- * @param {Product[]} products
+ * @param {readonly Product[]} products
  */
 const rowsByCode = (products) =>
   new Map(products.map((product) => [product.code, JSON.stringify(product)]));
@@ -236,7 +236,7 @@ export const database = {
   /**
    * Writes both copies, each all or nothing, so a failed write leaves the last good copy instead of half of a new one.
    * @param {string} key
-   * @param {AppState} state
+   * @param {import('./model.js').Unchangeable<AppState>} state
    * @returns {Promise<boolean>} true once at least one copy holds it
    */
   write(key, state) {
@@ -301,7 +301,7 @@ export const database = {
   /**
    * Keeps a spare copy under a key of its own, such as the data from before an import.
    * @param {string} key
-   * @param {AppState} state
+   * @param {import('./model.js').Unchangeable<AppState>} state
    * @returns {Promise<boolean>} true when it was stored
    */
   keepCopy(key, state) {
@@ -341,7 +341,7 @@ export const database = {
 /**
  * Writes only the products that are new, changed or gone since the last save.
  * @param {IDBObjectStore} store
- * @param {Product[]} products
+ * @param {readonly Product[]} products
  * @param {Map<string, string>} newRows
  */
 function writeChangedProducts(store, products, newRows) {

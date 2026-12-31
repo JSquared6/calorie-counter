@@ -5,10 +5,11 @@
 import { MEAL_ITEMS_MAX, TEXT_MAX } from '../../core/limits.js';
 import { scaleNutrients, sumNutrients } from '../../core/nutrients.js';
 import { newId } from '../../core/objects.js';
+import { saveOwnFood, setDraft } from '../../domain/foods.js';
 import { tidyLine } from '../../domain/ingredient-amount.js';
 import { parseRecipeLine } from '../../domain/recipe-line.js';
 import { parseRecipeText } from '../../domain/recipe-text.js';
-import { save, state } from '../../state/store.js';
+import { state } from '../../state/store.js';
 
 /** @typedef {import('../../state/model.js').RecipeLine} RecipeLine */
 /** @typedef {import('../../core/nutrients.js').Nutrients} Nutrients */
@@ -20,30 +21,13 @@ import { save, state } from '../../state/store.js';
  * @property {string} name
  * @property {number} makes servings
  * @property {string} text as typed
- * @property {RecipeLine[] | null} lines null until the text has been read
+ * @property {readonly RecipeLine[] | null} lines null until the text has been read
  * @property {boolean} [fresh] true while nobody has set the servings
  * @property {number} [leftOut] how many lines looked like cooking steps
  */
 
 /** What a recipe makes until the person says otherwise. */
 const USUAL_SERVINGS = 4;
-
-/** While typing, the draft is saved this long after the last key. */
-const TYPING_PAUSE_MS = 700;
-/** @type {ReturnType<typeof setTimeout> | undefined} */
-let typingTimer;
-
-/** Saves the draft at once, in place of the save that waits for a pause in typing. */
-function saveNow() {
-  clearTimeout(typingTimer);
-  save();
-}
-
-/** Saves once the typing stops for a moment, and not at every letter. */
-function saveAfterTyping() {
-  clearTimeout(typingTimer);
-  typingTimer = setTimeout(save, TYPING_PAUSE_MS);
-}
 
 /**
  * A recipe with nothing in it.
@@ -84,8 +68,7 @@ export function startRecipe(id) {
 export function clearDraft() {
   const { draft } = state;
   recipe = blankRecipe();
-  state.draft = null;
-  save();
+  setDraft(null);
   return draft;
 }
 
@@ -93,13 +76,11 @@ export function clearDraft() {
  * Keeps a new recipe as it is now. A saved one only changes when the person taps Save.
  * @param {{ isTyping?: boolean }} [options] while typing it waits a little
  */
-export function keepDraft({ isTyping = false } = {}) {
+export function keepDraft(options) {
   if (recipe.id) return;
   const { name, makes, text, lines, fresh } = recipe;
   const hasSomething = text.trim() || lines;
-  state.draft = hasSomething ? { name, makes, text, lines, fresh: Boolean(fresh) } : null;
-  if (isTyping) saveAfterTyping();
-  else saveNow();
+  setDraft(hasSomething ? { name, makes, text, lines, fresh: Boolean(fresh) } : null, options);
 }
 
 /**
@@ -139,6 +120,15 @@ export function readRecipeText(text) {
   return true;
 }
 
+/**
+ * Puts other ingredient lines in the recipe.
+ * @param {readonly RecipeLine[]} lines
+ */
+export function setLines(lines) {
+  recipe.lines = lines;
+  keepDraft();
+}
+
 /** Puts the lines back into text, to change them there. */
 export function linesToText() {
   recipe.text = recipe.lines.map(({ text }) => text).join('\n');
@@ -173,12 +163,7 @@ export function saveRecipe(name, nutrients) {
     src: '',
     recipe: { makes: recipe.makes, lines: recipe.lines },
   };
-  if (recipe.id) {
-    state.foods = state.foods.map((other) => (other.id === food.id ? food : other));
-  } else {
-    state.foods.push(food);
-    state.draft = null;
-  }
-  saveNow();
+  saveOwnFood(food);
+  if (!recipe.id) setDraft(null);
   return food;
 }

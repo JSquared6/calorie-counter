@@ -22,7 +22,7 @@ import { hasGoal } from '../../domain/goals.js';
 import { ageOf, GOALS, targetOn } from '../../domain/targets.js';
 import { formatHeight, formatWeight } from '../../domain/units.js';
 import { createBlankState } from '../../state/model.js';
-import { describeStorage, save, state } from '../../state/store.js';
+import { changeSettings, describeStorage, state } from '../../state/store.js';
 import { isUpdateWaiting } from '../../ui/banners.js';
 import { choiceRow, confirmOnSecondTap, noteButton, wireChoices } from '../../ui/controls.js';
 import { registerScreen, render } from '../../ui/router.js';
@@ -153,33 +153,22 @@ const youHtml = () => `<h1 class="title">${escapeHtml(state.profile.name || 'You
 
 /* ---------- what it does ---------- */
 
-/**
- * Saves one setting.
- * @template {'units' | 'theme' | 'sound' | 'water'} Name
- * @param {Name} name
- * @param {import('../../state/model.js').Settings[Name]} value
- */
-function setPreference(name, value) {
-  state.settings[name] = value;
-  save();
-}
-
 /** Makes the choices and switches work. */
 function wirePreferences() {
   wireChoices('pUnits', (units) => {
-    setPreference('units', /** @type {'us' | 'metric'} */ (units));
+    changeSettings({ units: /** @type {'us' | 'metric'} */ (units) });
     render();
   });
   wireChoices('pTheme', (theme) => {
-    setPreference('theme', /** @type {'system' | 'light' | 'dark'} */ (theme));
+    changeSettings({ theme: /** @type {'system' | 'light' | 'dark'} */ (theme) });
     applyTheme();
   });
   $('#pSound').addEventListener('change', (event) => {
-    setPreference('sound', event.target.checked);
+    changeSettings({ sound: event.target.checked });
     sounds.click();
   });
   $('#pWater').addEventListener('change', (event) => {
-    setPreference('water', event.target.checked);
+    changeSettings({ water: event.target.checked });
     haptics.tap();
   });
 }

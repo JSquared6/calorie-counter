@@ -21,7 +21,7 @@ import { go, render } from '../ui/router.js';
 import { showToast } from '../ui/toast.js';
 import { applyTheme } from './theme.js';
 
-/** @typedef {import('../state/model.js').AppState} AppState */
+/** @typedef {import('../state/store.js').UnchangeableState} UnchangeableState */
 
 const CANT_SAVE = "Can't save on this device right now. Nothing was changed.";
 
@@ -32,7 +32,7 @@ let clearCount = 0;
 
 /**
  * Puts another record in place and saves it. When that fails, everything stays as it was.
- * @param {AppState} next
+ * @param {UnchangeableState} next
  */
 async function swapRecord(next) {
   const previous = state;
@@ -64,7 +64,7 @@ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Arra
 /**
  * Reads the text of a backup file.
  * @param {string} text
- * @returns {{ record?: AppState, problem?: string }}
+ * @returns {{ record?: UnchangeableState, problem?: string }}
  */
 function parseBackup(text) {
   try {
@@ -181,7 +181,7 @@ export async function undoImport() {
 
 /**
  * The record without its food and water log.
- * @returns {AppState}
+ * @returns {UnchangeableState}
  */
 export const withoutLog = () => ({
   ...state,
@@ -193,7 +193,7 @@ export const withoutLog = () => ({
 /**
  * Puts an emptier record in place of this one, everywhere: nothing old stays in storage. Only the Undo of this moment still
  * has it.
- * @param {() => AppState} createNext
+ * @param {() => UnchangeableState} createNext
  * @param {string} message
  * @param {string} [nextScreen]
  */

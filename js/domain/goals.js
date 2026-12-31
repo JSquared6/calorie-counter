@@ -5,7 +5,7 @@
 import { today } from '../core/dates.js';
 import { isWithinLimit } from '../core/limits.js';
 import { formatNumber } from '../core/numbers.js';
-import { save, state } from '../state/store.js';
+import { changeProfile, state } from '../state/store.js';
 import { trendKg } from './body.js';
 import {
   lowestHealthyWeight,
@@ -62,10 +62,11 @@ export const hasGoal = () => state.profile.goalSet || state.targets.length > 0;
  * @param {Goal} goal
  */
 export function chooseGoal(goal) {
-  const { profile } = state;
-  if (goal !== profile.goal) Object.assign(profile, { goal, pace: usualPace(goal), goalKg: null });
-  profile.goalSet = true;
-  save();
+  const isNewGoal = goal !== state.profile.goal;
+  changeProfile({
+    goalSet: true,
+    ...(isNewGoal && { goal, pace: usualPace(goal), goalKg: null }),
+  });
 }
 
 /**
@@ -98,8 +99,7 @@ function goalWeightProblem(goal, goalKg) {
 export function saveGoal({ goal, pace, goalKg }) {
   const problem = goalKg == null ? '' : goalWeightProblem(goal, goalKg);
   if (problem) return problem;
-  Object.assign(state.profile, { goal, goalSet: true, pace, goalKg });
-  save();
+  changeProfile({ goal, goalSet: true, pace, goalKg });
   return '';
 }
 

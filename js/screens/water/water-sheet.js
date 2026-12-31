@@ -19,7 +19,7 @@ import {
   waterGoalMl,
   waterOn,
 } from '../../domain/water.js';
-import { save, state } from '../../state/store.js';
+import { changeSettings } from '../../state/store.js';
 import { bigNumberInput, selectOnFocus, textField } from '../../ui/controls.js';
 import { render } from '../../ui/router.js';
 import { rulerHtml, wireRuler } from '../../ui/ruler.js';
@@ -125,9 +125,8 @@ function saveWater(date, { shownTotal, shownGoal, shownGlass }) {
     return `A glass can be ${lowest} to ${highest}`;
   }
 
-  if (isGoalChanged) state.settings.waterGoal = roundTo2(goal.ml);
-  if (isGlassChanged) state.settings.glass = roundTo2(glass.ml);
+  if (isGoalChanged) changeSettings({ waterGoal: roundTo2(goal.ml) });
+  if (isGlassChanged) changeSettings({ glass: roundTo2(glass.ml) });
   if (total.text !== shownTotal) setWater(date, total.ml ?? 0);
-  else save();
   return '';
 }

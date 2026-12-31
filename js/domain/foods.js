@@ -8,7 +8,7 @@ import { KCAL, NUTRIENTS, scaleNutrients } from '../core/nutrients.js';
 import { GRAMS_PER_OUNCE } from '../core/serving-size.js';
 import { toWords } from '../core/text.js';
 import { EVERYDAY_FOOD_COUNT, FOODS_TEXT } from '../data/foods-data.js';
-import { save, state } from '../state/store.js';
+import { changeRecord, state } from '../state/store.js';
 
 /** @typedef {import('../core/nutrients.js').Nutrients} Nutrients */
 /** @typedef {import('../state/model.js').Product} Product */
@@ -183,6 +183,19 @@ function findOwnFood(id) {
 }
 
 /**
+ * Adds a food of the person's own, or puts it in place of the one with the same id.
+ * @param {OwnFood} food
+ */
+export function saveOwnFood(food) {
+  const isKnown = state.foods.some(({ id }) => id === food.id);
+  changeRecord((record) => {
+    record.foods = isKnown
+      ? record.foods.map((other) => (other.id === food.id ? food : other))
+      : [...record.foods, food];
+  });
+}
+
+/**
  * The person's own version of a scanned product, or null.
  * @param {string} code
  */
@@ -195,10 +208,11 @@ export const savedProduct = (code) =>
  */
 export function saveProduct(product) {
   const isKnown = Boolean(savedProduct(product.code));
-  state.barcodes = isKnown
-    ? state.barcodes.map((other) => (other.code === product.code ? product : other))
-    : [...state.barcodes, product];
-  save();
+  changeRecord((record) => {
+    record.barcodes = isKnown
+      ? record.barcodes.map((other) => (other.code === product.code ? product : other))
+      : [...record.barcodes, product];
+  });
 }
 
 /**
@@ -245,6 +259,24 @@ export function findFood(key) {
  */
 export const kcalIn = (food, quantity, unit) => food.nutrientsFor(quantity, unit)[KCAL];
 
+/* ---------- a recipe being put in ---------- */
+
+/** While typing, the draft is saved this long after the last key. */
+const TYPING_PAUSE_MS = 700;
+
+/**
+ * Keeps an unfinished recipe, or drops it.
+ * @param {import('../state/model.js').RecipeDraft | null} draft
+ * @param {{ isTyping?: boolean }} [options] while typing it is saved once the typing stops, and not at every letter
+ */
+export const setDraft = (draft, { isTyping = false } = {}) =>
+  changeRecord(
+    (record) => {
+      record.draft = draft;
+    },
+    isTyping ? { delayMs: TYPING_PAUSE_MS } : {},
+  );
+
 /* ---------- favorites ---------- */
 
 /**
@@ -265,9 +297,10 @@ export const isStarred = (key) => state.favs.includes(key);
  * @param {boolean} isOn
  */
 export function setStarred(key, isOn) {
-  state.favs = state.favs.filter((starred) => starred !== key);
-  if (isOn) state.favs.push(key);
-  save();
+  changeRecord((record) => {
+    const others = record.favs.filter((starred) => starred !== key);
+    record.favs = isOn ? [...others, key] : others;
+  });
 }
 
 /** Keys of the favorites: saved meals, and any food with a star. The ones used last come first. */

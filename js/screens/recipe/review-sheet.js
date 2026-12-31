@@ -21,6 +21,7 @@ import {
   recipe,
   saveRecipe,
   servingNutrients,
+  setLines,
   setServings,
 } from './draft.js';
 
@@ -195,9 +196,8 @@ function addTypedLine() {
     showToast('That’s as many ingredients as one recipe holds');
     return;
   }
-  recipe.lines.push(parseRecipeLine(text));
+  setLines([...recipe.lines, parseRecipeLine(text)]);
   input.value = '';
-  keepDraft();
   haptics.tap();
   showRecipe();
   input.focus();

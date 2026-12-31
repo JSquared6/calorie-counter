@@ -5,7 +5,7 @@
 import { APP_VERSION } from '../config.js';
 import { $, escapeHtml } from '../core/dom.js';
 import { NEWS } from '../data/news.js';
-import { save, state } from '../state/store.js';
+import { changeSettings, state } from '../state/store.js';
 import { render } from '../ui/router.js';
 import { closeSheet, openSheet } from '../ui/sheet.js';
 
@@ -46,9 +46,8 @@ export function showNewsOnce(hasUsedApp, onClose) {
   const { settings } = state;
   const lastSeen = settings.seen || FIRST_VERSION;
   if (settings.seen === APP_VERSION) return;
-  settings.seen = APP_VERSION;
+  changeSettings({ seen: APP_VERSION });
   if (!hasUsedApp) return;
-  save();
   const unseen = NEWS.filter(({ version }) => toVersionNumber(version) > toVersionNumber(lastSeen));
   if (!unseen.length) return;
   openNews(unseen, () => {

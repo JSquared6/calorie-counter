@@ -96,6 +96,24 @@ describe('reading targets', () => {
   });
 });
 
+describe('reading water', () => {
+  test('a day without water, or water without a day, is left out', () => {
+    const { water } = read({
+      water: [
+        { date: '2026-01-06', ml: 500 },
+        { date: DAY, ml: 250 },
+        { date: '2026-01-07', ml: 0 },
+        { date: 'soon', ml: 250 },
+        { date: '2026-01-08', ml: 20001 },
+      ],
+    });
+    expect(water).toEqual([
+      { date: DAY, ml: 250 },
+      { date: '2026-01-06', ml: 500 },
+    ]);
+  });
+});
+
 describe('reading foods and products', () => {
   const product = { code: '0012345678905', name: 'Bar', gramsPerUnit: 40, defaultUnits: 2 };
 
@@ -206,6 +224,9 @@ describe('reading anything at all', () => {
       barcodes: many(20001, (index) => ({ code: String(10000000 + index) })),
       favs: many(5001, (index) => `u:${String(index).padStart(5, '0')}`),
     });
+    const lines = many(200, () => ({ text: '1 egg' }));
+    const [recipe] = read({ foods: [{ kind: 'meal', recipe: { makes: 1, lines } }] }).foods;
+    expect(recipe.recipe.lines).toHaveLength(app.get('RECIPE_LINES_MAX'));
     expect([record.body, record.foods, record.barcodes, record.favs].map((l) => l.length)).toEqual([
       20000, 5000, 20000, 5000,
     ]);

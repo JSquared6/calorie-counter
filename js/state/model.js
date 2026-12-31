@@ -13,6 +13,16 @@ import { SCHEMA_VERSION } from '../config.js';
 
 /** @typedef {import('../core/nutrients.js').Nutrients} Nutrients */
 
+/**
+ * The same shape, with nothing in it that can be changed.
+ * @template T
+ * @typedef {T extends (infer Item)[]
+ *   ? readonly Unchangeable<Item>[]
+ *   : T extends object
+ *     ? { readonly [Key in keyof T]: Unchangeable<T[Key]> }
+ *     : T} Unchangeable
+ */
+
 /** @typedef {Record<string, any>} SavedRecord Saved data before it is checked: any field can hold anything. */
 
 /**
@@ -79,10 +89,10 @@ import { SCHEMA_VERSION } from '../config.js';
  * @property {string} serving what one serving is called
  * @property {number | null} g grams in a serving
  * @property {Nutrients} n for one serving
- * @property {string[]} items names of what is in a meal
+ * @property {readonly string[]} items names of what is in a meal
  * @property {string} code barcode digits; only on scans from before 0.6.0 that had no weight
  * @property {'off' | ''} src `off` when the numbers came from Open Food Facts
- * @property {{ makes: number, lines: RecipeLine[] }} [recipe] only on a meal made from a recipe
+ * @property {{ makes: number, lines: readonly RecipeLine[] }} [recipe] only on a meal made from a recipe
  */
 
 /**
@@ -104,7 +114,7 @@ import { SCHEMA_VERSION } from '../config.js';
  * @property {string} name
  * @property {number} makes servings
  * @property {string} text as typed
- * @property {RecipeLine[] | null} lines null until the text has been read
+ * @property {readonly RecipeLine[] | null} lines null until the text has been read
  * @property {boolean} fresh true while nobody has set the servings
  */
 

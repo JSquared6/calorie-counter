@@ -9,7 +9,7 @@ import { describeSlope } from '../../domain/body.js';
 import { acceptCheckin, checkinOffer } from '../../domain/checkin.js';
 import { MAX_CHECKIN_STEP_KCAL, weightChangePerWeek } from '../../domain/targets.js';
 import { toShownWeight, weightUnit } from '../../domain/units.js';
-import { save, state } from '../../state/store.js';
+import { changeSettings } from '../../state/store.js';
 import { render } from '../../ui/router.js';
 import { closeSheet, openSheet } from '../../ui/sheet.js';
 import { haptics, sounds } from '../../ui/sound.js';
@@ -70,8 +70,7 @@ export function openCheckin() {
   openSheet('Weekly check-in', checkinHtml(offer), { onClose: render });
   /** Notes that the check-in was done, whatever was chosen, so the next one waits a week. */
   const finish = () => {
-    state.settings.checkin = today();
-    save();
+    changeSettings({ checkin: today() });
     closeSheet();
   };
   $('#ciYes').addEventListener('click', () => {

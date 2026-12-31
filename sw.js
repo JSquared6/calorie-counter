@@ -69,6 +69,7 @@ const ASSETS = [
   'js/domain/measures.js',
   'js/domain/recipe-line.js',
   'js/domain/recipe-text.js',
+  'js/domain/records.js',
   'js/domain/shipped-products.js',
   'js/domain/targets.js',
   'js/domain/typos.js',

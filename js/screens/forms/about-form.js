@@ -17,10 +17,12 @@ import {
   usesUsUnits,
   weightUnit,
 } from '../../domain/units.js';
-import { save, state } from '../../state/store.js';
+import { changeProfile, state } from '../../state/store.js';
 import { choiceList, choiceRow, choiceValue, textField, wireChoices } from '../../ui/controls.js';
 
 const YOUNGEST_AGE = 13;
+/** @typedef {import('../../state/model.js').Profile} Profile */
+
 const EARLIEST_BIRTH_YEAR = 1900;
 
 /** Two weights this close show as the same number, so it isn't a new weigh-in. */
@@ -124,16 +126,15 @@ export function saveAboutForm(asksWeight) {
     return 'Your target needs your birth year, height and weight';
   }
 
-  Object.assign(state.profile, {
+  changeProfile({
     name: $('#yName').value.trim().slice(0, TEXT_MAX.personName),
-    sex: choiceValue('ySex'),
+    sex: /** @type {Profile['sex']} */ (choiceValue('ySex')),
     born,
     cm,
-    activity: choiceValue('yAct') || 'light',
+    activity: /** @type {Profile['activity']} */ (choiceValue('yAct') || 'light'),
   });
   const lastWeighIn = latestWeighIn();
   const isSameWeight = lastWeighIn && Math.abs(lastWeighIn.kg - kg) < SAME_WEIGHT_KG;
   if (kg != null && !isSameWeight) saveBodyRecord(today(), { kg });
-  save();
   return '';
 }

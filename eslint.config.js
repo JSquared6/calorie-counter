@@ -45,6 +45,23 @@ const noRenamedImports = {
   }),
 };
 
+/**
+ * `state` is changed with `changeRecord()`, which also saves it. The type check refuses `state.log = …` and
+ * `state.log.push()`; it can't see this one.
+ */
+const NO_HIDDEN_CHANGES = {
+  selector:
+    "CallExpression[callee.object.name='Object'][callee.property.name='assign'] > :matches(MemberExpression[object.name='state'], Identifier[name='state']):first-child",
+  message:
+    'Change the record with changeRecord(), changeSettings() or changeProfile(), which also save it.',
+};
+
+/** Screens show the record. What can be done to it are functions in `domain/`, which tests can reach without a page. */
+const CHANGES_ARE_NAMED = {
+  selector: "ImportSpecifier[imported.name='changeRecord']",
+  message: 'Give this change a function in js/domain/ and call that from the screen.',
+};
+
 /** Numbers that explain themselves: none, one, a pair, a half, tens, hours, and the steps between units. */
 const PLAIN_NUMBERS = new Set([0, 0.5, 1, 2, 10, 12, 24, 60, 100, 1000]);
 
@@ -126,7 +143,7 @@ export default [
     plugins: { imports: { rules: { 'no-renamed-imports': noRenamedImports } } },
     rules: {
       'imports/no-renamed-imports': 'error',
-      'no-restricted-syntax': ['error', ...HARD_FOR_THE_TESTS],
+      'no-restricted-syntax': ['error', ...HARD_FOR_THE_TESTS, NO_HIDDEN_CHANGES],
       complexity: ['error', 20],
       'max-depth': ['error', 4],
       'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
@@ -140,6 +157,17 @@ export default [
         {
           tags: { module: { mustExist: true, preventDuplicates: true, initialCommentsOnly: true } },
         },
+      ],
+    },
+  },
+  {
+    files: ['js/ui/**/*.js', 'js/app/**/*.js', 'js/screens/**/*.js'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...HARD_FOR_THE_TESTS,
+        NO_HIDDEN_CHANGES,
+        CHANGES_ARE_NAMED,
       ],
     },
   },

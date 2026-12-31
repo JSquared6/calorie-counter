@@ -4,7 +4,8 @@
  */
 import { $, escapeHtml } from '../../core/dom.js';
 import { TEXT_MAX } from '../../core/limits.js';
-import { askForPersistentStorage, state } from '../../state/store.js';
+import { setDraft } from '../../domain/foods.js';
+import { askForPersistentStorage } from '../../state/store.js';
 import { render } from '../../ui/router.js';
 import { isSheetOpen, openSheet } from '../../ui/sheet.js';
 import { haptics } from '../../ui/sound.js';
@@ -43,7 +44,7 @@ export function openRecipeText(steps) {
     haptics.tap();
     steps.toText();
     showToast('Cleared', () => {
-      state.draft = cleared;
+      setDraft(cleared);
       finishUndo('Put back');
       if (isSheetOpen()) steps.restart();
     });

@@ -29,6 +29,18 @@ describe('the plan', () => {
     const app = await ready();
     expect(plan(app, { sex: 'M', goal: 'keep' }, 80).kcal).toBe(2320); // (800 + 1062.5 − 180 + 5) × 1.375 = 2320.3
   });
+  test('how active a week is moves the burn by the usual factors', async () => {
+    const app = await ready();
+    /** The burn of someone whose body burns 1,687.5 a day at rest. */
+    const burn = (activity) => plan(app, { sex: 'M', activity }, 80).burn;
+    expect(['sit', 'light', 'mod', 'very'].map(burn)).toEqual([2030, 2320, 2620, 2910]);
+  });
+  test('the safety for under 18s ends in the year someone turns 18', async () => {
+    const app = await ready();
+    /** The goal that is planned for at an age. */
+    const goalAt = (age) => plan(app, { sex: 'M', born: THIS_YEAR - age }, 80).goal;
+    expect([17, 18].map(goalAt)).toEqual(['keep', 'lose']);
+  });
   test('the macros: 1.8 g of protein for each kg, 30% of the calories from fat, carbs for the rest', async () => {
     const app = await ready();
     const { kcal, p, c, f } = plan(app, { sex: 'M', goal: 'keep' }, 70);

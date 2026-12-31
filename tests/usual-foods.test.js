@@ -47,6 +47,12 @@ describe('days of eating', () => {
     expect(kept()).toEqual([]);
   });
 
+  test('within half an hour of the first bite is the same meal', async () => {
+    const app = await ready();
+    logDaysAgo(app, ...['08:00', '08:30', '08:31'].map((at) => ({ daysAgo: 0, meal: 'b', at })));
+    expect(app.get('mealGroupsOn(today()).map(({ entries }) => entries.length)')).toEqual([2, 1]);
+  });
+
   test('a group with neither a time nor a meal says so', async () => {
     const app = await ready();
     /** The heading of a group. */

@@ -6,7 +6,7 @@
 import { byDate } from '../core/dates.js';
 import { formatNumber, roundTo2 } from '../core/numbers.js';
 import { ML_PER_FLUID_OUNCE } from '../core/serving-size.js';
-import { save, state } from '../state/store.js';
+import { changeRecord, state } from '../state/store.js';
 import { usesUsUnits } from './units.js';
 
 /* Until the person chooses their own, the glass and the goal are round numbers in the unit on show. */
@@ -79,6 +79,7 @@ export const waterOn = (date) => state.water.find((day) => day.date === date)?.m
 export function setWater(date, ml) {
   const total = roundTo2(Math.max(0, ml));
   const others = state.water.filter((day) => day.date !== date);
-  state.water = (total ? [...others, { date, ml: total }] : others).sort(byDate);
-  save();
+  changeRecord((record) => {
+    record.water = (total ? [...others, { date, ml: total }] : others).sort(byDate);
+  });
 }

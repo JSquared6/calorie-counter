@@ -6,7 +6,8 @@ import { $ } from '../../core/dom.js';
 import { HEAVIEST_GRAMS, TEXT_MAX } from '../../core/limits.js';
 import { parseNumber, roundTo2 } from '../../core/numbers.js';
 import { newId } from '../../core/objects.js';
-import { askForPersistentStorage, save, state } from '../../state/store.js';
+import { saveOwnFood } from '../../domain/foods.js';
+import { askForPersistentStorage, state } from '../../state/store.js';
 import { confirmOnSecondTap, textField } from '../../ui/controls.js';
 import { render } from '../../ui/router.js';
 import { closeSheet, openSheet } from '../../ui/sheet.js';
@@ -55,9 +56,7 @@ export function openOwnFood({ id, name = '', onCreated }) {
       showToast(problem);
       return;
     }
-    if (current) state.foods = state.foods.map((other) => (other.id === food.id ? food : other));
-    else state.foods.push(food);
-    save();
+    saveOwnFood(food);
     askForPersistentStorage();
     haptics.tap();
     if (current) {

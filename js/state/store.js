@@ -1,8 +1,8 @@
 /**
  * The record in memory, and saving it.
  *
- * Every screen reads `state` and changes it in place (`state.log.push(…)`), then calls {@link save}. Only
- * {@link replaceState} puts a different record in its place.
+ * Every screen reads `state`. Changing it takes {@link changeRecord}, which also saves, so a change can't be forgotten:
+ * the type check refuses any other way. Only {@link replaceState} puts a different record in its place.
  * @module state/store
  */
 import { APP_ID } from '../config.js';
@@ -10,10 +10,11 @@ import { database, STATE_KEY } from './database.js';
 import { createBlankState } from './model.js';
 
 /** @typedef {import('./model.js').AppState} AppState */
+/** @typedef {import('./model.js').Unchangeable<AppState>} UnchangeableState */
 
 /**
- * The person’s whole record, as it is now. Change it in place and call {@link save}: the screens read it directly.
- * @type {AppState}
+ * The person’s whole record, as it is now, to read from. To change it, see {@link changeRecord}.
+ * @type {UnchangeableState}
  */
 export let state = createBlankState();
 
@@ -21,8 +22,8 @@ export let state = createBlankState();
 export let isLoaded = false;
 
 /**
- * Puts another record in place of the present one.
- * @param {AppState} next
+ * Puts another record in place of the present one, without saving it.
+ * @param {UnchangeableState} next
  */
 export function replaceState(next) {
   state = next;
@@ -43,12 +44,32 @@ const SAVE_DELAY_MS = 150;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
 let saveTimer;
 
-/** Saves soon. Call it after every change to `state`. */
-export function save() {
+/**
+ * Changes the record and saves it soon after. The functions that say what was changed (`logFood`, `setTarget`, …) are in
+ * `domain/`; screens use those.
+ * @param {(record: AppState) => void} change gets the record, to change in place
+ * @param {{ delayMs?: number }} [options] how long to wait for more changes, such as the next letter typed
+ */
+export function changeRecord(change, { delayMs = SAVE_DELAY_MS } = {}) {
+  change(/** @type {AppState} */ (state));
   if (!isLoaded) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(flush, SAVE_DELAY_MS);
+  saveTimer = setTimeout(flush, delayMs);
 }
+
+/**
+ * Changes some settings.
+ * @param {Partial<AppState['settings']>} changes
+ */
+export const changeSettings = (changes) =>
+  changeRecord(({ settings }) => Object.assign(settings, changes));
+
+/**
+ * Changes some of what the app knows about the person.
+ * @param {Partial<AppState['profile']>} changes
+ */
+export const changeProfile = (changes) =>
+  changeRecord(({ profile }) => Object.assign(profile, changes));
 
 /** Forgets a save that is still waiting. */
 export function cancelSave() {
@@ -64,7 +85,7 @@ export function flush() {
   if (!isLoaded) return Promise.resolve(false);
   clearTimeout(saveTimer);
   saveTimer = undefined;
-  state._saved = Date.now();
+  /** @type {AppState} */ (state)._saved = Date.now();
   const hasTouchedPage = navigator.userActivation?.hasBeenActive ?? true;
   if (hasTouchedPage && hasOwnData()) askForPersistentStorage();
   const writing = database.write(STATE_KEY, state);

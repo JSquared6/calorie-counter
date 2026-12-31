@@ -4,7 +4,7 @@
  */
 import { addDays, DAYS_PER_WEEK, daysBetween, today } from '../core/dates.js';
 import { average, clamp, isNumberBetween, roundToTen } from '../core/numbers.js';
-import { state } from '../state/store.js';
+import { changeProfile, state } from '../state/store.js';
 import { recentWeighInsFrom, trendKg, weighIns, weightSlope } from './body.js';
 import { eatenDays, fullDays } from './food-log.js';
 import {
@@ -140,7 +140,6 @@ export function checkinOffer() {
  * @param {CheckinOffer} offer
  */
 export function acceptCheckin({ burn, next }) {
-  state.profile.burn = burn;
-  if (next.reached) Object.assign(state.profile, { goal: 'keep', goalKg: null });
+  changeProfile(next.reached ? { burn, goal: 'keep', goalKg: null } : { burn });
   setTarget(next, 'checkin');
 }

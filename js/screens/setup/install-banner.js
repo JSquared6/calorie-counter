@@ -5,7 +5,7 @@
 import { askToInstall, installPrompt, isInstalled, isPhone } from '../../app/install.js';
 import { today } from '../../core/dates.js';
 import { $ } from '../../core/dom.js';
-import { save, state } from '../../state/store.js';
+import { changeSettings, state } from '../../state/store.js';
 import { openInstallSteps } from './install-sheet.js';
 
 const STAYS_AWAY_MS = 14 * 24 * 60 * 60 * 1000;
@@ -47,8 +47,7 @@ export function wireInstallBanner() {
   if (!banner) return;
   banner.addEventListener('click', (event) => {
     if (event.target.closest('[data-dismiss]')) {
-      state.settings.installDismissed = today();
-      save();
+      changeSettings({ installDismissed: today() });
       banner.remove();
     } else if (event.target.closest('[data-how]')) {
       openInstallSteps();

@@ -6,7 +6,7 @@ import { addDays, byDate, dayNumber, DAYS_PER_WEEK, daysBetween, today } from '.
 import { average, formatNumber } from '../core/numbers.js';
 import { newId } from '../core/objects.js';
 import { BODY_FIELDS } from '../state/model.js';
-import { askForPersistentStorage, save, state } from '../state/store.js';
+import { askForPersistentStorage, changeRecord, state } from '../state/store.js';
 import { toShownWeight, weightUnit } from './units.js';
 
 /** @typedef {import('../state/model.js').BodyRecord} BodyRecord */
@@ -37,8 +37,9 @@ export function saveBodyRecord(date, values, id) {
   );
   const saved = { ...blank, ...sameDay, ...values, id: id || sameDay?.id || newId(), date };
   const others = state.body.filter((record) => record.id !== saved.id && record !== sameDay);
-  state.body = [...others, saved].sort(byDate);
-  save();
+  changeRecord((record) => {
+    record.body = [...others, saved].sort(byDate);
+  });
   askForPersistentStorage();
 }
 

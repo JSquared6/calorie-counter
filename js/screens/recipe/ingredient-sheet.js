@@ -21,7 +21,7 @@ import { isSheetOpen, openSheet } from '../../ui/sheet.js';
 import { haptics } from '../../ui/sound.js';
 import { showToast } from '../../ui/toast.js';
 import { editableNumber } from '../log/portion-html.js';
-import { keepDraft, recipe } from './draft.js';
+import { recipe, setLines } from './draft.js';
 
 /** @typedef {import('../../state/model.js').RecipeLine} RecipeLine */
 /** @typedef {import('../../domain/foods.js').Food} Food */
@@ -203,8 +203,7 @@ class IngredientSheet {
    * @param {RecipeLine} line
    */
   putInRecipe(line) {
-    recipe.lines[this.index] = line;
-    keepDraft();
+    setLines(recipe.lines.map((other, index) => (index === this.index ? line : other)));
     haptics.tap();
     this.back();
   }
@@ -241,14 +240,12 @@ class IngredientSheet {
   remove() {
     const { index, original, back } = this;
     const openedRecipe = recipe;
-    recipe.lines = recipe.lines.filter((line) => line !== original);
-    keepDraft();
+    setLines(recipe.lines.filter((line) => line !== original));
     haptics.tap();
     back();
     showToast('Removed', () => {
       if (recipe !== openedRecipe) return; // another recipe was opened since
-      recipe.lines = [...recipe.lines.slice(0, index), original, ...recipe.lines.slice(index)];
-      keepDraft();
+      setLines([...recipe.lines.slice(0, index), original, ...recipe.lines.slice(index)]);
       if (isSheetOpen()) back();
       showToast('Put back');
     });

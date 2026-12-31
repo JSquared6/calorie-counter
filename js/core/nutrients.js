@@ -7,7 +7,7 @@ import { isWithinLimit } from './limits.js';
 import { roundTo2 } from './numbers.js';
 
 /**
- * @typedef {(number | null)[]} Nutrients
+ * @typedef {readonly (number | null)[]} Nutrients
  * Eight numbers in the order of {@link NUTRIENTS}: calories, five in grams, saturated fat in grams, sodium in mg.
  * Null means unknown.
  */
@@ -46,7 +46,7 @@ export function limitOfNutrient(index) {
 
 /**
  * A list with nothing known.
- * @returns {Nutrients}
+ * @returns {(number | null)[]}
  */
 export const unknownNutrients = () => Array(NUTRIENTS.length).fill(null);
 

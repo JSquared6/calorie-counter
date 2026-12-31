@@ -13,7 +13,7 @@ import {
 import { areNutrientsWithinLimits, KCAL, scaleNutrients, sumNutrients } from '../core/nutrients.js';
 import { newId } from '../core/objects.js';
 import { MEALS } from '../state/model.js';
-import { save, state } from '../state/store.js';
+import { changeRecord, state } from '../state/store.js';
 import { findFood, startingQuantity, withWeights } from './foods.js';
 
 /** @typedef {import('../state/model.js').LogEntry} LogEntry */
@@ -60,8 +60,7 @@ export const findEntry = (id) => state.log.find((entry) => entry.id === id);
  */
 export function addEntry(entry) {
   const added = { id: newId(), ...entry };
-  state.log.push(added);
-  save();
+  changeRecord(({ log }) => log.push(added));
   return added;
 }
 
@@ -104,8 +103,11 @@ export const logAgain = (entry, { date, meal = entry.meal, at = entry.at }) =>
  */
 export function updateEntries(ids, changes) {
   const changed = new Set(ids);
-  state.log = state.log.map((entry) => (changed.has(entry.id) ? { ...entry, ...changes } : entry));
-  save();
+  changeRecord((record) => {
+    record.log = record.log.map((entry) =>
+      changed.has(entry.id) ? { ...entry, ...changes } : entry,
+    );
+  });
 }
 
 /* ---------- a day, as it was eaten ---------- */
@@ -273,8 +275,9 @@ export const nutrientsFromEntry = (entry, food) => (quantity, unit) => {
  */
 export function removeEntries(ids) {
   const removed = new Set(ids);
-  state.log = state.log.filter((entry) => !removed.has(entry.id));
-  save();
+  changeRecord((record) => {
+    record.log = record.log.filter((entry) => !removed.has(entry.id));
+  });
 }
 
 /**

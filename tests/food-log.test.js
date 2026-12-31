@@ -332,7 +332,6 @@ describe('logging food', () => {
     const b = await start({ idb, ls: a.lsDump() });
     expect(b.$('#sheet').open).toBeFalsy();
     b.get("state.settings.seen = ''");
-    b.get('save()');
     await b.flush(); // as 0.1.0 leaves it
     const c = await start({ idb, ls: b.lsDump() });
     expect(c.$('#sheet').textContent).toMatch(/What’s new.*Version 0\.2\.0.*live camera/s);

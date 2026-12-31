@@ -12,7 +12,7 @@ import { clamp, formatNumber } from '../../core/numbers.js';
 import { saveBodyRecord, trendKg } from '../../domain/body.js';
 import { chooseGoal, updateTarget } from '../../domain/goals.js';
 import { GOALS, planFor, setTarget } from '../../domain/targets.js';
-import { askForPersistentStorage, save, state } from '../../state/store.js';
+import { askForPersistentStorage, changeSettings, state } from '../../state/store.js';
 import { choiceRow, wireChoices } from '../../ui/controls.js';
 import { route } from '../../ui/route.js';
 import { go, registerScreen } from '../../ui/router.js';
@@ -73,8 +73,7 @@ function openNextPage() {
  * @param {string} farewell
  */
 function finishSetup(farewell) {
-  state.settings.welcomed = true;
-  save();
+  changeSettings({ welcomed: true });
   askForPersistentStorage();
   openWalkthrough({ farewell });
 }
@@ -102,10 +101,7 @@ const PAGES = {
     body: `<div class="f"><span>I measure in</span>${choiceRow('wUnits', UNIT_CHOICES, state.settings.units, 'Units')}</div>`,
     button: 'Get started',
     wire: () =>
-      wireChoices('wUnits', (/** @type {'us' | 'metric'} */ units) => {
-        state.settings.units = units;
-        save();
-      }),
+      wireChoices('wUnits', (/** @type {'us' | 'metric'} */ units) => changeSettings({ units })),
     /** Goes on from the first page, by way of the home screen steps on a phone. */
     next() {
       // This comes first, because on an iPhone the home screen app starts with an empty log.

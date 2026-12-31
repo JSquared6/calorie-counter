@@ -96,8 +96,7 @@ async function readRecipe({ page, check, look }) {
   await page.click('#lDel');
   await page.waitForSelector('#rLines');
   await page.evaluate(() => {
-    state.draft = null;
-    save();
+    setDraft(null);
     closeSheet();
   });
   await page.waitForTimeout(100);
@@ -154,8 +153,8 @@ async function answerGoalQuestion({ page, check, look }) {
     goal,
   );
   await page.evaluate(() => {
-    state = hydrate(JSON.parse(window.recordBefore));
-    save();
+    replaceState(hydrate(JSON.parse(window.recordBefore)));
+    flush();
     location.hash = '#today';
   });
   await page.waitForSelector('#hero');

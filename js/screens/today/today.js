@@ -19,7 +19,7 @@ import { checkinOffer } from '../../domain/checkin.js';
 import { mealGroupsOn, totalsOn } from '../../domain/food-log.js';
 import { targetOn } from '../../domain/targets.js';
 import { glassMl } from '../../domain/water.js';
-import { save, state } from '../../state/store.js';
+import { changeSettings, state } from '../../state/store.js';
 import { ICONS, icon, noteButton } from '../../ui/controls.js';
 import { arcSvg, ringSvg } from '../../ui/dials.js';
 import { closeSheet } from '../../ui/sheet.js';
@@ -177,8 +177,7 @@ function html() {
 
 /** Switches the big number between calories left and calories eaten. */
 function toggleBigNumber() {
-  state.settings.show = state.settings.show === 'left' ? 'eaten' : 'left';
-  save();
+  changeSettings({ show: state.settings.show === 'left' ? 'eaten' : 'left' });
   haptics.tap();
   render();
 }

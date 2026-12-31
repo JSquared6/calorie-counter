@@ -37,6 +37,19 @@ describe('the shell', () => {
       [...app.w.document.querySelectorAll('meta[name=theme-color]')].map((m) => m.content),
     ).toEqual(['#0E1110', '#0E1110']);
   });
+  test('what one sheet does when it closes is not done for the next one', async () => {
+    const app = await ready();
+    app.run(() => {
+      window.closed = [];
+      openSheet('First', '', { onClose: () => window.closed.push('first') });
+      openSheet('Second', '');
+      closeSheet();
+      openSheet('Third', '', { onClose: () => window.closed.push('third') });
+      closeSheet();
+    });
+    await sleep(20);
+    expect(app.w.closed).toEqual(['third']);
+  });
   test('a screen that fails to draw shows a card with a way out, and the others still work', async () => {
     const app = await ready();
     app.run(() => {

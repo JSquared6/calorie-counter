@@ -8,7 +8,7 @@
 import { byDate, DAYS_PER_WEEK, today } from '../core/dates.js';
 import { clamp, formatNumber, roundToTen } from '../core/numbers.js';
 import { KCAL_PER_GRAM } from '../core/nutrients.js';
-import { save, state } from '../state/store.js';
+import { changeRecord, state } from '../state/store.js';
 
 /** @typedef {import('../state/model.js').Profile} Profile */
 /** @typedef {import('../state/model.js').Target} Target */
@@ -266,6 +266,7 @@ export const targetOn = (date) =>
 export function setTarget({ kcal, p, c, f }, by) {
   const target = { date: today(), kcal, p, c, f, by };
   const others = state.targets.filter(({ date }) => date !== target.date);
-  state.targets = [...others, target].sort(byDate);
-  save();
+  changeRecord((record) => {
+    record.targets = [...others, target].sort(byDate);
+  });
 }

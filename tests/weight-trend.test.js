@@ -42,6 +42,34 @@ describe('the weight trend', () => {
   });
 });
 
+describe('saving measurements', () => {
+  test('a day has one record, and a second one adds to it', async () => {
+    const app = await appWithWeighIns([
+      [2, 81],
+      [1, 80],
+    ]);
+    app.get('saveBodyRecord(addDays(today(), -1), { waist: 90 })');
+    app.get('saveBodyRecord(addDays(today(), -1), { kg: 79 })');
+    app.get('saveBodyRecord(addDays(today(), -3), { kg: 82 })');
+    const records = app.get('state.body.map(({ id, kg, waist }) => [id, kg, waist ?? null])');
+    expect(records.slice(1)).toEqual([
+      ['w0', 81, null],
+      ['w1', 79, 90],
+    ]);
+    expect(records[0].slice(1)).toEqual([82, null]);
+    expect(app.get('latestWeighIn().kg')).toBe(79);
+  });
+
+  test('a record moved to another day takes the place of the one there', async () => {
+    const app = await appWithWeighIns([
+      [2, 81],
+      [1, 80],
+    ]);
+    app.get("saveBodyRecord(addDays(today(), -1), { kg: 81 }, 'w0')");
+    expect(app.get('state.body.map(({ id, kg }) => [id, kg])')).toEqual([['w0', 81]]);
+  });
+});
+
 describe('the pace', () => {
   test('is the slope through the last four weeks', async () => {
     const app = await appWithWeighIns([
@@ -52,6 +80,7 @@ describe('the pace', () => {
       [0, 80],
     ]);
     expect(app.get('weightSlope()')).toBeCloseTo(-0.1, 9);
+    expect(app.get('recentWeighInsFrom()')).toBe(app.get('addDays(today(), -27)'));
   });
 
   test('of points that aren’t on a line is the one that fits best', async () => {
