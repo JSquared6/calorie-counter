@@ -115,7 +115,6 @@ All rows [EXTRACTED]. Dependencies name the nearest layers a component uses.
 | Screens written as text | A missing `escapeHtml()` would show typed text as HTML. The security policy stops scripts, not layout damage. `npm run fuzz` types hostile text | [INFERRED] |
 | `APP_ID` and `VERSION` at the top of `sw.js` | Repeats the app's name and version, since a service worker can't read the app's modules. `npm run check` compares them | [EXTRACTED] |
 | `js/ui/ruler.js` `TICK_WIDTH` | The same 12 pixels as in `css/ruler.css`. `npm run check` compares them | [EXTRACTED] |
-| `js/ui/ruler.js` | A key pressed before the ruler has a scale would fail. No way to reach it by hand was found | [AMBIGUOUS] |
 | The order of the style files in `index.html` | Where two rules weigh the same, the later file wins. `npm run check` sees that every file is linked, not that the order is right | [EXTRACTED] |
 | `package.json` | `npm audit` lists 2 moderate advisories: TypeDoc uses an old `minimatch`. A newer one breaks `npm run docs`, and none of it is part of what people download | [EXTRACTED] |
 
@@ -133,5 +132,5 @@ Scope: the whole repository, except generated data (`js/data/foods-data.js`, `ba
 Tech stack: JavaScript ES modules, HTML, CSS, a service worker, IndexedDB, no framework and no build step
 Layers identified: 10
 Key flows traced: 4
-Hotspots flagged: 11
+Hotspots flagged: 10
 Next: [audits](audits/) for how maintainable the code is, [CONTRIBUTING.md](../CONTRIBUTING.md) to make a change, `npm run docs` for every function

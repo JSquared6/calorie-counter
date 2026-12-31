@@ -99,6 +99,7 @@ export function wireRuler(id, onTurn) {
     if (tapped) jumpTo(Number(tapped.dataset.tick));
   });
   element.addEventListener('keydown', (event) => {
+    if (!scale) return;
     /** @type {Record<string, number>} */
     const stepsByKey = {
       ArrowLeft: -1,
