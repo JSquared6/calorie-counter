@@ -36,6 +36,16 @@ describe('the plan', () => {
     expect(f).toBe(73); // 2180 × 0.3 ÷ 9 = 72.7
     expect(Math.abs(p * 4 + c * 4 + f * 9 - kcal)).toBeLessThanOrEqual(20);
   });
+  test('protein goes by a frame-sized weight, so it stays sensible at higher weights', async () => {
+    const app = await ready();
+    const { p } = plan(app, { sex: 'M', goal: 'keep' }, 150);
+    expect(p).toBe(140); // a BMI of 27 at 170 cm is 78 kg, and 78 × 1.8 = 140. By full weight it would be 270
+  });
+  test('gaining is never planned at more than 400 above the burn', async () => {
+    const app = await ready();
+    const fast = plan(app, { sex: 'M', goal: 'gain', pace: 1 }, 80);
+    expect(fast.kcal - fast.burn).toBe(400);
+  });
   test('never below the floor, never a deficit under 18 or at a low weight, never more than 750 off', async () => {
     const app = await ready();
     expect(
@@ -76,6 +86,15 @@ describe('the plan', () => {
     logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
     expect(app.get('learnBurn()')).toMatchObject({ isReady: true });
     expect(Math.abs(app.get('learnBurn().estimate') - 2550)).toBeLessThanOrEqual(10);
+  });
+  test('two weeks of food count for half as much as four', async () => {
+    const app = await ready();
+    logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
+    const before = app.get('dailyBurn(state.profile, trendKg())');
+    app.get('state.log = state.log.filter((entry) => entry.date >= addDays(today(), -14))');
+    const { dayCount, estimate } = app.get('learnBurn()');
+    expect(dayCount).toBe(14);
+    expect(Math.abs(estimate - (before + 2550) / 2)).toBeLessThanOrEqual(10);
   });
   test('check-in: offered, declined, quiet for a week; accepted, it changes the target', async () => {
     const app = await ready();

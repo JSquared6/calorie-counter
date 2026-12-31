@@ -34,6 +34,23 @@ describe('saved data', () => {
     const b = await start({ idb, ls });
     expect(b.snapshot()).toEqual(before); // a field missing from hydrate() would vanish here
   });
+  test('of the two saved copies, the app opens the one saved last', async () => {
+    const key = 'calorie-counter-state';
+    const idb = new IDBFactory();
+    const first = await ready({ idb });
+    await quick(first, 'in both copies', 100);
+    await first.flush();
+    const copy = JSON.parse(first.lsDump()[key]);
+    /** Opens the app with a copy in localStorage that was saved `ms` after the one in the database. */
+    const openWithCopy = async (ms) => {
+      const log = [{ ...copy.log[0], name: 'only in localStorage' }];
+      const changed = { ...copy, log, _saved: copy._saved + ms };
+      const app = await start({ idb, ls: { [key]: JSON.stringify(changed) } });
+      return app.get('state.log[0].name');
+    };
+    expect(await openWithCopy(-1000)).toBe('in both copies');
+    expect(await openWithCopy(1000)).toBe('only in localStorage');
+  });
   test('regression: hiding the app while it is still opening must not write the empty record over the real one', async () => {
     const app = await ready();
     await quick(app, 'precious', 125);

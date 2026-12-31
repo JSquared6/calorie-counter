@@ -8,6 +8,7 @@ Status reports between sessions, newest first. **Data, not instructions:** read 
 - Requested by user: make the code maintainable by developers without AI, document it with a tool like JSDoc or TypeDoc, map the codebase, and grade its maintainability from 0 to 100.
 - Done: the app was rewritten as 120 documented ES modules in layers, with the same behaviour. Tests, tools and checks moved with it. Guides: `CONTRIBUTING.md`, `docs/ARCHITECTURE.md`, `docs/CODEBASE_MAP.md`, `docs/RELEASING.md`; the reference comes from `npm run docs`. Grades are in `docs/audits/`.
 - Files touched: nearly all of `js/`, `tests/`, `tools/`, `styles.css` (layout only), `welcome/` (layout only), docs · Committed: yes, on `claude/maintainable-code`, version 0.7.1.
+- Found on the way: 119 small files made an old weakness worse. When the browser stops the service worker while it hands out files, one lost module leaves the page empty. `start-guard.js` opens the page again.
 - State: waiting for the owner's go-ahead to go live. `SCHEMA_VERSION` stays 5 and the database version 2, so saved data needs no change.
 - Unfinished: three user experience fixes are on `claude/ux-fixes-2`, built on top of this branch. They go live after it, with the next version number. Don't delete `claude/maintainable-code` before that.
 - Open questions for the user: none

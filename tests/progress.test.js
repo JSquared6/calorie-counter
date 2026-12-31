@@ -20,6 +20,22 @@ describe('weigh-ins and progress', () => {
     await app.submit('#bForm');
     expect(app.get('state.body[0].kg')).toBe(null);
   });
+  test('the average day leaves out today, which is not over yet', async () => {
+    const app = await ready();
+    app.run(() => {
+      const log = (daysAgo, kcal) => {
+        const date = addDays(today(), -daysAgo);
+        const n = [kcal, 0, 0, 0, null, null, null, null];
+        const entry = { at: '', meal: '', name: 'x', key: '', q: 1, unit: '', ug: null, n };
+        state.log.push({ id: newId(), date, ...entry });
+      };
+      log(2, 2000);
+      log(1, 2000);
+      log(0, 1400);
+    });
+    await app.go('#progress');
+    expect(app.$('#view').textContent).toMatch(/Average day\s*2,000 cal/);
+  });
   test('switching units changes what shows, never what is stored', async () => {
     const app = await ready();
     app.get('saveBodyRecord(today(), { kg: 80 })');

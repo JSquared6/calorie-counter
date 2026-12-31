@@ -958,7 +958,8 @@ textarea {
 }
 .line {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  /* a long name wraps, so what it says at the end of the line always shows whole */
+  grid-template-columns: minmax(0, auto) minmax(max-content, 1fr) auto;
   gap: 10px;
   align-items: center;
   min-height: 56px;
@@ -1894,6 +1895,7 @@ input:not([type='checkbox']):not([type='file']) {
 @media (max-width: 360px) {
   .acts {
     grid-template-columns: repeat(5, minmax(48px, auto));
+    gap: 1px;
   }
   .acts button {
     font-size: 13px;

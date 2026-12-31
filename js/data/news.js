@@ -9,7 +9,8 @@ export const NEWS = [
   {
     version: '0.7.1',
     changes: [
-      'Nothing looks or works differently. The app was tidied up on the inside, so that it is easier to look after for years to come.',
+      'The app was tidied up on the inside, so that it is easier to look after for years to come. It looks and works the same.',
+      'If the app ever opens as an empty page, it now tries again by itself.',
       'Everything you logged is still here.',
     ],
   },

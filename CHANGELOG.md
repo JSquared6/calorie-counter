@@ -3,10 +3,12 @@
 Each release bumps `APP_VERSION` (`js/config.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
 ## v0.7.1: Easier to maintain
-No change in what the app does or in what it saves.
+No change in what the app does or in what it saves, apart from the two fixes.
+- Fixed: the app could open as an empty page when the browser stopped the service worker while it was handing out the files. The page now opens itself again, at most three times (`start-guard.js`).
+- Fixed: on a small phone with a wide font, "Favorites" in the tray and the end of a line on You were cut off.
 - The app is now 120 documented ES modules in layers, in place of 21 scripts sharing one scope. `docs/ARCHITECTURE.md` explains them.
 - Guides for people: `CONTRIBUTING.md`, `docs/ARCHITECTURE.md`, `docs/CODEBASE_MAP.md`, `docs/RELEASING.md`, and a reference made by TypeDoc (`npm run docs`).
-- New checks in the release gate: ESLint, Prettier, types in JSDoc, described exports, and the direction of imports.
+- New checks in the release gate: ESLint, Prettier, types in JSDoc, described exports, and the direction of imports. It runs on every pull request.
 - The tools and tests are laid out the same way. `tools/check.sh`, `gate.mjs` and `build-barcodes.mjs` became `tools/check.js`, `gate.js` and `build-barcodes.js`.
 - The first download may be 600 KB, up from 500: the code carries its comments and spacing, since nothing strips them.
 

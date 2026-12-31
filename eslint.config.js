@@ -94,7 +94,7 @@ export default [
     languageOptions: { sourceType: 'script', globals: globals.worker },
   },
   {
-    files: ['welcome/*.js'],
+    files: ['welcome/*.js', 'start-guard.js'],
     languageOptions: { sourceType: 'script', globals: globals.browser },
   },
   {

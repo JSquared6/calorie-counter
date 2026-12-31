@@ -227,6 +227,14 @@ describe('logging food', () => {
     addEntries(app, often, often, { name: 'Once', n: [2] });
     expect(app.get("usualFoods('').map(e => e.name)")).toEqual(['Often', 'Once']);
   });
+  test('at breakfast, what is eaten at breakfast comes first', async () => {
+    const app = await ready();
+    const soup = { name: 'Soup', meal: 'l', n: [1] };
+    addEntries(app, soup, soup, { name: 'Porridge', meal: 'b', n: [2] });
+    const namesFor = (meal) => app.run((at) => usualFoods(at).map(({ name }) => name), meal);
+    expect(namesFor('b')).toEqual(['Porridge', 'Soup']);
+    expect(namesFor('l')).toEqual(['Soup', 'Porridge']);
+  });
   test('regression (found in review): a phone reader that never answers is dropped, and the scan goes on', async () => {
     const app = await ready();
     app.run(() => {
@@ -283,6 +291,27 @@ describe('logging food', () => {
     expect(app.$('#yUpd').textContent).toMatch(/Update available/);
     await app.tap('#yUpd');
     expect(app.get('window._m')).toBe('SKIP_WAITING');
+  });
+  test('an update waits while a sheet is open, so nothing half-typed is lost', async () => {
+    const app = await ready();
+    app.run(() => {
+      window.sent = [];
+      registration = { waiting: { postMessage: (message) => window.sent.push(message) } };
+      offerUpdate();
+    });
+    await add(app);
+    app.get('applyUpdate()');
+    expect(app.get('window.sent')).toEqual([]);
+    app.get('closeSheet(); applyUpdate()');
+    expect(app.get('window.sent')).toEqual(['SKIP_WAITING']);
+  });
+  test('news shows every release after the last one seen, also from 0.5.1 to 0.6.0', async () => {
+    const app = await ready();
+    app.get("state.settings.seen = '0.5.1'; showNewsOnce(true, () => {})");
+    const news = app.$('#sheet').textContent;
+    expect(news).toContain('Version 0.7.0');
+    expect(news).toContain('Version 0.6.0');
+    expect(news).not.toContain('Version 0.5.1');
   });
   test('after an update the app says what changed, once; You lists the version and its news', async () => {
     const idb = new IDBFactory();

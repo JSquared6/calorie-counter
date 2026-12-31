@@ -12,6 +12,7 @@ Native ES modules in layers. A module imports from its own layer or an earlier o
 | Path | What it is |
 | --- | --- |
 | `js/config.js` | Names and versions |
+| `start-guard.js` | Plain script before the modules: opens the page again when a file got lost on the way |
 | `js/core/` | Dates, numbers, text, page helpers, nutrients, limits, barcodes, reading labels |
 | `js/data/` | `foods-data.js`, the built-in food list. Generated: `tools/build-foods.py` with the tables in `tools/foods/`. Also ingredient facts (`grocery-data.js`), other names for foods (`synonyms.js`) and what each release changed (`news.js`) |
 | `js/state/` | The saved record: its shape (`model.js`), checking it (`hydrate.js`), migrating, saving (`store.js`, `database.js`) |

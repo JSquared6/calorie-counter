@@ -7,6 +7,7 @@ import { checkCamera } from './smoke/camera.js';
 import { walkFirstDay } from './smoke/first-day.js';
 import { LayoutChecks } from './smoke/layout.js';
 import { checkContrast, checkReducedMotion } from './smoke/looks.js';
+import { checkLostFile } from './smoke/lost-file.js';
 import { checkReloadsOffline, walkOtherScreens } from './smoke/other-screens.js';
 import { checkProductsOffline } from './smoke/products.js';
 import { checkStartOver } from './smoke/start-over.js';
@@ -30,6 +31,7 @@ runScript(async () => {
 
   const { site, browser, close } = await openBrowser(CAMERA_ARGS);
   await checkWrongAddress(browser, site, check);
+  await checkLostFile({ browser, site, check });
 
   const context = await browser.newContext({ ...PHONE, permissions: ['camera'] });
   const page = await context.newPage();

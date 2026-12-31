@@ -1,5 +1,7 @@
 # Maintainability audit: version 0.7.1
 
+**Latest: 87 of 100, for commit `36d5383`. See [Second grade](#second-grade) at the end.** Everything before that section is the first grade, 83.
+
 Can a developer without AI understand, change, test and release this app from the repository alone? This is the state after the rewrite, at commit `6ce9df7cdaf9150f3c972f73af9e8bca7e426c72` of `claude/maintainable-code`, read on 2026-12-30.
 
 Graded with the `maintainability-audit` rubric by a separate AI session that took no part in the rewrite. No person was tested, so this is an estimate of what one would meet. The score was settled before the earlier audit's file was opened. Its total (53) had already been seen in passing, in a project note, but not its area scores.
@@ -24,7 +26,7 @@ The band 75 to 89 means: workable, a few hard spots. The 1 to 10 cross-check giv
 What decides it:
 
 1. **The structure is real and enforced.** Ten layers, no circles, one job per file, and a check that fails with the file name and what to do. The guides match the code almost everywhere.
-2. **The tests cover a lot, but are the hardest code to read, and leave some rules unguarded.** They write app code inside strings, and 6 of 12 deliberate faults went unnoticed.
+2. **The tests cover a lot, but are the hardest code to read, and leave some rules unguarded.** They write app code inside strings, and 5 of 11 deliberate faults went unnoticed.
 3. **The short names left the JavaScript but not the page.** Element ids, CSS classes and CSS variables such as `pU`, `lQ`, `.sw` and `--m-p` have no key anywhere.
 
 ### Measurements
@@ -83,7 +85,7 @@ None. The nearest things to one, most serious first:
 | `js/screens/today/today.js` `onTap()` | One handler decides between eight `data-` names, then looks up button ids in a table | Workable. Longer names would help most |
 | `js/ui/ruler.js:13`, `js/ui/time-picker.js:25`, `js/ui/sheet.js:84` | Pixel sizes and a duration repeated from `styles.css`. Only comments link them | Set them as CSS variables from the script, or compare them in `npm run check` |
 
-**Do the tests fail when behaviour breaks?** Twelve faults were put in by hand, one at a time. This is a small sample chosen by the reviewer, not a coverage figure.
+**Do the tests fail when behaviour breaks?** Eleven faults were put in by hand, one at a time. This is a small sample chosen by the reviewer, not a coverage figure.
 
 | Fault | `npm test` |
 | --- | --- |
@@ -98,9 +100,12 @@ None. The nearest things to one, most serious first:
 | Check-in offered for a change of 5 calories instead of 50 (`js/domain/checkin.js`) | **not caught**, nor by the simulation |
 | Backup reminder after 3,000 days instead of 30 (`js/app/backup.js`) | **not caught**, nor by the browser walk |
 | Crash card replaced by a blank page (`js/ui/router.js:65`) | **not caught**, nor by the browser walk |
-| Recently logged foods no longer ranked higher (`js/domain/food-search.js`) | **not caught**, nor by the browser walk |
 
-That is 6 caught and 6 not. The crash card and the backup reminder matter most: both exist for the day something goes wrong.
+That is 6 caught and 5 not.
+
+*Corrected later the same day:* this table first had a twelfth fault, `RECENT_ENTRIES = 0` in `js/domain/food-search.js`, listed as not caught. It changed nothing, because `slice(-0)` returns the whole list, so no test could have caught it. The score stays the same.
+
+The crash card and the backup reminder matter most: both exist for the day something goes wrong.
 
 ## 4. Ambiguity and style
 
@@ -159,13 +164,85 @@ What works well: installing, starting, testing and gating each take one command,
 | --- | --- | --- | --- |
 | 1. Words | The mistakes in section 5, `styles.css:518`, the two unused classes, and the import and export rule in `CONTRIBUTING.md` | Small | `npm run gate`. Only comments, documents and unused styles change |
 | 2. Guards | Refuse aliased imports and export lists. Compare the dark colour blocks and the shared pixel sizes. Run the gate on pull requests | Small | Each new check fails on a deliberate mistake and passes on the present code |
-| 3. Tests | Tests for the six uncaught faults. Named helpers in place of code in strings | Medium | Put each fault back and see it fail |
+| 3. Tests | Tests for the uncaught faults. Named helpers in place of code in strings | Medium | Put each fault back and see it fail |
 | 4. Names in the script | One limit for a unit's grams, named hours in the migrations, the numbers in the barcode reader | Small | Unit tests and fuzzing. Values stay the same |
 | 5. Types | `noImplicitAny` for `core` and `domain`, then the rest | Medium | Only comments change |
 | 6. Names on the page | Full words for ids, classes and tokens, one screen per commit | Large | Unit tests and the browser walk after each. Compare screenshots |
 
 Phases 1 to 3 would do most for a newcomer. By this reviewer's estimate they would bring the score to about 88, and phase 6 is what it would take to reach 90.
 
+## Second grade
+
+**87 of 100** (86.5 before rounding), up from 83. This grades commit `36d53830fa2e5ca55b8ee3db6f3a035f7d8c79b3`, the one that acts on the report above, on 2026-12-30. Same rubric, same scope, same AI reviewer, and again no person was tested. Nothing in the repository was changed.
+
+| Area | Weight | First | Second | Points | Why |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Architecture and modularity | 20 | 9 | 9 | 18 | Unchanged, and still the strongest part |
+| Navigability | 15 | 8.5 | 9 | 13.5 | `CONTRIBUTING.md` now has a key to the short names. The names themselves stay |
+| Explicit intent | 15 | 8 | 8.5 | 12.75 | One limit for a unit's grams, frozen numbers in the migrations named and explained |
+| Documentation | 15 | 9 | 9.5 | 14.25 | The seven mistakes in the documents listed above are fixed. Two small ones remain |
+| Tests | 15 | 7 | 7 | 10.5 | Much easier to read, but new faults still get through |
+| Size and bloat | 10 | 8.5 | 9 | 9 | Unused styles gone, and lines over 200 characters down from 41 to 19 |
+| Lifecycle and operations | 10 | 7.5 | 8.5 | 8.5 | The gate is set up to run on every pull request |
+| **Total** | **100** | **83** | | **86.5, rounded to 87** | |
+
+The band is still 75 to 89: workable, a few hard spots. The 1 to 10 cross-check gives 8 to 9, which agrees. There is no critical blocker.
+
+### What was checked
+
+| Check | Result |
+| --- | --- |
+| `npm run gate`, in a copy of the commit | All 11 checks pass, in 139 s. The documentation check failed at first because the copy had no git remote, and passed once it had one |
+| `npm test` | 167 tests passed |
+| Audit script | 27 findings in 18 files (was 49 in 26): 19 long lines, 3 long functions, 5 bare numbers |
+| New lint rules | A renamed import and an export list are both refused, with the reason |
+| New style check | A tick 13 pixels wide instead of 12 is reported by name |
+| The earlier faults | The five uncaught ones were put back, and each now fails a test. So does the recent foods rule, tried with a real fault this time |
+| Line references in `docs/CODEBASE_MAP.md` | Those checked still point to the right place |
+
+Not checked: `npm run gate -- --full`, a run of the new workflow on GitHub, and whether GitHub refuses a merge while it fails. That last one is a setting outside the code.
+
+### Twelve new faults
+
+They were chosen before any of them was run, and none repeats an earlier one. As before, this is a small sample picked by the reviewer, not a coverage figure.
+
+| Fault | `npm test` | Rest of the gate |
+| --- | --- | --- |
+| A second weigh-in on a day wipes that day's tape measurements (`js/domain/body.js:33`) | caught | |
+| Undo brings back one record and loses those before it (`js/ui/undo.js:37`) | caught | |
+| A food no longer opens with the amount used last (`js/domain/food-log.js:210`) | caught | |
+| Up to 1,200 calories a day above the burn instead of 400 (`js/domain/targets.js:53`) | **not caught** | caught by the simulation |
+| The older of two saved copies is opened, which loses the newest changes (`js/state/database.js:109`) | **not caught** | **not caught** |
+| Protein goes by full weight, not a frame-sized one: 270 g instead of 140 g for someone of 150 kg and 170 cm (`js/domain/targets.js:100`) | **not caught** | **not caught** |
+| The check-in trusts 14 days of food as much as 28 (`js/domain/checkin.js:79`) | **not caught** | **not caught** |
+| An 8-digit barcode counts after one reading instead of two (`js/scanner/live-scan.js:115`) | **not caught** | only lint, because a function was left unused |
+| An update reloads the app while a sheet is open (`js/app/updates.js:77`) | **not caught** | only lint, because of how the fault was written |
+| Breakfast foods no longer come first at breakfast (`js/domain/food-log.js:169`) | **not caught** | **not caught** |
+| Today, still unfinished, counts in the average day (`js/screens/progress/eating-card.js:26`) | **not caught** | **not caught** |
+| Versions compared by the sum of their parts, so 0.6.0 counts as no newer than 0.5.1 and its news is skipped (`js/app/news.js:17`) | **not caught** | **not caught** |
+
+`npm test` caught 3 of 12. The whole gate caught the change in behaviour in 4. Lint stopped 2 more by the way they were written, and 6 passed everything ("rest of the gate" here is lint, the simulation, fuzzing and the browser walk; types, speed and the long soak were not run on the faults).
+
+This is why the tests area did not go up. The commit added a test for each fault the first report named. It did not find the others of the same kind: rules that are well named and explained in the code, but that no test holds in place. The first of these to guard is the choice between two saved copies, because a mistake there loses what people logged.
+
+### What still costs points
+
+| Area | Points lost | What | Fix |
+| --- | ---: | --- | --- |
+| Tests | 4.5 | Rules without a test, as in the table above | Go through the named constants and conditions in `js/domain/`, `js/state/` and `js/app/`. For each, change it and see whether a test fails. A mutation testing tool such as Stryker does this by itself, if it can be made to work with `tests/modules.js` |
+| Explicit intent | 2.25 | `noImplicitAny` is off (891 errors if on), and `tests/`, `tools/` and `sw.js` have no type check. Patterns of over 200 characters in `js/domain/recipe-text.js` and `js/domain/ingredient-amount.js` | `core` and `domain` first. Build the patterns from word lists |
+| Architecture | 2 | Any module can change `state` and must remember `save()`. Leaving out `onClose` in `js/ui/sheet.js` keeps the previous sheet's handler | Named functions for repeated changes. Ask for the old handler by name |
+| Navigability | 1.5 | Short ids, classes and tokens now have a key, but several prefixes mean two things: `p`, `f`, `g`, `t` and `y`. 43 of 123 class names have three letters or fewer | Full words, one screen at a time |
+| Lifecycle | 1.5 | 7 advisories in the test tools, 2 of them critical. A failing gate is not known to stop a merge | Update the tools. Make `gate` a required check on `main` |
+| Size | 1 | `wireTime()` in `js/ui/time-picker.js` is about 90 lines. `styles.css` is one file of 2,190 lines | A small class. One style file for each part |
+| Documentation | 0.75 | `docs/ARCHITECTURE.md:107` gives low weight as the one exception to the 250 calorie step, but `js/domain/targets.js` also lifts people under 18. `docs/CODEBASE_MAP.md:117` says `styles.css` has 2,197 lines; it has 2,190 | Correct both |
+
+Reaching 90 needs 3.5 points more. Guarding the rules is the shortest way there: a tests score of 9 would give 3 of them.
+
 ## Afterwards
 
-Phases 1 to 4 of the plan were done after this report, except that long patterns stayed as they are. All six uncaught faults now fail a test. The commits that follow `6ce9df7` have the details. Phase 5 (stricter types) and phase 6 (full words for ids, classes and tokens) are still open; until then `CONTRIBUTING.md` explains the short names.
+*Written by the author of the changes, not by the reviewer.*
+
+- **After the first grade:** phases 1 to 4 of the plan were done, except that long patterns stayed as they are. Each uncaught fault now fails a test (commit `36d5383`, the one of the second grade).
+- **After the second grade:** the nine faults that `npm test` missed were put back one at a time, and each now fails a test. The two mistakes in the documents are corrected. The first run on GitHub found two texts cut off on a small phone with a wide font, which is fixed.
+- **Still open:** stricter types, long patterns, full words for ids, classes and tokens (`CONTRIBUTING.md` explains the short ones), named functions for changes to `state`, and updating the test tools. Making `gate` a required check is a setting on GitHub.
