@@ -1680,32 +1680,32 @@ main.s-howto {
   white-space: nowrap;
   box-shadow: var(--shine);
 }
-#updBanner {
-  position: fixed;
-  left: 50%;
-  top: calc(10px + var(--safe-t));
-  transform: translateX(-50%);
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  background: var(--accent-primary);
-  color: var(--accent-fg);
-  border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-  max-width: 92vw;
+/* the update popup: a small card in the middle, over everything */
+#updPopup {
+  margin: auto;
+  width: calc(100% - 40px);
+  max-width: 360px;
+  max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 24px);
+  padding: 24px 20px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 26px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: center;
+  overflow: auto;
 }
-#updBanner button {
-  font-size: 0.9375rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
+#updPopup[open] {
+  display: grid;
+  gap: 10px;
+  animation: up 0.22s ease-out;
 }
-#updBanner .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
+#updPopup::backdrop {
+  background: var(--shade);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+#updPopup p {
+  margin: 0 0 8px;
 }
 #saveWarn {
   position: fixed;
@@ -1883,7 +1883,6 @@ textarea {
 /* every control is at least 48×48 */
 .btn,
 .seg button,
-#updBanner button,
 select,
 input:not([type='checkbox']):not([type='file']) {
   min-height: 48px;

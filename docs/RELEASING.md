@@ -30,7 +30,7 @@ git tag v0.8.0 && git push origin v0.8.0
 gh release create v0.8.0 --title "v0.8.0: …" --notes "…"      # or on GitHub: Releases, Draft a new release
 ```
 
-Then look at the live site on a phone that has the app: open it, wait for "Update available", tap it, and check that the version under You is the new one and that the log is still there.
+Then look at the live site on a phone that has the app: open it, wait for the "Update available" popup, tap "Update now", and check that the version under You is the new one and that the log is still there.
 
 ## Taking a release back
 

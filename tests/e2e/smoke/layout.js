@@ -16,7 +16,8 @@ function measureScreen() {
   const SMALLEST_TAP = 48;
   const SMALLEST_FIELD_TEXT = 16;
   const sheet = document.querySelector('#sheet');
-  const root = sheet.open ? sheet : document.body;
+  const popup = document.querySelector('#updPopup');
+  const root = popup.open ? popup : sheet.open ? sheet : document.body;
   const isVisible = (element) =>
     element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
   const findVisible = (selector) => [...root.querySelectorAll(selector)].filter(isVisible);
@@ -44,7 +45,8 @@ function measureScreen() {
     A page too wide for a phone makes it zoom out, and innerWidth grows with it: so the real width is passed in. */
 function findCutOff(screenWidth) {
   const sheet = document.querySelector('#sheet');
-  const root = sheet.open ? sheet : document.body;
+  const popup = document.querySelector('#updPopup');
+  const root = popup.open ? popup : sheet.open ? sheet : document.body;
   const found = new Set();
   const findAll = (selector) =>
     [...root.querySelectorAll(selector)].filter(
@@ -82,7 +84,9 @@ function findCutOff(screenWidth) {
     }
   });
 
-  for (const button of findAll(sheet.open ? '.sheet-h button' : '.tabbar a,#addBtn')) {
+  for (const button of findAll(
+    popup.open ? 'button' : sheet.open ? '.sheet-h button' : '.tabbar a,#addBtn',
+  )) {
     const box = button.getBoundingClientRect();
     const onTop = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
     const isInside = box.left >= 0 && box.right <= innerWidth + 0.5;

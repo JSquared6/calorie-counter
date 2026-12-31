@@ -94,7 +94,7 @@ Reading goes through three steps, in this order: `migrate()` brings an older sha
 ## How it stays private and offline
 
 - The service worker keeps every file in its `ASSETS` list. An install is all or nothing. The big barcode list (`barcodes/`) comes afterwards, in the background.
-- A new version downloads in the background and waits until the person taps "Update available".
+- A new version downloads in the background and waits until the person taps "Update now" in a popup. The app looks for one when it opens and when it comes back to the front. A version that waits is also installed when the app is closed completely and opened again: that is how browsers work. Either way, "What's new" shows once.
 - The Content-Security-Policy in `index.html` allows no other website, no inline script and no inline style. Sizes and colours that depend on data go in `data-` attributes, which `applyDataStyles()` turns into styles.
 
 ## The rules behind the numbers

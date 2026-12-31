@@ -6,7 +6,7 @@
  */
 import { $, $$, applyDataStyles } from '../core/dom.js';
 import { isLoaded } from '../state/store.js';
-import { syncUpdateBanner } from './banners.js';
+import { syncUpdatePopup } from './banners.js';
 import { isOnSetupScreen, readRoute, route } from './route.js';
 
 /**
@@ -69,7 +69,7 @@ export function render() {
     drawnScreen = route.name;
     scrollTo(0, 0);
   }
-  syncUpdateBanner();
+  syncUpdatePopup();
 }
 
 /**

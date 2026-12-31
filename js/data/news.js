@@ -7,6 +7,13 @@
 /** @type {{ version: string, changes: string[] }[]} */
 export const NEWS = [
   {
+    version: '0.7.3',
+    changes: [
+      'When a new version is ready, a message now pops up. Tap “Update now”, and the app updates and tells you what changed.',
+      'It finds new versions sooner: each time you come back to the app.',
+    ],
+  },
+  {
     version: '0.7.2',
     changes: [
       '“Save and log” on a new recipe now does both: it saves the recipe and adds one serving to your day.',

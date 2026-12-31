@@ -5,7 +5,7 @@
  */
 
 const APP_ID = 'calorie-counter'; // the same as APP_ID in js/config.js
-const VERSION = APP_ID + '-v0.7.2';
+const VERSION = APP_ID + '-v0.7.3';
 
 /** Big optional files, such as PDFs and videos. They are kept once opened, and not downloaded ahead. */
 const LARGE_FILES = APP_ID + '-large-v1';
@@ -180,8 +180,8 @@ async function deleteOldCaches() {
   await Promise.all(names.filter(isOld).map((name) => caches.delete(name)));
 }
 
-// A new version downloads in the background and then waits. The page shows "Update available" and sends SKIP_WAITING when
-// the person taps it.
+// A new version downloads in the background and then waits. The page shows the "Update available" popup and sends
+// SKIP_WAITING when the person taps "Update now".
 self.addEventListener('install', (event) => event.waitUntil(downloadApp()));
 
 self.addEventListener('activate', (event) =>

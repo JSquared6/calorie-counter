@@ -1,6 +1,6 @@
 /**
- * The two bars that float over every screen: "Update available", and the warning when saving fails. What their buttons
- * do is wired in `app/updates.js` and `app/backup.js`.
+ * What can come up over every screen: the "Update available" popup, and the warning when saving fails. What their
+ * buttons do is wired in `app/updates.js` and `app/backup.js`.
  * @module ui/banners
  */
 import { $ } from '../core/dom.js';
@@ -16,22 +16,39 @@ export const isBusy = () => $('#sheet').open || isOnSetupScreen();
 export let isUpdateWaiting = false;
 let isUpdatePutOff = false;
 
-/** Shows or hides the update banner. It never interrupts a task, and the save warning goes before it. */
-export function syncUpdateBanner() {
+const isTyping = () => Boolean(document.activeElement?.matches('input, select, textarea'));
+
+/**
+ * True when the update popup belongs on screen. It never interrupts a task, it leaves an Undo button within reach, and
+ * the save warning goes before it.
+ * @returns {boolean}
+ */
+export function shouldOfferUpdate() {
+  if (!isUpdateWaiting || isUpdatePutOff) return false;
   const hasWarning = !$('#saveWarn').hidden;
-  $('#updBanner').hidden = !isUpdateWaiting || isUpdatePutOff || isBusy() || hasWarning;
+  const hasUndo = Boolean($('#undo'));
+  return !isBusy() && !isTyping() && !hasWarning && !hasUndo;
 }
 
-/** Call it when a new version has been downloaded. */
+/** Opens or closes the update popup, whichever is right at the moment. */
+export function syncUpdatePopup() {
+  const popup = $('#updPopup');
+  const shouldBeOpen = shouldOfferUpdate();
+  if (shouldBeOpen && !popup.open) popup.showModal();
+  if (!shouldBeOpen && popup.open) popup.close();
+}
+
+/** Call it when a new version has been downloaded. It is offered even when an earlier one was put off. */
 export function setUpdateWaiting() {
   isUpdateWaiting = true;
-  syncUpdateBanner();
+  isUpdatePutOff = false;
+  syncUpdatePopup();
 }
 
-/** "Not now": the update stays available on the You screen. */
+/** "Later": the update stays available on the You screen. */
 export function putOffUpdate() {
   isUpdatePutOff = true;
-  syncUpdateBanner();
+  syncUpdatePopup();
 }
 
 /* ---------- trouble saving ---------- */
@@ -66,7 +83,7 @@ export function showSaveWarning(trouble) {
   $('#saveWarnT').textContent = SAVE_WARNINGS[trouble];
   $('#saveWarn').classList.toggle('urgent', isUrgent);
   $('#saveWarn').hidden = false;
-  syncUpdateBanner();
+  syncUpdatePopup();
 }
 
 /** Takes the warning away once saving works again. */
@@ -76,12 +93,12 @@ export function clearSaveWarning() {
   shownTrouble = '';
   dismissedTrouble = '';
   $('#saveWarn').hidden = true;
-  syncUpdateBanner();
+  syncUpdatePopup();
   if (wasUrgent) showToast('Saving works again');
 }
 
 $('#saveWarnX').addEventListener('click', () => {
   dismissedTrouble = shownTrouble;
   $('#saveWarn').hidden = true;
-  syncUpdateBanner();
+  syncUpdatePopup();
 });
