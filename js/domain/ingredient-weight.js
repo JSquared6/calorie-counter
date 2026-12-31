@@ -6,7 +6,7 @@
  * @module domain/ingredient-weight
  */
 import { isWeightUnit } from './foods.js';
-import { TEASPOONS_IN } from './ingredient-amount.js';
+import { TEASPOONS_IN } from './measures.js';
 import { wordsOfIngredient } from './ingredient-food.js';
 
 /** @typedef {import('./foods.js').Food} Food */

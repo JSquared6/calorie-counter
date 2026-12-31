@@ -21,20 +21,54 @@ import { parseRecipeLine } from './recipe-line.js';
 const INGREDIENTS_HEADING =
   /^(?:the )?ingredients?(?: list)?\b[^a-z0-9]*(?:\([^)]*\))?[^a-z0-9]*$/i;
 
+/**
+ * Any of these, for use inside a pattern.
+ * @param {string[]} spellings patterns, with `|` between them
+ */
+const anyOf = (spellings) => `(?:${spellings.join('|')})`;
+
 /** A heading after which nothing is an ingredient. */
-const HEADING_AFTER_INGREDIENTS =
-  /^(?:instructions?|directions?|methods?|preparation|steps?|how to make(?: it)?|nutrition(?:al)?(?: facts| info(?:rmation)?)?|notes?|recipe notes|tips|equipment)\b[^a-z0-9]*$/i;
+const HEADING_AFTER_INGREDIENTS = new RegExp(
+  `^${anyOf([
+    'instructions?|directions?|methods?|preparation|steps?|how to make(?: it)?|equipment',
+    'nutrition(?:al)?(?: facts| info(?:rmation)?)?',
+    'notes?|recipe notes|tips',
+  ])}\\b[^a-z0-9]*$`,
+  'i',
+);
 
-/** A heading for some of the ingredients (`For the sauce`), or a button that was pasted along with them. */
-const PART_HEADING =
-  /^(?:(?:for )?(?:the )?(?:toppings?|filling|sauce|dressing|marinade|crust|dough|glaze|frosting|icing|garnish(?:es)?|optional|(?:for |to )(?:serving|serve|garnish)|us customary.*|metric|(?:\d\/?\d?x\s*)+|(?:de)?select all|cook mode.*|check all|advertisement|ad))$/i;
+/** What the ingredients under a heading are for: `For the sauce`, `Topping`. */
+const PART_OF_A_DISH = anyOf([
+  'toppings?|filling|sauce|dressing|marinade|crust|dough|glaze|frosting|icing',
+  'garnish(?:es)?|optional|(?:for |to )(?:serving|serve|garnish)',
+]);
 
-const SERVINGS_AFTER_LABEL =
-  /^(?:recipe )?(?:serves|servings?|serving size|yields?|makes)\b[^\d]{0,20}(\d{1,3})(?:\s*(?:-|–|to)\s*\d+)?(?!\s*(?:cups?|g|oz|ml)\b)/i;
+/** Buttons and advertisements that come along when a list is copied from a web page. */
+const PASTED_BUTTON = anyOf([
+  'us customary.*|metric|(?:\\d\\/?\\d?x\\s*)+', // other units, and 1/2x 1x 2x
+  '(?:de)?select all|check all|cook mode.*',
+  'advertisement|ad',
+]);
+
+/** A line that names a part of the recipe, or a button. */
+const PART_HEADING = new RegExp(`^(?:for )?(?:the )?(?:${PART_OF_A_DISH}|${PASTED_BUTTON})$`, 'i');
+
+const SERVINGS_LABEL = '(?:recipe )?(?:serves|servings?|serving size|yields?|makes)\\b';
+/** `4`, or the first number of `4-6`. But `Makes 3 cups` says nothing about servings. */
+const SERVINGS_COUNT = '(\\d{1,3})(?:\\s*(?:-|–|to)\\s*\\d+)?(?!\\s*(?:cups?|g|oz|ml)\\b)';
+const SERVINGS_AFTER_LABEL = new RegExp(`^${SERVINGS_LABEL}[^\\d]{0,20}${SERVINGS_COUNT}`, 'i');
 const SERVINGS_BEFORE_LABEL = /^(\d{1,3})\s+(?:servings?|portions?|people)\b[^a-z]*$/i;
 
-const COOKING_VERB =
-  /^(?:preheat|bake|mix|stir|combine|cook|add|pour|serve|heat|bring|simmer|place|whisk|drain|let|remove|spread|sprinkle|cover|chill|fold|melt|saut[eé]|in an? \w+ (?:bowl|pan|pot|skillet)|brown (?:the|beef|meat))\b/i;
+/** How cooking steps begin. */
+const COOKING_VERB = new RegExp(
+  `^${anyOf([
+    'preheat|bake|cook|heat|bring|simmer|melt|saut[eé]|brown (?:the|beef|meat)',
+    'mix|stir|combine|add|pour|whisk|fold|sprinkle|spread',
+    'place|drain|let|remove|cover|chill|serve',
+    'in an? \\w+ (?:bowl|pan|pot|skillet)',
+  ])}\\b`,
+  'i',
+);
 const NUMBERED_LINE = /^(?:step )?\d{1,2}[.):]\s+[A-Za-z]/;
 const STARTS_WITH_AMOUNT = /^[\d½¼¾⅓⅔⅛]/;
 

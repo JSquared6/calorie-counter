@@ -163,8 +163,15 @@ function refineItem(item, food, amount) {
 
 /* ---------- which words are the food ---------- */
 
-const SERVING_NOTES =
-  /\s*\b(?:to taste|as needed|if desired|for (?:serving|garnish|greasing|frying|dusting|drizzling|topping|the [a-z ]+)|to (?:serve|garnish|finish|cover)|plus (?:more|extra)|or (?:more|to taste|as needed)|optional)\b.*$/;
+/** Remarks that end the name of the food. Everything from there on is left out. */
+const SERVING_NOTES = new RegExp(
+  `\\s*\\b(?:${[
+    'to taste|as needed|if desired|optional',
+    'for (?:serving|garnish|greasing|frying|dusting|drizzling|topping|the [a-z ]+)',
+    'to (?:serve|garnish|finish|cover)',
+    'plus (?:more|extra)|or (?:more|to taste|as needed)',
+  ].join('|')})\\b.*$`,
+);
 
 /**
  * The line without brackets, footnote marks and what comes after "to taste".

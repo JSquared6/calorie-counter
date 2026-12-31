@@ -7,106 +7,7 @@
  */
 import { parseNumber } from '../core/numbers.js';
 import { hasOwn } from '../core/objects.js';
-import { GRAMS_PER_OUNCE } from '../core/serving-size.js';
-
-/* ---------- measures ---------- */
-
-/**
- * Grams in one of each weight.
- * @type {Record<string, number>}
- */
-export const GRAMS_IN = { g: 1, kg: 1000, mg: 0.001, oz: GRAMS_PER_OUNCE, lb: 453.6 };
-
-/**
- * Teaspoons in one of each kitchen measure.
- * @type {Record<string, number>}
- */
-export const TEASPOONS_IN = {
-  tsp: 1,
-  tbsp: 3,
-  cup: 48,
-  'fl oz': 6,
-  pint: 96,
-  quart: 192,
-  gallon: 768,
-  ml: 0.2,
-  l: 200,
-  dl: 20,
-  pinch: 0.06,
-  dash: 0.12,
-  drizzle: 2,
-  splash: 2,
-  knob: 3,
-  handful: 12,
-};
-
-/** How recipes write each measure. The first pattern that fits wins, so the longer names come first. */
-const MEASURE_SPELLINGS = [
-  ['fl oz', 'fl\\.? ?oz\\.?|fluid ounces?'],
-  ['tbsp', 'tablespoons?|tbsps?\\.?|tbs\\.?|tbl\\.?'],
-  ['tsp', 'teaspoons?|tsps?\\.?'],
-  ['cup', 'cups?|c\\.?(?= )'],
-  ['kg', 'kilograms?|kilos?|kgs?\\.?'],
-  ['mg', 'mg'],
-  ['g', 'grams?|gr?m?s?\\.?'],
-  ['lb', 'pounds?|lbs?\\.?|#'],
-  ['oz', 'ounces?|ozs?\\.?'],
-  ['ml', 'millilit(?:er|re)s?|mls?\\.?'],
-  ['dl', 'dls?'],
-  ['l', 'lit(?:er|re)s?|l'],
-  ['pint', 'pints?|pts?\\.?'],
-  ['quart', 'quarts?|qts?\\.?'],
-  ['gallon', 'gallons?|gals?\\.?'],
-  ['pinch', 'pinch(?:es)?'],
-  ['dash', 'dash(?:es)?'],
-  ['drizzle', 'drizzle'],
-  ['splash', 'splash'],
-  ['knob', 'knob'],
-  ['handful', 'handfuls?'],
-].map(([unit, spellings]) => ({
-  unit,
-  pattern: new RegExp(`^(?:${spellings})(?![a-z])\\s*(?:of\\s+)?`),
-}));
-
-/**
- * The measure a text starts with, and what comes after it. Null when there is none.
- * @param {string} text
- */
-function takeMeasure(text) {
-  for (const { unit, pattern } of MEASURE_SPELLINGS) {
-    const match = text.match(pattern);
-    if (match) return { unit, rest: text.slice(match[0].length) };
-  }
-  return null;
-}
-
-/** Things food is sold in. */
-const PACK =
-  /^(cans?|tins?|jars?|packages?|sleeves?|packets?|pkgs?\.?|pks?\.?|packs?|boxe?s?|bags?|cartons?|bottles?|containers?|tubs?|envelopes?|pouch(?:es)?|blocks?|tubes?|logs?|sachets?)(?![a-z])\s*(?:of\s+)?/;
-
-/** Pieces that food is counted in. */
-const PIECE =
-  /^(cloves?|slices?|stalks?|ribs?|heads?|bunch(?:es)?|ears?|fillets?|filets?|sticks?|sprigs?|leaf|leaves|pieces?|links?|sheets?|lo(?:af|aves)|rashers?|strips?|scoops?|balls?|squares?|cubes?|bulbs?|wedges?|rounds?)(?![a-z])\s*(?:of\s+)?/;
-
-/** @type {Record<string, string>} */
-const IRREGULAR_SINGULARS = {
-  leaves: 'leaf',
-  loaves: 'loaf',
-  bunches: 'bunch',
-  boxes: 'box',
-  pouches: 'pouch',
-  filet: 'fillet',
-  filets: 'fillet',
-  rasher: 'slice',
-  rashers: 'slice',
-};
-
-/**
- * One of a pack or a piece: `cans` is `can`, `leaves` is `leaf`.
- * @param {string} word
- */
-const toSingularUnit = (word) =>
-  IRREGULAR_SINGULARS[word] || word.replace(/\.$/, '').replace(/s$/, '');
+import { GRAMS_IN, PACK, PIECE, takeMeasure, TEASPOONS_IN, toSingularUnit } from './measures.js';
 
 /* ---------- numbers ---------- */
 
@@ -256,8 +157,12 @@ const COUNT_OR_RANGE = new RegExp(
     `(?:\\s*(?:-|to|or)\\s*(${NUMBER})(?!\\s*%)` +
     `(?!\\s*-?\\s*(?:oz|ounce|lb|pound|g\\b|inch)[^a-z]*(?:can|jar|pack|pkg|tin|box|bag)))?\\s*`,
 );
-const COUNT_IN_WORDS =
-  /^(a couple of|a couple|a few|half an?|a half|a dozen|an?|one|two|three|four|five|six|eight|ten|twelve|dozen)\s+/;
+/** The longest first, so `a couple of` isn't read as `a`. */
+const COUNT_IN_WORDS = new RegExp(
+  `^(${Object.keys(NUMBER_WORDS)
+    .sort((a, b) => b.length - a.length)
+    .join('|')})\\s+`,
+);
 const VAGUE_BEFORE_PINCH =
   /^(?:generous|good|heaping|small|large|big)\s+(?=pinch|handful|splash|drizzle|knob|dash)/;
 const STARTS_WITH_PINCH = /^(?:pinch|dash|handful|splash|drizzle|knob)\b/;
@@ -286,12 +191,15 @@ function takeQuantity(text) {
 const LENGTH_OF_ROOT =
   /^[- ]?(?:inch|in\.?|")[- ](?:long )?(?:piece|knob|chunk|slice)s?\s+(?:of\s+)?(?=.*ginger|.*turmeric|.*galangal)/;
 
+/** What can stand between the count and the weight of each: `2 x `, `1 (about `. */
+const BEFORE_WEIGHT = '(?:x\\s*|×\\s*)?\\(?\\s*(?:about\\s+)?';
+/** One weight or a range: `15-ounce`, `8 to 10 oz`. */
+const WRITTEN_WEIGHT = `${NUMBER}\\s*-?\\s*(?:to\\s*${NUMBER}\\s*)?(?:${WEIGHT_WORDS})`;
+/** The same weight again, or a remark: `14 oz/400 g`, `400 g, drained`, `14 oz (400 g)`. */
+const AFTER_WEIGHT = '(?:\\s*\\/[^)]*|\\s*,[^)]*|\\s*\\([^)]*\\))?\\s*\\)?[\\s-]*';
+
 /** A weight for each one, before the word for the pack: `2 x 400 g tins`, `1 (15-ounce) can`, `one 8 oz package`. */
-const WEIGHT_OF_EACH = new RegExp(
-  `^(?:x\\s*|×\\s*)?\\(?\\s*(?:about\\s+)?` +
-    `(${NUMBER}\\s*-?\\s*(?:to\\s*${NUMBER}\\s*)?(?:${WEIGHT_WORDS}))` +
-    `(?:\\s*\\/[^)]*|\\s*,[^)]*|\\s*\\([^)]*\\))?\\s*\\)?[\\s-]*(?=[a-z])`,
-);
+const WEIGHT_OF_EACH = new RegExp(`^${BEFORE_WEIGHT}(${WRITTEN_WEIGHT})${AFTER_WEIGHT}(?=[a-z])`);
 const SOLD_BY_THE_PIECE = /\b(?:steaks?|breasts?|chops?|fillets?)\b/;
 const GRAMS_PER_FLUID_OUNCE_CAN = 30;
 

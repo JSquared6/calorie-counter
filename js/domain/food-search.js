@@ -59,8 +59,16 @@ const LEADING_AMOUNT = (() => {
   return new RegExp(`^(?:${counted}|${uncounted})([a-z].*)$`, 'i');
 })();
 
-const RESTAURANTS =
-  /burger king|mcdonald|wendy|taco bell|kfc|kentucky|popeye|domino|pizza hut|papa john|little caesar|subway|arby|applebee|denny|friday|cracker barrel|olive garden|on the border|carrabba|chick fil|jack in the box|hardee|digiorno|restaurant/;
+/** The names in the list of foods that are restaurants, or frozen food named after one. */
+const RESTAURANTS = new RegExp(
+  [
+    'burger king|mcdonald|wendy|arby|hardee|jack in the box|subway',
+    'kfc|kentucky|popeye|chick fil',
+    'domino|pizza hut|papa john|little caesar|digiorno',
+    'taco bell|on the border|olive garden|carrabba',
+    'applebee|denny|friday|cracker barrel|restaurant',
+  ].join('|'),
+);
 
 /**
  * A whole name made comparable, so `Mac & cheese` and `mac and cheese` are the same.

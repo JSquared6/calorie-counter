@@ -11,9 +11,10 @@ import {
   unknownNutrients,
 } from '../core/nutrients.js';
 import { findFood, GRAM, OUNCE, withoutRepeats } from './foods.js';
-import { GRAMS_IN, NUMBER, parseAmount, TEASPOONS_IN, tidyLine } from './ingredient-amount.js';
+import { NUMBER, parseAmount, tidyLine } from './ingredient-amount.js';
 import { groceryItemOf, matchIngredient, wordsOfIngredient } from './ingredient-food.js';
 import { gramsPerTeaspoon, weighOne } from './ingredient-weight.js';
+import { GRAMS_IN, TEASPOONS_IN } from './measures.js';
 
 /** @typedef {import('../state/model.js').RecipeLine} RecipeLine */
 /** @typedef {import('./foods.js').Food} Food */

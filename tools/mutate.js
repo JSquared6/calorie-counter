@@ -99,6 +99,11 @@ function isNoticed(file, changedSource, folder) {
 const asked = process.argv.slice(2);
 const files = asked.length ? asked : FOLDERS.flatMap(filesIn);
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'mutate-'));
+if (isNoticed(files[0], fs.readFileSync(files[0], 'utf8'), folder)) {
+  throw new Error(
+    'The tests fail on the unchanged code, so they would seem to notice every change.',
+  );
+}
 let tried = 0;
 let unnoticed = 0;
 for (const file of files) {

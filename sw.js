@@ -66,6 +66,7 @@ const ASSETS = [
   'js/domain/ingredient-amount.js',
   'js/domain/ingredient-food.js',
   'js/domain/ingredient-weight.js',
+  'js/domain/measures.js',
   'js/domain/recipe-line.js',
   'js/domain/recipe-text.js',
   'js/domain/shipped-products.js',
