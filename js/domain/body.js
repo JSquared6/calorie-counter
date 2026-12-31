@@ -11,7 +11,10 @@ import { toShownWeight, weightUnit } from './units.js';
 
 /** @typedef {import('../state/model.js').BodyRecord} BodyRecord */
 
-/** Every record that has a value for a field, oldest first. */
+/**
+ * Every record that has a value for a field, oldest first.
+ * @param {Exclude<keyof BodyRecord, 'id' | 'date'>} field
+ */
 export const recordsWith = (field) =>
   state.body.filter((record) => record[field] != null).sort(byDate);
 
@@ -29,7 +32,9 @@ export const latestWeighIn = () => weighIns().at(-1);
  */
 export function saveBodyRecord(date, values, id) {
   const sameDay = state.body.find((record) => record.date === date && record.id !== id);
-  const blank = Object.fromEntries(BODY_FIELDS.map((field) => [field, null]));
+  const blank = Object.fromEntries(
+    BODY_FIELDS.map((field) => /** @type {[string, null]} */ ([field, null])),
+  );
   const saved = { ...blank, ...sameDay, ...values, id: id || sameDay?.id || newId(), date };
   const others = state.body.filter((record) => record.id !== saved.id && record !== sameDay);
   state.body = [...others, saved].sort(byDate);
@@ -54,12 +59,13 @@ const SHORTEST_GAP_DAYS = 0.5;
 /**
  * The smoothed line. Each measurement pulls it part of the way, more after a gap, so one salty dinner barely shows.
  * @param {BodyRecord[]} [records] oldest first
- * @param {string} [field]
+ * @param {import('../state/model.js').BodyField} [field] a measurement that every one of the records has
  * @returns {TrendPoint[]}
  */
 export function trendLine(records = weighIns(), field = 'kg') {
+  /** @type {number | null} */
   let trend = null;
-  let previousDate = null;
+  let previousDate = '';
   return records.map((record) => {
     const { date } = record;
     const value = record[field];
@@ -107,7 +113,10 @@ export function weightSlope() {
   return variance ? covariance / variance : null;
 }
 
-/** A pace in words: `Down 0.8 lb a week`, `Holding steady`, or `''` when it isn't known. */
+/**
+ * A pace in words: `Down 0.8 lb a week`, `Holding steady`, or `''` when it isn't known.
+ * @param {number} kgPerDay
+ */
 export function describeSlope(kgPerDay) {
   if (kgPerDay == null) return '';
   const perWeek = Number(toShownWeight(kgPerDay * DAYS_PER_WEEK).toFixed(1));

@@ -33,13 +33,20 @@ const PACES = [
 /**
  * The paces to choose from. Gaining stops at Steady: `planFor()` caps what it adds, so for most people a faster choice
  * would change nothing.
+ * @param {Goal} goal
  */
 export const pacesFor = (goal) => (goal === 'gain' ? PACES.slice(0, 2) : PACES);
 
-/** The pace a new goal starts with. */
+/**
+ * The pace a new goal starts with.
+ * @param {Goal} goal
+ */
 const usualPace = (goal) => (goal === 'gain' ? GENTLE : STEADY);
 
-/** The pace to show as chosen: their own when the goal stays the same. */
+/**
+ * The pace to show as chosen: their own when the goal stays the same.
+ * @param {Goal} goal
+ */
 export function paceToShow(goal) {
   const { profile } = state;
   if (goal !== profile.goal) return usualPace(goal);
@@ -61,7 +68,11 @@ export function chooseGoal(goal) {
   save();
 }
 
-/** What is wrong with a goal weight, or `''`. */
+/**
+ * What is wrong with a goal weight, or `''`.
+ * @param {Goal} goal
+ * @param {number} goalKg
+ */
 function goalWeightProblem(goal, goalKg) {
   const { cm } = state.profile;
   const kg = trendKg();
@@ -114,7 +125,10 @@ const HALF_A_YEAR_IN_WEEKS = 26;
 /** A target this close to the burn hardly moves the weight. */
 const HARDLY_A_DEFICIT_KCAL = 20;
 
-/** `a week`, `9 weeks` or `8 months`. Nothing past four years: too far away to say. */
+/**
+ * `a week`, `9 weeks` or `8 months`. Nothing past four years: too far away to say.
+ * @param {number} weeks
+ */
 function formatWeeks(weeks) {
   if (weeks > FOUR_YEARS_IN_WEEKS) return '';
   if (weeks > HALF_A_YEAR_IN_WEEKS) return `${Math.round(weeks / WEEKS_PER_MONTH)} months`;

@@ -36,7 +36,10 @@ const UNIT_WORDS = new Set(
   ).split(' '),
 );
 
-/** Other spellings of the unit words, typing mistakes included. */
+/**
+ * Other spellings of the unit words, typing mistakes included.
+ * @type {Record<string, string>}
+ */
 const UNIT_SPELLINGS = {
   tablespoon: 'tbsp',
   tbs: 'tbsp',
@@ -61,7 +64,10 @@ const UNIT_SPELLINGS = {
   envelope: 'packet',
 };
 
-/** The unit a word stands for (`scoops` is `scoop`), or `''`. */
+/**
+ * The unit a word stands for (`scoops` is `scoop`), or `''`.
+ * @param {string} word
+ */
 function toUnitWord(word) {
   const spelled = hasOwn(UNIT_SPELLINGS, word) ? UNIT_SPELLINGS[word] : word;
   if (UNIT_WORDS.has(spelled)) return spelled;
@@ -69,7 +75,10 @@ function toUnitWord(word) {
   return UNIT_WORDS.has(single) ? single : '';
 }
 
-/** Grams in one of a written weight unit. A millilitre counts as a gram, as labels and Open Food Facts do. */
+/**
+ * Grams in one of a written weight unit. A millilitre counts as a gram, as labels and Open Food Facts do.
+ * @param {string} unit
+ */
 function gramsPerWrittenUnit(unit) {
   if (!unit || /^(g|gr|grm|gram|grams|ml|mlt)$/.test(unit)) return 1;
   if (/^lb/.test(unit)) return GRAMS_PER_POUND_ON_LABELS;
@@ -131,7 +140,10 @@ const COUNT_AND_WORDS = /^(\d+(?:[.,]\d+)?|\d+ ?\/ ?\d+)? ?([a-z][a-z .,-]*)$/;
  * @property {number} defaultUnits how many units people usually have
  */
 
-/** The count at the front of a serving, `2` or `1/2`, as a number. */
+/**
+ * The count at the front of a serving, `2` or `1/2`, as a number.
+ * @param {string} text
+ */
 function parseCount(text) {
   const [top, bottom] = (text || '1').replace(',', '.').split('/').map(Number);
   return bottom ? top / bottom : top;

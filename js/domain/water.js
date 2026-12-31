@@ -16,23 +16,39 @@ const DEFAULT_GOAL = { us: 64 * ML_PER_FLUID_OUNCE, metric: 2000 };
 /** A glass, a can, a bottle and a big bottle, in the unit on show. */
 const DRINK_SIZES = { us: [8, 12, 16.9, 24], metric: [250, 330, 500, 750] };
 
+/** @param {{ us: any, metric: any }} choices */
 const inUnitsShown = (choices) => (usesUsUnits() ? choices.us : choices.metric);
 const decimalsShown = () => (usesUsUnits() ? 1 : 0);
 
 /** The unit for water, as chosen: `oz` or `ml`. */
 export const volumeUnit = () => (usesUsUnits() ? 'oz' : 'ml');
-/** Millilitres as the number to show in the chosen unit. */
+/**
+ * Millilitres as the number to show in the chosen unit.
+ * @param {number} ml
+ */
 export const toShownVolume = (ml) => (usesUsUnits() ? ml / ML_PER_FLUID_OUNCE : ml);
-/** A number in the chosen unit as millilitres. */
+/**
+ * A number in the chosen unit as millilitres.
+ * @param {number} volume
+ */
 export const fromShownVolume = (volume) => (usesUsUnits() ? volume * ML_PER_FLUID_OUNCE : volume);
 
-/** `16.9` or `500`, without the unit. */
+/**
+ * `16.9` or `500`, without the unit.
+ * @param {number} ml
+ */
 export const formatVolumeNumber = (ml) => formatNumber(toShownVolume(ml), decimalsShown());
 
-/** `16.9 oz` or `500 ml` */
+/**
+ * `16.9 oz` or `500 ml`
+ * @param {number} ml
+ */
 export const formatVolume = (ml) => `${formatVolumeNumber(ml)} ${volumeUnit()}`;
 
-/** A volume for a text field: no unit and no thousands comma. */
+/**
+ * A volume for a text field: no unit and no thousands comma.
+ * @param {number} ml
+ */
 export const editableVolume = (ml) => String(Number(toShownVolume(ml).toFixed(decimalsShown())));
 
 /** One glass, in ml. */
@@ -44,10 +60,17 @@ export const waterGoalMl = () => state.settings.waterGoal ?? inUnitsShown(DEFAUL
 /** The sizes offered beside the glass, in the unit on show. */
 export const drinkSizes = () => inUnitsShown(DRINK_SIZES);
 
-/** What was drunk on a day, in ml. */
+/**
+ * What was drunk on a day, in ml.
+ * @param {string} date
+ */
 export const waterOn = (date) => state.water.find((day) => day.date === date)?.ml ?? 0;
 
-/** Sets a day's total. Nothing drunk leaves no record. */
+/**
+ * Sets a day's total. Nothing drunk leaves no record.
+ * @param {string} date
+ * @param {number} ml
+ */
 export function setWater(date, ml) {
   const total = roundTo2(Math.max(0, ml));
   const others = state.water.filter((day) => day.date !== date);

@@ -6,6 +6,7 @@
 /**
  * True when the last digit is the right check digit: counted from the right, the other digits weigh 3, 1, 3, 1 …
  * and the check digit brings their sum up to a multiple of ten.
+ * @param {string} code
  */
 function hasValidCheckDigit(code) {
   const digits = code.split('').map(Number);
@@ -53,5 +54,8 @@ export function normalizeBarcode(text, format = '') {
 /** How many files the shipped list is split into, so a scan reads only a small one. Same as in `sw.js`. */
 export const PRODUCT_LIST_PARTS = 64;
 
-/** Which part of the shipped list a barcode is in. */
+/**
+ * Which part of the shipped list a barcode is in.
+ * @param {string} code
+ */
 export const productListPart = (code) => Number(BigInt(code) % BigInt(PRODUCT_LIST_PARTS));

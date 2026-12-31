@@ -47,20 +47,28 @@ const INGREDIENT_MAX_WORDS = 14;
 const PAGE_CLUTTER =
   /\d+ ?(?:min|hour|hr)|^(?:prep|cook|total|course|cuisine|author|by|print|pin|jump|rate|save|share)\b/i;
 
+/** @param {string} line */
 const countWords = (line) => line.split(' ').length;
 
-/** The servings a line gives, or null when it is about something else. */
+/**
+ * The servings a line gives, or null when it is about something else.
+ * @param {string} line
+ */
 function servingsIn(line) {
   const match = line.match(SERVINGS_AFTER_LABEL) || line.match(SERVINGS_BEFORE_LABEL);
   return match && Number(match[1]);
 }
 
+/** @param {string} line */
 const isPartHeading = (line) =>
   /:$/.test(line) ||
   PART_HEADING.test(line) ||
   (/^for the\b/i.test(line) && countWords(line) <= PART_HEADING_MAX_WORDS);
 
-/** True for `1. Preheat the oven to…`, and for anything too long to be an ingredient. */
+/**
+ * True for `1. Preheat the oven to…`, and for anything too long to be an ingredient.
+ * @param {string} line
+ */
 function isCookingStep(line) {
   if (NUMBERED_LINE.test(line) && countWords(line) > NUMBERED_INGREDIENT_MAX_WORDS) return true;
   if (STARTS_WITH_AMOUNT.test(line)) return false;
@@ -71,14 +79,20 @@ function isCookingStep(line) {
 
 const COMMA_BEFORE_AMOUNT = /[,;]\s+(?=\d|[½¼¾⅓⅔])/;
 
-/** `1 onion, 2 carrots, 1 lb beef` on one line, as a line each. */
+/**
+ * `1 onion, 2 carrots, 1 lb beef` on one line, as a line each.
+ * @param {string[]} rows
+ */
 function splitSingleRow(rows) {
   if (rows.length !== 1) return rows;
   const parts = rows[0].split(COMMA_BEFORE_AMOUNT);
   return parts.length > 2 ? parts : rows;
 }
 
-/** `chicken, rice, cheese` on one line and without amounts, as a line each. */
+/**
+ * `chicken, rice, cheese` on one line and without amounts, as a line each.
+ * @param {string[]} rows
+ */
 function splitSingleRowOfNames(rows) {
   const isListOfNames = rows.length === 1 && !/\d/.test(rows[0]) && rows[0].split(',').length > 2;
   return isListOfNames ? rows[0].split(/,\s*(?:and\s+)?/) : rows;
@@ -90,7 +104,10 @@ const ONLY_AMOUNT_OR_UNIT = new RegExp(
   'i',
 );
 
-/** Some pages paste the amount, the unit and the food on rows of their own. This puts them back on one line. */
+/**
+ * Some pages paste the amount, the unit and the food on rows of their own. This puts them back on one line.
+ * @param {string[]} rows
+ */
 function joinBrokenRows(rows) {
   const joined = [];
   let waiting = [];
@@ -109,7 +126,10 @@ function joinBrokenRows(rows) {
 const PAGE_TITLE_MAX = 70;
 const FIRST_LINE_NAME_MAX = 60;
 
-/** Reads the name and the servings from what stands above the ingredients heading. */
+/**
+ * Reads the name and the servings from what stands above the ingredients heading.
+ * @param {string[]} rows
+ */
 function readTopOfPage(rows) {
   const title = rows.find(
     (row) => servingsIn(row) == null && !PAGE_CLUTTER.test(row) && row.length < PAGE_TITLE_MAX,

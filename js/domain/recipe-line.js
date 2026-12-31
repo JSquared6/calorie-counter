@@ -16,6 +16,10 @@ import { groceryItemOf, matchIngredient, wordsOfIngredient } from './ingredient-
 import { gramsPerTeaspoon, weighOne } from './ingredient-weight.js';
 
 /** @typedef {import('../state/model.js').RecipeLine} RecipeLine */
+/** @typedef {import('./foods.js').Food} Food */
+/** @typedef {import('./foods.js').Unit} Unit */
+/** @typedef {import('./ingredient-amount.js').IngredientAmount} IngredientAmount */
+/** @typedef {import('./ingredient-food.js').GroceryItem} GroceryItem */
 
 /** `Chicken, 2 lbs` or `butter 2 tbsp`: the amount comes last. */
 const AMOUNT_AT_END = new RegExp(
@@ -26,7 +30,10 @@ const AMOUNT_AT_END = new RegExp(
 );
 const STARTS_WITH_NUMBER = /^\W*[\d½¼¾]/;
 
-/** The line with its amount in front, wherever it was written. */
+/**
+ * The line with its amount in front, wherever it was written.
+ * @param {string} text
+ */
 function amountFirst(text) {
   const [, food, amount] = (!STARTS_WITH_NUMBER.test(text) && text.match(AMOUNT_AT_END)) || [];
   return food ? `${amount} ${food}` : text;
@@ -43,9 +50,18 @@ const GUESSED_GRAMS_PER_TEASPOON = 5; // that of water
  * @property {boolean} isSure
  */
 
+/**
+ * @param {number} grams
+ * @returns {MeasuredAmount}
+ */
 const inGrams = (grams) => ({ quantity: grams, unit: 'g', grams: 1, isSure: true });
 
-/** A food of the person's own that has no weight can only be counted in its servings. */
+/**
+ * A food of the person's own that has no weight can only be counted in its servings.
+ * @param {Unit} usualUnit
+ * @param {IngredientAmount} amount
+ * @returns {MeasuredAmount}
+ */
 function measureInServings(usualUnit, { quantity, unit, kind }) {
   const saysServings = !kind || unit === 'serving';
   return {
@@ -56,17 +72,28 @@ function measureInServings(usualUnit, { quantity, unit, kind }) {
   };
 }
 
-/** The line gives the weight itself: `1 (14.5 oz) can`. The label of a can counts the liquid too. */
+/**
+ * The line gives the weight itself: `1 (14.5 oz) can`. The label of a can counts the liquid too.
+ * @param {GroceryItem | null} item
+ * @param {IngredientAmount} amount
+ */
 function measureWrittenWeight(item, { grams, unit, kind }) {
   const isDrained = kind === 'pack' && unit !== 'bag' && item?.drainedShare;
   return inGrams(isDrained ? grams * item.drainedShare : grams);
 }
 
+/** @param {IngredientAmount} amount */
 function measureWeight({ quantity, unit }) {
   if (unit === 'mg') return inGrams(quantity / 1000);
   return { quantity, unit, grams: GRAMS_IN[unit], isSure: true };
 }
 
+/**
+ * @param {Food} food
+ * @param {GroceryItem | null} item
+ * @param {IngredientAmount} amount
+ * @param {string[]} spoken
+ */
 function measureSpoons(food, item, { quantity, unit }, spoken) {
   const grams = gramsPerTeaspoon(food, item, unit, spoken);
   return {
@@ -77,7 +104,13 @@ function measureSpoons(food, item, { quantity, unit }, spoken) {
   };
 }
 
-/** No amount at all: a tablespoon of anything that is spooned, one of anything else. */
+/**
+ * No amount at all: a tablespoon of anything that is spooned, one of anything else.
+ * @param {Food} food
+ * @param {GroceryItem | null} item
+ * @param {IngredientAmount} amount
+ * @param {string[]} spoken
+ */
 function guessAmount(food, item, amount, spoken) {
   const grams = gramsPerTeaspoon(food, item, 'tbsp', spoken);
   if (grams) return { quantity: 1, unit: 'tbsp', grams: grams * TEASPOONS_IN.tbsp, isSure: false };
@@ -85,6 +118,12 @@ function guessAmount(food, item, amount, spoken) {
   return { quantity: 1, unit: 'whole', grams: one.grams, isSure: false };
 }
 
+/**
+ * @param {Food} food
+ * @param {GroceryItem | null} item
+ * @param {IngredientAmount} amount
+ * @param {string[]} spoken
+ */
 function measurePieces(food, item, amount, spoken) {
   const { quantity, unit, kind, size } = amount;
   const usual = food.units[0];
@@ -96,7 +135,13 @@ function measurePieces(food, item, amount, spoken) {
   return { quantity, unit: unit || size || 'whole', grams, isSure: isKnown };
 }
 
-/** @returns {MeasuredAmount} */
+/**
+ * @param {Food} food
+ * @param {GroceryItem | null} item
+ * @param {IngredientAmount} amount
+ * @param {string[]} spoken
+ * @returns {MeasuredAmount}
+ */
 function measure(food, item, amount, spoken) {
   const usual = food.units[0];
   if (food.own && !usual.ug) return measureInServings(usual, amount);

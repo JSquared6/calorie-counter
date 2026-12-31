@@ -9,6 +9,7 @@ import { APP_ID } from '../config.js';
 import { schemaVersionOf } from './migrations.js';
 
 /** @typedef {import('./model.js').AppState} AppState */
+/** @typedef {import('./model.js').Product} Product */
 
 /** The key the record is saved under. */
 export const STATE_KEY = 'state';
@@ -44,12 +45,18 @@ const MIRROR_MAX_CHARACTERS = 1.5e6;
 /** @type {(status: SaveStatus) => void} */
 let onSaveStatus = () => {};
 
-/** Sets what is told how each save went. */
+/**
+ * Sets what is told how each save went.
+ * @param {(status: SaveStatus) => void} listener
+ */
 export function setSaveStatusListener(listener) {
   onSaveStatus = listener;
 }
 
-/** Browsers name "out of space" differently: Chrome and Safari use code 22, old Firefox 1014. */
+/**
+ * Browsers name "out of space" differently: Chrome and Safari use code 22, old Firefox 1014.
+ * @param {any} error a storage error, or null
+ */
 const isOutOfSpace = (error) =>
   Boolean(error) &&
   (error.name === 'QuotaExceededError' ||
@@ -57,6 +64,11 @@ const isOutOfSpace = (error) =>
     error.code === 22 ||
     error.code === 1014);
 
+/**
+ * @param {boolean} isSaved
+ * @param {unknown} mirrorError
+ * @param {unknown} databaseError
+ */
 function reportSave(isSaved, mirrorError, databaseError) {
   if (!isSaved) {
     onSaveStatus(isOutOfSpace(mirrorError) || isOutOfSpace(databaseError) ? 'full' : 'failed');
@@ -65,8 +77,10 @@ function reportSave(isSaved, mirrorError, databaseError) {
   }
 }
 
+/** @param {string} key */
 const mirrorKey = (key) => `${APP_ID}-${key}`;
 
+/** @param {string} key */
 function readMirror(key) {
   try {
     return JSON.parse(localStorage.getItem(mirrorKey(key)));
@@ -75,7 +89,11 @@ function readMirror(key) {
   }
 }
 
-/** Writes the mirror. Returns the error, or null when it worked. */
+/**
+ * Writes the mirror. Returns the error, or null when it worked.
+ * @param {string} key
+ * @param {string} json
+ */
 function writeMirror(key, json) {
   try {
     localStorage.setItem(mirrorKey(key), json);
@@ -85,6 +103,7 @@ function writeMirror(key, json) {
   }
 }
 
+/** @param {string} key */
 function dropMirror(key) {
   try {
     localStorage.removeItem(mirrorKey(key));
@@ -93,16 +112,23 @@ function dropMirror(key) {
   }
 }
 
+/** @param {IDBDatabase} connection */
 function createStores(connection) {
+  /** @param {string} name */
   const has = (name) => connection.objectStoreNames.contains(name);
   if (!has(RECORD_STORE)) connection.createObjectStore(RECORD_STORE);
   if (!has(PRODUCT_STORE)) connection.createObjectStore(PRODUCT_STORE, { keyPath: 'code' });
 }
 
+/** @param {Product[]} products */
 const rowsByCode = (products) =>
   new Map(products.map((product) => [product.code, JSON.stringify(product)]));
 
-/** Whichever of two copies was saved last. */
+/**
+ * Whichever of two copies was saved last.
+ * @param {AppState | null} mirror
+ * @param {AppState | null} stored
+ */
 function newerOf(mirror, stored) {
   if (!stored) return mirror;
   if (!mirror) return stored;
@@ -121,6 +147,7 @@ export const database = {
   open() {
     return new Promise((resolve) => {
       const timeout = setTimeout(resolve, OPEN_TIMEOUT_MS);
+      /** @param {IDBDatabase | null} connection */
       const finish = (connection) => {
         clearTimeout(timeout);
         database.connection = connection;
@@ -196,6 +223,7 @@ export const database = {
     const { connection } = database;
     const isTooLongForMirror = Boolean(connection) && json.length > MIRROR_MAX_CHARACTERS;
     let isMirrored = false;
+    /** @type {unknown} */
     let mirrorError = null;
     const saveMirror = () => {
       mirrorError = writeMirror(key, json);
@@ -210,6 +238,10 @@ export const database = {
 
     return new Promise((resolve) => {
       let isSettled = false;
+      /**
+       * @param {boolean} isStored
+       * @param {unknown} databaseError
+       */
       const settle = (isStored, databaseError) => {
         if (isSettled) return;
         isSettled = true;
@@ -239,6 +271,8 @@ export const database = {
 
   /**
    * Keeps a spare copy under a key of its own, such as the data from before an import.
+   * @param {string} key
+   * @param {AppState} state
    * @returns {Promise<boolean>} true when it was stored
    */
   keepCopy(key, state) {
@@ -257,7 +291,10 @@ export const database = {
     });
   },
 
-  /** Removes a spare copy. */
+  /**
+   * Removes a spare copy.
+   * @param {string} key
+   */
   dropCopy(key) {
     dropMirror(key);
     try {
@@ -271,6 +308,11 @@ export const database = {
   },
 };
 
+/**
+ * @param {IDBObjectStore} store
+ * @param {Product[]} products
+ * @param {Map<string, string>} newRows
+ */
 function writeChangedProducts(store, products, newRows) {
   if (!newRows.size) {
     store.clear();

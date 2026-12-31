@@ -37,7 +37,11 @@ const LONGEST_ENDING = 5; // "ies" and the space, with one to spare
 
 const SMALL_WORDS = new Set('a an and the of with in on or for from n w my some'.split(' '));
 
-/** The words to look for in place of a typed one, each as a list of terms that must all fit. */
+/**
+ * The words to look for in place of a typed one, each as a list of terms that must all fit.
+ * @param {string} word
+ * @param {string} stem
+ */
 function synonymsOf(word, stem) {
   let match = '';
   if (hasOwn(SYNONYMS, word)) match = SYNONYMS[word];
@@ -58,9 +62,12 @@ const LEADING_AMOUNT = (() => {
 const RESTAURANTS =
   /burger king|mcdonald|wendy|taco bell|kfc|kentucky|popeye|domino|pizza hut|papa john|little caesar|subway|arby|applebee|denny|friday|cracker barrel|olive garden|on the border|carrabba|chick fil|jack in the box|hardee|digiorno|restaurant/;
 
-/** A whole name made comparable, so `Mac & cheese` and `mac and cheese` are the same. */
-export const toComparableName = (words) =>
-  words
+/**
+ * A whole name made comparable, so `Mac & cheese` and `mac and cheese` are the same.
+ * @param {string} name
+ */
+export const toComparableName = (name) =>
+  name
     .split(' ')
     .filter((word) => !SMALL_WORDS.has(word))
     .map(singular)
@@ -74,6 +81,10 @@ const OTHER_NAME_COST = 14;
 const MOST_POSITION_COST = 6;
 const LETTERS_PER_POSITION_POINT = 6;
 
+/**
+ * @param {string} text
+ * @param {number} end
+ */
 const isWholeWord = (text, end) => WHOLE_WORD_END.test(text.slice(end, end + LONGEST_ENDING));
 
 /**
@@ -138,14 +149,21 @@ const ownCandidates = () =>
     ...state.barcodes.map(({ code, name }) => ({ key: 'b:' + code, name })),
   ].map((food) => ({ ...food, isOwn: true, ...searchableNames(food.name) }));
 
-/** The words that matter in what was typed. */
+/**
+ * The words that matter in what was typed.
+ * @param {string} query
+ */
 function wordsOfQuery(query) {
   const typed = toWords(query.trim().replace(LEADING_AMOUNT, '$1')).split(' ').filter(Boolean);
   const meaningful = typed.filter((word) => !SMALL_WORDS.has(word));
   return (meaningful.length ? meaningful : typed).slice(0, MOST_WORDS);
 }
 
-/** Keeps the best score of each food, best first. */
+/**
+ * Keeps the best score of each food, best first.
+ * @param {SearchHit[]} hits
+ * @param {number} most
+ */
 function rankHits(hits, most) {
   const bestByKey = new Map();
   for (const hit of hits) {
@@ -174,13 +192,17 @@ class FoodSearch {
     ]);
   }
 
-  /** True when a known word starts with these letters. */
+  /**
+   * True when a known word starts with these letters.
+   * @param {string} letters
+   */
   startsKnownWord(letters) {
     for (const word of this.knownWords.keys()) if (word.startsWith(letters)) return true;
     for (const word of this.ownWords) if (word.startsWith(letters)) return true;
     return false;
   }
 
+  /** @param {string} word */
   correctSpelling(word) {
     const stem = singular(word);
     if (this.startsKnownWord(stem)) return stem;
@@ -213,7 +235,10 @@ class FoodSearch {
     return readings;
   }
 
-  /** `cheeseburger` as `cheese` and `burger`. */
+  /**
+   * `cheeseburger` as `cheese` and `burger`.
+   * @param {string} word
+   */
   splitInTwo(word) {
     const readings = [];
     for (let at = SHORTEST_PART; at <= word.length - SHORTEST_PART; at++) {
@@ -228,6 +253,7 @@ class FoodSearch {
     return readings;
   }
 
+  /** @param {string} term */
   startOfWordCost(term) {
     if (!this.startOfWordCosts.has(term)) {
       const isWord = PLURAL_ENDINGS.some((ending) => this.knownWords.has(term + ending));
@@ -262,7 +288,10 @@ class FoodSearch {
     return best;
   }
 
-  /** Points for what a food is, however well the words fit. */
+  /**
+   * Points for what a food is, however well the words fit.
+   * @param {BuiltInFood} food
+   */
   rankOf(food) {
     let rank = 0;
     if (food.isOwn) rank = RANK.own;
@@ -275,6 +304,7 @@ class FoodSearch {
     return rank + this.sameNameBonus(food);
   }
 
+  /** @param {BuiltInFood} food */
   sameNameBonus({ searchName, otherNames }) {
     if (this.typedNames.has(toComparableName(searchName.trim()))) return SAME_NAME.name;
     const isOtherName =

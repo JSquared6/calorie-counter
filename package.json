@@ -18,6 +18,7 @@
     "perf": "node tests/e2e/perf.js",
     "soak": "node tests/e2e/soak.js",
     "montecarlo": "node tests/montecarlo.js",
+    "mutate": "node tools/mutate.js",
     "gate": "node tools/gate.js"
   },
   "devDependencies": {

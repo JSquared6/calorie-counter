@@ -20,11 +20,13 @@ export const $ = (selector, root = document) => root.querySelector(selector);
  */
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+/** @type {Record<string, string>} */
 const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 /**
  * Text made safe to put inside HTML. Everything from saved or imported data goes through here before it touches
  * `innerHTML`: a backup file is untrusted input.
+ * @param {unknown} text
  */
 export const escapeHtml = (text) =>
   String(text ?? '').replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
@@ -56,7 +58,11 @@ export function applyDataStyles(root = document) {
   }
 }
 
-/** Runs `handler` when Enter is pressed in a field, instead of submitting its form. */
+/**
+ * Runs `handler` when Enter is pressed in a field, instead of submitting its form.
+ * @param {HTMLElement} field
+ * @param {(event: KeyboardEvent) => void} handler
+ */
 export function onEnter(field, handler) {
   field.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;

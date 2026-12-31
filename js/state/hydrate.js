@@ -27,10 +27,13 @@ import {
   CHOICES,
   createBlankState,
   FOOD_KEY,
-  MEALS,
+  MEAL_LETTERS,
 } from './model.js';
 
 /** @typedef {import('./model.js').AppState} AppState */
+/** @typedef {import('./model.js').OwnFood} OwnFood */
+/** @typedef {import('./model.js').SavedRecord} SavedRecord */
+/** @typedef {import('../core/limits.js').Range} Range */
 
 /** The most records read of each kind, far above what years of use make. */
 const MOST = {
@@ -43,7 +46,9 @@ const MOST = {
   favorites: 5000,
 };
 
+/** @type {Range} */
 const TARGET_KCAL = [800, 20000];
+/** @type {Range} */
 const BURN_KCAL = [800, 8000];
 const EARLIEST_BIRTH_YEAR = 1900;
 const LATEST_TIMESTAMP = 8.64e15; // the last moment a Date can hold
@@ -51,21 +56,58 @@ const VERSION_NUMBER = /^\d{1,3}(\.\d{1,3}){2}$/;
 
 /* ---------- checking one value: the value if it is fine, else a safe default ---------- */
 
+/**
+ * @param {unknown} value
+ * @param {number} maxLength
+ * @param {string} [fallback]
+ */
 const textOr = (value, maxLength, fallback = '') =>
   typeof value === 'string' ? value.slice(0, maxLength) : fallback;
+/**
+ * @param {unknown} value
+ * @param {boolean} fallback
+ */
 const booleanOr = (value, fallback) => (typeof value === 'boolean' ? value : fallback);
+/**
+ * @template {string | number} const T
+ * @param {any} value
+ * @param {readonly T[]} choices
+ * @param {T} fallback
+ * @returns {T}
+ */
 const choiceOr = (value, choices, fallback) => (choices.includes(value) ? value : fallback);
+/**
+ * @param {unknown} value
+ * @param {keyof typeof import('../core/limits.js').LIMITS} limit
+ * @returns {number | null}
+ */
 const numberOrNull = (value, limit) => (isWithinLimit(value, limit) ? value : null);
+/**
+ * @param {unknown} value
+ * @returns {number | null}
+ */
 const gramsOrNull = (value) => (isNumberBetween(value, ...UNIT_GRAMS) ? value : null);
+/** @param {unknown} value */
 const quantityOf = (value) => numberOrNull(value, 'q') ?? 1;
+/**
+ * @param {unknown} value
+ * @returns {SavedRecord}
+ */
 const recordOf = (value) =>
   value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+/**
+ * @param {unknown} value
+ * @returns {SavedRecord[]}
+ */
 const recordsOf = (value) =>
   (Array.isArray(value) ? value : []).filter(
     (item) => item && typeof item === 'object' && !Array.isArray(item),
   );
+/** @param {any} value */
 const foodKeyOf = (value) => (FOOD_KEY.test(value) ? value : '');
+/** @param {unknown} value */
 const sourceOf = (value) => /** @type {'' | 'off'} */ (value === 'off' ? 'off' : '');
+/** @param {unknown} value */
 const nutrientsOf = (value) =>
   NUTRIENTS.map((_, index) =>
     numberOrNull(Array.isArray(value) ? value[index] : null, limitOfNutrient(index)),
@@ -74,6 +116,7 @@ const nutrientsOf = (value) =>
 /** Gives every record an id of its own, because edits and deletes act by id. */
 function makeIdChecker() {
   const taken = new Set();
+  /** @param {unknown} value */
   return (value) => {
     let id = textOr(value, TEXT_MAX.id);
     if (!id || taken.has(id)) id = newId();
@@ -82,12 +125,20 @@ function makeIdChecker() {
   };
 }
 
-/** One record a day, the last one read, oldest first. */
+/**
+ * One record a day, the last one read, oldest first.
+ * @template {{ date: string }} T
+ * @param {T[]} records
+ */
 const onePerDay = (records) =>
   [...new Map(records.map((record) => [record.date, record])).values()].sort(byDate);
 
 /* ---------- one branch at a time ---------- */
 
+/**
+ * @param {unknown} data
+ * @param {(value: unknown) => string} uniqueId
+ */
 const readLog = (data, uniqueId) =>
   recordsOf(data)
     .filter((entry) => isDateKey(entry.date))
@@ -96,7 +147,7 @@ const readLog = (data, uniqueId) =>
       id: uniqueId(entry.id),
       date: entry.date,
       at: isClockTime(entry.at) ? entry.at : '',
-      meal: choiceOr(entry.meal, Object.keys(MEALS), ''),
+      meal: choiceOr(entry.meal, MEAL_LETTERS, ''),
       name: textOr(entry.name, TEXT_MAX.foodName),
       key: foodKeyOf(entry.key),
       q: quantityOf(entry.q),
@@ -105,7 +156,10 @@ const readLog = (data, uniqueId) =>
       n: nutrientsOf(entry.n),
     }));
 
-/** @returns {Record<keyof typeof BODY_SIZES, number | null>} */
+/**
+ * @param {SavedRecord} record
+ * @returns {Record<keyof typeof BODY_SIZES, number | null>}
+ */
 const readSizes = (record) =>
   /** @type {any} */ (
     Object.fromEntries(
@@ -113,6 +167,10 @@ const readSizes = (record) =>
     )
   );
 
+/**
+ * @param {unknown} data
+ * @param {(value: unknown) => string} uniqueId
+ */
 const readBody = (data, uniqueId) =>
   recordsOf(data)
     .filter((record) => isDateKey(record.date))
@@ -126,6 +184,7 @@ const readBody = (data, uniqueId) =>
     }))
     .filter((record) => BODY_FIELDS.some((field) => record[field] != null));
 
+/** @param {unknown} data */
 const readTargets = (data) =>
   onePerDay(
     recordsOf(data)
@@ -141,6 +200,7 @@ const readTargets = (data) =>
       })),
   );
 
+/** @param {unknown} data */
 const readWater = (data) =>
   onePerDay(
     recordsOf(data)
@@ -149,6 +209,7 @@ const readWater = (data) =>
       .map(({ date, ml }) => ({ date, ml })),
   );
 
+/** @param {unknown} data */
 const readRecipeLines = (data) =>
   recordsOf(data)
     .slice(0, RECIPE_LINES_MAX)
@@ -164,12 +225,18 @@ const readRecipeLines = (data) =>
       mine: booleanOr(line.mine, false),
     }));
 
+/** @param {unknown} value */
 const servingsOr1 = (value) => (isRecipeServings(value) ? value : 1);
 
+/**
+ * @param {unknown} data
+ * @param {(value: unknown) => string} uniqueId
+ */
 const readFoods = (data, uniqueId) =>
   recordsOf(data)
     .slice(0, MOST.foods)
     .map((food) => {
+      /** @type {OwnFood} */
       const read = {
         id: uniqueId(food.id),
         kind: choiceOr(food.kind, ['food', 'meal'], 'food'),
@@ -177,7 +244,7 @@ const readFoods = (data, uniqueId) =>
         serving: textOr(food.serving, TEXT_MAX.unit) || '1 serving',
         g: gramsOrNull(food.g),
         n: nutrientsOf(food.n),
-        items: (Array.isArray(food.items) ? food.items : [])
+        items: /** @type {unknown[]} */ (Array.isArray(food.items) ? food.items : [])
           .filter((item) => typeof item === 'string')
           .slice(0, MEAL_ITEMS_MAX)
           .map((item) => item.slice(0, TEXT_MAX.foodName)),
@@ -191,6 +258,7 @@ const readFoods = (data, uniqueId) =>
       return read;
     });
 
+/** @param {unknown} data */
 function readDraft(data) {
   const { name, makes, text, lines, fresh } = recordOf(data);
   const hasLines = Array.isArray(lines);
@@ -204,8 +272,10 @@ function readDraft(data) {
   };
 }
 
+/** @param {unknown} data */
 function readProducts(data) {
   const codes = new Set();
+  /** @param {string} code */
   const isNewCode = (code) => !codes.has(code) && Boolean(codes.add(code));
   return recordsOf(data)
     .filter(({ code }) => typeof code === 'string' && BARCODE_DIGITS.test(code) && isNewCode(code))
@@ -222,6 +292,7 @@ function readProducts(data) {
     }));
 }
 
+/** @param {unknown} data */
 const readFavorites = (data) =>
   [
     ...new Set(
@@ -231,6 +302,7 @@ const readFavorites = (data) =>
     ),
   ].slice(0, MOST.favorites);
 
+/** @param {unknown} data */
 function readProfile(data) {
   const profile = recordOf(data);
   const isBirthYear =
@@ -250,8 +322,10 @@ function readProfile(data) {
   };
 }
 
+/** @param {unknown} data */
 function readSettings(data) {
   const settings = recordOf(data);
+  /** @param {unknown} value */
   const dayOrBlank = (value) => (isDateKey(value) ? value : '');
   const isVersion = typeof settings.seen === 'string' && VERSION_NUMBER.test(settings.seen);
   const isCount = Number.isInteger(settings.entriesAtBackup) && settings.entriesAtBackup >= 0;
@@ -278,6 +352,7 @@ const MAY_HOLD_UNSAFE_KEYS = /__proto__|constructor|prototype|\\u/;
 /**
  * A deep copy without keys that could tamper with every object. The slow key-by-key pass runs only when such a word is
  * in there at all: on years of data it made opening the app take a second longer on a slow phone.
+ * @param {unknown} data
  */
 function copySafely(data) {
   const json = JSON.stringify(data);
@@ -294,6 +369,7 @@ export function hydrate(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return createBlankState();
   const data = migrate(copySafely(input));
   const uniqueId = makeIdChecker();
+  /** @type {AppState} */
   const state = {
     ...createBlankState(),
     log: readLog(data.log, uniqueId),

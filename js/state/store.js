@@ -28,7 +28,10 @@ export function replaceState(next) {
   state = next;
 }
 
-/** Says whether what is in `state` is the real record, so saving is allowed. */
+/**
+ * Says whether what is in `state` is the real record, so saving is allowed.
+ * @param {boolean} value
+ */
 export function setLoaded(value) {
   isLoaded = value;
 }
@@ -37,7 +40,8 @@ export function setLoaded(value) {
 
 /** Changes made close together are written once. */
 const SAVE_DELAY_MS = 150;
-let saveTimer = null;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let saveTimer;
 
 /** Saves soon. Call it after every change to `state`. */
 export function save() {
@@ -59,7 +63,7 @@ export function flush() {
   // Closing or hiding the app while it is still opening must not write the empty record over the real one.
   if (!isLoaded) return Promise.resolve(false);
   clearTimeout(saveTimer);
-  saveTimer = null;
+  saveTimer = undefined;
   state._saved = Date.now();
   const hasTouchedPage = navigator.userActivation?.hasBeenActive ?? true;
   if (hasTouchedPage && hasOwnData()) askForPersistentStorage();

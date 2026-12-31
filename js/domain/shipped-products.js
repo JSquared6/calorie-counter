@@ -8,14 +8,19 @@ import { NUTRIENTS } from '../core/nutrients.js';
 
 /** @typedef {import('../state/model.js').Product} Product */
 
-/** The file a barcode is in. */
+/**
+ * The file a barcode is in.
+ * @param {string} code
+ */
 export const productListFile = (code) => `barcodes/${productListPart(code)}.txt`;
 
+/** @type {Record<string, Product['check']>} */
 const CHECKS = { s: 'size', n: 'numbers' };
 
 /**
  * Reads one line: code, name, unit, grams per unit, usual units, check, then the eight numbers per 100 g. Blank means
  * the usual value, or unknown for a nutrient. `tools/build-barcodes.js` writes them.
+ * @param {string} line
  * @returns {Product}
  */
 function parseProductLine(line) {

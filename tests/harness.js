@@ -11,8 +11,15 @@ const APP = path.resolve(import.meta.dirname, '..');
 const readAppFile = (name) => fs.readFileSync(path.join(APP, name), 'utf8');
 
 const html = readAppFile('index.html');
+
+/** `tools/mutate.js` runs the tests on a version of one file with a fault in it. */
+const { MUTATED, MUTATED_SOURCE } = process.env;
+const sourceOf = (filename) => {
+  const isMutated = MUTATED && filename === path.join(APP, MUTATED);
+  return fs.readFileSync(isMutated ? MUTATED_SOURCE : filename, 'utf8');
+};
 const scripts = modulesInOrder(path.join(APP, 'js/main.js')).map(
-  (filename) => new vm.Script(toScript(fs.readFileSync(filename, 'utf8')), { filename }),
+  (filename) => new vm.Script(toScript(sourceOf(filename)), { filename }),
 );
 // Served like GitHub Pages: https://<user>.github.io/<repo>/. The repo's path comes from 404.html.
 const repoPath = readAppFile('404.html').match(/url=(\/[^"]*)"/)[1];

@@ -34,7 +34,11 @@ const MAX_SODIUM_MG_PER_100G = 10000;
 const NEAR_ZERO_KCAL = 3;
 const MAX_BELIEVABLE_SERVING_KCAL = 1500;
 
-/** How far apart two numbers are, as a ratio: 0 when equal, the same for double and for half. */
+/**
+ * How far apart two numbers are, as a ratio: 0 when equal, the same for double and for half.
+ * @param {number} a
+ * @param {number} b
+ */
 const ratioGap = (a, b) => Math.abs(Math.log(a / b));
 
 /** Numbers this close, as a {@link ratioGap}, count as the same. About a third. */
@@ -49,6 +53,11 @@ const SAME_ENERGY = 0.15;
 /** Kilojoules this close to the calories are calories, typed into the wrong box. */
 const SAME_TYPED_NUMBER = 0.03;
 
+/**
+ * @param {number} a
+ * @param {number} b
+ * @param {number} part
+ */
 const isWithin = (a, b, part) => Math.abs(a / b - 1) < part;
 
 /** A serving between these weights is too close to 100 g to tell which of the two was meant. */
@@ -95,6 +104,7 @@ function fixPerServingNumbers(nutrients, kilojoules, servingGrams) {
 /**
  * True when the calories can't come from the protein, carbs and fat beside them, or there is more in the food than
  * its own weight.
+ * @param {Nutrients} nutrients
  */
 function areNumbersImpossible(nutrients) {
   const [kcal, protein, carbs, fat] = [KCAL, PROTEIN, CARBS, FAT].map((index) => nutrients[index]);
@@ -109,7 +119,10 @@ function areNumbersImpossible(nutrients) {
   return highest - lowest > Math.max(ENERGY_LEEWAY.kcal, highest * ENERGY_LEEWAY.part);
 }
 
-/** `SWEET TEA` is a habit of data entry, not a name: it becomes `Sweet Tea`. */
+/**
+ * `SWEET TEA` is a habit of data entry, not a name: it becomes `Sweet Tea`.
+ * @param {string} name
+ */
 const calmCapitals = (name) =>
   /[a-z]/.test(name)
     ? name
@@ -117,7 +130,11 @@ const calmCapitals = (name) =>
         .toLowerCase()
         .replace(/(^|[\s(/&-])([a-z])/g, (_, before, letter) => before + letter.toUpperCase());
 
-/** `Sweet Tea, Pure Leaf`: the brand is added unless the name already has it. */
+/**
+ * `Sweet Tea, Pure Leaf`: the brand is added unless the name already has it.
+ * @param {string} title
+ * @param {string} brand
+ */
 function productName(title, brand) {
   if (!title || !brand || toPlainText(title).includes(toPlainText(brand))) {
     return calmCapitals(title || brand);
@@ -180,7 +197,11 @@ export function parseProduct(source) {
   };
 }
 
-/** What has to be settled from the label: `size`, `numbers`, or `''` for nothing. */
+/**
+ * What has to be settled from the label: `size`, `numbers`, or `''` for nothing.
+ * @param {Nutrients} per100g
+ * @param {number} servingGrams
+ */
 function openQuestion(per100g, servingGrams) {
   if (per100g[KCAL] < NEAR_ZERO_KCAL) return '';
   if (servingGrams == null) return 'size';

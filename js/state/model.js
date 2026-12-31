@@ -13,6 +13,8 @@ import { SCHEMA_VERSION } from '../config.js';
 
 /** @typedef {import('../core/nutrients.js').Nutrients} Nutrients */
 
+/** @typedef {Record<string, any>} SavedRecord Saved data before it is checked: any field can hold anything. */
+
 /**
  * @typedef {object} LogEntry
  * One thing eaten.
@@ -156,8 +158,17 @@ import { SCHEMA_VERSION } from '../config.js';
  * @property {number} [_saved] when it was last saved, in milliseconds
  */
 
-/** The meals, by the letter that is saved. */
+/**
+ * The meals, by the letter that is saved.
+ * @type {Record<MealLetter, string>}
+ */
 export const MEALS = { b: 'Breakfast', l: 'Lunch', n: 'Dinner', s: 'Snack' };
+
+/** @typedef {Exclude<LogEntry['meal'], ''>} MealLetter */
+/** @typedef {Exclude<keyof BodyRecord, 'id' | 'date'>} BodyField A measurement in a {@link BodyRecord}. */
+
+/** The letters of the meals. */
+export const MEAL_LETTERS = /** @type {MealLetter[]} */ (Object.keys(MEALS));
 
 /** The tape measurements, by the field that is saved. */
 export const BODY_SIZES = {
@@ -170,7 +181,7 @@ export const BODY_SIZES = {
 };
 
 /** Every field of a {@link BodyRecord} that holds a measurement. */
-export const BODY_FIELDS = ['kg', 'fat', ...Object.keys(BODY_SIZES)];
+export const BODY_FIELDS = /** @type {BodyField[]} */ (['kg', 'fat', ...Object.keys(BODY_SIZES)]);
 
 /** What a food key looks like: `u:01123`, `c:…` or `b:…`. */
 export const FOOD_KEY = /^[ucb]:[\w-]{1,40}$/;
@@ -178,7 +189,17 @@ export const FOOD_KEY = /^[ucb]:[\w-]{1,40}$/;
 /** What a stored barcode looks like. */
 export const BARCODE_DIGITS = /^\d{6,14}$/;
 
-/** What the choices in a profile and the settings can be. The first is the default. */
+/**
+ * What the choices in a profile and the settings can be. The first is the default.
+ * @type {{
+ *   activity: Profile['activity'][],
+ *   goal: Profile['goal'][],
+ *   pace: number[],
+ *   units: Settings['units'][],
+ *   theme: Settings['theme'][],
+ *   show: Settings['show'][],
+ * }}
+ */
 export const CHOICES = {
   activity: ['light', 'sit', 'mod', 'very'],
   goal: ['keep', 'lose', 'gain'],

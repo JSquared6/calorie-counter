@@ -19,13 +19,16 @@ import { wordsOfIngredient } from './ingredient-food.js';
  * What one unit of an ingredient weighs, and whether that is known or a guess.
  */
 
+/** @param {number} grams */
 const known = (grams) => ({ grams, isKnown: true });
+/** @param {number} grams */
 const guess = (grams) => ({ grams, isKnown: false });
 
 /* ---------- by the spoon or cup ---------- */
 
 /** A portion that is a kitchen measure: `cup, shredded`, `half cup`, `2 tablespoons`. */
 const SPOON_PORTION = /^(half|\d+(?:\.\d+)?)?\s*(cup|tbsp|tsp|fl oz|tablespoon|teaspoon)s?\b/;
+/** @type {Record<string, string>} */
 const LONG_NAMES = { tablespoon: 'tbsp', teaspoon: 'tsp' };
 
 /** Portions that weigh something else than the ingredient as it goes into the pan. */
@@ -34,6 +37,7 @@ const OTHER_STATE = /yield|cooked|dry,|pureed|popped/;
 /** How well a portion fits a line: the size counts most, then the same measure and each word they share. */
 const FIT = { sameSize: 4, sameMeasure: 2, sharedWord: 2 };
 
+/** @param {string} unit */
 const isSmallSpoon = (unit) => unit === 'tsp' || unit === 'tbsp';
 
 /**
@@ -80,7 +84,10 @@ const USUAL_BUNCH_GRAMS = 100;
 const GARLIC = 'u:11215';
 const GARLIC_HEAD_GRAMS = 40;
 
-/** What a piece weighs when neither the table nor the food list says. */
+/**
+ * What a piece weighs when neither the table nor the food list says.
+ * @type {Record<string, number>}
+ */
 const TYPICAL_PIECE_GRAMS = {
   slice: 28,
   bunch: 100,
@@ -91,7 +98,10 @@ const TYPICAL_PIECE_GRAMS = {
   loaf: 450,
 };
 
-/** How much a small or a large one weighs, next to a medium one. */
+/**
+ * How much a small or a large one weighs, next to a medium one.
+ * @type {Record<string, number>}
+ */
 const SIZE_FACTOR = { small: 0.7, large: 1.35 };
 
 /** Pieces that are a part of one, or several of them, so the weight of one says nothing about them. */
@@ -104,20 +114,33 @@ const TINY_PIECE_GRAMS = 40;
 
 const WEIGHT_OR_NUMBER_PORTION = /^\d*\.?\d* ?(?:oz|lb|fl)\b|yield|^\d/;
 
-/** The portions that are a thing: `medium`, `slice`, `can`. */
+/**
+ * The portions that are a thing: `medium`, `slice`, `can`.
+ * @param {Food} food
+ */
 const wholePortions = (food) =>
   food.units.filter(
     ({ label }) =>
       !SPOON_PORTION.test(label) && !isWeightUnit(label) && !WEIGHT_OR_NUMBER_PORTION.test(label),
   );
 
+/**
+ * @param {string} word
+ * @returns {(portion: Unit) => boolean}
+ */
 const hasWord = (word) => {
   const pattern = new RegExp(`\\b${word}\\b`);
   return ({ label }) => pattern.test(label);
 };
+/** @param {Unit} portion */
 const isMedium = ({ label }) => /medium/.test(label);
 
-/** @returns {UnitWeight} */
+/**
+ * @param {GroceryItem | null} item
+ * @param {IngredientAmount} amount
+ * @param {Unit[]} portions
+ * @returns {UnitWeight}
+ */
 function weighPack(item, amount, portions) {
   if (item?.gramsPerPack) return known(item.gramsPerPack);
   const portion =
@@ -126,7 +149,13 @@ function weighPack(item, amount, portions) {
   return portion ? known(portion.ug) : guess(USUAL_PACK_GRAMS);
 }
 
-/** @returns {UnitWeight} */
+/**
+ * @param {GroceryItem | null} item
+ * @param {IngredientAmount} amount
+ * @param {Unit[]} portions
+ * @param {number} sizeFactor
+ * @returns {UnitWeight}
+ */
 function weighPiece(item, amount, portions, sizeFactor) {
   const sameKind = portions.filter(hasWord(amount.unit));
   const sameSize = amount.size && sameKind.find(hasWord(amount.size));
@@ -143,7 +172,14 @@ function weighPiece(item, amount, portions, sizeFactor) {
   return guess(TYPICAL_PIECE_GRAMS[amount.unit] || gramsEach || USUAL_PIECE_GRAMS);
 }
 
-/** @returns {UnitWeight} */
+/**
+ * @param {GroceryItem | null} item
+ * @param {IngredientAmount} amount
+ * @param {Unit[]} portions
+ * @param {number} sizeFactor
+ * @param {string[]} spoken
+ * @returns {UnitWeight}
+ */
 function weighWholeOne(item, amount, portions, sizeFactor, spoken) {
   const gramsEach = item?.gramsEach;
   const sameSize = amount.size && portions.find(hasWord(amount.size));
