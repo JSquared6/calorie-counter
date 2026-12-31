@@ -30,7 +30,9 @@ describe('the weigh-in sheet', () => {
       [{ bodyWeight: '401' }, /Check the weight in kg/],
       [{ bodyWeight: 'heavy' }, /Check the weight in kg/],
       [{ bodyWeight: '79', bodyFat: '71' }, /Body fat should be between 2 and 70/],
-      [{ bodyWeight: '', bodyFat: '' }, /Fill in at least one number/],
+      [{ bodyWeight: '79', bodyFat: '', size_waist: '9' }, /^Check waist/],
+      [{ size_waist: '301' }, /^Check waist/],
+      [{ bodyWeight: '', bodyFat: '', size_waist: '' }, /Fill in at least one number/],
       [{ bodyWeight: '79', bodyDate: app.get('addDays(today(), 1)') }, /Pick a date up to today/],
       [{ bodyDate: '' }, /Pick a date up to today/],
     ];

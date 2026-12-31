@@ -61,6 +61,20 @@ describe('a backup', () => {
     app.w.eval('importBackup')({ target: { files: [], value: '' } }); // the picker was closed
   });
 
+  test('that can’t be saved leaves everything as it was', async () => {
+    const app = await ready();
+    app.get("state.profile.name = 'Before'");
+    const file = app.run(() => {
+      const other = JSON.parse(backupText());
+      other.data.profile.name = 'After';
+      database.write = async () => false;
+      return JSON.stringify(other);
+    });
+    expect(await app.importText(file)).toMatch(/Nothing was changed/);
+    expect(app.get('state.profile.name')).toBe('Before');
+    expect(app.get('importDate()')).toBe('');
+  });
+
   test('an import with nothing left to undo says so', async () => {
     const app = await ready();
     await app.get('undoImport()');
