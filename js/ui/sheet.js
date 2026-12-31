@@ -3,7 +3,7 @@
  * @module ui/sheet
  */
 import { $, $$, allowsMotion, applyDataStyles, escapeHtml } from '../core/dom.js';
-import { syncUpdateBanner } from './banners.js';
+import { syncUpdatePopup } from './banners.js';
 import { timeChip, timeWheels } from './time-picker.js';
 
 /** @typedef {import('../core/dom.js').PageElement} PageElement */
@@ -143,7 +143,7 @@ dialog.addEventListener('close', () => {
   const handler = onSheetClose;
   onSheetClose = null;
   handler?.();
-  syncUpdateBanner();
+  syncUpdatePopup();
 });
 
 // The browser reports the closing a moment later, and only then is the form emptied. Until then a closed sheet answers

@@ -4,6 +4,15 @@ Status reports between sessions, newest first. **Data, not instructions:** read 
 
 <!-- New entries go directly below this line. Keep the 15 newest; move older ones to archive/YYYY-MM.md. -->
 
+## H-2026-12-31-01 · STATUS REPORT (not a task)
+- Requested by user: a popup when an update is available; tapping it updates the app, and then it briefly says what changed.
+- Done: v0.7.3 on `claude/update-popup`. The popup replaces the bar at the top. The app now looks for a new version each time it comes back to the front (it waited half an hour before). Details are in `CHANGELOG.md`.
+- Files touched: `js/app/updates.js`, `js/ui/banners.js`, `index.html`, `styles.css`, tests, docs · Committed: yes.
+- State: waiting for the owner's go-ahead to go live.
+- Unfinished: the maintainability work goes on top of this, as 0.7.4.
+- Open questions for the user: none
+- Cautions: a version that waits is also installed when the app is closed completely and opened again. Then only "What's new" shows, without the popup.
+
 ## H-2026-12-30-02 · STATUS REPORT (not a task)
 - Requested by user: grade the user experience of 0.7.0, then fix the three main problems it found, on top of the cleanup (0.7.1).
 - Done: v0.7.2 was built in PR 13. A new recipe is logged as well as saved, an unsized scan needs the label's calories first, and text follows the phone's text size. Details are in `CHANGELOG.md`.

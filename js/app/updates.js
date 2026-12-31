@@ -1,6 +1,6 @@
 /**
- * Installing new versions. A new version downloads in the background and waits. It never interrupts: a banner offers it,
- * and it is installed with a tap.
+ * Installing new versions. A new version downloads in the background and waits. A popup offers it once the
+ * person isn't in the middle of something, and it is installed with a tap. `app/news.js` then says what changed.
  * @module app/updates
  */
 import { APP_ID } from '../config.js';
@@ -11,16 +11,20 @@ import {
   isUpdateWaiting,
   putOffUpdate,
   setUpdateWaiting,
-  syncUpdateBanner,
+  shouldOfferUpdate,
+  syncUpdatePopup,
 } from '../ui/banners.js';
 import { route } from '../ui/route.js';
 import { render } from '../ui/router.js';
 import { showToast } from '../ui/toast.js';
 
-/** How often the app looks for a new version when it comes back to the front. */
-const CHECK_EVERY_MS = 30 * 60 * 1000;
+/**
+ * How long the app waits before it looks for a new version again, when it comes back to the front. Phones keep an app
+ * open in the background for days, so this is when most updates are found. Looking costs one small file.
+ */
+const CHECK_AGAIN_AFTER_MS = 60 * 1000;
 /** How often to look whether the person has finished what they were doing. */
-const BANNER_CHECK_MS = 2000;
+const POPUP_CHECK_MS = 2000;
 
 /**
  * The registered service worker, or null while there is none.
@@ -28,13 +32,13 @@ const BANNER_CHECK_MS = 2000;
  */
 export let registration = null;
 let isUpdateAccepted = false;
-let bannerTimer = null;
+let popupTimer = null;
 
 /** Offers the version that has been downloaded. */
 export function offerUpdate() {
   setUpdateWaiting();
   if (route.name === 'you' && !isBusy()) render();
-  bannerTimer ??= setInterval(syncUpdateBanner, BANNER_CHECK_MS);
+  popupTimer ??= setInterval(syncUpdatePopup, POPUP_CHECK_MS);
 }
 
 /** Registers `sw.js` and watches for new versions. */
@@ -45,12 +49,8 @@ export async function registerServiceWorker() {
     registration = await serviceWorker.register('sw.js'); // relative, so its scope is this folder
     serviceWorker.ready.then(({ active }) => active?.postMessage('FILL')); // fetches the barcode list
     if (registration.waiting && serviceWorker.controller) offerUpdate();
-    registration.addEventListener('updatefound', () => {
-      const worker = registration.installing;
-      worker?.addEventListener('statechange', () => {
-        if (worker.state === 'installed' && serviceWorker.controller) offerUpdate();
-      });
-    });
+    offerOnceInstalled(registration.installing); // the browser may have found it before this line ran
+    registration.addEventListener('updatefound', () => offerOnceInstalled(registration.installing));
     checkWhenShown();
     serviceWorker.addEventListener('controllerchange', () => {
       if (!isUpdateAccepted) return; // the very first install also ends up here
@@ -63,24 +63,35 @@ export async function registerServiceWorker() {
   }
 }
 
-/** Looks for a new version when the app comes back into view, but not more often than `CHECK_EVERY_MS`. */
+/**
+ * Offers a version as soon as it has been downloaded. The very first install isn't an update, and isn't offered.
+ * @param {ServiceWorker | null} worker the version that is downloading, if any
+ */
+function offerOnceInstalled(worker) {
+  worker?.addEventListener('statechange', () => {
+    if (worker.state === 'installed' && navigator.serviceWorker.controller) offerUpdate();
+  });
+}
+
+/** Looks for a new version when the app comes back to the front. */
 function checkWhenShown() {
   let lastCheck = Date.now();
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden || Date.now() - lastCheck <= CHECK_EVERY_MS) return;
+    if (document.hidden || Date.now() - lastCheck < CHECK_AGAIN_AFTER_MS) return;
     lastCheck = Date.now();
     registration.update().catch(() => {});
   });
 }
 
-/** Installs the version that waits, unless the person has started something since the banner appeared. */
+/** Installs the version that waits, unless the person has started something since the popup appeared. */
 export function applyUpdate() {
   if (isBusy()) {
-    syncUpdateBanner();
+    syncUpdatePopup();
     return;
   }
   flush();
   isUpdateAccepted = true;
+  $('#updGo').textContent = 'Updating…';
   if (registration?.waiting) registration.waiting.postMessage('SKIP_WAITING');
   else location.reload();
 }
@@ -106,16 +117,22 @@ export async function checkForUpdate() {
   const isDownloading = registration.installing || registration.waiting;
   showToast(
     isDownloading
-      ? 'Getting the update. A button shows when it’s ready.'
+      ? 'Getting the update. A message shows when it’s ready.'
       : 'You have the latest version',
   );
 }
 
 $('#updGo').addEventListener('click', applyUpdate);
-$('#updX').addEventListener('click', () => {
+/** Closes the popup until the next version, and says where the update can still be found. */
+function installLater() {
   putOffUpdate();
   showToast('You can install it any time from You.');
   if (route.name === 'you') render();
+}
+$('#updX').addEventListener('click', installLater);
+$('#updPopup').addEventListener('close', () => {
+  // Closed with the phone's Back button. When the app closed it, to make way for something else, it isn't due now.
+  if (shouldOfferUpdate()) installLater();
 });
 
 /* ---------- troubleshooting ---------- */

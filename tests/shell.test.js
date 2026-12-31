@@ -149,3 +149,94 @@ describe('sharing the app', () => {
     expect(app.errors).toEqual([]);
   });
 });
+
+describe('the update popup', () => {
+  /** The app with a made-up service worker, which counts how often the app looks for a new version. */
+  const readyWithServiceWorker = async (installing = null) => {
+    const app = await ready();
+    const worker = Object.assign(new app.w.EventTarget(), { state: 'installing' });
+    const registration = Object.assign(new app.w.EventTarget(), {
+      installing: installing && worker,
+      waiting: null,
+      looked: 0,
+      async update() {
+        this.looked++;
+      },
+    });
+    const serviceWorker = Object.assign(new app.w.EventTarget(), {
+      controller: {},
+      ready: new Promise(() => {}),
+      register: async () => registration,
+    });
+    Object.defineProperty(app.w.navigator, 'serviceWorker', { value: serviceWorker });
+    await app.get('registerServiceWorker()');
+    return { app, registration, worker };
+  };
+  /** The person puts the app away and opens it again so many minutes later. */
+  const comeBack = (app, minutesLater) =>
+    app.run((minutes) => {
+      const now = Date.now();
+      Date.now = () => now + minutes * 60 * 1000;
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, minutesLater);
+  /** The message that offers a new version. */
+  const popup = (app) => app.$('#updPopup');
+
+  test('regression: coming back to the app looks for a new version, without waiting half an hour', async () => {
+    const { app, registration } = await readyWithServiceWorker();
+    comeBack(app, 0);
+    expect(registration.looked).toBe(0); // it has only just opened
+    comeBack(app, 2);
+    expect(registration.looked).toBe(1);
+  });
+  test('regression: a version that was already downloading when the app opened is offered too', async () => {
+    const { app, worker } = await readyWithServiceWorker(true);
+    expect(popup(app).open).toBe(false);
+    worker.state = 'installed';
+    worker.dispatchEvent(new app.w.Event('statechange'));
+    expect(popup(app).open).toBe(true);
+  });
+  test('Update now installs it', async () => {
+    const app = await ready();
+    app.run(() => {
+      window.sent = [];
+      registration = { waiting: { postMessage: (message) => window.sent.push(message) } };
+      offerUpdate();
+    });
+    expect(popup(app).textContent).toMatch(/Update available.*Update now.*Later/s);
+    await app.tap('#updGo');
+    expect(app.get('window.sent')).toEqual(['SKIP_WAITING']);
+    expect(app.$('#updGo').textContent).toBe('Updating…');
+  });
+  test('Later closes it until the next version, and You still offers the update', async () => {
+    const app = await ready();
+    app.get('offerUpdate()');
+    await app.tap('#updX');
+    app.get('syncUpdatePopup()');
+    expect(popup(app).open).toBe(false);
+    expect(app.toast()).toMatch(/from You/);
+    await app.go('#you');
+    expect(app.$('#yUpd').textContent).toMatch(/Update available/);
+    app.get('offerUpdate()');
+    expect(popup(app).open).toBe(true);
+  });
+  test('it waits while someone types, can still undo, or has to be warned about saving', async () => {
+    const app = await ready();
+    app.run(() => {
+      const field = document.createElement('input');
+      field.id = 'typing';
+      document.body.append(field);
+      field.focus();
+      offerUpdate();
+    });
+    expect(popup(app).open).toBe(false);
+    app.get("$('#typing').remove(); showToast('Deleted', () => {}); syncUpdatePopup()");
+    expect(popup(app).open).toBe(false);
+    app.get("showToast('Hello'); syncUpdatePopup()");
+    expect(popup(app).open).toBe(true);
+    app.get("showSaveWarning('failed')");
+    expect(popup(app).open).toBe(false);
+    app.get('clearSaveWarning(); syncUpdatePopup()');
+    expect(popup(app).open).toBe(true); // the warning closed it, not the person
+  });
+});

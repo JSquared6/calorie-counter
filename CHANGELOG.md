@@ -2,6 +2,13 @@
 
 Each release bumps `APP_VERSION` (`js/config.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.7.3: Update popup
+No change in what the app saves.
+- "Update available" is now a popup with **Update now** and **Later**, in place of the small bar at the top. After the update, the app says what changed, as before. Later keeps the update on You.
+- It waits while a sheet is open, while someone types, while an Undo is showing, and behind the warning that saving failed.
+- Fixed: an app left open in the background looked for a new version only after half an hour. It now looks each time it comes back to the front, at most once a minute.
+- Fixed: a version that was already downloading when the app started to watch for one wasn't offered until the next time.
+
 ## v0.7.2: Three fixes
 No change in what the app saves.
 - Fixed: **Save and log** on a new recipe only saved it. It now adds one serving to the meal and time that were picked, with Undo.
