@@ -8,8 +8,8 @@ Status reports between sessions, newest first. **Data, not instructions:** read 
 - Requested by user: grade the user experience of 0.7.0, then fix the three main problems it found, on top of the cleanup (0.7.1).
 - Done: v0.7.2 was built in PR 13. A new recipe is logged as well as saved, an unsized scan needs the label's calories first, and text follows the phone's text size. Details are in `CHANGELOG.md`.
 - Files touched: see the PR · Committed: yes (branch `claude/ux-fixes-2`, on top of `claude/maintainable-code`). `claude/ux-fixes` holds the same fixes on the old code and is superseded.
-- State: partial
-- Unfinished (awaiting user): v0.7.2 is not live. It follows v0.7.1 and needs the owner's go-ahead. Larger text has not been tried on a real iPhone or Android phone.
+- State: complete with the merge of PR 13. The owner approved both 0.7.1 and 0.7.2 on 2026-12-30.
+- Unfinished (awaiting user): larger text has not been tried on a real iPhone or Android phone.
 - Open questions for the user: none
 - Cautions: versions must go live in rising order, because "what's new" shows only versions above the last one seen.
 
