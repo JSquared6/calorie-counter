@@ -276,6 +276,30 @@ describe('barcodes', () => {
     expect(stored('301762042')).toBe('');
   });
 
+  test('a check digit can be 0, and only codes that begin with 0 or 1 are short for a long one', () => {
+    expect(stored('40000000000190')).toBe('40000000000190');
+    expect(stored('')).toBe('');
+  });
+
+  test('a line of the list may leave out the size, and a list that can’t be read is not an answer', async () => {
+    const code = '3017620422003';
+    /** What is found when the list is answered so. */
+    const find = (response) => {
+      app.w.fetch = async () => response;
+      return app.get(`findShippedProduct('${code}')`);
+    };
+    /** The file with one line in it. */
+    const text = async () => `${code}\tHazel spread\t\t\t\ts\t539\n`;
+    expect(await find({ ok: true, text })).toMatchObject({
+      unitName: 'serving',
+      gramsPerUnit: 100,
+      defaultUnits: 1,
+      check: 'size',
+    });
+    expect(await find({ ok: true, text: async () => 'other\tline\n' })).toBe(null);
+    expect(await find({ ok: false, text })).toBe(undefined);
+  });
+
   test('the list is in 64 parts', () => {
     expect(app.run(() => ['0000000000064', '3017620422003'].map(productListPart))).toEqual([
       0,

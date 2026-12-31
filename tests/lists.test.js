@@ -18,15 +18,16 @@ async function withBody(...records) {
 describe('tape measurements', () => {
   test('a tile has the last value and the change since the first', async () => {
     const app = await withBody(
-      { daysAgo: 20, waist: 90, hips: 100, chest: 95, neck: 38 },
+      { daysAgo: 20, waist: 90, hips: 100, chest: 95, arm: 30, neck: 38 },
       { daysAgo: 10, waist: 95 },
-      { daysAgo: 0, waist: 88.4, hips: 101, chest: 95.04 },
+      { daysAgo: 0, waist: 88.4, hips: 101, chest: 95.04, arm: 30.07 },
     );
     /** The words on the tile of a measurement. */
     const tile = (size) => app.$(`[data-size="${size}"]`)?.querySelector('small').textContent;
     expect(tile('waist')).toBe('Down 1.6 cm');
     expect(tile('hips')).toBe('Up 1 cm');
     expect(tile('chest')).toBe('No change');
+    expect(tile('arm')).toBe('Up 0.1 cm');
     expect(tile('neck')).toBe('First one saved');
     expect(tile('thigh')).toBe(undefined);
     expect(app.$('[data-size="waist"] b').textContent).toMatch(/^88\.4/);

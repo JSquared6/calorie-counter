@@ -1,5 +1,6 @@
 // Today: the day at the top, the week, the big number and the rings, and the rows of food.
 import { describe, expect, test } from 'vitest';
+import { sleep } from './harness.js';
 import { addEntries, ready } from './app-driver.js';
 
 /** The day so many days ago. */
@@ -123,15 +124,16 @@ describe('what a tap does', () => {
   test('a day picked in the calendar opens, and an emptied field changes nothing', async () => {
     const app = await ready();
     /** The day shown after this was picked. */
-    const pick = (day) => {
+    const pick = async (day) => {
       const field = app.$('#dayPicker');
       field.value = day;
       field.dispatchEvent(new app.w.Event('change', { bubbles: true }));
+      await sleep(10);
       return app.get('shownDay()');
     };
     const picked = daysAgo(app, 5);
-    expect(pick(picked)).toBe(picked);
-    expect(pick('')).toBe(picked);
+    expect(await pick(picked)).toBe(picked);
+    expect(await pick('')).toBe(picked);
   });
 });
 
