@@ -82,6 +82,7 @@ const MOST_POSITION_COST = 6;
 const LETTERS_PER_POSITION_POINT = 6;
 
 /**
+ * True when the word that was found stops at `end`, or has only a plural ending after it.
  * @param {string} text
  * @param {number} end
  */
@@ -202,7 +203,10 @@ class FoodSearch {
     return false;
   }
 
-  /** @param {string} word */
+  /**
+   * The word as the food list spells it, or as it was typed when nothing looks like it.
+   * @param {string} word
+   */
   correctSpelling(word) {
     const stem = singular(word);
     if (this.startsKnownWord(stem)) return stem;
@@ -253,7 +257,10 @@ class FoodSearch {
     return readings;
   }
 
-  /** @param {string} term */
+  /**
+   * What it costs when the term is only the start of a word in a name. Kept, because every food asks for it.
+   * @param {string} term
+   */
   startOfWordCost(term) {
     if (!this.startOfWordCosts.has(term)) {
       const isWord = PLURAL_ENDINGS.some((ending) => this.knownWords.has(term + ending));
@@ -304,7 +311,10 @@ class FoodSearch {
     return rank + this.sameNameBonus(food);
   }
 
-  /** @param {BuiltInFood} food */
+  /**
+   * Points off for a food called exactly what was typed. Lower ranks come first, so the bonus is negative.
+   * @param {BuiltInFood} food
+   */
   sameNameBonus({ searchName, otherNames }) {
     if (this.typedNames.has(toComparableName(searchName.trim()))) return SAME_NAME.name;
     const isOtherName =

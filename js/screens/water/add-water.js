@@ -9,11 +9,17 @@ import { haptics, sounds } from '../../ui/sound.js';
 import { showToast } from '../../ui/toast.js';
 import { finishUndo } from '../../ui/undo.js';
 
-/** True when a day can take this much more: a reload keeps no more than the limit. */
+/**
+ * True when a day can take this much more: a reload keeps no more than the limit.
+ * @param {string} date
+ * @param {number} ml
+ */
 export const hasRoomFor = (date, ml) => isWithinLimit(waterOn(date) + ml, 'ml');
 
 /**
  * Adds water to a day.
+ * @param {string} date
+ * @param {number} ml
  * @returns {boolean} false when that would be too much
  */
 export function addWater(date, ml) {

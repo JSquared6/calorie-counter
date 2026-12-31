@@ -25,6 +25,7 @@ export function openShare() {
   $('#shCopy').addEventListener('click', copyLink);
 }
 
+/** Opens the phone's own share menu with the link. */
 async function sendLink() {
   try {
     await navigator.share({ title: APP_NAME, text: MESSAGE, url: WELCOME_URL });
@@ -35,11 +36,13 @@ async function sendLink() {
   }
 }
 
+/** Copies the link, in the way this browser allows. */
 async function copyLink() {
   const isCopied = (await copyWithClipboard()) || copyWithSelection();
   showToast(isCopied ? 'Link copied' : 'That didn’t copy. Press and hold the link to copy it.');
 }
 
+/** The usual way to copy. Returns false where the browser refuses it. */
 async function copyWithClipboard() {
   try {
     await navigator.clipboard.writeText(WELCOME_URL);

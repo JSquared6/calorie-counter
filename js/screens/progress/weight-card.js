@@ -13,6 +13,13 @@ import { openBody } from './body-sheet.js';
 import { openHistory } from './history-sheet.js';
 import { chartLabels, chartPoints, firstDayShown } from './time-range.js';
 
+/** @typedef {import('../../domain/body.js').TrendPoint} TrendPoint */
+
+/**
+ * The chart of the weigh-ins and their trend. One weigh-in makes no line yet.
+ * @param {TrendPoint[]} line
+ * @param {number | null} goalKg
+ */
 function weightChart(line, goalKg) {
   if (line.length < 2) return '';
   // A short history fills the chart instead of hugging its right edge.
@@ -25,6 +32,10 @@ function weightChart(line, goalKg) {
   });
 }
 
+/**
+ * Where the trend stands, how fast it moves, and the chart.
+ * @param {TrendPoint[]} line
+ */
 function trendHtml(line) {
   const { goalKg } = state.profile;
   const slope = weightSlope();

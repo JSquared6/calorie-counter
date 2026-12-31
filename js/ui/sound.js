@@ -7,6 +7,8 @@
  */
 import { state } from '../state/store.js';
 
+/** @typedef {{ hz: number, startsIn: number, seconds: number, volume: number }} Note times in seconds, volume from 0 to 1 */
+
 /* ---------- sound ---------- */
 
 const SILENCE = 0.0001; // an exponential fade can't start or end at 0
@@ -19,7 +21,10 @@ const CLICK_TONE_HZ = 3200;
 const TRIAD_HZ = [261.63, 329.63, 392.0, 523.25];
 const TRIAD_STAGGER_SECONDS = 0.05;
 
-/** Runs a piece of audio code. A sound that fails is never worth an error on screen. */
+/**
+ * Runs a piece of audio code. A sound that fails is never worth an error on screen.
+ * @param {() => void} play
+ */
 function quietly(play) {
   try {
     play();
@@ -102,7 +107,10 @@ function mixWithOtherAudio() {
   });
 }
 
-/** Noise that fades out quickly. */
+/**
+ * Noise that fades out quickly.
+ * @param {AudioContext} context
+ */
 function makeClickNoise(context) {
   const buffer = context.createBuffer(
     1,
@@ -116,7 +124,11 @@ function makeClickNoise(context) {
   return buffer;
 }
 
-/** One note, with a fast start and an exponential fade, so it doesn't end with a click. */
+/**
+ * One note, with a fast start and an exponential fade, so it doesn't end with a click.
+ * @param {AudioContext} context
+ * @param {Note} note
+ */
 function playNote(context, { hz, startsIn, seconds, volume }) {
   const start = context.currentTime + startsIn;
   const end = start + seconds;
@@ -145,7 +157,10 @@ for (const type of ['pointerdown', 'touchend', 'keydown']) {
 
 /* ---------- vibration ---------- */
 
-/** Vibrates, on phones that can. An iPhone and most computers can't, and then this does nothing. */
+/**
+ * Vibrates, on phones that can. An iPhone and most computers can't, and then this does nothing.
+ * @param {number | number[]} pattern
+ */
 function vibrate(pattern) {
   if (typeof navigator.vibrate !== 'function') return;
   // browsers warn about vibration before the first tap

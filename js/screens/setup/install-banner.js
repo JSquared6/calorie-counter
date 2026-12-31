@@ -10,6 +10,11 @@ import { openInstallSteps } from './install-sheet.js';
 
 const STAYS_AWAY_MS = 14 * 24 * 60 * 60 * 1000;
 
+/**
+ * The banner with one of the two offers in it.
+ * @param {string} title
+ * @param {string} button
+ */
 const bannerHtml = (title, button) =>
   `<div class="banner tile" id="instBanner"><div class="t"><b>${title}</b><span>Full screen, one tap away.</span></div>` +
   `${button}<button class="x" data-dismiss aria-label="Dismiss">✕</button></div>`;

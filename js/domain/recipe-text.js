@@ -47,7 +47,10 @@ const INGREDIENT_MAX_WORDS = 14;
 const PAGE_CLUTTER =
   /\d+ ?(?:min|hour|hr)|^(?:prep|cook|total|course|cuisine|author|by|print|pin|jump|rate|save|share)\b/i;
 
-/** @param {string} line */
+/**
+ * How many words a line has.
+ * @param {string} line
+ */
 const countWords = (line) => line.split(' ').length;
 
 /**
@@ -59,7 +62,10 @@ function servingsIn(line) {
   return match && Number(match[1]);
 }
 
-/** @param {string} line */
+/**
+ * True for a line that only names a part of the recipe: `For the sauce`, `Topping:`.
+ * @param {string} line
+ */
 const isPartHeading = (line) =>
   /:$/.test(line) ||
   PART_HEADING.test(line) ||

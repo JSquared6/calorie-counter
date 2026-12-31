@@ -21,6 +21,10 @@ import { MEALS } from '../state/model.js';
 import { choiceRow, choiceValue, selectChoice } from './controls.js';
 import { haptics } from './sound.js';
 
+/** @typedef {import('../core/dom.js').PageElement} PageElement */
+/** @typedef {import('../state/model.js').LogEntry} LogEntry */
+/** @typedef {'h' | 'm' | 'p'} WheelName hours, minutes, and AM or PM */
+
 /** The height of one row of a wheel, as in styles.css (`.wheel span`). */
 export const WHEEL_ROW_HEIGHT = 48;
 
@@ -33,6 +37,10 @@ const usesTwelveHours = (() => {
   }
 })();
 
+/**
+ * The rows of a wheel: 00, 01, 02 and on.
+ * @param {number} count
+ */
 const countTo = (count) => Array.from({ length: count }, (_, index) => padTwo(index));
 
 /** The wheels, by the letter in their `data-w`. */
@@ -47,25 +55,49 @@ const WHEELS = {
   ...(usesTwelveHours && { p: { label: 'AM or PM', rows: ['AM', 'PM'] } }),
 };
 
-/** The chip that shows the time. */
+/**
+ * The chip that shows the time.
+ * @param {string} id
+ * @param {string} time
+ */
 export const timeChip = (id, time) =>
   `<button type="button" class="at" id="${id}T" data-at="${escapeHtml(time)}" aria-expanded="false" ` +
   `aria-controls="${id}D"><span class="vh">Eaten at</span>` +
   `<b>${escapeHtml(formatClockTime(time) || 'Set a time')}</b></button>`;
 
+/**
+ * One wheel, with an empty row above and under it so the first and last can reach the middle.
+ * @param {[string, { label: string, rows: string[] }]} wheel
+ */
 const wheelHtml = ([name, { label, rows }]) =>
   `<div class="wheel" data-w="${name}" tabindex="0" role="spinbutton" aria-label="${label}" aria-valuemin="0" ` +
   `aria-valuemax="${rows.length - 1}">${rows.map((row, index) => `<span data-i="${index}">${row}</span>`).join('')}</div>`;
 
-/** The wheels, closed until the chip is tapped. */
+/**
+ * The wheels, closed until the chip is tapped.
+ * @param {string} id
+ */
 export const timeWheels = (id) =>
   `<div class="wheels" id="${id}D" hidden>${Object.entries(WHEELS).map(wheelHtml).join('')}` +
   `<button type="button" class="linkbtn use"></button></div>`;
 
-/** The meals to choose from. */
+/**
+ * The meals to choose from.
+ * @param {string} id
+ * @param {string} meal
+ */
 export const mealChoices = (id, meal) => choiceRow(id, Object.entries(MEALS), meal, 'Which meal');
 
-/** The time that is set, or `''`. */
+/**
+ * The chosen meal, or `''`.
+ * @param {string} id
+ */
+export const chosenMeal = (id) => /** @type {LogEntry['meal']} */ (choiceValue(id));
+
+/**
+ * The time that is set, or `''`.
+ * @param {string} id
+ */
 export function chosenTime(id) {
   const time = $(`#${id}T`).dataset.at;
   return isClockTime(time) ? time : '';
@@ -74,11 +106,12 @@ export function chosenTime(id) {
 /**
  * Makes the meals, the chip and the wheels work.
  * @param {string} id
- * @param {(meal: string, time: string) => void} [onChange]
+ * @param {(meal: LogEntry['meal'], time: string) => void} [onChange]
  */
 export function wireMealAndTime(id, onChange) {
-  const tellChange = () => onChange?.(choiceValue(id), chosenTime(id));
-  wireTime(id, tellChange);
+  /** Tells the sheet about a new meal or time. */
+  const tellChange = () => onChange?.(chosenMeal(id), chosenTime(id));
+  new TimePicker(id, tellChange).start();
 
   // a second tap on the chosen meal clears it
   const meals = $('#' + id);
@@ -92,93 +125,162 @@ export function wireMealAndTime(id, onChange) {
   });
 }
 
-function wireTime(id, tellChange) {
-  const chip = $(`#${id}T`);
-  const panel = $(`#${id}D`);
-  const setButton = $('.use', panel);
-  const wheels = $$('.wheel', panel);
+const HOURS_IN_HALF_DAY = 12;
+
+/** Makes the time in the header of a sheet work, and the wheels that set it. */
+class TimePicker {
   /** Which row each wheel is on. */
-  const position = { h: 0, m: 0, p: 0 };
+  #rows = { h: 0, m: 0, p: 0 };
 
-  const showTime = () => {
-    $('b', chip).textContent = formatClockTime(chip.dataset.at) || 'Set a time';
-    setButton.textContent = chip.dataset.at ? 'Leave the time blank' : 'Use this time';
-  };
-  const setTime = (time) => {
-    if (time === chip.dataset.at) return;
-    chip.dataset.at = time;
-    showTime();
-    tellChange();
-  };
-  const setTimeFromWheels = () => {
-    const hours = position.h + (usesTwelveHours ? position.p * 12 : 0);
-    setTime(`${padTwo(hours)}:${padTwo(position.m)}`);
-  };
+  /**
+   * @param {string} id
+   * @param {() => void} tellChange
+   */
+  constructor(id, tellChange) {
+    this.id = id;
+    this.tellChange = tellChange;
+    this.chip = $(`#${id}T`);
+    this.panel = $(`#${id}D`);
+    this.setButton = $('.use', this.panel);
+    this.wheels = $$('.wheel', this.panel);
+  }
 
-  const markRow = (wheel) => {
-    const row = position[wheel.dataset.w];
-    $$('span', wheel).forEach((span, index) => span.classList.toggle('on', index === row));
-    wheel.setAttribute('aria-valuenow', row);
-    wheel.setAttribute('aria-valuetext', WHEELS[wheel.dataset.w].rows[row]);
-  };
-  const scrollToRow = (wheel) => {
-    wheel.scrollTop = position[wheel.dataset.w] * WHEEL_ROW_HEIGHT;
-  };
-  const turnTo = (wheel, wantedRow) => {
-    const name = wheel.dataset.w;
-    const row = clamp(wantedRow, 0, WHEELS[name].rows.length - 1);
-    if (row === position[name]) return;
-    position[name] = row;
-    markRow(wheel);
-    haptics.tap();
-    setTimeFromWheels();
-  };
+  /** Shows the time and answers taps, scrolling and keys. */
+  start() {
+    this.showTime();
+    this.chip.addEventListener('click', () => this.togglePanel());
+    this.setButton.addEventListener('click', () => this.setOrClear());
+    for (const wheel of this.wheels) this.wireWheel(wheel);
+  }
 
-  showTime();
+  /** Shows the time, and what the button would do to it. */
+  showTime() {
+    const { at } = this.chip.dataset;
+    $('b', this.chip).textContent = formatClockTime(at) || 'Set a time';
+    this.setButton.textContent = at ? 'Leave the time blank' : 'Use this time';
+  }
 
-  chip.addEventListener('click', () => {
+  /**
+   * Takes over a time, or `''` for none.
+   * @param {string} time
+   */
+  setTime(time) {
+    if (time === this.chip.dataset.at) return;
+    this.chip.dataset.at = time;
+    this.showTime();
+    this.tellChange();
+  }
+
+  /** Takes over the time the wheels are on. */
+  setTimeFromWheels() {
+    const { h, m, p } = this.#rows;
+    const hour = usesTwelveHours ? h + p * HOURS_IN_HALF_DAY : h;
+    this.setTime(`${padTwo(hour)}:${padTwo(m)}`);
+  }
+
+  /** Opens the wheels on the present time, or closes them. */
+  togglePanel() {
+    const { chip, panel } = this;
     panel.hidden = !panel.hidden;
     chip.setAttribute('aria-expanded', String(!panel.hidden));
     haptics.tap();
     if (panel.hidden) return;
-    const { hour, minute } = splitClockTime(chosenTime(id) || clockTimeNow());
-    position.h = usesTwelveHours ? hour % 12 : hour;
-    position.p = hour >= 12 ? 1 : 0;
-    position.m = minute;
-    for (const wheel of wheels) {
-      markRow(wheel);
-      scrollToRow(wheel);
+    const { hour, minute } = splitClockTime(chosenTime(this.id) || clockTimeNow());
+    this.#rows = {
+      h: usesTwelveHours ? hour % HOURS_IN_HALF_DAY : hour,
+      m: minute,
+      p: hour >= HOURS_IN_HALF_DAY ? 1 : 0,
+    };
+    for (const wheel of this.wheels) {
+      this.markRow(wheel);
+      this.scrollToRow(wheel);
     }
-  });
+  }
 
-  setButton.addEventListener('click', () => {
+  /** The button under the wheels: sets the time when there is none, and clears it otherwise. */
+  setOrClear() {
     haptics.tap();
-    if (!chip.dataset.at) {
-      setTimeFromWheels();
+    if (!this.chip.dataset.at) {
+      this.setTimeFromWheels();
       return;
     }
-    chip.click(); // closes the wheels
-    setTime('');
-    chip.focus();
-  });
+    this.chip.click(); // closes the wheels
+    this.setTime('');
+    this.chip.focus();
+  }
 
-  for (const wheel of wheels) {
+  /**
+   * Marks the row a wheel is on, for the eye and for screen readers.
+   * @param {PageElement} wheel
+   */
+  markRow(wheel) {
+    const name = nameOfWheel(wheel);
+    const row = this.#rows[name];
+    $$('span', wheel).forEach((span, index) => span.classList.toggle('on', index === row));
+    wheel.setAttribute('aria-valuenow', row);
+    wheel.setAttribute('aria-valuetext', WHEELS[name].rows[row]);
+  }
+
+  /**
+   * Scrolls a wheel to the row it is on.
+   * @param {PageElement} wheel
+   */
+  scrollToRow(wheel) {
+    wheel.scrollTop = this.#rows[nameOfWheel(wheel)] * WHEEL_ROW_HEIGHT;
+  }
+
+  /**
+   * Takes over a row of a wheel, with a small tap.
+   * @param {PageElement} wheel
+   * @param {number} wantedRow
+   */
+  turnTo(wheel, wantedRow) {
+    const name = nameOfWheel(wheel);
+    const row = clamp(wantedRow, 0, WHEELS[name].rows.length - 1);
+    if (row === this.#rows[name]) return;
+    this.#rows[name] = row;
+    this.markRow(wheel);
+    haptics.tap();
+    this.setTimeFromWheels();
+  }
+
+  /**
+   * Lets a wheel be scrolled, tapped and turned with the arrow keys.
+   * @param {PageElement} wheel
+   */
+  wireWheel(wheel) {
+    /**
+     * Turns the wheel to a row that was not scrolled to, so it has to scroll there.
+     * @param {number} row
+     */
     const spinTo = (row) => {
-      turnTo(wheel, row);
-      scrollToRow(wheel);
+      this.turnTo(wheel, row);
+      this.scrollToRow(wheel);
     };
     wheel.addEventListener('scroll', () => {
-      if (wheel.isConnected && !panel.hidden)
-        turnTo(wheel, Math.round(wheel.scrollTop / WHEEL_ROW_HEIGHT));
+      if (!wheel.isConnected || this.panel.hidden) return;
+      this.turnTo(wheel, Math.round(wheel.scrollTop / WHEEL_ROW_HEIGHT));
     });
-    wheel.addEventListener('click', (event) => {
-      if (event.target.dataset.i) spinTo(Number(event.target.dataset.i));
+    wheel.addEventListener('click', ({ target }) => {
+      if (target.dataset.i) spinTo(Number(target.dataset.i));
     });
     wheel.addEventListener('keydown', (event) => {
-      const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+      const step = ARROW_STEPS.get(event.key);
       if (!step) return;
       event.preventDefault();
-      spinTo(position[wheel.dataset.w] + step);
+      spinTo(this.#rows[nameOfWheel(wheel)] + step);
     });
   }
 }
+
+/** How many rows an arrow key turns a wheel. */
+const ARROW_STEPS = new Map([
+  ['ArrowUp', -1],
+  ['ArrowDown', 1],
+]);
+
+/**
+ * Which of the {@link WHEELS} an element is.
+ * @param {PageElement} wheel
+ */
+const nameOfWheel = (wheel) => /** @type {WheelName} */ (wheel.dataset.w);

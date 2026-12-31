@@ -8,6 +8,8 @@ import { hasOwnData } from '../../state/store.js';
 import { choiceRow, choiceValue, wireChoices } from '../../ui/controls.js';
 import { closeSheet, openSheet } from '../../ui/sheet.js';
 
+/** @typedef {'ios' | 'android'} Phone */
+
 const SHARE_ICON =
   '<svg viewBox="0 0 24 24" aria-label="the Share icon" role="img">' +
   '<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
@@ -40,6 +42,10 @@ const separateLogNote = () =>
     : 'So add it first, and set it up there.') +
   '</small></span></p>';
 
+/**
+ * The steps for one kind of phone.
+ * @param {Phone} phone
+ */
 function stepsHtml(phone) {
   const isAndroid = phone === 'android';
   const steps = STEPS[phone].map((step) => `<li><span>${step}</span></li>`).join('');
@@ -66,6 +72,10 @@ export function openInstallSteps(carryOn) {
     <div id="hSteps" class="stack"></div>
     ${carryOn ? '<button type="button" class="btn" id="hGo">Not now, carry on here</button>' : ''}`,
   );
+  /**
+   * Shows the steps for the chosen kind of phone.
+   * @param {Phone} phone
+   */
   const showSteps = (phone) => {
     $('#hSteps').innerHTML = stepsHtml(phone);
     $('#hInst')?.addEventListener('click', async () => {
@@ -74,8 +84,9 @@ export function openInstallSteps(carryOn) {
       carryOn?.();
     });
   };
-  wireChoices('hOs', showSteps);
-  showSteps(choiceValue('hOs'));
+  const showChosen = () => showSteps(/** @type {Phone} */ (choiceValue('hOs')));
+  wireChoices('hOs', showChosen);
+  showChosen();
   $('#hGo')?.addEventListener('click', () => {
     closeSheet();
     carryOn();

@@ -15,12 +15,14 @@ import { daysShown, setDaysShown, TIME_RANGES } from './time-range.js';
 import { waterChartCardHtml, wireWaterChartCard } from './water-chart-card.js';
 import { weightCardHtml, wireWeightCard } from './weight-card.js';
 
+/** A card with one thing that stands out in the log, when something does. */
 function habitCardHtml() {
   const sentence = habitSentence();
   if (!sentence) return '';
   return `<section class="tile wide"><span class="muted">Something about you</span><p class="lead-in">${escapeHtml(sentence)}</p></section>`;
 }
 
+/** The offer to do the weekly check-in. */
 const checkinNote = () =>
   noteButton(
     'ciGo',
@@ -28,6 +30,7 @@ const checkinNote = () =>
     'See what the last few weeks say about your target.',
   );
 
+/** The whole Progress screen. */
 const progressHtml = () => `<h1 class="title">Progress</h1>
   ${checkinOffer() ? checkinNote() : ''}
   ${choiceRow('rng', TIME_RANGES, daysShown, 'Time shown')}
@@ -38,6 +41,10 @@ const progressHtml = () => `<h1 class="title">Progress</h1>
   ${burnCardHtml()}
   ${sizesHtml()}`;
 
+/**
+ * Makes the cards that were just drawn work.
+ * @param {HTMLElement} view
+ */
 function wireProgress(view) {
   $('#ciGo')?.addEventListener('click', openCheckin);
   wireChoices('rng', (days) => {

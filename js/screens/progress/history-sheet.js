@@ -5,16 +5,22 @@
 import { byDate, formatDayName } from '../../core/dates.js';
 import { escapeHtml } from '../../core/dom.js';
 import { formatWeight } from '../../domain/units.js';
-import { BODY_SIZES } from '../../state/model.js';
+import { BODY_SIZE_FIELDS } from '../../state/model.js';
 import { state } from '../../state/store.js';
 import { render } from '../../ui/router.js';
 import { openSheet } from '../../ui/sheet.js';
 import { openBody } from './body-sheet.js';
 
+/** @typedef {import('../../state/model.js').BodyRecord} BodyRecord */
+
 const ROWS_MAX = 400;
 
+/**
+ * One weigh-in in the list, which opens it to change it.
+ * @param {BodyRecord} record
+ */
 function recordRow(record) {
-  const count = Object.keys(BODY_SIZES).filter((size) => record[size] != null).length;
+  const count = BODY_SIZE_FIELDS.filter((size) => record[size] != null).length;
   const sizes = count ? `<small>${count} measurement${count > 1 ? 's' : ''}</small>` : '';
   const weight = record.kg == null ? '' : formatWeight(record.kg);
   return `<button class="food" data-b="${escapeHtml(record.id)}"><span class="t"><b>${escapeHtml(formatDayName(record.date))}</b>${sizes}</span><span class="num">${weight}</span></button>`;

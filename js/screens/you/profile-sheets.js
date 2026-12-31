@@ -53,6 +53,7 @@ function openProfileForm(title, fields, { wire, saveForm, onSaved }) {
   });
 }
 
+/** Says that it was saved, and that a target the person set themselves doesn't move with it. */
 function savedMessage() {
   const target = targetOn(today());
   if (target?.by !== 'own') return 'Saved';

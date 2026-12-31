@@ -3,6 +3,11 @@
  * @module scanner/pictures
  */
 
+/**
+ * An empty canvas of a size in whole pixels.
+ * @param {number} width
+ * @param {number} height
+ */
 function createCanvas(width, height) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width);
@@ -10,7 +15,10 @@ function createCanvas(width, height) {
   return canvas;
 }
 
-/** A drawing context for a canvas whose pixels are read back often. */
+/**
+ * A drawing context for a canvas whose pixels are read back often.
+ * @param {HTMLCanvasElement} canvas
+ */
 const contextOf = (canvas) => canvas.getContext('2d', { willReadFrequently: true });
 
 /**
@@ -40,7 +48,10 @@ export function cropMiddle(source, { width, height }, shape, longestSide) {
   return canvas;
 }
 
-/** The same picture turned by 45 degrees, for a barcode that lies at a slant. */
+/**
+ * The same picture turned by 45 degrees, for a barcode that lies at a slant.
+ * @param {HTMLCanvasElement} source
+ */
 export function turnHalfway(source) {
   const canvas = createCanvas(source.width, source.height);
   const context = contextOf(canvas);
@@ -50,14 +61,20 @@ export function turnHalfway(source) {
   return canvas;
 }
 
-/** The colours of a picture. */
+/**
+ * The colours of a picture.
+ * @param {HTMLCanvasElement} canvas
+ */
 export const pixelsOf = (canvas) =>
   canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
 
 /** How bright each colour looks to the eye. */
 const BRIGHTNESS = { red: 0.3, green: 0.59, blue: 0.11 };
 
-/** The brightness of every pixel, from 0 to 255. */
+/**
+ * The brightness of every pixel, from 0 to 255.
+ * @param {HTMLCanvasElement} canvas
+ */
 export function greyLevelsOf(canvas) {
   const { data } = pixelsOf(canvas);
   const grey = new Float32Array(canvas.width * canvas.height);
@@ -75,6 +92,10 @@ export function greyLevelsOf(canvas) {
  * @returns {string} its digits, or `''`
  */
 export function codeNearestMiddle(found, { width, height }) {
+  /**
+   * How far a code is from the middle of the picture.
+   * @param {{ x: number, y: number }} code
+   */
   const distance = ({ x, y }) => Math.hypot(x - width / 2, y - height / 2);
   const readable = found.filter(({ code }) => code);
   return readable.sort((a, b) => distance(a) - distance(b))[0]?.code || '';

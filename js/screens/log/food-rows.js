@@ -30,6 +30,10 @@ import { openQuickCalories } from './quick-calories.js';
 
 const MEAL_ITEMS_LENGTH = 70;
 
+/**
+ * Calories with their unit.
+ * @param {number} kcal
+ */
 const caloriesText = (kcal) => `${formatNumber(kcal)} cal`;
 
 /**
@@ -81,7 +85,11 @@ export function rowOfFavorite(key) {
   };
 }
 
-/** The HTML of one row: its name opens the amount, its + adds it. */
+/**
+ * The HTML of one row: its name opens the amount, its + adds it.
+ * @param {FoodRow} row
+ * @param {number} index
+ */
 export function foodRowHtml({ name, detail }, index) {
   const safeName = escapeHtml(name);
   return (
@@ -91,7 +99,11 @@ export function foodRowHtml({ name, detail }, index) {
   );
 }
 
-/** Shows on a + button whether its row was added. */
+/**
+ * Shows on a + button whether its row was added.
+ * @param {HTMLElement} button
+ * @param {boolean} isAdded
+ */
 export function markAdded(button, isAdded) {
   button.classList.toggle('on', isAdded);
   button.setAttribute('aria-pressed', String(isAdded));
@@ -100,7 +112,7 @@ export function markAdded(button, isAdded) {
 
 /**
  * Makes rows work: + adds with one tap, and a second tap takes it back.
- * @param {any} box the element to show them in
+ * @param {import('../../core/dom.js').PageElement} box the element to show them in
  * @returns {(rows: FoodRow[], html: string) => void} shows other rows, with the HTML that holds them
  */
 export function wireFoodRows(box) {
@@ -109,6 +121,11 @@ export function wireFoodRows(box) {
   /** The entry each row added. */
   const addedEntries = new Map();
 
+  /**
+   * Logs the food of a row, or takes that back at a second tap.
+   * @param {number} index
+   * @param {HTMLElement} button
+   */
   const toggle = (index, button) => {
     const row = rows[index];
     const added = addedEntries.get(index);
@@ -136,6 +153,10 @@ export function wireFoodRows(box) {
     showToast(added ? 'Taken back' : addedMessage(adding.place));
   };
 
+  /**
+   * Opens a food to choose its amount. An entry of a food that is gone opens as calories only.
+   * @param {FoodRow} row
+   */
   const open = (/** @type {FoodRow} */ { key, entry }) => {
     if (key && findFood(key)) openPortion(key);
     else if (entry) openQuickCalories({ entry, isCopy: true });

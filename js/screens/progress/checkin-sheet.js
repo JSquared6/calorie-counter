@@ -42,7 +42,10 @@ export function explainGap(burn, { goal, kcal }) {
     : 'To gain weight, a target sits a little above what you burn. This one is on its way there.';
 }
 
-/** @param {import('../../domain/checkin.js').CheckinOffer} offer */
+/**
+ * What the last weeks showed, and the new target if there is one.
+ * @param {import('../../domain/checkin.js').CheckinOffer} offer
+ */
 function checkinHtml({ learned, burn, next, current }) {
   const change = current ? next.kcal - current.kcal : 0;
   const isStep = burn !== learned.estimate || Math.abs(change) === MAX_CHECKIN_STEP_KCAL;
@@ -65,6 +68,7 @@ export function openCheckin() {
     return;
   }
   openSheet('Weekly check-in', checkinHtml(offer), { onClose: render });
+  /** Notes that the check-in was done, whatever was chosen, so the next one waits a week. */
   const finish = () => {
     state.settings.checkin = today();
     save();

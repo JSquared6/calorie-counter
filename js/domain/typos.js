@@ -82,6 +82,7 @@ export function guessWords(word, ownWords) {
   /** @type {{ candidate: string, cost: number, weight: number }[]} */
   const guesses = [];
   /**
+   * Adds a word to the guesses when it is few enough slips away.
    * @param {string} candidate
    * @param {number} weight
    */

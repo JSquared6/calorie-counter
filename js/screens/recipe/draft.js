@@ -11,6 +11,7 @@ import { parseRecipeText } from '../../domain/recipe-text.js';
 import { save, state } from '../../state/store.js';
 
 /** @typedef {import('../../state/model.js').RecipeLine} RecipeLine */
+/** @typedef {import('../../core/nutrients.js').Nutrients} Nutrients */
 
 /**
  * @typedef {object} OpenRecipe
@@ -29,18 +30,25 @@ const USUAL_SERVINGS = 4;
 
 /** While typing, the draft is saved this long after the last key. */
 const TYPING_PAUSE_MS = 700;
-let typingTimer = null;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let typingTimer;
 
+/** Saves the draft at once, in place of the save that waits for a pause in typing. */
 function saveNow() {
   clearTimeout(typingTimer);
   save();
 }
 
+/** Saves once the typing stops for a moment, and not at every letter. */
 function saveAfterTyping() {
   clearTimeout(typingTimer);
   typingTimer = setTimeout(save, TYPING_PAUSE_MS);
 }
 
+/**
+ * A recipe with nothing in it.
+ * @returns {OpenRecipe}
+ */
 const blankRecipe = () => ({
   id: '',
   name: '',
@@ -56,7 +64,10 @@ const blankRecipe = () => ({
  */
 export let recipe = blankRecipe();
 
-/** Starts with a saved recipe, or else with the draft, or else with an empty one. */
+/**
+ * Starts with a saved recipe, or else with the draft, or else with an empty one.
+ * @param {string} id
+ */
 export function startRecipe(id) {
   const saved = id && state.foods.find((food) => food.id === id);
   if (saved?.recipe) {
@@ -91,19 +102,26 @@ export function keepDraft({ isTyping = false } = {}) {
   else saveNow();
 }
 
-/** Sets how many servings it makes. */
+/**
+ * Sets how many servings it makes.
+ * @param {number} makes
+ */
 export function setServings(makes) {
   recipe.makes = makes;
   recipe.fresh = false;
 }
 
-/** Takes the text as typed. */
+/**
+ * Takes the text as typed.
+ * @param {string} text
+ */
 export function setRecipeText(text) {
   recipe.text = text.slice(0, TEXT_MAX.recipeText);
 }
 
 /**
  * Reads the text into lines. A line that was there before keeps what the person chose for it.
+ * @param {string} text
  * @returns {boolean} false when there is no ingredient in it
  */
 export function readRecipeText(text) {
@@ -134,6 +152,8 @@ export const servingNutrients = () =>
 
 /**
  * Saves the recipe with the person's own foods.
+ * @param {string} name
+ * @param {Nutrients} nutrients
  * @returns {import('../../state/model.js').OwnFood}
  */
 export function saveRecipe(name, nutrients) {

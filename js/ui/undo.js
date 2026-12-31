@@ -9,7 +9,10 @@ import { isSheetOpen } from './sheet.js';
 import { haptics } from './sound.js';
 import { showToast } from './toast.js';
 
-/** Saves, shows the result and says so. Call it after a change was taken back. */
+/**
+ * Saves, shows the result and says so. Call it after a change was taken back.
+ * @param {string} message
+ */
 export function finishUndo(message) {
   save();
   haptics.tap();
@@ -25,11 +28,15 @@ export function finishUndo(message) {
  */
 export function deleteWithUndo(list, id) {
   const records = /** @type {any} */ (state); // TypeScript can't tell which list goes with which record
+  /**
+   * True for the record with this id. Products go by their barcode.
+   * @param {{ id?: string, code?: string }} record
+   */
   const isIt = (record) => (record.id ?? record.code) === id;
   const position = records[list].findIndex(isIt);
   if (position < 0) return null;
   const record = records[list][position];
-  records[list] = records[list].filter((other) => !isIt(other));
+  records[list] = records[list].filter((/** @type {any} */ other) => !isIt(other));
   save();
   return () => {
     if (!records[list].some(isIt)) {
@@ -43,7 +50,10 @@ export function deleteWithUndo(list, id) {
   };
 }
 
-/** Takes back everything one tap added to the log. */
+/**
+ * Takes back everything one tap added to the log.
+ * @param {string[]} ids
+ */
 export function undoAdding(ids) {
   removeEntries(ids);
   finishUndo('Taken back');

@@ -163,11 +163,16 @@ const ASSETS = [
   'icons/welcome-code.png',
 ];
 
-/** Asks the server itself, so a new version never gets an old file from the browser's cache. */
+/**
+ * A request that skips the browser's own cache, which may still hold the old version.
+ * Asks the server itself, so a new version never gets an old file from the browser's cache.
+ * @param {string} url
+ */
 const freshRequest = (url) => new Request(url, { cache: 'reload' });
 
 /* ---------- installing and updating ---------- */
 
+/** Puts every file of this version in its cache. If one fails, the old version stays. */
 async function downloadApp() {
   const cache = await caches.open(VERSION);
   await cache.addAll(ASSETS.map(freshRequest));
@@ -176,6 +181,10 @@ async function downloadApp() {
 /** Only this app's old caches: other apps on the same origin (username.github.io) keep theirs. */
 async function deleteOldCaches() {
   const names = await caches.keys();
+  /**
+   * True for a cache of this app that no present version uses.
+   * @param {string} name
+   */
   const isOld = (name) => name.startsWith(APP_ID + '-') && !CURRENT_CACHES.includes(name);
   await Promise.all(names.filter(isOld).map((name) => caches.delete(name)));
 }
@@ -195,6 +204,10 @@ self.addEventListener('message', (event) => {
 
 /* ---------- the barcode list ---------- */
 
+/**
+ * True for a part of the product list.
+ * @param {string} url
+ */
 const isBarcodeFile = (url) => /\/barcodes\/\d+\.txt$/.test(new URL(url).pathname);
 
 /** The download that is running, if any. */
@@ -213,6 +226,7 @@ function downloadBarcodes() {
   return barcodeDownload;
 }
 
+/** Fetches the parts of the product list that aren't kept yet, a few at a time. */
 async function downloadMissingParts() {
   const cache = await caches.open(BARCODES);
   const kept = new Set((await cache.keys()).map((request) => request.url));
@@ -221,12 +235,17 @@ async function downloadMissingParts() {
     (_, part) => new URL(`barcodes/${part}.txt`, self.registration.scope).href,
   );
   const missing = all.filter((url) => !kept.has(url));
+  /** Fetches one part after another until none is left. Several of these run side by side. */
   const downloadInTurn = async () => {
     while (missing.length) await cache.add(freshRequest(missing.pop()));
   };
   await Promise.all(Array.from({ length: DOWNLOADS_AT_ONCE }, downloadInTurn));
 }
 
+/**
+ * Answers with a kept part of the product list, or fetches it and keeps it.
+ * @param {Request} request
+ */
 async function answerBarcodeFile(request) {
   const cache = await caches.open(BARCODES);
   const kept = await cache.match(request);
@@ -238,9 +257,18 @@ async function answerBarcodeFile(request) {
 
 /* ---------- answering requests ---------- */
 
+/**
+ * True for a file that is kept only once somebody opens it.
+ * @param {string} url
+ */
 const isLargeFile = (url) => /\.(pdf|epub|mp4|webm|zip)$/i.test(new URL(url).pathname);
 
-/** Keeps a copy. A full disk doesn't matter: the file is then fetched again next time. */
+/**
+ * Keeps a copy. A full disk doesn't matter: the file is then fetched again next time.
+ * @param {string} cacheName
+ * @param {Request} request
+ * @param {Response} response
+ */
 function keep(cacheName, request, response) {
   const copy = response.clone();
   caches
@@ -249,7 +277,10 @@ function keep(cacheName, request, response) {
     .catch(() => {});
 }
 
-/** Looks only in this app's own caches, never in those of another app on the same origin. */
+/**
+ * Looks only in this app's own caches, never in those of another app on the same origin.
+ * @param {Request} request
+ */
 async function findInCaches(request) {
   for (const name of [VERSION, LARGE_FILES]) {
     const cache = await caches.open(name);
@@ -263,6 +294,7 @@ async function findInCaches(request) {
  * Answers a request for a page that has no file behind it: offline, or the server said 404 (an old link, a typo). The app's
  * own address gets the app. Any other is sent on to that address, because index.html finds its files by relative paths and
  * only works from its own folder.
+ * @param {Request} request
  */
 async function answerWithApp(request) {
   const home = new URL(self.registration.scope);
@@ -273,7 +305,10 @@ async function answerWithApp(request) {
   return (await cache.match('index.html')) || Response.error();
 }
 
-/** From the phone first. Only what isn't there comes from the network. */
+/**
+ * From the phone first. Only what isn't there comes from the network.
+ * @param {Request} request
+ */
 async function answer(request) {
   const kept = await findInCaches(request);
   if (kept) return kept;

@@ -30,7 +30,10 @@ let isReplacing = false;
 /** How often everything was cleared, so that a file picked before that isn't restored after it. */
 let clearCount = 0;
 
-/** Puts another record in place and saves it. When that fails, everything stays as it was. */
+/**
+ * Puts another record in place and saves it. When that fails, everything stays as it was.
+ * @param {AppState} next
+ */
 async function swapRecord(next) {
   const previous = state;
   replaceState(next);
@@ -52,10 +55,15 @@ const NOT_A_BACKUP = `That file isn't a ${APP_NAME} backup`;
 const FROM_NEWER_VERSION =
   'This backup came from a newer version of the app. Update the app, then import it again.';
 
+/**
+ * True for a plain record: not null, and not a list.
+ * @param {unknown} value
+ */
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /**
  * Reads the text of a backup file.
+ * @param {string} text
  * @returns {{ record?: AppState, problem?: string }}
  */
 function parseBackup(text) {
@@ -93,12 +101,16 @@ export function importBackup(event) {
   const clearCountWhenPicked = clearCount;
   const reader = new FileReader();
   reader.onload = () => {
-    if (!isReplacing && clearCountWhenPicked === clearCount) restoreBackup(reader.result);
+    if (!isReplacing && clearCountWhenPicked === clearCount) restoreBackup(String(reader.result));
   };
   reader.onerror = () => showToast("Couldn't read that file");
   reader.readAsText(file);
 }
 
+/**
+ * Puts a backup in place of what is there now, after keeping a copy of that to go back to.
+ * @param {string} text
+ */
 async function restoreBackup(text) {
   const { record, problem } = parseBackup(text);
   if (problem) {
@@ -136,6 +148,7 @@ export function importDate() {
   }
 }
 
+/** Drops the copy from before the import, and the date that offers to bring it back. */
 function forgetImport() {
   database.dropCopy(BEFORE_IMPORT_KEY);
   try {
@@ -166,7 +179,10 @@ export async function undoImport() {
 
 /* ---------- starting over ---------- */
 
-/** The record without its food and water log. */
+/**
+ * The record without its food and water log.
+ * @returns {AppState}
+ */
 export const withoutLog = () => ({
   ...state,
   log: [],

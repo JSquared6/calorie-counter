@@ -12,7 +12,11 @@ import { haptics } from './sound.js';
 /** The width of one tick, as in styles.css (`.ruler i`). */
 export const TICK_WIDTH = 12;
 
-/** An empty ruler. */
+/**
+ * An empty ruler.
+ * @param {string} id
+ * @param {string} label
+ */
 export const rulerHtml = (id, label) =>
   `<div class="ruler" id="${id}" role="slider" tabindex="0" aria-label="${escapeHtml(label)}"></div>`;
 
@@ -48,13 +52,29 @@ export function wireRuler(id, onTurn) {
   let lastTick = 0;
   let tick = 0;
 
+  /**
+   * The value a tick stands for.
+   * @param {number} index
+   */
   const valueAt = (index) => roundTo2((firstStep + index) * scale.step);
+  /**
+   * The nearest tick there is.
+   * @param {number} index
+   */
   const onRuler = (index) => clamp(index, 0, lastTick);
 
+  /**
+   * Tells screen readers the value.
+   * @param {number} value
+   */
   const describe = (value) => {
     element.setAttribute('aria-valuenow', value);
     element.setAttribute('aria-valuetext', `${formatNumber(value, 2)} ${scale.unit}`.trim());
   };
+  /**
+   * Takes over the tick that was scrolled to, with a small tap.
+   * @param {number} index
+   */
   const turnTo = (index) => {
     if (index === tick) return;
     tick = index;
@@ -62,6 +82,10 @@ export function wireRuler(id, onTurn) {
     haptics.tap();
     onTurn(valueAt(tick));
   };
+  /**
+   * Moves to a tick, for the arrow keys.
+   * @param {number} index
+   */
   const jumpTo = (index) => {
     turnTo(onRuler(index));
     element.scrollLeft = tick * TICK_WIDTH;
@@ -75,19 +99,26 @@ export function wireRuler(id, onTurn) {
     if (tapped) jumpTo(Number(tapped.dataset.i));
   });
   element.addEventListener('keydown', (event) => {
-    const steps = {
+    /** @type {Record<string, number>} */
+    const stepsByKey = {
       ArrowLeft: -1,
       ArrowDown: -1,
       ArrowRight: 1,
       ArrowUp: 1,
       PageDown: -scale.stepsPerLabel,
       PageUp: scale.stepsPerLabel,
-    }[event.key];
+    };
+    const steps = stepsByKey[event.key];
     if (!steps) return;
     event.preventDefault();
     jumpTo(tick + steps);
   });
 
+  /**
+   * One tick, with a number at every few.
+   * @param {unknown} _
+   * @param {number} index
+   */
   const tickHtml = (_, index) => {
     const hasLabel = (firstStep + index) % scale.stepsPerLabel === 0;
     const label = hasLabel ? `<b>${formatNumber(valueAt(index), 2)}</b>` : '';
@@ -95,6 +126,10 @@ export function wireRuler(id, onTurn) {
   };
 
   return {
+    /**
+     * Draws the ruler again for another range or unit.
+     * @param {RulerScale} newScale
+     */
     setScale(newScale) {
       scale = newScale;
       firstStep = Math.round(scale.from / scale.step);
@@ -105,6 +140,10 @@ export function wireRuler(id, onTurn) {
       element.setAttribute('aria-valuemax', valueAt(lastTick));
       describe(valueAt(0));
     },
+    /**
+     * Moves the ruler to a value without telling that it turned.
+     * @param {number | null} value
+     */
     moveTo(value) {
       if (!scale || !(value >= 0)) return;
       tick = onRuler(Math.round(value / scale.step) - firstStep);

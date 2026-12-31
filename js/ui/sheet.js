@@ -6,6 +6,8 @@ import { $, $$, allowsMotion, applyDataStyles, escapeHtml } from '../core/dom.js
 import { syncUpdateBanner } from './banners.js';
 import { timeChip, timeWheels } from './time-picker.js';
 
+/** @typedef {import('../core/dom.js').PageElement} PageElement */
+
 const dialog = $('#sheet');
 
 /** @type {(() => void) | null} */
@@ -14,7 +16,10 @@ let onSheetClose = null;
 /** True while a sheet covers the screen. */
 export const isSheetOpen = () => dialog.open;
 
-/** What to do once the sheet closes, however it closes. */
+/**
+ * What to do once the sheet closes, however it closes.
+ * @param {(() => void) | null} handler
+ */
 export function setOnSheetClose(handler) {
   onSheetClose = handler;
 }
@@ -22,13 +27,14 @@ export function setOnSheetClose(handler) {
 /**
  * @typedef {object} SheetOptions
  * What a sheet has besides its title and content.
- * @property {() => void} [onClose] runs once when the sheet closes. Left out, the handler of the last sheet stays.
+ * @property {(() => void) | null} [onClose] runs once when the sheet closes, however it closes
  * @property {(() => void) | null} [back] adds a Back button that does this
  * @property {{ id: string, at: string }} [time] puts a time picker in the header (`ui/time-picker.js`)
  * @property {boolean} [isTray] the small floating panel that + Log opens. It has no header.
  */
 
 /**
+ * The top of a sheet: Back, the title or the time, and Close.
  * @param {string} title
  * @param {SheetOptions} options
  */
@@ -50,10 +56,10 @@ function headerHtml(title, { back, time }) {
  * @param {string} title
  * @param {string} body HTML
  * @param {SheetOptions} [options]
- * @returns {any} the element that holds the body
+ * @returns {PageElement} the element that holds the body
  */
 export function openSheet(title, body, options = {}) {
-  const { onClose, back, isTray = false } = options;
+  const { onClose = null, back, isTray = false } = options;
   // A fresh body, so the handlers of the last one go with it.
   const oldBody = $('#sheetBody');
   const newBody = oldBody.cloneNode(false);
@@ -65,7 +71,7 @@ export function openSheet(title, body, options = {}) {
   newBody.innerHTML = isTray ? body : headerHtml(title, options) + body;
   applyDataStyles(newBody);
   newBody.scrollTop = 0;
-  if (onClose !== undefined) onSheetClose = onClose;
+  onSheetClose = onClose;
   for (const button of $$('[data-close]', newBody)) button.addEventListener('click', closeSheet);
   if (back) $('[data-back]', newBody).addEventListener('click', back);
   if (!$('#undo')) $('#toast').classList.remove('on'); // the last sheet's message would cover this one
@@ -83,6 +89,7 @@ export function closeSheet() {
 /** A little longer than the sheet takes to slide away (styles.css). */
 const SLIDE_AWAY_MS = 260;
 
+/** True when the sheet slides out, so its content has to stay until it is gone. */
 const slidesAway = () =>
   allowsMotion() && window.CSS && CSS.supports('transition-behavior', 'allow-discrete');
 
@@ -102,8 +109,15 @@ function emptySheet() {
   }, SLIDE_AWAY_MS);
 }
 
-/** Replaces the body with a copy that looks the same and does nothing: no ids, no forms, no handlers. */
+/**
+ * Replaces the body with a copy that looks the same and does nothing: no ids, no forms, no handlers.
+ * @param {PageElement} body
+ */
 function pictureOf(body) {
+  /**
+   * Everything in it that scrolls by itself, which a copy doesn't remember.
+   * @param {HTMLElement} root
+   */
   const scrollers = (root) => [root, ...$$('.ruler,.wheel', root)];
   const scrollPositions = scrollers(body).map(({ scrollTop, scrollLeft }) => ({
     scrollTop,
@@ -154,6 +168,10 @@ dialog.addEventListener('click', (event) => {
 /* ---------- dragging the top edge down closes it too ---------- */
 
 const CLOSING_DRAG_PX = 90;
+/**
+ * Where the finger went down, or null while nothing is dragged.
+ * @type {number | null}
+ */
 let dragStartY = null;
 let draggedPx = 0;
 
@@ -175,6 +193,7 @@ dialog.addEventListener('pointermove', (event) => {
   dialog.style.transform = `translateY(${draggedPx}px)`;
 });
 
+/** Closes the sheet when it was pulled down far enough, and puts it back otherwise. */
 function endDrag() {
   if (dragStartY == null) return;
   dragStartY = null;

@@ -44,7 +44,11 @@ import { openScanner } from './scan.js';
 
 const ROWS = 3;
 
-/** A quick entry with only calories, or calories and protein. */
+/**
+ * A quick entry with only calories, or calories and protein.
+ * @param {number} kcal
+ * @param {number | null} [protein]
+ */
 function quickNutrients(kcal, protein = null) {
   const nutrients = unknownNutrients();
   nutrients[KCAL] = kcal;
@@ -77,6 +81,7 @@ const BUTTONS = [
     id: 'tFind',
     label: 'Search',
     path: ICONS.search,
+    /** Opens the search with the keyboard up. */
     open() {
       openAddFood(adding.place);
       $('#aQ').focus();
@@ -114,10 +119,12 @@ export function openTray(place) {
 
   // the meals wait under the time, so the tray stays small; the chip says which one is picked
   $('#tMealT').insertAdjacentHTML('beforeend', ' <span id="tWhich"></span>');
+  /** Shows which meal is being filled. */
   const showMeal = () => {
     $('#tWhich').textContent = MEALS[adding.place.meal] || 'Which meal?';
   };
   const showRows = wireFoodRows($('#tList'));
+  /** Shows the foods usual for this meal. The offer to copy the day before takes the place of one. */
   const showUsualFoods = () => {
     const count = hasDayBefore ? ROWS - 1 : ROWS;
     const rows = usualFoods(adding.place.meal, count).map(rowOfEntry);
@@ -147,6 +154,7 @@ adding.goBack = backToTray;
 function wireQuickChips() {
   let entryId = '';
 
+  /** The entry that more taps add calories to, or null once the meal or the time has changed. */
   const growingEntry = () => {
     const entry = findEntry(entryId);
     const { meal, at } = adding.place;
@@ -167,8 +175,8 @@ function wireQuickChips() {
       updateEntries([before.id], { n: total });
     } else {
       const { date, meal, at } = adding.place;
-      const entry = { date, at, meal, name: QUICK_CALORIES, key: '', q: 1, unit: '', ug: null };
-      entryId = addEntry({ ...entry, n: total }).id;
+      const name = QUICK_CALORIES;
+      entryId = addEntry({ date, at, meal, name, key: '', q: 1, unit: '', ug: null, n: total }).id;
     }
     askForPersistentStorage();
     sounds.click();

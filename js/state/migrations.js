@@ -15,9 +15,15 @@ import { BARCODE_DIGITS } from './model.js';
 
 /** @typedef {import('./model.js').SavedRecord} SavedRecord */
 
-/** @param {unknown} value */
+/**
+ * True for a plain record: not null, and not a list.
+ * @param {unknown} value
+ */
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-/** @param {unknown} value */
+/**
+ * The list, or an empty one. Data that old versions saved isn't checked yet at this point.
+ * @param {unknown} value
+ */
 const listOf = (value) => (Array.isArray(value) ? value : []);
 
 // The numbers in this file are frozen. They describe how old data was brought up to date once, on people's phones, so they

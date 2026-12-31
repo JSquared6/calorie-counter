@@ -29,6 +29,8 @@ import { openQuickCalories } from './quick-calories.js';
 import { openScanner } from './scan.js';
 
 /** @typedef {import('../../domain/food-log.js').LogPlace} LogPlace */
+/** @typedef {import('../../state/model.js').LogEntry} LogEntry */
+/** @typedef {ReturnType<typeof wireFoodRows>} ShowRows */
 
 /** How many favorites show above the usual foods. */
 const TOP_FAVORITES = 3;
@@ -71,6 +73,7 @@ export function openAddFood(place, { showsOnlyFavorites = false, searchText = ''
   const showRows = wireFoodRows($('#aList'));
   const lastEntries = lastEntryByFood();
   const input = $('#aQ');
+  /** Shows what fits the search box: results, only favorites, or the usual foods. */
   const showList = () => {
     adding.searchText = input.value.trim();
     if (adding.searchText) showSearch(showRows, lastEntries);
@@ -106,6 +109,11 @@ function lastEntryByFood() {
 
 /* ---------- the lists ---------- */
 
+/**
+ * Shows what a search found, and says so when it is only a guess.
+ * @param {ShowRows} showRows
+ * @param {Map<string, LogEntry>} lastEntries
+ */
 function showSearch(showRows, lastEntries) {
   const { searchText, place } = adding;
   const { hits, isNear } = searchFoods(searchText);
@@ -123,6 +131,7 @@ function showSearch(showRows, lastEntries) {
   $('#aWater')?.addEventListener('click', () => addWater(place.date, glassMl()));
 }
 
+/** The offer to count a glass, for someone who looks for water among the foods. */
 const waterNote = () =>
   noteButton(
     'aWater',
@@ -131,12 +140,19 @@ const waterNote = () =>
     '+',
   );
 
+/**
+ * Shows every favorite, or how to make one.
+ * @param {ShowRows} showRows
+ */
 function showFavorites(showRows) {
   const rows = favoriteKeys().map(rowOfFavorite);
   showRows(rows, rows.map(foodRowHtml).join('') || NO_FAVORITES);
 }
 
-/** The first favorites, then what this person usually has. */
+/**
+ * The first favorites, then what this person usually has.
+ * @param {ShowRows} showRows
+ */
 function showUsual(showRows) {
   const allFavorites = favoriteKeys();
   const favorites = allFavorites.slice(0, TOP_FAVORITES).map(rowOfFavorite);
@@ -174,11 +190,19 @@ function showUsual(showRows) {
 /** The same meal of the day before, unless something was logged for this meal already. */
 function sameMealDayBefore() {
   const { date, meal } = adding.place;
+  /**
+   * True for an entry of the meal that is being filled.
+   * @param {LogEntry} entry
+   */
   const isThisMeal = (entry) => entry.meal === meal;
   if (!meal || entriesOn(date).some(isThisMeal)) return [];
   return entriesOn(addDays(date, -1)).filter(isThisMeal);
 }
 
+/**
+ * Logs a whole meal of the day before again.
+ * @param {LogEntry[]} entries
+ */
 function repeatMeal(entries) {
   const { place } = adding;
   const ids = entries.map((entry) => logAgain(entry, place).id);

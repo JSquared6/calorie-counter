@@ -32,13 +32,19 @@ import { findFood } from './foods.js';
 
 const SAID_MAX_CHARACTERS = 60;
 
-/** @param {string} text */
+/**
+ * A text split at its spaces.
+ * @param {string} text
+ */
 const words = (text) => text.trim().split(/\s+/);
 const preparationWords = new Set(singularWords(words(PREPARATION_WORDS).join(' ')));
 const calorieFreeNames = new Set(
   CALORIE_FREE_NAMES.split(';').map((name) => singularWords(words(name).join(' ')).join(' ')),
 );
-/** @param {string} word */
+/**
+ * True for a word that says how a food is prepared and not what it is: `chopped`, `fresh`.
+ * @param {string} word
+ */
 const isPreparationWord = (word) => preparationWords.has(word);
 
 /** Salt content aside, these are the same food. */
@@ -182,7 +188,10 @@ function mainPart(text) {
     // "cooked, shredded chicken": how it is cooked changes the food, so it stays with what follows
     /^cooked(?: and \w+)?$/.test(part) ? `cooked ${parts.slice(index + 1).join(' ')}` : part,
   );
-  /** @param {string} part */
+  /**
+   * True when a part of a line has a word in it that can be a food.
+   * @param {string} part
+   */
   const namesAFood = (part) => wordsOfIngredient(part).some((word) => !isPreparationWord(word));
   return readable.find(namesAFood) || parts[0] || '';
 }
@@ -224,7 +233,10 @@ function pickedBefore(said) {
  * @param {string} comparableName
  */
 function ownFoodCalled(comparableName) {
-  /** @param {{ name: string }} food */
+  /**
+   * True for a food with the wanted name, however either is written.
+   * @param {{ name: string }} food
+   */
   const isSameName = ({ name }) => toComparableName(toWords(name)) === comparableName;
   const food = state.foods.findLast(isSameName);
   if (food) return 'c:' + food.id;

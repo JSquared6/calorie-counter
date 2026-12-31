@@ -137,6 +137,7 @@ function parsePortions(text) {
 }
 
 /**
+ * A food of the built-in list, ready to log.
  * @param {string} key
  * @returns {Food | null}
  */
@@ -156,6 +157,7 @@ function findBuiltInFood(key) {
 /* ---------- the person's own ---------- */
 
 /**
+ * A food, favorite or recipe of the person's own, ready to log. Without a weight it can only be logged in servings.
  * @param {string} id
  * @returns {Food | null}
  */
@@ -168,6 +170,11 @@ function findOwnFood(id) {
     name: own.name,
     own,
     units: own.g ? withWeights([serving]) : [serving],
+    /**
+     * Counts in servings when the food has no weight, and by weight otherwise.
+     * @param {number} quantity
+     * @param {Unit} unit
+     */
     nutrientsFor(quantity, unit) {
       const isServings = unit.label === own.serving || !own.g;
       return scaleNutrients(own.n, isServings ? quantity : (quantity * unit.ug) / own.g);
@@ -270,7 +277,10 @@ export function favoriteKeys() {
     if (entry.key) lastUse.set(entry.key, position);
   });
   const meals = state.foods.filter(({ kind }) => kind === 'meal').map(({ id }) => 'c:' + id);
-  /** @param {string} key */
+  /**
+   * Where in the log a food was last used, or -1. Later is higher.
+   * @param {string} key
+   */
   const lastUseOf = (key) => lastUse.get(key) ?? -1;
   return [...new Set([...meals, ...state.favs])]
     .filter(findFood)
@@ -299,7 +309,10 @@ const COUNTED_THINGS = new RegExp(
     'pretzel|sachet|ball|bun|meal|jug|taco|cupcake|brownie)\\b',
 );
 
-/** @param {string} word */
+/**
+ * The plural of a unit: `patty` is `patties`, `box` is `boxes`.
+ * @param {string} word
+ */
 function toPlural(word) {
   if (/(patty|pastry|gummy)$/.test(word)) return word.slice(0, -1) + 'ies';
   return word + (/(glass|sandwich|pouch|box)$/.test(word) ? 'es' : 's');

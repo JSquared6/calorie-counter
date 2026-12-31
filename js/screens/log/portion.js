@@ -25,18 +25,12 @@ import {
   setStarred,
 } from '../../domain/foods.js';
 import { askForPersistentStorage } from '../../state/store.js';
-import {
-  bigNumberInput,
-  choiceValue,
-  selectOnFocus,
-  setPressed,
-  wireChoices,
-} from '../../ui/controls.js';
+import { bigNumberInput, selectOnFocus, setPressed, wireChoices } from '../../ui/controls.js';
 import { render } from '../../ui/router.js';
 import { rulerHtml, wireRuler } from '../../ui/ruler.js';
 import { closeSheet, openSheet } from '../../ui/sheet.js';
 import { haptics, sounds } from '../../ui/sound.js';
-import { chosenTime, mealChoices, wireMealAndTime } from '../../ui/time-picker.js';
+import { chosenMeal, chosenTime, mealChoices, wireMealAndTime } from '../../ui/time-picker.js';
 import { showToast } from '../../ui/toast.js';
 import { addedMessage, adding } from './adding.js';
 import { CREDIT_LINE } from './credit.js';
@@ -58,10 +52,15 @@ import { openProductLabel } from './product-label.js';
 /** @typedef {import('../../state/model.js').LogEntry} LogEntry */
 /** @typedef {import('../../state/model.js').OwnFood} OwnFood */
 /** @typedef {import('../../state/model.js').Product} Product */
+/** @typedef {import('../../domain/foods.js').Unit} Unit */
 
 /** What drinks are called, to ask for the calories in a bottle and not in a serving. */
 const DRINK = /\b(tea|water|soda|cola|juice|drink|lemonade|coffee|kombucha)\b/i;
 
+/**
+ * What one of a product is probably called: a drink with no unit of its own comes in bottles.
+ * @param {Product} product
+ */
 const likelyUnitName = ({ unitName, name }) =>
   unitName === 'serving' && DRINK.test(name) ? 'bottle' : unitName;
 
@@ -111,7 +110,11 @@ class PortionSheet {
     return last?.unit ? { quantity: last.q, unit: last.unit, ug: last.ug } : null;
   }
 
-  /** An entry keeps its own numbers when the food has changed since, until the person changes them here. */
+  /**
+   * An entry keeps its own numbers when the food has changed since, until the person changes them here.
+   * @param {number} quantity
+   * @param {Unit} unit
+   */
   nutrientsFor(quantity, unit) {
     const { entry, food, isEdited } = this;
     const calculate = entry && !isEdited ? nutrientsFromEntry(entry, food) : food.nutrientsFor;
@@ -136,6 +139,7 @@ class PortionSheet {
 
   /* ---------- opening ---------- */
 
+  /** Shows the sheet and makes it work. */
   open() {
     const { entry, food } = this;
     const { at } = entry || adding.place;
@@ -155,10 +159,13 @@ class PortionSheet {
     this.showUnit();
   }
 
+  /** What the sheet shows, from the name to the buttons. */
   html() {
     const { food, entry, amount, isEdited, unsavedProduct } = this;
     const { own, product } = food;
-    const editWords = product ? 'Edit unit or nutrition' : own && `Edit this ${kindName(own)}`;
+    const editWords = product
+      ? 'Edit unit or nutrition'
+      : own && `Edit this ${kindName(/** @type {OwnFood} */ (own))}`;
     const isSaved = !unsavedProduct;
     const kcalInOne = product && this.nutrientsFor(1, amount.units[0])[KCAL];
     return `${product ? productNote(product, { isSaved, isEdited, kcalInOne }) : ''}
@@ -176,6 +183,7 @@ class PortionSheet {
 
   /* ---------- the amount ---------- */
 
+  /** Keeps the field, the ruler, the units and the multiples in step with one amount. */
   wireAmount() {
     const input = $('#pQ');
     input.addEventListener('input', () => {
@@ -196,7 +204,10 @@ class PortionSheet {
     });
   }
 
-  /** Sets the amount the person picked on the ruler or the chips. */
+  /**
+   * Sets the amount the person picked on the ruler or the chips.
+   * @param {number} quantity
+   */
   setQuantity(quantity) {
     this.amount.quantity = roundTo2(quantity);
     this.isOwnAmount = true;
@@ -204,6 +215,7 @@ class PortionSheet {
     this.showSummary();
   }
 
+  /** Puts the amount in the field. */
   showQuantity() {
     $('#pQ').value = String(this.amount.quantity);
   }
@@ -218,13 +230,17 @@ class PortionSheet {
     this.showScale();
   }
 
+  /** Gives the ruler the scale of the present unit. */
   showScale() {
     this.ruler.setScale(this.amount.rulerScale);
     this.ruler.moveTo(this.amount.quantity);
     this.showSummary();
   }
 
-  /** The Grams switch. It isn't drawn again, so its highlight can slide. */
+  /**
+   * The Grams switch. It isn't drawn again, so its highlight can slide.
+   * @param {string} mode
+   */
   switchMode(mode) {
     const { amount } = this;
     const index = mode === 'g' ? amount.gramsIndex : amount.homeIndex;
@@ -235,6 +251,7 @@ class PortionSheet {
     this.showScale();
   }
 
+  /** Shows what the amount comes to, in the sum and on the button. */
   showSummary() {
     const { amount, entry } = this;
     const nutrients = this.nutrients();
@@ -262,6 +279,7 @@ class PortionSheet {
   wireLabelQuestion() {
     const doubtful = this.food.product;
     let unitName = likelyUnitName(doubtful);
+    /** Works out the product again from the calories that the person read on the label. */
     const settle = () => {
       const kcal = parseNumber($('#pAsk').value);
       const corrected = correctFromLabel(doubtful, kcal, unitName);
@@ -311,6 +329,7 @@ class PortionSheet {
     );
     const star = $('#pFav');
     const { key } = this.food;
+    /** Fills the star in or empties it. */
     const showStar = () => {
       star.textContent = isStarred(key) ? '★' : '☆';
       star.setAttribute('aria-pressed', String(isStarred(key)));
@@ -329,6 +348,7 @@ class PortionSheet {
 
   /* ---------- saving ---------- */
 
+  /** Logs the food or saves the changed entry. A product the app isn't sure of goes to its label first. */
   save() {
     if (this.isGuess) {
       this.askForLabel();
@@ -345,7 +365,7 @@ class PortionSheet {
       return;
     }
     const { quantity, unit } = amount;
-    const meal = choiceValue('pMeal');
+    const meal = chosenMeal('pMeal');
     const at = chosenTime('pMeal');
     if (unsavedProduct) saveProduct(unsavedProduct); // as it was logged, for the next scan
 
@@ -372,6 +392,7 @@ class PortionSheet {
 
   /* ---------- changing the food itself ---------- */
 
+  /** Opens the food itself to change it, a product or one of the person's own. */
   editFood() {
     if (this.food.product) this.editProduct();
     else openOwnFood({ id: /** @type {OwnFood} */ (this.food.own).id });
@@ -381,7 +402,7 @@ class PortionSheet {
   editProduct() {
     const { key, isScan, isEdited, unsavedProduct } = this;
     const { product } = this.food;
-    const place = { meal: choiceValue('pMeal'), at: chosenTime('pMeal') };
+    const place = { meal: chosenMeal('pMeal'), at: chosenTime('pMeal') };
     if (!this.entry) adding.place = { ...adding.place, ...place };
     const entry = this.entry && { ...this.entry, ...place };
     const quantity = this.amount.quantity || 1;
@@ -397,6 +418,10 @@ class PortionSheet {
           isEdited,
           start: { quantity, unit: label },
         }),
+      /**
+       * Comes back with the label that was typed. A new usual amount replaces the one chosen here.
+       * @param {Product} changed
+       */
       onDone(changed) {
         const hasNewUsualAmount = changed.defaultUnits !== product.defaultUnits;
         const isNowSettled = changed.check !== product.check;

@@ -5,10 +5,21 @@
 import { clamp } from './numbers.js';
 
 /**
+ * @typedef {{
+ *   addEventListener(type: string, handler: (event: any) => void, options?: any): void,
+ *   setAttribute(name: string, value: any): void,
+ *   cloneNode(deep?: boolean): any,
+ *   style: any,
+ * } & HTMLInputElement & { [name: string]: any }} PageElement
+ * An element found by a selector. Only the selector knows whether it is a field, a form or a video, so the type allows
+ * what any of them has.
+ */
+
+/**
  * The first element that matches a selector.
  * @param {string} selector
  * @param {ParentNode} [root]
- * @returns {any}
+ * @returns {PageElement}
  */
 export const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -16,9 +27,10 @@ export const $ = (selector, root = document) => root.querySelector(selector);
  * Every element that matches a selector, as an array.
  * @param {string} selector
  * @param {ParentNode} [root]
- * @returns {any[]}
+ * @returns {PageElement[]}
  */
-export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+export const $$ = (selector, root = document) =>
+  /** @type {PageElement[]} */ ([...root.querySelectorAll(selector)]);
 
 /** @type {Record<string, string>} */
 const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

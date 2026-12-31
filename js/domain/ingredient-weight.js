@@ -19,9 +19,15 @@ import { wordsOfIngredient } from './ingredient-food.js';
  * What one unit of an ingredient weighs, and whether that is known or a guess.
  */
 
-/** @param {number} grams */
+/**
+ * A weight the lists give.
+ * @param {number} grams
+ */
 const known = (grams) => ({ grams, isKnown: true });
-/** @param {number} grams */
+/**
+ * A usual weight. The line is then marked, so the person looks at it.
+ * @param {number} grams
+ */
 const guess = (grams) => ({ grams, isKnown: false });
 
 /* ---------- by the spoon or cup ---------- */
@@ -37,7 +43,10 @@ const OTHER_STATE = /yield|cooked|dry,|pureed|popped/;
 /** How well a portion fits a line: the size counts most, then the same measure and each word they share. */
 const FIT = { sameSize: 4, sameMeasure: 2, sharedWord: 2 };
 
-/** @param {string} unit */
+/**
+ * True for spoons, which measure out spices and oils, unlike cups.
+ * @param {string} unit
+ */
 const isSmallSpoon = (unit) => unit === 'tsp' || unit === 'tbsp';
 
 /**
@@ -125,6 +134,7 @@ const wholePortions = (food) =>
   );
 
 /**
+ * Makes a test for portions with a whole word in their name.
  * @param {string} word
  * @returns {(portion: Unit) => boolean}
  */
@@ -132,10 +142,14 @@ const hasWord = (word) => {
   const pattern = new RegExp(`\\b${word}\\b`);
   return ({ label }) => pattern.test(label);
 };
-/** @param {Unit} portion */
+/**
+ * True for the portion that stands for one without a size.
+ * @param {Unit} portion
+ */
 const isMedium = ({ label }) => /medium/.test(label);
 
 /**
+ * One can, bottle or package: from the grocery list, else from the portions of the food.
  * @param {GroceryItem | null} item
  * @param {IngredientAmount} amount
  * @param {Unit[]} portions
@@ -150,6 +164,7 @@ function weighPack(item, amount, portions) {
 }
 
 /**
+ * One slice, clove or stalk, by the size that was written if the food has a portion for it.
  * @param {GroceryItem | null} item
  * @param {IngredientAmount} amount
  * @param {Unit[]} portions
@@ -173,6 +188,7 @@ function weighPiece(item, amount, portions, sizeFactor) {
 }
 
 /**
+ * One whole egg, onion or apple. The grocery list goes before the portions, except for a written size.
  * @param {GroceryItem | null} item
  * @param {IngredientAmount} amount
  * @param {Unit[]} portions

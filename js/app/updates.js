@@ -63,6 +63,7 @@ export async function registerServiceWorker() {
   }
 }
 
+/** Looks for a new version when the app comes back into view, but not more often than `CHECK_EVERY_MS`. */
 function checkWhenShown() {
   let lastCheck = Date.now();
   document.addEventListener('visibilitychange', () => {

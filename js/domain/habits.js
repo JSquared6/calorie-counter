@@ -28,13 +28,19 @@ const STEADY_SPREAD = 0.12;
 const SUNDAY = 0;
 const SATURDAY = 6;
 
-/** @param {number[]} values */
+/**
+ * How far values spread around their average, squared.
+ * @param {number[]} values
+ */
 const variance = (values) => {
   const mean = average(values);
   return average(values.map((value) => (value - mean) ** 2));
 };
 
-/** @param {{ date: string }} day */
+/**
+ * True for a Saturday or a Sunday.
+ * @param {{ date: string }} day
+ */
 const isWeekend = ({ date }) => [SUNDAY, SATURDAY].includes(toDate(date).getDay());
 
 /**
@@ -56,9 +62,15 @@ function weekendHabit(days) {
   return `You eat about ${size} calories ${gap > 0 ? 'more' : 'less'} a day on weekends than on weekdays.`;
 }
 
-/** @param {LogEntry[]} entries */
+/**
+ * Says which meal is the biggest, when most food has a meal and one clearly leads.
+ * @param {LogEntry[]} entries
+ */
 function biggestMealHabit(entries) {
-  /** @param {LogEntry[]} list */
+  /**
+   * The calories of some entries. Unknown ones count as none.
+   * @param {LogEntry[]} list
+   */
   const kcalOf = (list) => list.reduce((sum, entry) => sum + (entry.n[KCAL] || 0), 0);
   const total = kcalOf(entries);
   const areMealsNamed =
@@ -75,6 +87,7 @@ function biggestMealHabit(entries) {
 }
 
 /**
+ * Says which food is eaten on the most days, when that is often enough to mention.
  * @param {LogEntry[]} entries
  * @param {number} dayCount
  */
@@ -90,7 +103,10 @@ function favoriteFoodHabit(entries, dayCount) {
   return `The food you have most often is ${favorite.name}: ${favorite.dates.size} of your last ${dayCount} logged days.`;
 }
 
-/** @param {EatenDay[]} days */
+/**
+ * Says that the days are alike, when their calories stay close to the average.
+ * @param {EatenDay[]} days
+ */
 function steadyHabit(days) {
   const totals = days.map(({ kcal }) => kcal);
   const mean = average(totals);

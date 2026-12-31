@@ -5,7 +5,10 @@
 import { formatNumber } from '../../core/numbers.js';
 import { learnBurn, NEEDED } from '../../domain/checkin.js';
 
-/** @param {import('../../domain/checkin.js').LearnedBurn} learned */
+/**
+ * The burn that was learned, and what it was learned from.
+ * @param {import('../../domain/checkin.js').LearnedBurn} learned
+ */
 function knownHtml({ estimate, dayCount, weighInCount, isFresh }) {
   const nextCheckin = isFresh
     ? ''
@@ -14,7 +17,10 @@ function knownHtml({ estimate, dayCount, weighInCount, isFresh }) {
     <p class="muted">Worked out from ${dayCount} days of food and ${weighInCount} weigh-ins. It’s an estimate, and it gets steadier each week.${nextCheckin}</p>`;
 }
 
-/** @param {import('../../domain/checkin.js').LearnedBurn} learned */
+/**
+ * What is still missing before the burn can be learned.
+ * @param {import('../../domain/checkin.js').LearnedBurn} learned
+ */
 function unknownHtml({ dayCount, weighInCount, isOdd }) {
   const reason = isOdd
     ? 'The last few weeks don’t add up yet. That usually means some food went unlogged.'

@@ -42,6 +42,10 @@ const LEFT_ODD = [
   '0110111',
   '0001011',
 ];
+/**
+ * The pattern with bars for spaces, as the right half has them.
+ * @param {string} bits
+ */
 const swapBarsAndSpaces = (bits) => [...bits].map((bit) => (bit === '1' ? '0' : '1')).join('');
 const RIGHT = LEFT_ODD.map(swapBarsAndSpaces);
 const LEFT_EVEN = RIGHT.map((bits) => [...bits].reverse().join(''));
@@ -83,7 +87,10 @@ const MIDDLE_GUARD = [
   [49, 0],
 ];
 
-/** The last digit makes this sum a multiple of ten. */
+/**
+ * The last digit makes this sum a multiple of ten.
+ * @param {string} code
+ */
 function hasRightCheckDigit(code) {
   let sum = 0;
   for (let i = 0; i < code.length; i++) sum += code[i] * (i % 2 ? 3 : 1);
@@ -101,7 +108,10 @@ const SAMPLE_COUNT = COMPARED_MODULES * SAMPLES_PER_MODULE;
 /** Bars further away than this don't blur into a sample. */
 const BLUR_REACH = 9;
 
-/** Brings samples to an average of 0 and a length of 1, so two sets can be compared whatever the light. */
+/**
+ * Brings samples to an average of 0 and a length of 1, so two sets can be compared whatever the light.
+ * @param {Float64Array} samples
+ */
 function normalize(samples) {
   let average = 0;
   for (const sample of samples) average += sample;
@@ -184,6 +194,10 @@ class DarknessLine {
     for (let i = 0; i < values.length; i++) this.totals[i + 1] = this.totals[i] + values[i];
   }
 
+  /**
+   * The darkness of the line from its start to a place, which may fall inside a pixel.
+   * @param {number} position
+   */
   #totalUpTo(position) {
     const { length } = this;
     const at = position < 0 ? 0 : position > length ? length : position;
@@ -343,6 +357,7 @@ function readDigits(line, place, templates) {
   let parities = '';
   let totalFit = 0;
   let gap = 1;
+  /** Reads the six digits on one side of the middle bars. */
   const readHalf = (halfStart, halfTemplates, isLeft) => {
     for (let i = 0; i < DIGITS_PER_HALF; i++) {
       sampleDigit(line, place, halfStart + i * DIGIT_MODULES);

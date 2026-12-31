@@ -28,18 +28,31 @@ import {
 
 /* ---------- the pieces ---------- */
 
-/** What a line was taken for: `Onions, raw · 110 g`. */
+/**
+ * What a line was taken for: the food and its weight, or why it isn't counted.
+ * What a line was taken for: `Onions, raw · 110 g`.
+ * @param {RecipeLine} line
+ */
 function lineDetail({ key, ask, said, q, ug }) {
   if (!key) return ask ? 'Not found, so not counted. Tap to choose a food.' : 'Next to no calories';
   const name = findFood(key)?.name || said;
   return name + (ug ? ` · ${formatNumber(q * ug)} g` : '');
 }
 
+/**
+ * One ingredient, which opens to change it.
+ * @param {RecipeLine} line
+ * @param {number} index
+ */
 const lineRow = (/** @type {RecipeLine} */ line, index) =>
   `<button type="button" class="food" data-l="${index}"><span class="t"><b>${escapeHtml(line.text)}</b>` +
   `<small>${line.ask ? '<span class="check">Check</span> ' : ''}${escapeHtml(lineDetail(line))}</small></span>` +
   `<span class="num">${formatNumber(line.n[KCAL])}</span></button>`;
 
+/**
+ * Says how many lines of the text were not taken as ingredients.
+ * @param {number} count
+ */
 function leftOutNote(count) {
   if (!count) return '';
   const words =
@@ -49,6 +62,7 @@ function leftOutNote(count) {
   return `<p class="muted">${words}</p>`;
 }
 
+/** What one serving comes to. */
 function servingSummary() {
   const nutrients = servingNutrients();
   const hint = recipe.fresh
@@ -60,13 +74,16 @@ function servingSummary() {
   );
 }
 
+/** How many lines need a look. */
 function linesHeading() {
   const count = recipe.lines.filter(({ ask }) => ask).length;
   return count ? `${count} to check. Tap any line to change it.` : 'Tap a line to change it';
 }
 
+/** The number of servings as typed now. */
 const typedServings = () => parseNumber($('#rMakes').value);
 
+/** Shows the sum and the lines again after a change. */
 function showRecipe() {
   $('#rSum').innerHTML = isRecipeServings(typedServings())
     ? servingSummary()
@@ -84,6 +101,7 @@ function showRecipe() {
  */
 export function openRecipeReview(steps) {
   const isEditing = Boolean(recipe.id);
+  /** Goes back to the text, with the changed lines written into it. */
   const goBack = () => {
     linesToText();
     steps.toText();
@@ -140,6 +158,10 @@ export function openRecipeReview(steps) {
   });
 }
 
+/**
+ * The sheet: name, servings, sum and ingredients.
+ * @param {boolean} isEditing
+ */
 function formHtml(isEditing) {
   const nameOptions = {
     keyboard: 'text',

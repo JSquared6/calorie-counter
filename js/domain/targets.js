@@ -73,6 +73,7 @@ export const lowestSafeTarget = (profile) =>
 export const ageOf = (profile) => (profile.born ? new Date().getFullYear() - profile.born : null);
 
 /**
+ * The weight in kg that gives a body mass index at a height.
  * @param {number} bmi
  * @param {number} cm
  */

@@ -15,6 +15,8 @@ import {
 } from '../../core/nutrients.js';
 import { openSheet } from '../../ui/sheet.js';
 
+/** @typedef {import('../../core/nutrients.js').Nutrients} Nutrients */
+
 /** Each line: its words, its place in a nutrient list, its unit and its decimals. */
 const LINES = [
   { label: 'Calories', index: KCAL, unit: '', decimals: 0 },
@@ -27,7 +29,10 @@ const LINES = [
   { label: 'Sodium', index: SODIUM, unit: ' mg', decimals: 0 },
 ];
 
-/** The list. A nutrient nobody logged shows a dash and never a zero. */
+/**
+ * The list. A nutrient nobody logged shows a dash and never a zero.
+ * @param {Nutrients} nutrients
+ */
 export function nutrientRows(nutrients) {
   const rows = LINES.map(({ label, index, unit, decimals }) => {
     const value = nutrients[index];
@@ -37,7 +42,11 @@ export function nutrientRows(nutrients) {
   return `<dl class="rows">${rows.join('')}</dl>`;
 }
 
-/** Opens a sheet with all the numbers of a day. */
+/**
+ * Opens a sheet with all the numbers of a day.
+ * @param {string} title
+ * @param {Nutrients} nutrients
+ */
 export function openNutrients(title, nutrients) {
   openSheet(
     title,

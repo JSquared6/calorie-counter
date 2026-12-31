@@ -11,7 +11,10 @@ import {
 } from '../../domain/water.js';
 import { ringSvg } from '../../ui/dials.js';
 
-/** The card. Today wires its two buttons. */
+/**
+ * The card. Today wires its two buttons.
+ * @param {string} date
+ */
 export function waterCardHtml(date) {
   const drunk = waterOn(date);
   const goal = waterGoalMl();

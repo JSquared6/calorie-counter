@@ -18,6 +18,10 @@ import { haptics } from './sound.js';
  * @param {string} label what is being chosen, for screen readers
  */
 export function choiceRow(id, choices, chosen, label) {
+  /**
+   * True for the choice that starts out chosen.
+   * @param {Choice} choice
+   */
   const isChosen = (/** @type {Choice} */ [value]) => String(value) === String(chosen);
   const buttons = choices.map(
     (choice) =>
@@ -52,7 +56,7 @@ export function choiceList(id, choices, chosen, label) {
  */
 export function selectChoice(row, button) {
   const buttons = $$('button', row);
-  const index = buttons.indexOf(button);
+  const index = buttons.findIndex((other) => other === button);
   for (const other of buttons) other.setAttribute('aria-pressed', other === button);
   if (!row.dataset.n) return; // a list has no sliding highlight
   if (index >= 0) {
@@ -79,10 +83,17 @@ export function wireChoices(id, onChoose) {
   });
 }
 
-/** The chosen value, or `''`. */
+/**
+ * The chosen value, or `''`.
+ * @param {string} id
+ */
 export const choiceValue = (id) => $(`#${id} [aria-pressed=true]`)?.dataset.v ?? '';
 
-/** Marks which buttons of a group are on. */
+/**
+ * Marks which buttons of a group are on.
+ * @param {HTMLElement[]} buttons
+ * @param {(button: HTMLElement) => boolean} isOn
+ */
 export function setPressed(buttons, isOn) {
   for (const button of buttons) button.setAttribute('aria-pressed', String(isOn(button)));
 }
@@ -102,12 +113,21 @@ export const textField = (id, label, value, { keyboard = 'decimal', attributes =
   `<label class="f">${label}<input id="${id}" type="text" inputmode="${keyboard}" autocomplete="off" ` +
   `value="${escapeHtml(value ?? '')}" ${attributes}></label>`;
 
-/** The big number field that most amounts are typed in. */
+/**
+ * The big number field that most amounts are typed in.
+ * @param {string} id
+ * @param {string} label
+ * @param {string | number} value
+ * @param {string} [attributes]
+ */
 export const bigNumberInput = (id, label, value, attributes = '') =>
   `<input id="${id}" class="lg" type="text" inputmode="decimal" autocomplete="off" aria-label="${label}" ` +
   `value="${value}" ${attributes}>`;
 
-/** Selects the whole number when a field gets the focus, so typing replaces it. */
+/**
+ * Selects the whole number when a field gets the focus, so typing replaces it.
+ * @param {HTMLInputElement} input
+ */
 export const selectOnFocus = (input) => input.addEventListener('focus', () => input.select());
 
 /**
@@ -121,7 +141,10 @@ export const noteButton = (id, title, detail, sign = '›') =>
   `<button type="button" class="note" id="${id}"><span><b>${title}</b><small>${detail}</small></span>` +
   `<i aria-hidden="true">${sign}</i></button>`;
 
-/** An outline icon, drawn from one SVG path. */
+/**
+ * An outline icon, drawn from one SVG path.
+ * @param {string} path
+ */
 export const icon = (path) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 

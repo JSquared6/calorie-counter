@@ -51,6 +51,7 @@ const GUESSED_GRAMS_PER_TEASPOON = 5; // that of water
  */
 
 /**
+ * An amount that is simply a number of grams.
  * @param {number} grams
  * @returns {MeasuredAmount}
  */
@@ -82,13 +83,17 @@ function measureWrittenWeight(item, { grams, unit, kind }) {
   return inGrams(isDrained ? grams * item.drainedShare : grams);
 }
 
-/** @param {IngredientAmount} amount */
+/**
+ * An amount written as a weight. Milligrams become grams, because the app has no unit that small.
+ * @param {IngredientAmount} amount
+ */
 function measureWeight({ quantity, unit }) {
   if (unit === 'mg') return inGrams(quantity / 1000);
   return { quantity, unit, grams: GRAMS_IN[unit], isSure: true };
 }
 
 /**
+ * An amount in spoons or cups. Without a known weight it counts as heavy as water, and gets a check mark.
  * @param {Food} food
  * @param {GroceryItem | null} item
  * @param {IngredientAmount} amount
@@ -119,6 +124,7 @@ function guessAmount(food, item, amount, spoken) {
 }
 
 /**
+ * An amount counted in things: eggs, slices, cans.
  * @param {Food} food
  * @param {GroceryItem | null} item
  * @param {IngredientAmount} amount
@@ -136,6 +142,7 @@ function measurePieces(food, item, amount, spoken) {
 }
 
 /**
+ * Turns the amount of a line into a quantity of a unit with a known weight, by the first way that fits.
  * @param {Food} food
  * @param {GroceryItem | null} item
  * @param {IngredientAmount} amount

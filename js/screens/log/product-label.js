@@ -16,7 +16,9 @@ import { CREDIT_LINE } from './credit.js';
 import { ALL_FIELDS, nutrientField, nutrientFields, readNutrientFields } from './label-fields.js';
 
 /** @typedef {import('../../state/model.js').Product} Product */
+/** @typedef {import('../../core/nutrients.js').Nutrients} Nutrients */
 
+/** @type {import('../../core/limits.js').Range} */
 const GRAMS_IN_ONE = [0.1, 5000];
 
 /** Labels round calories to whole numbers from here on. */
@@ -50,12 +52,18 @@ export function openProductLabel(product, { back, onDone, onDelete }) {
   const inOneUnit = known
     ? scaleNutrients(known.per100g, known.gramsPerUnit / 100).map(asOnLabel)
     : null;
-  openSheet(known ? 'Unit and nutrition' : 'New product', formHtml(known, inOneUnit, onDelete), {
-    back,
-    onClose: render,
-  });
+  openSheet(
+    known ? 'Unit and nutrition' : 'New product',
+    formHtml(known, inOneUnit, Boolean(onDelete)),
+    {
+      back,
+      onClose: render,
+    },
+  );
 
+  /** What one unit is called, as typed now. */
   const unitName = () => cleanUnitName($('#fUnit').value.slice(0, TEXT_MAX.productUnit));
+  /** Shows the name of the unit above the numbers, and marks its chip. */
   const showUnit = () => {
     $('#fOne').textContent = `In one ${unitName()}`;
     setPressed($$('#fUnits button'), (chip) => chip.dataset.u === unitName());
@@ -76,6 +84,10 @@ export function openProductLabel(product, { back, onDone, onDelete }) {
     nutrientField(index).addEventListener('input', () => touched.add(index));
   });
   // when the weight changes, each number nobody touched follows it
+  /**
+   * True for a number that was known and hasn't been typed over, so rounding doesn't change it.
+   * @param {number} index
+   */
   const isUntouched = (index) => known?.per100g[index] != null && !touched.has(index);
   $('#fG').addEventListener('input', () => {
     const grams = readGrams();
@@ -102,9 +114,20 @@ export function openProductLabel(product, { back, onDone, onDelete }) {
   );
 }
 
+/** The weight of one unit in grams, as typed now. */
 const readGrams = () => parseWeight($('#fG').value, true);
 
+/**
+ * The form that copies a label.
+ * @param {Product | null} known
+ * @param {Nutrients | null} inOneUnit
+ * @param {boolean} hasDelete
+ */
 function formHtml(known, inOneUnit, hasDelete) {
+  /**
+   * Options for a field that takes words, where the others take numbers.
+   * @param {string} attributes
+   */
   const text = (attributes) => ({ keyboard: 'text', attributes });
   const unitChips = COMMON_UNITS.map(
     (unit) => `<button type="button" class="chip" data-u="${unit}">${unit}</button>`,
@@ -132,6 +155,9 @@ function formHtml(known, inOneUnit, hasDelete) {
 
 /**
  * Reads the form.
+ * @param {Partial<Product> & { code: string }} product
+ * @param {string} unitName
+ * @param {(index: number) => boolean} isUntouched
  * @returns {{ product?: Product, problem?: string }}
  */
 function readForm(product, unitName, isUntouched) {

@@ -13,6 +13,8 @@ import { openSheet } from '../../ui/sheet.js';
 import { adding } from './adding.js';
 import { openMeal } from './meal.js';
 
+/** @typedef {import('../../domain/food-log.js').MealGroup} MealGroup */
+
 /** Today and the week before it. */
 const DAYS = 8;
 const MEALS_MAX = 30;
@@ -21,9 +23,16 @@ const FOOD_NAMES_LENGTH = 120;
 const NOTHING_LOGGED =
   '<p class="muted">Log a meal first. Then you can save it here and add it again with one tap.</p>';
 
+/**
+ * The names of the foods in a meal.
+ * @param {MealGroup} group
+ */
 const foodNames = ({ entries }) => entries.map(({ name }) => name);
 
-/** True for a meal that is only a favorite, so it is saved already. */
+/**
+ * True for a meal that is only a favorite, so it is saved already.
+ * @param {MealGroup} group
+ */
 function isFavoriteAlready({ entries }) {
   if (entries.length !== 1) return false;
   return state.foods.some(({ kind, id }) => kind === 'meal' && entries[0].key === 'c:' + id);
@@ -45,6 +54,11 @@ function recentMeals() {
   return meals.slice(0, MEALS_MAX);
 }
 
+/**
+ * A recent meal to make a favorite of.
+ * @param {{ date: string, group: MealGroup }} meal
+ * @param {number} index
+ */
 function mealRow({ date, group }, index) {
   const names = foodNames(group).join(', ').slice(0, FOOD_NAMES_LENGTH);
   return (

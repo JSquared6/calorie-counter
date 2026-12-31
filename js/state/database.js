@@ -42,7 +42,10 @@ const MIRROR_MAX_CHARACTERS = 1.5e6;
  * - `failed`: nothing was saved, for another reason
  */
 
-/** @type {(status: SaveStatus) => void} */
+/**
+ * Told how each save went. The app sets it when it starts.
+ * @type {(status: SaveStatus) => void}
+ */
 let onSaveStatus = () => {};
 
 /**
@@ -65,6 +68,7 @@ const isOutOfSpace = (error) =>
     error.code === 1014);
 
 /**
+ * Works out what to tell about a save from the errors of its two places. `low` means it was only just saved.
  * @param {boolean} isSaved
  * @param {unknown} mirrorError
  * @param {unknown} databaseError
@@ -77,10 +81,16 @@ function reportSave(isSaved, mirrorError, databaseError) {
   }
 }
 
-/** @param {string} key */
+/**
+ * The name a key has in localStorage, which other apps on this site share.
+ * @param {string} key
+ */
 const mirrorKey = (key) => `${APP_ID}-${key}`;
 
-/** @param {string} key */
+/**
+ * What the mirror holds, or null when there is nothing readable in it.
+ * @param {string} key
+ */
 function readMirror(key) {
   try {
     return JSON.parse(localStorage.getItem(mirrorKey(key)));
@@ -103,7 +113,10 @@ function writeMirror(key, json) {
   }
 }
 
-/** @param {string} key */
+/**
+ * Removes a mirror, so an old copy can't be taken for the newest.
+ * @param {string} key
+ */
 function dropMirror(key) {
   try {
     localStorage.removeItem(mirrorKey(key));
@@ -112,15 +125,24 @@ function dropMirror(key) {
   }
 }
 
-/** @param {IDBDatabase} connection */
+/**
+ * Makes the stores that are missing, in a new database or in one from an older version.
+ * @param {IDBDatabase} connection
+ */
 function createStores(connection) {
-  /** @param {string} name */
+  /**
+   * True when a store is there already.
+   * @param {string} name
+   */
   const has = (name) => connection.objectStoreNames.contains(name);
   if (!has(RECORD_STORE)) connection.createObjectStore(RECORD_STORE);
   if (!has(PRODUCT_STORE)) connection.createObjectStore(PRODUCT_STORE, { keyPath: 'code' });
 }
 
-/** @param {Product[]} products */
+/**
+ * Every product as text by its barcode, to see which ones changed.
+ * @param {Product[]} products
+ */
 const rowsByCode = (products) =>
   new Map(products.map((product) => [product.code, JSON.stringify(product)]));
 
@@ -147,7 +169,10 @@ export const database = {
   open() {
     return new Promise((resolve) => {
       const timeout = setTimeout(resolve, OPEN_TIMEOUT_MS);
-      /** @param {IDBDatabase | null} connection */
+      /**
+       * Ends the opening once, with a connection or without one.
+       * @param {IDBDatabase | null} connection
+       */
       const finish = (connection) => {
         clearTimeout(timeout);
         database.connection = connection;
@@ -225,6 +250,7 @@ export const database = {
     let isMirrored = false;
     /** @type {unknown} */
     let mirrorError = null;
+    /** Writes the mirror and remembers how that went. */
     const saveMirror = () => {
       mirrorError = writeMirror(key, json);
       isMirrored = !mirrorError;
@@ -239,6 +265,7 @@ export const database = {
     return new Promise((resolve) => {
       let isSettled = false;
       /**
+       * Answers once, whichever of success, error and timeout comes first. A failed save falls back to the mirror.
        * @param {boolean} isStored
        * @param {unknown} databaseError
        */
@@ -278,6 +305,7 @@ export const database = {
   keepCopy(key, state) {
     const json = JSON.stringify(state);
     return new Promise((resolve) => {
+      /** Keeps the copy in localStorage when the database can't. */
       const keepInMirror = () => resolve(!writeMirror(key, json));
       if (!database.connection) return keepInMirror();
       try {
@@ -309,6 +337,7 @@ export const database = {
 };
 
 /**
+ * Writes only the products that are new, changed or gone since the last save.
  * @param {IDBObjectStore} store
  * @param {Product[]} products
  * @param {Map<string, string>} newRows

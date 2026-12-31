@@ -41,11 +41,18 @@ import { animateChanges, sweepDials } from './animations.js';
 import { goToDay, shownDay, startingTime } from './day.js';
 import { isSwipedOpen, keepOneRowOpen, mealCards } from './meals.js';
 
+/** @typedef {import('../../core/nutrients.js').Nutrients} Nutrients */
+/** @typedef {import('../../state/model.js').Target} Target */
+
 /** From here on the number has five digits and needs smaller type. */
 const LONG_NUMBER = 9999.5;
 
 /* ---------- the pieces ---------- */
 
+/**
+ * The day that is shown, with buttons to the days beside it.
+ * @param {string} date
+ */
 function dayHeader(date) {
   const now = today();
   const isRecent = date === now || date === addDays(now, -1);
@@ -56,7 +63,10 @@ function dayHeader(date) {
     </div>`;
 }
 
-/** Seven days with a dot under each logged one: the last week, or the week up to an older day. */
+/**
+ * Seven days with a dot under each logged one: the last week, or the week up to an older day.
+ * @param {string} date
+ */
 function weekStrip(date) {
   const now = today();
   const lastDay = date >= addDays(now, 1 - DAYS_PER_WEEK) ? now : date;
@@ -74,7 +84,11 @@ function weekStrip(date) {
   return `<div class="week" role="group" aria-label="This week">${days.join('')}</div>`;
 }
 
-/** The big number: calories left, or calories eaten. A tap switches between them. */
+/**
+ * The big number: calories left, or calories eaten. A tap switches between them.
+ * @param {number} eaten
+ * @param {Target | null} target
+ */
 function calorieDial(eaten, target) {
   const left = target ? target.kcal - eaten : 0;
   const showsLeft = target && state.settings.show === 'left';
@@ -96,6 +110,12 @@ function calorieDial(eaten, target) {
   );
 }
 
+/**
+ * A ring for protein, carbs or fat. Without a goal it is only a number.
+ * @param {string} label
+ * @param {number | null} grams
+ * @param {number | undefined} goal
+ */
 function macroRing(label, grams, goal) {
   const eaten = grams ?? 0;
   const unit = goal ? ` / ${formatNumber(goal)} g` : ' g';
@@ -105,6 +125,11 @@ function macroRing(label, grams, goal) {
   );
 }
 
+/**
+ * The three rings, which open every nutrient of the day.
+ * @param {Nutrients} totals
+ * @param {Target | null} target
+ */
 const macroRings = (totals, target) =>
   '<button class="macs" id="macs" aria-label="Protein, carbs and fat. Tap for more.">' +
   macroRing('Protein', totals[PROTEIN], target?.p) +
@@ -129,6 +154,7 @@ const QUICK_BUTTONS =
 
 /* ---------- the screen ---------- */
 
+/** The whole Today screen. */
 function html() {
   const date = shownDay();
   const totals = totalsOn(date);
@@ -149,6 +175,7 @@ function html() {
   ].join('');
 }
 
+/** Switches the big number between calories left and calories eaten. */
 function toggleBigNumber() {
   state.settings.show = state.settings.show === 'left' ? 'eaten' : 'left';
   save();
@@ -156,6 +183,11 @@ function toggleBigNumber() {
   render();
 }
 
+/**
+ * Adds a glass of water. The button gets the focus back, because the screen was drawn again.
+ * @param {string} date
+ * @param {HTMLElement} button
+ */
 function addGlass(date, button) {
   const hadFocus = document.activeElement === button;
   if (!addWater(date, glassMl())) return;
@@ -163,18 +195,30 @@ function addGlass(date, button) {
   if (hadFocus) $('#wAdd').focus({ preventScroll: true });
 }
 
+/**
+ * Opens a card with things eaten together.
+ * @param {string} date
+ * @param {number} index
+ */
 function openMealCard(date, index) {
   const group = mealGroupsOn(date)[index];
   if (group) openMeal(date, group, { addFood: openAddFood });
 }
 
+/**
+ * Opens an entry, or closes the row when it was swiped open.
+ * @param {HTMLElement} button
+ */
 function openRow(button) {
-  const row = button.closest('.sw');
+  const row = /** @type {HTMLElement} */ (button.closest('.sw'));
   if (isSwipedOpen(row)) row.scrollLeft = 0;
   else openEntry(button.dataset.e);
 }
 
-/** What each button with an id does. */
+/**
+ * What each button with an id does.
+ * @type {Record<string, (date: string, button: HTMLElement) => void>}
+ */
 const buttonActions = {
   hero: toggleBigNumber,
   macs: (date) => openNutrients(formatDayName(date), totalsOn(date)),
@@ -182,16 +226,29 @@ const buttonActions = {
   wOpen: openWater,
   ciGo: openCheckin,
   bkGo: exportBackup,
+  /**
+   * Opens the search with the keyboard up.
+   * @param {string} date
+   */
   qFind(date) {
     openAddFood({ date, meal: '', at: startingTime(date) });
     $('#aQ').focus();
   },
+  /**
+   * Opens the scanner. Its Back button closes the sheet, because no tray is under it.
+   * @param {string} date
+   */
   qScan(date) {
     startAdding({ date, meal: '', at: startingTime(date) }, closeSheet);
     openScanner();
   },
 };
 
+/**
+ * Does what a tapped button says in its `data-` attributes.
+ * @param {string} date
+ * @param {HTMLElement} button
+ */
 function onTap(date, button) {
   const { day, dup, del, e: entryId, group, first } = button.dataset;
   if (day) goToDay(day);
@@ -203,6 +260,10 @@ function onTap(date, button) {
   else buttonActions[button.id]?.(date, button);
 }
 
+/**
+ * Makes the screen that was just drawn work, and moves what changed.
+ * @param {HTMLElement} view
+ */
 function wire(view) {
   const date = shownDay();
   wireInstallBanner();
@@ -212,7 +273,7 @@ function wire(view) {
     if (isDateKey(target.value)) goToDay(target.value);
   });
   view.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
+    const button = /** @type {HTMLElement} */ (event.target).closest('button');
     if (button) onTap(date, button);
   });
   keepOneRowOpen(view);

@@ -20,7 +20,10 @@ import { ALL_FIELDS, nutrientFields, readNutrientFields } from './label-fields.j
 
 /** @typedef {import('../../state/model.js').OwnFood} OwnFood */
 
-/** What one of the person's own foods is called in a button: `food`, `favorite` or `recipe`. */
+/**
+ * What one of the person's own foods is called in a button: `food`, `favorite` or `recipe`.
+ * @param {OwnFood} food
+ */
 export function kindName(food) {
   if (food.recipe) return 'recipe';
   return food.kind === 'meal' ? 'favorite' : 'food';
@@ -74,10 +77,15 @@ export function openOwnFood({ id, name = '', onCreated }) {
 }
 
 /**
+ * The form for a food: its name, its serving and what is in one.
  * @param {OwnFood | null} current
  * @param {string} newName what a new food starts with
  */
 function formHtml(current, newName) {
+  /**
+   * Options for a field that takes words, where the others take numbers.
+   * @param {string} attributes
+   */
   const text = (attributes) => ({ keyboard: 'text', attributes });
   const deleteButton =
     current &&

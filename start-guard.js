@@ -11,12 +11,17 @@
   const MOST_TRIES = 3;
   const TRIES_KEY = 'calorie-counter-start-tries'; // begins with APP_ID (js/config.js)
 
+  /**
+   * True for a script or a stylesheet. The app starts without a lost picture.
+   * @param {EventTarget | null} element
+   */
   const isNeededToStart = (element) =>
     element instanceof HTMLScriptElement ||
     (element instanceof HTMLLinkElement && element.rel === 'stylesheet');
 
   let isComplete = true;
 
+  /** Opens the page again, a few times at most, so a server that is down doesn't make it loop. */
   function tryAgain() {
     if (!isComplete) return; // the page is already on its way out
     isComplete = false;

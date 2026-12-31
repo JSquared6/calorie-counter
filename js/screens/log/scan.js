@@ -25,7 +25,10 @@ const HTML = `<div class="scan">
   </div>
 </div>`;
 
-/** Shows what is happening. The sheet may have closed in the meantime. */
+/**
+ * Shows what is happening. The sheet may have closed in the meantime.
+ * @param {string} text
+ */
 function showStatus(text) {
   const status = $('#camT');
   if (status && status.textContent !== text) status.textContent = text;
@@ -39,12 +42,17 @@ export function openScanner() {
   /** @type {LiveScan | null} */
   let liveScan = null;
 
+  /** Turns the camera off. It is safe to call twice. */
   const stop = () => {
     isOpen = false;
     liveScan?.stop();
     stopCamera(stream);
     stream = null;
   };
+  /**
+   * Goes on to the product, once.
+   * @param {string} code
+   */
   const onFound = (code) => {
     if (!isOpen) return;
     stop();
@@ -53,10 +61,12 @@ export function openScanner() {
     lookUpProduct(code);
   };
   openSheet('Scan a barcode', HTML, {
+    /** Turns the camera off before going back. */
     back() {
       stop();
       adding.goBack();
     },
+    /** Turns the camera off when the sheet is swiped away. */
     onClose() {
       stop();
       render();
@@ -71,6 +81,7 @@ export function openScanner() {
     else showToast('That number doesn’t look right. Check it and try again.');
   });
 
+  /** Opens the camera and starts reading, unless the sheet was closed in the meantime. */
   const startCamera = async () => {
     const opened = await openCamera();
     if (!isOpen) {
@@ -78,7 +89,7 @@ export function openScanner() {
       return;
     }
     stream = opened;
-    const video = $('#camV');
+    const video = /** @type {any} */ ($('#camV'));
     video.srcObject = stream;
     await video.play().catch(() => {});
     showStatus('Point at the barcode, any way up');
@@ -101,6 +112,11 @@ export function openScanner() {
   });
 }
 
+/**
+ * Reads a barcode from a photo the person picked.
+ * @param {HTMLInputElement} input
+ * @param {(code: string) => void} onFound
+ */
 async function readPickedPhoto(input, onFound) {
   const [photo] = input.files;
   input.value = ''; // so the same photo can be picked again
@@ -115,7 +131,10 @@ async function readPickedPhoto(input, onFound) {
   }
 }
 
-/** Shown once, the first time. */
+/**
+ * Shown once, the first time.
+ * @param {string} details
+ */
 function showCameraDetails(details) {
   const line = $('#camD');
   if (!line?.hidden) return;

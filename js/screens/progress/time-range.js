@@ -18,7 +18,10 @@ export const TIME_RANGES = [
 /** How many days are shown. It is kept while the app is open. */
 export let daysShown = FOUR_WEEKS;
 
-/** Changes how many days the charts show. */
+/**
+ * Changes how many days the charts show.
+ * @param {number} days
+ */
 export function setDaysShown(days) {
   daysShown = days;
 }
@@ -26,7 +29,10 @@ export function setDaysShown(days) {
 /** The first day shown. */
 export const firstDayShown = () => addDays(today(), 1 - daysShown);
 
-/** The words under a chart. */
+/**
+ * The words under a chart.
+ * @param {string} from
+ */
 export const chartLabels = (from) => [formatShortDate(from), 'Today'];
 
 /* ---------- lines ---------- */
@@ -52,9 +58,13 @@ export function chartPoints(line, from, toShown) {
 /** True when a bar is a day, false when it is a week. */
 export const areBarsDays = () => daysShown === FOUR_WEEKS;
 
+/** How many bars a chart has: one a day for four weeks, and one a week for longer. */
 const barCount = () => (areBarsDays() ? FOUR_WEEKS : Math.floor(daysShown / DAYS_IN_WEEK));
 
-/** The day of a bar, or the last day of its week. */
+/**
+ * The day of a bar, or the last day of its week.
+ * @param {number} index
+ */
 export function dayOfBar(index) {
   const barsAgo = barCount() - 1 - index;
   return addDays(today(), -barsAgo * (areBarsDays() ? 1 : DAYS_IN_WEEK));

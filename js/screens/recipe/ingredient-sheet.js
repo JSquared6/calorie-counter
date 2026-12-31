@@ -24,6 +24,8 @@ import { editableNumber } from '../log/portion-html.js';
 import { keepDraft, recipe } from './draft.js';
 
 /** @typedef {import('../../state/model.js').RecipeLine} RecipeLine */
+/** @typedef {import('../../domain/foods.js').Food} Food */
+/** @typedef {import('../../domain/foods.js').Unit} Unit */
 
 /** How many foods are offered before the person searches, and after. */
 const SUGGESTIONS_MAX = 4;
@@ -56,10 +58,14 @@ class IngredientSheet {
     this.line = line;
     this.back = back;
     this.isAmountTyped = false;
-    /** The foods in the list, in order. */
+    /**
+     * The foods in the list, in order.
+     * @type {ReturnType<typeof searchFoods>['hits']}
+     */
     this.hits = [];
   }
 
+  /** Shows the sheet and makes it work. */
   open() {
     const { line, back } = this;
     openSheet(
@@ -92,6 +98,7 @@ class IngredientSheet {
 
   /* ---------- the food and its amount ---------- */
 
+  /** Shows the food this line counts as, with its amount, or that there is none. */
   showFood() {
     const { line } = this;
     const box = $('#lNow');
@@ -115,6 +122,7 @@ class IngredientSheet {
     this.showSummary();
 
     const input = $('#lA');
+    /** Takes the amount over from the field and the unit list. */
     const readAmount = () => this.setAmount(food, parseNumber(input.value), units[unitIndex]);
     input.addEventListener('input', readAmount);
     selectOnFocus(input);
@@ -124,6 +132,12 @@ class IngredientSheet {
     });
   }
 
+  /**
+   * Works the line out again for an amount. One that can't be saved leaves the line without calories.
+   * @param {Food} food
+   * @param {number | null} quantity
+   * @param {Unit} unit
+   */
   setAmount(food, quantity, unit) {
     const nutrients = isWithinLimit(quantity, 'q') ? food.nutrientsFor(quantity, unit) : null;
     if (nutrients && areNutrientsWithinLimits(nutrients)) {
@@ -141,6 +155,7 @@ class IngredientSheet {
     this.showSummary();
   }
 
+  /** Shows what the amount comes to. */
   showSummary() {
     const { n, q, ug } = this.line;
     const grams = ug ? ` · ${formatNumber(q * ug)} g` : '';
@@ -150,6 +165,7 @@ class IngredientSheet {
 
   /* ---------- choosing another food ---------- */
 
+  /** Lists other foods the line could mean, found by its own words until something is typed. */
   showList() {
     const { line } = this;
     const typed = $('#lQ').value.trim();
@@ -165,6 +181,10 @@ class IngredientSheet {
     $('#lList').innerHTML = buttons.join('') || nothing;
   }
 
+  /**
+   * Reads the line again as another food, so its amount fits that food.
+   * @param {string} key
+   */
   chooseFood(key) {
     this.line = parseRecipeLine(this.original.text, key);
     this.isAmountTyped = false;
@@ -177,7 +197,10 @@ class IngredientSheet {
 
   /* ---------- the ways out ---------- */
 
-  /** @param {RecipeLine} line */
+  /**
+   * Puts the finished line in the recipe and goes back to it.
+   * @param {RecipeLine} line
+   */
   putInRecipe(line) {
     recipe.lines[this.index] = line;
     keepDraft();
@@ -185,6 +208,7 @@ class IngredientSheet {
     this.back();
   }
 
+  /** Keeps the line as it is now. A food without an amount has to get one first. */
   finish() {
     const { line } = this;
     if (!line.key) {
@@ -198,6 +222,7 @@ class IngredientSheet {
     this.putInRecipe({ ...line, text: this.isAmountTyped ? textOf(line) : line.text, ask: '' });
   }
 
+  /** Keeps the line with no calories, for things like water or a bay leaf. */
   countAsZero() {
     this.putInRecipe({
       ...this.original,
@@ -211,6 +236,7 @@ class IngredientSheet {
     });
   }
 
+  /** Takes the line out of the recipe, with an Undo that puts it back in its place. */
   remove() {
     const { index, original, back } = this;
     const openedRecipe = recipe;
@@ -228,7 +254,10 @@ class IngredientSheet {
   }
 }
 
-/** A line written again with its new amount, so going back to the text keeps the change. */
+/**
+ * A line written again with its new amount, so going back to the text keeps the change.
+ * @param {RecipeLine} line
+ */
 function textOf(line) {
   const sizes = ['whole', 'small', 'medium', 'large'];
   let unit = line.unit.replace(/[,(].*$/, '').trim(); // "cup, chopped" is a cup

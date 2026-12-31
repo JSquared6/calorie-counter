@@ -8,7 +8,10 @@ import { haptics } from '../../ui/sound.js';
 
 const MULTIPLES = [0.5, 1, 1.5, 2];
 
-/** Buttons for half, once, one and a half and twice the usual amount. */
+/**
+ * Buttons for half, once, one and a half and twice the usual amount.
+ * @param {string} id
+ */
 export const multipleChips = (id) =>
   `<div class="chips" id="${id}" role="group" aria-label="Times the usual amount">` +
   MULTIPLES.map(
@@ -31,6 +34,10 @@ export function wireMultiples(id, onChoose) {
   });
 }
 
-/** Marks the chips that match what is typed now. */
+/**
+ * Marks the chips that match what is typed now.
+ * @param {string} id
+ * @param {(times: number) => boolean} isChosen
+ */
 export const markMultiples = (id, isChosen) =>
   setPressed($$(`#${id} button`), (chip) => isChosen(Number(chip.dataset.x)));

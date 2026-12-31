@@ -12,7 +12,10 @@ import { closeSheet, openSheet } from '../ui/sheet.js';
 /** Version 0.1.0 didn't write down which version the person had seen. */
 const FIRST_VERSION = '0.1.0';
 
-/** A version as one number, to compare: 0.7.12 is 7012. */
+/**
+ * A version as one number, to compare: 0.7.12 is 7012.
+ * @param {string} version
+ */
 const toVersionNumber = (version) =>
   version.split('.').reduce((total, part) => total * 1000 + Number(part), 0);
 

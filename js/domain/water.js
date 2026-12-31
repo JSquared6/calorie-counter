@@ -16,8 +16,13 @@ const DEFAULT_GOAL = { us: 64 * ML_PER_FLUID_OUNCE, metric: 2000 };
 /** A glass, a can, a bottle and a big bottle, in the unit on show. */
 const DRINK_SIZES = { us: [8, 12, 16.9, 24], metric: [250, 330, 500, 750] };
 
-/** @param {{ us: any, metric: any }} choices */
+/**
+ * Picks from a pair of values the one for the units the person uses.
+ * @template T
+ * @param {{ us: T, metric: T }} choices
+ */
 const inUnitsShown = (choices) => (usesUsUnits() ? choices.us : choices.metric);
+/** Ounces are shown with one decimal, and millilitres with none. */
 const decimalsShown = () => (usesUsUnits() ? 1 : 0);
 
 /** The unit for water, as chosen: `oz` or `ml`. */

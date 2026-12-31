@@ -20,14 +20,21 @@ import {
   firstDayShown,
 } from './time-range.js';
 
+/** @typedef {import('../../domain/food-log.js').EatenDay} EatenDay */
+
 /** The days shown, and those of them to average: today isn't over yet. */
 function readDays() {
   const days = eatenDays(firstDayShown(), today());
   return { days, finishedDays: fullDays(days.filter(({ date }) => date !== today())) };
 }
 
+/** The height of each bar: the calories of a day, or the average day of a week. */
 function calorieBars() {
   const { days, finishedDays } = readDays();
+  /**
+   * A day in the shape that the bars take.
+   * @param {EatenDay} day
+   */
   const toAmount = ({ date, kcal }) => ({ date, amount: kcal });
   return barValues(days.map(toAmount), finishedDays.map(toAmount));
 }
@@ -65,10 +72,18 @@ export function wireEatingCard() {
   const values = calorieBars();
   const openButton = $('#barGo');
   let pickedDay = '';
+  /**
+   * What a bar stands for, in words.
+   * @param {number} index
+   */
   const describe = (index) => {
     const kcal = values[index];
     return describeBar(index, kcal == null ? null : `${formatNumber(kcal)} cal`);
   };
+  /**
+   * Shows a tapped bar in words. A bar that is one day can be opened.
+   * @param {number} index
+   */
   const onPick = (index) => {
     pickedDay = dayOfBar(index);
     $('#barSay').textContent = describe(index);

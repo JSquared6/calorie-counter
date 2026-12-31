@@ -30,6 +30,7 @@ export const backupText = () =>
     data: state,
   });
 
+/** Notes when the backup was made and how much was logged by then, so the app knows when to remind. */
 function rememberBackup() {
   state.settings.lastBackup = today();
   state.settings.entriesAtBackup = state.log.length;
@@ -61,6 +62,12 @@ export async function exportBackup() {
   showToast('Backup saved to your downloads');
 }
 
+/**
+ * Hands the browser a file to save.
+ * The link stays on the page for a moment, because some browsers read it only after the click.
+ * @param {string} name
+ * @param {string} text
+ */
 function download(name, text) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([text], { type: JSON_TYPE }));

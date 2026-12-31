@@ -28,9 +28,11 @@ export function phoneReader() {
   return phoneReaderPromise;
 }
 
+/** The phone's own barcode reader for the kinds of code on food, or null when it has none. */
 async function findPhoneReader() {
   try {
     const { BarcodeDetector } = /** @type {any} */ (window);
+    /** @type {string[]} */
     const supported = await BarcodeDetector.getSupportedFormats();
     const formats = supported.filter((format) => PHONE_FORMATS.includes(format));
     return formats.includes('ean_13') ? new BarcodeDetector({ formats }) : null;
@@ -39,11 +41,15 @@ async function findPhoneReader() {
   }
 }
 
-/** Reads a picture with the phone's own reader. Returns the digits, or `''`. */
+/**
+ * Reads a picture with the phone's own reader. Returns the digits, or `''`.
+ * @param {HTMLCanvasElement} canvas
+ */
 export async function readWithPhone(canvas) {
   const reader = await phoneReader();
   if (!reader) return '';
   try {
+    /** @type {{ rawValue: string, format: string, boundingBox: DOMRectReadOnly }[]} */
     const found = await within(reader.detect(canvas), PHONE_READER_TIMEOUT_MS);
     const codes = found.map(({ rawValue, format, boundingBox: box }) => ({
       code: normalizeBarcode(rawValue, format),
@@ -67,6 +73,7 @@ const ZXING_OPTIONS = {
   maxNumberOfSymbols: 8,
 };
 
+/** @type {Promise<any> | null} */
 let zxingPromise = null;
 
 /** Loads zxing on first use, because most visits never scan. */
@@ -78,6 +85,7 @@ export function loadZxing() {
   return zxingPromise;
 }
 
+/** Loads the shipped reader's script. It is large, so only a scan asks for it. */
 function addZxingScript() {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
@@ -85,6 +93,10 @@ function addZxingScript() {
     script.onload = () => {
       try {
         const { ZXingWASM } = /** @type {any} */ (window);
+        /**
+         * Tells the reader where its WebAssembly file is.
+         * @param {string} file
+         */
         const locateFile = (file) => (file.endsWith('.wasm') ? ZXING_WASM : file);
         ZXingWASM.prepareZXingModule({ overrides: { locateFile } });
         resolve(ZXingWASM);
@@ -97,9 +109,13 @@ function addZxingScript() {
   });
 }
 
-/** Reads a picture with zxing. Returns the digits, or `''`. */
+/**
+ * Reads a picture with zxing. Returns the digits, or `''`.
+ * @param {HTMLCanvasElement} canvas
+ */
 export async function readWithZxing(canvas) {
   const zxing = await loadZxing();
+  /** @type {{ text: string, format: string, position: Record<'topLeft' | 'bottomRight', DOMPoint> }[]} */
   const found = await zxing.readBarcodes(pixelsOf(canvas), ZXING_OPTIONS);
   const codes = found.map(({ text, format, position: { topLeft, bottomRight } }) => ({
     code: normalizeBarcode(text, format),
@@ -130,6 +146,7 @@ let lastRequestId = 0;
 /** Who waits for each answer. */
 const waiting = new Map();
 
+/** Starts the worker that reads bent codes, and hands each answer to whoever asked for it. */
 function startBentWorker() {
   const worker = new Worker('js/workers/bent-barcode.js');
   worker.onmessage = ({ data }) => {

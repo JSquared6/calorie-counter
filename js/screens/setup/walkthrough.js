@@ -60,6 +60,7 @@ export function openWalkthrough({ nextScreen = '#today', farewell = '' }) {
 /** The page in the address, from 1. */
 const pageNumber = () => clamp(Math.trunc(Number(route.args[0])) || 1, 1, PAGES.length);
 
+/** The present page of the walkthrough. */
 function walkthroughHtml() {
   const number = pageNumber();
   const { title, text, picture } = PAGES[number - 1];
@@ -73,6 +74,7 @@ function walkthroughHtml() {
   </div>`;
 }
 
+/** Goes on to the screen that comes after it. The next walkthrough ends the usual way again. */
 function finish() {
   const { nextScreen, farewell } = ending;
   ending = AFTER_SETUP;
@@ -80,6 +82,7 @@ function finish() {
   if (farewell) showMoment('You’re all set', farewell);
 }
 
+/** Makes the buttons of the present page work. */
 function wireWalkthrough() {
   const number = pageNumber();
   $('#gNext').addEventListener('click', () => {

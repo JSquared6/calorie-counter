@@ -22,18 +22,32 @@ import { finishUndo, undoAdding } from '../../ui/undo.js';
 import { adding } from './adding.js';
 import { markAdded } from './food-rows.js';
 
+/** @typedef {import('../../state/model.js').LogEntry} LogEntry */
+/** @typedef {import('../../domain/food-log.js').MealGroup} MealGroup */
+
 /** How much of a list of foods fits in a line. */
 const FOOD_NAMES_LENGTH = 90;
 
-/** `Same as yesterday`, or `Same as the day before` when another day is on. */
+/**
+ * `Same as yesterday`, or `Same as the day before` when another day is on.
+ * @param {string} date
+ */
 export const sameAsTitle = (date) => `Same as ${date === today() ? 'yesterday' : 'the day before'}`;
 
-/** `Toast, Egg · 240 cal` */
+/**
+ * `Toast, Egg · 240 cal`
+ * @param {LogEntry[]} entries
+ */
 export function entriesInWords(entries) {
   const names = entries.map(({ name }) => name).join(', ');
   return `${escapeHtml(names.slice(0, FOOD_NAMES_LENGTH))} · ${formatNumber(totalOf(entries)[KCAL])} cal`;
 }
 
+/**
+ * One meal of the day before, with a button that copies it.
+ * @param {MealGroup} group
+ * @param {number} index
+ */
 function mealRow(group, index) {
   const name = escapeHtml(mealGroupName(group));
   return (
@@ -55,7 +69,15 @@ export function openDayBefore() {
 
   /** The ids that each meal added. */
   const addedIds = new Map();
+  /**
+   * Logs a meal again on this day, and returns the new ids.
+   * @param {MealGroup} group
+   */
   const copy = ({ entries }) => entries.map((entry) => logAgain(entry, { date }).id);
+  /**
+   * Undoes the copy of one meal.
+   * @param {number} index
+   */
   const takeBack = (index) => {
     removeEntries(addedIds.get(index) || []);
     addedIds.delete(index);

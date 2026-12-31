@@ -12,6 +12,8 @@ import { editableWeight, fromShownWeight, weightUnit } from '../../domain/units.
 import { state } from '../../state/store.js';
 import { choiceList, choiceRow, choiceValue, textField, wireChoices } from '../../ui/controls.js';
 
+/** @typedef {import('../../domain/targets.js').Goal} Goal */
+
 /** The question above the three goals. */
 export const GOAL_QUESTION = 'What would you like to do?';
 
@@ -20,11 +22,14 @@ export const goalChoices = () =>
   choiceList('gGoal', GOALS, hasGoal() ? state.profile.goal : null, 'Goal');
 
 /** The goal that is chosen on screen, or `''`. */
-export const chosenGoal = () => choiceValue('gGoal');
+export const chosenGoal = () => /** @type {Goal | ''} */ (choiceValue('gGoal'));
 
 /* ---------- pace and goal weight ---------- */
 
-/** The fields that follow the goals of losing and gaining: how fast, and up to what weight. */
+/**
+ * The fields that follow the goals of losing and gaining: how fast, and up to what weight.
+ * @param {Goal} goal
+ */
 export function paceForm(goal) {
   const { goal: savedGoal, goalKg } = state.profile;
   const hint = '<p class="muted" id="gHint" aria-live="polite"></p>';
@@ -38,7 +43,11 @@ export function paceForm(goal) {
   );
 }
 
-/** What is filled in. For maintaining there is nothing to fill in. */
+/**
+ * What is filled in. For maintaining there is nothing to fill in.
+ * @param {Goal} goal
+ * @returns {{ goal: Goal, pace: number, goalKg: number | null }}
+ */
 function readPaceForm(goal) {
   if (goal === 'keep') return { goal, pace: state.profile.pace, goalKg: null };
   return {
@@ -48,8 +57,12 @@ function readPaceForm(goal) {
   };
 }
 
-/** Keeps the line that says what the choice means up to date. */
+/**
+ * Keeps the line that says what the choice means up to date.
+ * @param {Goal} goal
+ */
 export function wirePaceForm(goal) {
+  /** Says what the chosen pace comes to, and when the goal weight would be reached. */
   const showHint = () => {
     const { pace, goalKg } = readPaceForm(goal);
     const readableGoalKg = isWithinLimit(goalKg, 'kg') ? goalKg : null;
@@ -62,7 +75,11 @@ export function wirePaceForm(goal) {
   showHint();
 }
 
-/** @returns {string} what needs fixing, or `''` */
+/**
+ * Saves the goal with what the form says about pace and weight. Returns what is wrong, or `''`.
+ * @param {Goal} goal
+ * @returns {string} what needs fixing, or `''`
+ */
 export const savePaceForm = (goal) => saveGoal(readPaceForm(goal));
 
 /* ---------- both together ---------- */
@@ -72,17 +89,24 @@ export const goalForm = () => goalChoices() + '<div id="gMore" class="stack"></d
 
 /** Makes {@link goalForm} work: choosing a goal shows the fields that go with it. */
 export function wireGoalForm() {
+  /**
+   * Shows the questions that belong to a goal, or none before one is chosen.
+   * @param {Goal | ''} goal
+   */
   const showPaceForm = (goal) => {
     const more = $('#gMore');
     more.innerHTML = goal ? paceForm(goal) : '';
     applyDataStyles(more);
     if (goal) wirePaceForm(goal);
   };
-  wireChoices('gGoal', showPaceForm);
+  wireChoices('gGoal', () => showPaceForm(chosenGoal()));
   showPaceForm(chosenGoal());
 }
 
-/** @returns {string} what needs fixing, or `''` */
+/**
+ * Saves the whole form. Returns what is wrong, or `''`.
+ * @returns {string} what needs fixing, or `''`
+ */
 export function saveGoalForm() {
   const goal = chosenGoal();
   return goal ? savePaceForm(goal) : 'Choose one first';

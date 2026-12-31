@@ -38,7 +38,9 @@ const PAGE = { hello: 0, goal: 1, about: 2, pace: 3, sizes: 4, target: 5 };
 
 const NO_TARGET_FAREWELL = 'Add your first food whenever you like';
 
+/** The target worked out from the answers so far, or null when too few were given. */
 const suggestedPlan = () => planFor(state.profile, trendKg());
+/** True for someone who wants to stay at their weight, which needs no pace. */
 const isMaintaining = () => state.profile.goal === 'keep';
 
 /** The pages after the first one. Maintaining needs no pace. */
@@ -51,16 +53,25 @@ function pagesToAsk() {
 /** The page in the address. */
 const currentPage = () => clamp(Math.trunc(Number(route.args[0])) || 0, PAGE.hello, PAGE.target);
 
+/**
+ * Goes to a page, at its top.
+ * @param {number} page
+ */
 function openPage(page) {
   scrollTo(0, 0);
   go(`#welcome/${page}`);
 }
 
+/** Goes to the next page there is something to ask on. */
 function openNextPage() {
   const page = currentPage();
   openPage(pagesToAsk().find((other) => other > page) ?? page + 1);
 }
 
+/**
+ * Notes that the setup is done, and shows how the app works.
+ * @param {string} farewell
+ */
 function finishSetup(farewell) {
   state.settings.welcomed = true;
   save();
@@ -95,6 +106,7 @@ const PAGES = {
         state.settings.units = units;
         save();
       }),
+    /** Goes on from the first page, by way of the home screen steps on a phone. */
     next() {
       // This comes first, because on an iPhone the home screen app starts with an empty log.
       if (isPhone() && !isInstalled()) openInstallSteps(openNextPage);
@@ -108,6 +120,7 @@ const PAGES = {
     body: goalChoices(),
     wire: () => wireChoices('gGoal'),
     changesTarget: true,
+    /** Saves the chosen goal. Returns what is wrong, or `''`. */
     save() {
       const goal = chosenGoal();
       if (!goal) return 'Choose one to go on';
@@ -144,6 +157,7 @@ const PAGES = {
     text: 'Optional. A tape often shows change before the scale does.',
     body: sizeFields(state.body.find(({ date }) => date === today())),
     skipButton: 'Not now',
+    /** Saves the tape measurements, if any were typed. Returns what is wrong, or `''`. */
     save() {
       const { sizes, problem } = readSizeFields();
       if (problem) return problem;
@@ -159,7 +173,10 @@ const PAGES = {
   },
 };
 
-/** @returns {SetupPage} */
+/**
+ * The last page for someone who left out what a target needs.
+ * @returns {SetupPage}
+ */
 const noTargetPage = () => ({
   title: 'You’re ready',
   text: 'Without a birth year, height and weight there’s no target yet. You can still log food, and add them later under You.',
@@ -170,6 +187,7 @@ const noTargetPage = () => ({
 });
 
 /**
+ * The last page, with the target and how it was worked out.
  * @param {import('../../domain/targets.js').Plan} plan
  * @returns {SetupPage}
  */
@@ -187,6 +205,7 @@ function targetPage({ kcal, p, c, f, burn, goal, note }) {
   };
 }
 
+/** Takes the suggested target and finishes. */
 function acceptPlan() {
   const plan = suggestedPlan();
   if (!plan) {
@@ -199,6 +218,7 @@ function acceptPlan() {
   finishSetup(`${formatNumber(plan.kcal)} calories a day, to start`);
 }
 
+/** The present page of the setup. */
 function welcomeHtml() {
   const page = currentPage();
   const pages = pagesToAsk();
@@ -212,6 +232,7 @@ function welcomeHtml() {
   </form>`;
 }
 
+/** Makes the buttons and the form of the present page work. */
 function wireWelcome() {
   const page = PAGES[currentPage()]();
   page.wire?.();

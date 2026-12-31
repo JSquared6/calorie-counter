@@ -8,7 +8,7 @@ import { isWithinLimit, LIMITS } from '../../core/limits.js';
 import { formatNumber, parseNumber } from '../../core/numbers.js';
 import { latestWeighIn, saveBodyRecord } from '../../domain/body.js';
 import { editableWeight, fromShownWeight, toShownWeight, weightUnit } from '../../domain/units.js';
-import { BODY_SIZES } from '../../state/model.js';
+import { BODY_SIZE_FIELDS } from '../../state/model.js';
 import { state } from '../../state/store.js';
 import { bigNumberInput, confirmOnSecondTap, selectOnFocus, textField } from '../../ui/controls.js';
 import { render } from '../../ui/router.js';
@@ -25,6 +25,7 @@ import { readSizeFields, sizeFields } from '../forms/size-fields.js';
 const RULER_REACH = 15;
 
 /**
+ * The form for a weigh-in and the tape measurements, filled in when it changes an old one.
  * @param {BodyRecord | undefined} record the one being changed
  * @param {BodyRecord | undefined} last the last weigh-in
  */
@@ -37,7 +38,7 @@ function formHtml(record, last) {
     weight,
     `placeholder="${placeholder}"`,
   );
-  const hasSizes = record && Object.keys(BODY_SIZES).some((size) => record[size] != null);
+  const hasSizes = record && BODY_SIZE_FIELDS.some((size) => record[size] != null);
   return `<form id="bForm" class="stack" autocomplete="off">
       <label class="f">Date<input type="date" id="bDate" value="${record ? record.date : today()}" max="${today()}"></label>
       <div class="amt">${weightInput}<span>${weightUnit()}</span></div>
@@ -86,11 +87,14 @@ export function openBody(id) {
 /**
  * The weight field and its ruler. The ruler starts at the last weight but fills in the number only when it is moved, and
  * nothing can be saved until something is filled in, so last week's weight is never logged by accident.
+ * @param {BodyRecord | null} record
+ * @param {BodyRecord | null} last
  */
 function wireWeight(record, last) {
   const input = $('#bKg');
   const rulerElement = $('#bR');
 
+  /** A new record needs at least one number before it can be saved. */
   const updateSaveButton = () => {
     const inputs = $$('#bForm input:not([type=date])');
     $('#bSave').disabled = !record && !inputs.some(({ value }) => value.trim());
@@ -99,6 +103,10 @@ function wireWeight(record, last) {
     input.value = String(weight);
     updateSaveButton();
   });
+  /**
+   * Moves the ruler to a typed weight, with a new scale when it is off the present one.
+   * @param {number | null} weight
+   */
   const showOnRuler = (weight) => {
     if (!isWithinLimit(fromShownWeight(weight), 'kg')) return;
     if (!ruler.covers(weight)) {
@@ -131,7 +139,11 @@ function wireWeight(record, last) {
   });
 }
 
-/** The weight typed, in kg. The same number as shown means the same weight, to the gram. */
+/**
+ * The weight typed, in kg. The same number as shown means the same weight, to the gram.
+ * @param {BodyRecord | null} record
+ * @param {BodyRecord | null} last
+ */
 function readWeight(record, last) {
   const weight = parseNumber($('#bKg').value);
   const shownKg = (record || last)?.kg;
@@ -139,7 +151,12 @@ function readWeight(record, last) {
   return isUnchanged ? shownKg : fromShownWeight(weight);
 }
 
-/** @returns {string} what needs fixing, or `''` */
+/**
+ * Saves the form. Returns what is wrong, or `''`.
+ * @param {BodyRecord | null} record
+ * @param {BodyRecord | null} last
+ * @returns {string} what needs fixing, or `''`
+ */
 function saveForm(record, last) {
   const date = $('#bDate').value;
   const kg = readWeight(record, last);
@@ -157,7 +174,9 @@ function saveForm(record, last) {
 
   if (record) {
     // A field that was emptied is taken out.
-    const noSizes = Object.fromEntries(Object.keys(BODY_SIZES).map((size) => [size, null]));
+    /** @type {Partial<BodyRecord>} */
+    const noSizes = {};
+    for (const size of BODY_SIZE_FIELDS) noSizes[size] = null;
     saveBodyRecord(date, { ...noSizes, ...sizes, kg, fat }, record.id);
   } else {
     // A blank field leaves what this day already had.

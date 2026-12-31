@@ -160,7 +160,7 @@ import { SCHEMA_VERSION } from '../config.js';
 
 /**
  * The meals, by the letter that is saved.
- * @type {Record<MealLetter, string>}
+ * @type {Partial<Record<LogEntry['meal'], string>>}
  */
 export const MEALS = { b: 'Breakfast', l: 'Lunch', n: 'Dinner', s: 'Snack' };
 
@@ -180,8 +180,13 @@ export const BODY_SIZES = {
   neck: 'Neck',
 };
 
+/** @typedef {keyof typeof BODY_SIZES} BodySize */
+
+/** The fields of the tape measurements. */
+export const BODY_SIZE_FIELDS = /** @type {BodySize[]} */ (Object.keys(BODY_SIZES));
+
 /** Every field of a {@link BodyRecord} that holds a measurement. */
-export const BODY_FIELDS = /** @type {BodyField[]} */ (['kg', 'fat', ...Object.keys(BODY_SIZES)]);
+export const BODY_FIELDS = /** @type {BodyField[]} */ (['kg', 'fat', ...BODY_SIZE_FIELDS]);
 
 /** What a food key looks like: `u:01123`, `c:…` or `b:…`. */
 export const FOOD_KEY = /^[ucb]:[\w-]{1,40}$/;

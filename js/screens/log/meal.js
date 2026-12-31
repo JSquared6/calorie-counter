@@ -11,22 +11,29 @@ import { newId } from '../../core/objects.js';
 import { findEntry, logAgain, totalOf, updateEntries } from '../../domain/food-log.js';
 import { MEALS } from '../../state/model.js';
 import { save, state } from '../../state/store.js';
-import { choiceValue, textField } from '../../ui/controls.js';
+import { textField } from '../../ui/controls.js';
 import { go, render } from '../../ui/router.js';
 import { closeSheet, openSheet } from '../../ui/sheet.js';
 import { haptics, sounds } from '../../ui/sound.js';
-import { chosenTime, mealChoices, wireMealAndTime } from '../../ui/time-picker.js';
+import { chosenMeal, chosenTime, mealChoices, wireMealAndTime } from '../../ui/time-picker.js';
 import { showMoment, showToast } from '../../ui/toast.js';
 import { undoAdding } from '../../ui/undo.js';
 import { nutrientRows } from './nutrient-rows.js';
 
 /** @typedef {import('../../domain/food-log.js').LogPlace} LogPlace */
 /** @typedef {import('../../domain/food-log.js').MealGroup} MealGroup */
+/** @typedef {import('../../state/model.js').LogEntry} LogEntry */
+/** @typedef {import('../../core/nutrients.js').Nutrients} Nutrients */
 
+/** @type {import('../../core/limits.js').Range} */
 const FAVORITE_SERVINGS = [0.1, 100];
 const FAVORITE_NAME_MAX = 60;
 const FOOD_NAMES_LENGTH = 300;
 
+/**
+ * The name of a meal, or words for food without one.
+ * @param {LogEntry['meal']} meal
+ */
 const mealTitle = (meal) => MEALS[meal] || 'What you ate';
 
 /**
@@ -59,7 +66,8 @@ export function openMeal(date, { meal, at, entries }, { addFood, isSavingFavorit
     { onClose: render, time: { id: 'mWhen', at } },
   );
   const ids = entries.map(({ id }) => id);
-  const place = () => ({ date, meal: choiceValue('mWhen'), at: chosenTime('mWhen') });
+  /** The day, meal and time as they are chosen now. */
+  const place = () => ({ date, meal: chosenMeal('mWhen'), at: chosenTime('mWhen') });
 
   // another time or meal moves everything in it
   wireMealAndTime('mWhen', (newMeal, newTime) => {
@@ -69,6 +77,7 @@ export function openMeal(date, { meal, at, entries }, { addFood, isSavingFavorit
   $('#mAdd').addEventListener('click', () => addFood(place()));
   $('#mCopy')?.addEventListener('click', () => copyToToday(ids, place().meal));
 
+  /** Shows the form for the favorite in place of the button that opens it. */
   const openFavoriteForm = () => {
     $('#mSave').hidden = false;
     $('#mFav').hidden = true;
@@ -83,6 +92,11 @@ export function openMeal(date, { meal, at, entries }, { addFood, isSavingFavorit
   });
 }
 
+/**
+ * Logs a meal of another day again today, without a time.
+ * @param {string[]} ids
+ * @param {LogEntry['meal']} meal
+ */
 function copyToToday(ids, meal) {
   const copies = ids
     .map(findEntry)
@@ -96,6 +110,8 @@ function copyToToday(ids, meal) {
 
 /**
  * Saves the meal as a favorite.
+ * @param {Nutrients} totals
+ * @param {string[]} names
  * @returns {string} what needs fixing, or `''`
  */
 function saveFavorite(totals, names) {

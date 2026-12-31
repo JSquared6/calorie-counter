@@ -54,7 +54,10 @@ const SMALLEST_CHANGE_KCAL = 50;
  * @param {EatenDay[]} days
  */
 function isRecentEnough(days) {
-  /** @param {number} count */
+  /**
+   * How many of the full days are from the last `count` days.
+   * @param {number} count
+   */
   const daysSince = (count) => days.filter(({ date }) => date >= addDays(today(), -count)).length;
   const lastWeighIn = weighIns().findLast(({ date }) => date <= today());
   return (

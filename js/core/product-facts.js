@@ -54,6 +54,7 @@ const SAME_ENERGY = 0.15;
 const SAME_TYPED_NUMBER = 0.03;
 
 /**
+ * True when `a` and `b` differ by less than a part of `b`: 0.1 is 10%.
  * @param {number} a
  * @param {number} b
  * @param {number} part

@@ -6,11 +6,11 @@ import { $ } from '../../core/dom.js';
 import { KCAL, scaleNutrients } from '../../core/nutrients.js';
 import { addEntry, QUICK_CALORIES, updateEntries } from '../../domain/food-log.js';
 import { askForPersistentStorage } from '../../state/store.js';
-import { choiceValue, textField } from '../../ui/controls.js';
+import { textField } from '../../ui/controls.js';
 import { render } from '../../ui/router.js';
 import { closeSheet, openSheet } from '../../ui/sheet.js';
 import { haptics, sounds } from '../../ui/sound.js';
-import { chosenTime, mealChoices, wireMealAndTime } from '../../ui/time-picker.js';
+import { chosenMeal, chosenTime, mealChoices, wireMealAndTime } from '../../ui/time-picker.js';
 import { showToast } from '../../ui/toast.js';
 import { addedMessage, adding } from './adding.js';
 import { entryButtons, wireEntryButtons } from './entry-actions.js';
@@ -55,6 +55,7 @@ export function openQuickCalories({ entry, isCopy = false } = {}) {
 
   let times = 1; // how many times the entry as it was; numbers typed over the result stand
   if (entry) {
+    /** Marks the chosen multiple, if there is one. */
     const mark = () => markMultiples('qX', (chip) => chip === times);
     mark();
     wireMultiples('qX', (chosen) => {
@@ -74,7 +75,7 @@ export function openQuickCalories({ entry, isCopy = false } = {}) {
       return;
     }
     const name = $('#qName').value.trim().slice(0, NAME_MAX) || QUICK_CALORIES;
-    const meal = choiceValue('qMeal');
+    const meal = chosenMeal('qMeal');
     const at = chosenTime('qMeal');
     if (isEditing) {
       // the form doesn't show fiber, sugar and the rest, but they grow along

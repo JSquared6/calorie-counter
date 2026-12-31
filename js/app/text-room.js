@@ -8,6 +8,7 @@
 /** The widest page that gets each class, in rem: 360 and 300 px at the usual text size. */
 const WIDEST_REM = { narrow: 22.5, tiny: 18.75 };
 
+/** Marks the page as narrow when few letters fit across it: a small phone, or large text on any phone. */
 function fitToTextSize() {
   const page = document.documentElement;
   const widthInRem = page.clientWidth / parseFloat(getComputedStyle(page).fontSize);

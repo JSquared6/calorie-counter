@@ -43,12 +43,18 @@ const THEMES = [
   ['dark', 'Dark'],
 ];
 
-/** One line of a list that opens something. */
+/**
+ * One line of a list that opens something.
+ * @param {string} id
+ * @param {string} name
+ * @param {string} [value]
+ */
 const listRow = (id, name, value = '') =>
   `<button class="line" id="${id}"><span>${name}</span><span class="muted">${value}</span><i aria-hidden="true">›</i></button>`;
 
 /* ---------- the parts of the screen ---------- */
 
+/** The rows about the person, their goal and their target. */
 function profileSection() {
   const { profile } = state;
   const { cm, goal, goalKg } = profile;
@@ -71,11 +77,19 @@ const FITNESS_APP_LINK =
   '<span><b>Get the FMF Fitness App</b><small>Workouts to go with your food. Opens its page, where you can install it.</small></span>' +
   '<i aria-hidden="true">›</i></a>';
 
+/** The button that opens the sharing sheet. */
 const shareButton = () =>
   noteButton('yShare', 'Share with a friend', 'A link to send, or a code they can scan.');
 
+/** Units, theme, sound and water. */
 function preferencesSection() {
   const { units, theme, sound, water } = state.settings;
+  /**
+   * A switch with its name.
+   * @param {string} id
+   * @param {string} name
+   * @param {boolean} isOn
+   */
   const toggle = (id, name, isOn) =>
     `<label class="tgl"><span>${name}</span><input type="checkbox" id="${id}"${isOn ? ' checked' : ''}></label>`;
   return `<h2 class="sec">Preferences</h2><section class="tile wide stack">
@@ -86,6 +100,7 @@ function preferencesSection() {
   </section>`;
 }
 
+/** Backup, import and what the browser says about storage. */
 function dataSection() {
   const { lastBackup } = state.settings;
   const lastBackupText = lastBackup
@@ -108,6 +123,7 @@ const START_OVER_SECTION = `<h2 class="sec">Start over</h2><section class="tile 
   <button class="btn del" id="wipe">Erase everything on this device</button>
 </section>`;
 
+/** Help, the home screen steps and the version. */
 function appSection() {
   const canAddToHomeScreen = isPhone() && !isInstalled();
   return `<h2 class="sec">App</h2><section class="tile wide list">
@@ -125,6 +141,7 @@ const ABOUT_THE_APP = `<details class="tile wide"><summary>About this app</summa
   <button class="linkbtn" id="reset">Reload app files (keeps your data)</button>
 </details>`;
 
+/** The whole You screen. */
 const youHtml = () => `<h1 class="title">${escapeHtml(state.profile.name || 'You')}</h1>
   ${profileSection()}
   ${FITNESS_APP_LINK}${shareButton()}
@@ -136,18 +153,25 @@ const youHtml = () => `<h1 class="title">${escapeHtml(state.profile.name || 'You
 
 /* ---------- what it does ---------- */
 
+/**
+ * Saves one setting.
+ * @template {'units' | 'theme' | 'sound' | 'water'} Name
+ * @param {Name} name
+ * @param {import('../../state/model.js').Settings[Name]} value
+ */
 function setPreference(name, value) {
   state.settings[name] = value;
   save();
 }
 
+/** Makes the choices and switches work. */
 function wirePreferences() {
   wireChoices('pUnits', (units) => {
-    setPreference('units', units);
+    setPreference('units', /** @type {'us' | 'metric'} */ (units));
     render();
   });
   wireChoices('pTheme', (theme) => {
-    setPreference('theme', theme);
+    setPreference('theme', /** @type {'system' | 'light' | 'dark'} */ (theme));
     applyTheme();
   });
   $('#pSound').addEventListener('change', (event) => {
@@ -160,13 +184,19 @@ function wirePreferences() {
   });
 }
 
+/** Clears the food and water, and keeps the foods, weigh-ins and settings. */
 function clearLog() {
   if (state.log.length || state.water.length) startOver(withoutLog, 'Food and water log cleared');
   else showToast('The log is already empty');
 }
 
+/** Erases it all and starts the setup again. */
 const eraseEverything = () => startOver(createBlankState, 'Everything erased', '#welcome');
 
+/**
+ * Fills in what the browser says about storage. The answer can come after the screen was left.
+ * @param {HTMLElement} view
+ */
 async function showStorage(view) {
   const { persisted, use } = await describeStorage();
   if (!view.isConnected) return;
@@ -174,7 +204,16 @@ async function showStorage(view) {
   $('#stUse', view).textContent = use;
 }
 
+/**
+ * Makes the screen that was just drawn work.
+ * @param {HTMLElement} view
+ */
 function wireYou(view) {
+  /**
+   * Runs an action at a tap, if the button is there: some rows show only on a phone.
+   * @param {string} id
+   * @param {(event: { currentTarget: any }) => void} action
+   */
   const onClick = (id, action) => $('#' + id)?.addEventListener('click', action);
   onClick('yAbout', openAbout);
   onClick('yGoal', () => openGoal());

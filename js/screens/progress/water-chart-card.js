@@ -18,6 +18,7 @@ function readDays() {
   return { days, pastDays: days.filter(({ date }) => date !== today()) };
 }
 
+/** The height of each bar: the water of a day, or the average day of a week. */
 function waterBars() {
   const { days, pastDays } = readDays();
   return barValues(days, pastDays);
@@ -51,10 +52,18 @@ export function wireWaterChartCard() {
   const element = $('#wBars');
   if (!element) return;
   const values = waterBars();
+  /**
+   * What a bar stands for, in words.
+   * @param {number} index
+   */
   const describe = (index) => {
     const ml = values[index];
     return describeBar(index, ml == null ? null : formatVolume(ml));
   };
+  /**
+   * Shows a tapped bar in words.
+   * @param {number} index
+   */
   const onPick = (index) => {
     $('#wSay').textContent = describe(index);
   };

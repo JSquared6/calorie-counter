@@ -18,7 +18,10 @@ function returnToScreen() {
   else render();
 }
 
-/** Deletes an entry with one tap, because Undo brings it back. */
+/**
+ * Deletes an entry with one tap, because Undo brings it back.
+ * @param {string} id
+ */
 export function deleteEntry(id) {
   const undo = deleteWithUndo('log', id);
   if (!undo) return;
@@ -27,7 +30,10 @@ export function deleteEntry(id) {
   showToast('Deleted', undo);
 }
 
-/** Logs an entry a second time, on the same day and at the same time. */
+/**
+ * Logs an entry a second time, on the same day and at the same time.
+ * @param {string} id
+ */
 export function duplicateEntry(id) {
   const entry = findEntry(id);
   if (!entry) return;
@@ -38,12 +44,19 @@ export function duplicateEntry(id) {
   showToast(`${entry.name.slice(0, NAME_IN_TOAST_MAX)} added again`, () => undoAdding([copy.id]));
 }
 
-/** The two buttons at the end of a sheet that changes an entry. */
+/**
+ * The two buttons at the end of a sheet that changes an entry.
+ * @param {string} deleteId
+ */
 export const entryButtons = (deleteId) =>
   '<div class="g2"><button type="button" class="btn plain" id="eDup">Duplicate</button>' +
   `<button type="button" class="btn plain" id="${deleteId}">Delete</button></div>`;
 
-/** Makes the Duplicate and Delete buttons work. */
+/**
+ * Makes the Duplicate and Delete buttons work.
+ * @param {string} deleteId
+ * @param {string} entryId
+ */
 export function wireEntryButtons(deleteId, entryId) {
   $('#eDup').addEventListener('click', () => duplicateEntry(entryId));
   $('#' + deleteId).addEventListener('click', () => deleteEntry(entryId));

@@ -32,6 +32,10 @@ const SEXES = [
   ['', 'Rather not say'],
 ];
 
+/**
+ * The fields for height: feet and inches, or centimetres.
+ * @param {number | null} cm
+ */
 function heightFields(cm) {
   if (!usesUsUnits()) return textField('yCm', 'Height (cm)', cm ? Number(cm.toFixed(1)) : '');
   const inches = cm ? toHalfInches(cm) : null;
@@ -89,6 +93,10 @@ function readHeight() {
   return ((feet || 0) * INCHES_PER_FOOT + (inches || 0)) * CM_PER_INCH;
 }
 
+/**
+ * What is wrong with a year of birth, or `''`.
+ * @param {number | null} born
+ */
 function birthYearProblem(born) {
   const thisYear = new Date().getFullYear();
   if (!Number.isInteger(born) || !isNumberBetween(born, EARLIEST_BIRTH_YEAR, thisYear)) {

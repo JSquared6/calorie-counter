@@ -33,7 +33,10 @@ const RULER_SCALE = {
   metric: { from: 0, to: 5000, step: 50, stepsPerLabel: 5, unit: 'millilitres' },
 };
 
-/** Opens the sheet for a day's water. */
+/**
+ * Opens the sheet for a day's water.
+ * @param {string} date
+ */
 export function openWater(date) {
   const unit = volumeUnit();
   const shownTotal = editableVolume(waterOn(date));
@@ -92,9 +95,15 @@ export function openWater(date) {
 
 /**
  * Saves the form. A number left as it was shown keeps its exact amount, so opening and saving never drifts.
+ * @param {string} date
+ * @param {{ shownTotal: string, shownGoal: string, shownGlass: string }} shown
  * @returns {string} what needs fixing, or `''`
  */
 function saveWater(date, { shownTotal, shownGoal, shownGlass }) {
+  /**
+   * What is in a field, as text and as millilitres.
+   * @param {string} id
+   */
   const readField = (id) => {
     const text = $('#' + id).value.trim();
     const volume = parseNumber(text);

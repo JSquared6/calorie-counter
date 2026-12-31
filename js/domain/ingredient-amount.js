@@ -305,6 +305,7 @@ function takeWeightOfEach(text) {
   if (!match) return nothing;
   const [whole, written] = match;
   const rest = text.slice(whole.length);
+  /** The number in the written weight, for volumes that `gramsWrittenIn` doesn't know. */
   const firstNumber = () => toNumber(written.match(new RegExp(NUMBER))[0]);
   let grams = gramsWrittenIn(written);
   if (grams == null && /ml/.test(written)) grams = firstNumber();

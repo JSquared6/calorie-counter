@@ -15,6 +15,8 @@ import { closeSheet, openSheet } from '../../ui/sheet.js';
 import { sounds } from '../../ui/sound.js';
 import { showToast } from '../../ui/toast.js';
 
+/** @typedef {import('../../state/model.js').Target} Target */
+
 /** What a person can set themselves. The lowest is the safe floor for women, the lower of the two. */
 const OWN_KCAL = { from: 1200, to: 10000 };
 const OWN_GRAMS_MAX = 1000;
@@ -22,7 +24,11 @@ const OWN_GRAMS_MAX = 1000;
 const RULER_SCALE = { ...OWN_KCAL, step: 25, stepsPerLabel: 4, unit: 'calories' };
 const RULER_START_KCAL = 2000;
 
-/** @param {import('../../domain/targets.js').Plan} plan */
+/**
+ * The suggested target with a button to take it, or what is missing for one.
+ * @param {import('../../domain/targets.js').Plan} plan
+ * @param {boolean} isMainChoice
+ */
 function suggestionHtml(plan, isMainChoice) {
   if (!plan) {
     return '<p class="muted">Add your birth year, height and weight under About you to get a suggestion.</p>';
@@ -32,7 +38,16 @@ function suggestionHtml(plan, isMainChoice) {
     <button class="btn${isMainChoice ? ' primary' : ''}" id="tPlan">Use the suggestion</button>`;
 }
 
+/**
+ * The form for a target of the person's own.
+ * @param {Target | null} target
+ * @param {boolean} isMainChoice
+ */
 function ownTargetForm(target, isMainChoice) {
+  /**
+   * A number of the present target as whole, or empty when there is none.
+   * @param {number} value
+   */
   const shown = (value) => (target ? String(Math.round(value)) : '');
   const { kcal, p, c, f } = target ?? {};
   const wholeNumbers = { keyboard: 'numeric' };
@@ -85,7 +100,10 @@ export function openTarget() {
   });
 }
 
-/** @returns {string} what needs fixing, or `''` */
+/**
+ * Saves a typed target. Returns what is wrong, or `''`.
+ * @returns {string} what needs fixing, or `''`
+ */
 function saveOwnTarget() {
   const kcal = parseNumber($('#tK').value);
   const grams = ['tP', 'tC', 'tF'].map((id) => parseNumber($('#' + id).value));

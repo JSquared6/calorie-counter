@@ -131,7 +131,10 @@ const USUAL_TIME = { b: '08:00', l: '12:30', s: '15:30', n: '18:30', '': '23:59'
  * @returns {MealGroup[]}
  */
 export function mealGroupsOn(date) {
-  /** @param {LogEntry} entry */
+  /**
+   * Where an entry sits in the day, in minutes since midnight.
+   * @param {LogEntry} entry
+   */
   const minutesOf = (entry) => minutesOfDay(entry.at || USUAL_TIME[entry.meal]);
   /** @type {MealGroup[]} */
   const groups = [];
