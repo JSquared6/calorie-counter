@@ -164,8 +164,13 @@ export default [
     files: ['tests/**/*.js', 'tools/**/*.js', '*.config.js'],
     plugins: { jsdoc },
     settings: { jsdoc: { mode: 'typescript' } },
-    // No types here: nothing checks them.
-    rules: { ...DOCUMENTED, 'jsdoc/require-param': 'off', 'jsdoc/require-param-type': 'off' },
+    rules: DOCUMENTED,
+  },
+  {
+    files: ['tests/**/*.js', '*.config.js'],
+    ignores: ['tests/modules.js'],
+    // Nothing checks types here, so they are only written where they help.
+    rules: { 'jsdoc/require-param': 'off', 'jsdoc/require-param-type': 'off' },
   },
   {
     files: ['tests/**/*.js', 'tools/**/*.js'],

@@ -14,7 +14,7 @@ function pathsFromTheRoot() {
     manifest.start_url,
     manifest.scope,
     manifest.id,
-    ...manifest.icons.map((icon) => icon.src),
+    ...manifest.icons.map((/** @type {{ src: string }} */ icon) => icon.src),
   ];
   const pagePaths = files.pages
     .filter((page) => page !== NOT_FOUND_PAGE)

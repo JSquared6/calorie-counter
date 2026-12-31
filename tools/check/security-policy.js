@@ -14,7 +14,10 @@ const INLINE_CODE = new RegExp(
   ].join('|'),
 );
 
-/** What a page's security policy leaves open. */
+/**
+ * What a page's security policy leaves open.
+ * @param {string} policy
+ */
 function weaknessesOf(policy) {
   const weaknesses = [];
   if (!policy.includes("default-src 'self'")) weaknesses.push("default-src isn't 'self'");
@@ -24,7 +27,10 @@ function weaknessesOf(policy) {
   return weaknesses;
 }
 
-/** Checks the security policy of one page. */
+/**
+ * Checks the security policy of one page.
+ * @param {string} page
+ */
 function checkPolicyOf(page) {
   const [, policy] =
     read(page).match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i) || [];
@@ -37,7 +43,9 @@ function checkPolicyOf(page) {
 export function checkSecurityPolicy() {
   heading('Security policy: strict on every page, and nothing inline');
   files.pages.forEach(checkPolicyOf);
+  /** @type {string[]} */
   const inline = [];
+  /** @type {string[]} */
   const vendored = [];
   forEachCodeLine((line, file, number) => {
     if (file.endsWith('.css') || !INLINE_CODE.test(line)) return;

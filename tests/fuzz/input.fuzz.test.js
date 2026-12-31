@@ -1,6 +1,6 @@
 // Typed numbers, search, portions and products from the barcode list, fed random and hostile input.
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { boot } from '../harness.js';
 import { runs, TIMEOUT } from './scale.js';
 

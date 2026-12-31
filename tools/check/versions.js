@@ -2,7 +2,11 @@
 import { files, read } from './project-files.js';
 import { expectNone, fail, heading, pass } from './report.js';
 
-/** The value of a constant, read from the text of a file. */
+/**
+ * The value of a constant, read from the text of a file.
+ * @param {string} file
+ * @param {string} name
+ */
 const constantIn = (file, name) => read(file).match(new RegExp(`${name} = '?([^';]+)`))[1];
 
 /** The app and its service worker carry the same version, and the changelog has an entry for it. */

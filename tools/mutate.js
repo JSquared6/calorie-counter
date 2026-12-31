@@ -17,7 +17,10 @@ const FOLDERS = ['js/core', 'js/state', 'js/domain', 'js/app'];
 /** These tests don't run the app's modules, so no change here can fail them. */
 const UNRELATED_TESTS = 'tests/bent-barcode.test.js';
 
-/** What each comparison and choice becomes. */
+/**
+ * What each comparison and choice becomes.
+ * @type {Record<string, string>}
+ */
 const OPPOSITES = {
   '<': '>=',
   '<=': '>',
@@ -29,7 +32,12 @@ const OPPOSITES = {
   '||': '&&',
 };
 
-/** Every node of the code below `node`, with the chain of nodes above it. */
+/**
+ * Every node of the code below `node`, with the chain of nodes above it.
+ * @param {any} node
+ * @param {any[]} [above]
+ * @returns {Generator<{ node: any, above: any[] }>}
+ */
 function* walk(node, above = []) {
   if (!node || typeof node.type !== 'string') return;
   yield { node, above };
@@ -38,7 +46,10 @@ function* walk(node, above = []) {
   }
 }
 
-/** The changes to try on one file: `{ start, end, text }`, to replace that part of its source. */
+/**
+ * The changes to try on one file: `{ start, end, text }`, to replace that part of its source.
+ * @param {string} source
+ */
 function changesFor(source) {
   const code = parse(source, { ecmaVersion: 'latest', sourceType: 'module', range: true });
   const changes = [];
@@ -61,10 +72,19 @@ function changesFor(source) {
   return changes;
 }
 
-/** The line number of a place in the code. */
+/**
+ * The line number of a place in the code.
+ * @param {string} source
+ * @param {number} position
+ */
 const lineAt = (source, position) => source.slice(0, position).split('\n').length;
 
-/** True when a test fails on the changed file. */
+/**
+ * True when a test fails on the changed file.
+ * @param {string} file
+ * @param {string} changedSource
+ * @param {string} folder
+ */
 function isNoticed(file, changedSource, folder) {
   const changedFile = path.join(folder, 'changed.js');
   fs.writeFileSync(changedFile, changedSource);

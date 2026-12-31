@@ -5,12 +5,21 @@ import path from 'node:path';
 /** The folders that belong to the app. */
 const APP_FOLDERS = ['js', 'vendor', 'icons'];
 
-/** The text of a file. */
+/**
+ * The text of a file.
+ * @param {string} file
+ */
 export const read = (file) => fs.readFileSync(file, 'utf8');
-/** True when there is such a file. */
+/**
+ * True when there is such a file.
+ * @param {string} file
+ */
 export const exists = (file) => fs.existsSync(file);
 
-/** Every file in a folder and the folders inside it. */
+/**
+ * Every file in a folder and the folders inside it.
+ * @param {string} folder
+ */
 export function filesIn(folder) {
   return fs
     .readdirSync(folder, { recursive: true, withFileTypes: true })
@@ -19,7 +28,10 @@ export function filesIn(folder) {
     .sort();
 }
 
-/** True for a file with code that runs in the browser. */
+/**
+ * True for a file with code that runs in the browser.
+ * @param {string} file
+ */
 const isCode = (file) => /\.(js|css|html)$/.test(file);
 
 const appFiles = [
@@ -44,15 +56,22 @@ export const files = {
   modules: filesIn('js').filter((file) => !file.startsWith('js/workers/')),
 };
 
-/** Third-party code. It carries addresses and code paths that never run here, so some rules only warn about it. */
+/**
+ * Third-party code. It carries addresses and code paths that never run here, so some rules only warn about it.
+ * @param {string} file
+ */
 export const isVendored = (file) => file.startsWith('vendor/');
 
-/** A line that opens with a comment sign. */
+/**
+ * A line that opens with a comment sign.
+ * @param {string} line
+ */
 const isComment = (line) => /^\s*(\/\/|\/\*|\*|<!--)/.test(line);
 
 /**
  * Calls `visit(line, file, number)` for every line of our own rules' interest: no comments, and no lines marked
  * `check:allow` (for a deliberate exception, such as a link that is only shown).
+ * @param {(line: string, file: string, number: number) => void} visit
  */
 export function forEachCodeLine(visit) {
   for (const file of files.code) {

@@ -1,6 +1,6 @@
 // Saved data and import, fed random and hostile input. CAPPED config (vitest.fuzz.config.js): never remove the caps.
 import { expect, test } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { boot } from '../harness.js';
 import { runs, TIMEOUT } from './scale.js';
 

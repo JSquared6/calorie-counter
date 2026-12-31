@@ -2,7 +2,11 @@
 import { read } from './project-files.js';
 import { expectNone, fail, heading, pass } from './report.js';
 
-/** The declarations of the first rule with this selector. */
+/**
+ * The declarations of the first rule with this selector.
+ * @param {string} styles
+ * @param {string} selector
+ */
 function declarationsOf(styles, selector) {
   const start = styles.indexOf(`${selector} {`);
   if (start < 0) return [];
@@ -13,7 +17,10 @@ function declarationsOf(styles, selector) {
     .filter(Boolean);
 }
 
-/** The dark colours are there twice: for phones that are dark, and for people who chose dark. CSS can't share them. */
+/**
+ * The dark colours are there twice: for phones that are dark, and for people who chose dark. CSS can't share them.
+ * @param {string} styles
+ */
 function checkDarkColours(styles) {
   const ofPhone = declarationsOf(styles, ':root:not([data-theme])');
   const chosen = declarationsOf(styles, ":root[data-theme='dark']");
@@ -41,7 +48,10 @@ const SHARED_SIZES = [
   },
 ];
 
-/** A size that both the code and the styles use has to be the same in both. */
+/**
+ * A size that both the code and the styles use has to be the same in both.
+ * @param {string} styles
+ */
 function checkSharedSizes(styles) {
   for (const { file, name, selector, property } of SHARED_SIZES) {
     const size = read(file).match(new RegExp(`${name} = (\\d+)`))?.[1];

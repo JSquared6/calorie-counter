@@ -13,15 +13,24 @@ const FUZZ_SCALE = isFull ? '1' : '0.1';
 const FUZZ_WORKERS = '3'; // leaves room for the soak test beside it
 const LINES_SHOWN_ON_FAILURE = 40;
 
+/** @type {{ name: string, passed: boolean, seconds: number }[]} */
 const results = [];
 
-/** Runs a command to its end. Its output is shown only when it fails. */
+/**
+ * Runs a command to its end. Its output is shown only when it fails.
+ * @param {string} name
+ * @param {string} command
+ * @param {NodeJS.ProcessEnv} [extraEnv]
+ */
 function run(name, command, extraEnv = {}) {
   return new Promise((resolve) => {
     const startedAt = Date.now();
     const child = spawn(command, { shell: true, env: { ...process.env, ...extraEnv } });
     let output = '';
-    /** Keeps what a check prints, to show it when the check fails. */
+    /**
+     * Keeps what a check prints, to show it when the check fails.
+     * @param {unknown} chunk
+     */
     const collect = (chunk) => {
       output += chunk;
     };
