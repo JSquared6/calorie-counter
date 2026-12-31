@@ -5,7 +5,7 @@
  * them. Opening them sets nothing: only a turn of a wheel, or the button under them, does. The meal is the person's to
  * say, and both can stay blank.
  *
- * One id names all of it: the meals are `#id`, the chip `#idT` and the wheels `#idD`.
+ * One id names all of it: the meals are `#id`, the chip `#idTime` and the wheels `#idWheels`.
  * @module ui/time-picker
  */
 import {
@@ -43,7 +43,7 @@ const usesTwelveHours = (() => {
  */
 const countTo = (count) => Array.from({ length: count }, (_, index) => padTwo(index));
 
-/** The wheels, by the letter in their `data-w`. */
+/** The wheels, by the letter in their `data-wheel`. */
 const WHEELS = {
   h: {
     label: 'Hour',
@@ -61,8 +61,8 @@ const WHEELS = {
  * @param {string} time
  */
 export const timeChip = (id, time) =>
-  `<button type="button" class="at" id="${id}T" data-at="${escapeHtml(time)}" aria-expanded="false" ` +
-  `aria-controls="${id}D"><span class="vh">Eaten at</span>` +
+  `<button type="button" class="time-chip" id="${id}Time" data-at="${escapeHtml(time)}" aria-expanded="false" ` +
+  `aria-controls="${id}Wheels"><span class="visually-hidden">Eaten at</span>` +
   `<b>${escapeHtml(formatClockTime(time) || 'Set a time')}</b></button>`;
 
 /**
@@ -70,16 +70,16 @@ export const timeChip = (id, time) =>
  * @param {[string, { label: string, rows: string[] }]} wheel
  */
 const wheelHtml = ([name, { label, rows }]) =>
-  `<div class="wheel" data-w="${name}" tabindex="0" role="spinbutton" aria-label="${label}" aria-valuemin="0" ` +
-  `aria-valuemax="${rows.length - 1}">${rows.map((row, index) => `<span data-i="${index}">${row}</span>`).join('')}</div>`;
+  `<div class="wheel" data-wheel="${name}" tabindex="0" role="spinbutton" aria-label="${label}" aria-valuemin="0" ` +
+  `aria-valuemax="${rows.length - 1}">${rows.map((row, index) => `<span data-row="${index}">${row}</span>`).join('')}</div>`;
 
 /**
  * The wheels, closed until the chip is tapped.
  * @param {string} id
  */
 export const timeWheels = (id) =>
-  `<div class="wheels" id="${id}D" hidden>${Object.entries(WHEELS).map(wheelHtml).join('')}` +
-  `<button type="button" class="linkbtn use"></button></div>`;
+  `<div class="wheels" id="${id}Wheels" hidden>${Object.entries(WHEELS).map(wheelHtml).join('')}` +
+  `<button type="button" class="linkbtn use-time"></button></div>`;
 
 /**
  * The meals to choose from.
@@ -99,7 +99,7 @@ export const chosenMeal = (id) => /** @type {LogEntry['meal']} */ (choiceValue(i
  * @param {string} id
  */
 export function chosenTime(id) {
-  const time = $(`#${id}T`).dataset.at;
+  const time = $(`#${id}Time`).dataset.at;
   return isClockTime(time) ? time : '';
 }
 
@@ -139,9 +139,9 @@ class TimePicker {
   constructor(id, tellChange) {
     this.id = id;
     this.tellChange = tellChange;
-    this.chip = $(`#${id}T`);
-    this.panel = $(`#${id}D`);
-    this.setButton = $('.use', this.panel);
+    this.chip = $(`#${id}Time`);
+    this.panel = $(`#${id}Wheels`);
+    this.setButton = $('.use-time', this.panel);
     this.wheels = $$('.wheel', this.panel);
   }
 
@@ -262,7 +262,7 @@ class TimePicker {
       this.turnTo(wheel, Math.round(wheel.scrollTop / WHEEL_ROW_HEIGHT));
     });
     wheel.addEventListener('click', ({ target }) => {
-      if (target.dataset.i) spinTo(Number(target.dataset.i));
+      if (target.dataset.row) spinTo(Number(target.dataset.row));
     });
     wheel.addEventListener('keydown', (event) => {
       const step = ARROW_STEPS.get(event.key);
@@ -283,4 +283,4 @@ const ARROW_STEPS = new Map([
  * Which of the {@link WHEELS} an element is.
  * @param {PageElement} wheel
  */
-const nameOfWheel = (wheel) => /** @type {WheelName} */ (wheel.dataset.w);
+const nameOfWheel = (wheel) => /** @type {WheelName} */ (wheel.dataset.wheel);

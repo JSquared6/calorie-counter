@@ -25,7 +25,7 @@ function habitCardHtml() {
 /** The offer to do the weekly check-in. */
 const checkinNote = () =>
   noteButton(
-    'ciGo',
+    'openCheckin',
     'Your weekly check-in is ready',
     'See what the last few weeks say about your target.',
   );
@@ -33,7 +33,7 @@ const checkinNote = () =>
 /** The whole Progress screen. */
 const progressHtml = () => `<h1 class="title">Progress</h1>
   ${checkinOffer() ? checkinNote() : ''}
-  ${choiceRow('rng', TIME_RANGES, daysShown, 'Time shown')}
+  ${choiceRow('timeRange', TIME_RANGES, daysShown, 'Time shown')}
   ${weightCardHtml()}
   ${eatingCardHtml()}
   ${waterChartCardHtml()}
@@ -46,8 +46,8 @@ const progressHtml = () => `<h1 class="title">Progress</h1>
  * @param {HTMLElement} view
  */
 function wireProgress(view) {
-  $('#ciGo')?.addEventListener('click', openCheckin);
-  wireChoices('rng', (days) => {
+  $('#openCheckin')?.addEventListener('click', openCheckin);
+  wireChoices('timeRange', (days) => {
     setDaysShown(Number(days));
     render();
   });

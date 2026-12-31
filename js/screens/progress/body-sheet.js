@@ -34,24 +34,24 @@ function formHtml(record, last) {
   const weight = record?.kg == null ? '' : editableWeight(record.kg);
   const placeholder = last && !record ? formatNumber(toShownWeight(last.kg), 1) : '—';
   const weightInput = bigNumberInput(
-    'bKg',
+    'bodyWeight',
     `Weight (${weightUnit()})`,
     weight,
     `placeholder="${placeholder}"`,
   );
   const hasSizes = record && BODY_SIZE_FIELDS.some((size) => record[size] != null);
-  return `<form id="bForm" class="stack" autocomplete="off">
-      <label class="f">Date<input type="date" id="bDate" value="${record ? record.date : today()}" max="${today()}"></label>
-      <div class="amt">${weightInput}<span>${weightUnit()}</span></div>
-      ${rulerHtml('bR', 'Weight')}
-      ${last && !record ? '<div class="chips"><button type="button" class="chip" id="bSame">Same as last time</button></div>' : ''}
+  return `<form id="bodyForm" class="stack" autocomplete="off">
+      <label class="field">Date<input type="date" id="bodyDate" value="${record ? record.date : today()}" max="${today()}"></label>
+      <div class="amount-row">${weightInput}<span>${weightUnit()}</span></div>
+      ${rulerHtml('bodyRuler', 'Weight')}
+      ${last && !record ? '<div class="chips"><button type="button" class="chip" id="bodySameDay">Same as last time</button></div>' : ''}
       <details${hasSizes ? ' open' : ''}><summary>Tape measurements and body fat</summary>
         <p class="muted">Fill in what you like. Measure the waist at the belly button, relaxed. The same time of day each week works best.</p>
-        ${sizeFields(record)}${textField('bFat', 'Body fat (%)', record?.fat)}
+        ${sizeFields(record)}${textField('bodyFat', 'Body fat (%)', record?.fat)}
       </details>
-      <button class="btn primary" id="bSave">Save</button>
+      <button class="btn primary" id="bodySave">Save</button>
     </form>
-    ${record ? '<button class="btn plain" id="bDel">Delete</button>' : ''}`;
+    ${record ? '<button class="btn plain" id="bodyDelete">Delete</button>' : ''}`;
 }
 
 /**
@@ -64,7 +64,7 @@ export function openBody(id) {
   openSheet(record ? 'Edit' : 'How are you today?', formHtml(record, last), { onClose: render });
   wireWeight(record, last);
 
-  $('#bForm').addEventListener('submit', (event) => {
+  $('#bodyForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const problem = saveForm(record, last);
     if (problem) {
@@ -76,7 +76,7 @@ export function openBody(id) {
     closeSheet();
     showToast('Saved');
   });
-  $('#bDel')?.addEventListener('click', (event) => {
+  $('#bodyDelete')?.addEventListener('click', (event) => {
     confirmOnSecondTap(event.target, 'Tap again to delete', () => {
       const undo = deleteWithUndo('body', record.id);
       closeSheet();
@@ -92,15 +92,15 @@ export function openBody(id) {
  * @param {BodyRecord | null} last
  */
 function wireWeight(record, last) {
-  const input = $('#bKg');
-  const rulerElement = $('#bR');
+  const input = $('#bodyWeight');
+  const rulerElement = $('#bodyRuler');
 
   /** A new record needs at least one number before it can be saved. */
   const updateSaveButton = () => {
-    const inputs = $$('#bForm input:not([type=date])');
-    $('#bSave').disabled = !record && !inputs.some(({ value }) => value.trim());
+    const inputs = $$('#bodyForm input:not([type=date])');
+    $('#bodySave').disabled = !record && !inputs.some(({ value }) => value.trim());
   };
-  const ruler = wireRuler('bR', (weight) => {
+  const ruler = wireRuler('bodyRuler', (weight) => {
     input.value = String(weight);
     updateSaveButton();
   });
@@ -127,11 +127,11 @@ function wireWeight(record, last) {
   showOnRuler(toShownWeight((record || last)?.kg));
   updateSaveButton();
   selectOnFocus(input);
-  $('#bForm').addEventListener('input', (event) => {
+  $('#bodyForm').addEventListener('input', (event) => {
     if (event.target === input) showOnRuler(parseNumber(input.value));
     updateSaveButton();
   });
-  $('#bSame')?.addEventListener('click', () => {
+  $('#bodySameDay')?.addEventListener('click', () => {
     input.value = editableWeight(last.kg);
     haptics.tap();
     showOnRuler(toShownWeight(last.kg));
@@ -145,7 +145,7 @@ function wireWeight(record, last) {
  * @param {BodyRecord | null} last
  */
 function readWeight(record, last) {
-  const weight = parseNumber($('#bKg').value);
+  const weight = parseNumber($('#bodyWeight').value);
   const shownKg = (record || last)?.kg;
   const isUnchanged = shownKg != null && weight === Number(editableWeight(shownKg));
   return isUnchanged ? shownKg : fromShownWeight(weight);
@@ -158,9 +158,9 @@ function readWeight(record, last) {
  * @returns {string} what needs fixing, or `''`
  */
 function saveForm(record, last) {
-  const date = $('#bDate').value;
+  const date = $('#bodyDate').value;
   const kg = readWeight(record, last);
-  const fat = parseNumber($('#bFat').value);
+  const fat = parseNumber($('#bodyFat').value);
   const { sizes, problem } = readSizeFields();
 
   if (!isDateKey(date) || date > today()) return 'Pick a date up to today';

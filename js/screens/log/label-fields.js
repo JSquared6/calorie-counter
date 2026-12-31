@@ -41,7 +41,7 @@ export const MAIN_FIELDS = 4;
  * The field of the nutrient at a position.
  * @param {number} index
  */
-export const nutrientField = (index) => $('#n_' + NUTRIENTS[index]);
+export const nutrientField = (index) => $('#nutrient_' + NUTRIENTS[index]);
 
 /**
  * The fields.
@@ -50,9 +50,9 @@ export const nutrientField = (index) => $('#n_' + NUTRIENTS[index]);
  */
 export function nutrientFields(nutrients, count) {
   const fields = FIELD_LABELS.slice(0, count).map((label, index) =>
-    textField('n_' + NUTRIENTS[index], label, nutrients?.[index]),
+    textField('nutrient_' + NUTRIENTS[index], label, nutrients?.[index]),
   );
-  return `<div class="g2">${fields.join('')}</div>`;
+  return `<div class="two-columns">${fields.join('')}</div>`;
 }
 
 /**

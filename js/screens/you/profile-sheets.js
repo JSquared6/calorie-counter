@@ -28,11 +28,11 @@ import { goalForm, GOAL_QUESTION, saveGoalForm, wireGoalForm } from '../forms/go
 function openProfileForm(title, fields, { wire, saveForm, onSaved }) {
   openSheet(
     title,
-    `<form id="ySheet" class="stack" autocomplete="off">${fields}<button class="btn primary">Save</button></form>`,
+    `<form id="profileForm" class="stack" autocomplete="off">${fields}<button class="btn primary">Save</button></form>`,
     { onClose: render },
   );
   wire();
-  $('#ySheet').addEventListener('submit', (event) => {
+  $('#profileForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const problem = saveForm();
     if (problem) {

@@ -98,10 +98,12 @@ const PAGES = {
   [PAGE.hello]: () => ({
     title: 'Hello there',
     text: 'A quiet place to keep track of what you eat. No account, no ads, and your log stays on your phone.',
-    body: `<div class="f"><span>I measure in</span>${choiceRow('wUnits', UNIT_CHOICES, state.settings.units, 'Units')}</div>`,
+    body: `<div class="field"><span>I measure in</span>${choiceRow('setupUnits', UNIT_CHOICES, state.settings.units, 'Units')}</div>`,
     button: 'Get started',
     wire: () =>
-      wireChoices('wUnits', (/** @type {'us' | 'metric'} */ units) => changeSettings({ units })),
+      wireChoices('setupUnits', (/** @type {'us' | 'metric'} */ units) =>
+        changeSettings({ units }),
+      ),
     /** Goes on from the first page, by way of the home screen steps on a phone. */
     next() {
       // This comes first, because on an iPhone the home screen app starts with an empty log.
@@ -114,7 +116,7 @@ const PAGES = {
     title: GOAL_QUESTION,
     text: 'Your daily target is built on this. You can change it any time.',
     body: goalChoices(),
-    wire: () => wireChoices('gGoal'),
+    wire: () => wireChoices('goalChoice'),
     changesTarget: true,
     /** Saves the chosen goal. Returns what is wrong, or `''`. */
     save() {
@@ -221,10 +223,10 @@ function welcomeHtml() {
   const step = pages.filter((other) => other <= page).length;
   const dots = page === PAGE.hello ? '' : progressDots('Step', step, pages.length);
   const { title, text, body = '', button = 'Next', skipButton = 'Skip setup' } = PAGES[page]();
-  return `<form id="wForm" class="welcome stack" autocomplete="off">
+  return `<form id="setupForm" class="welcome stack" autocomplete="off">
     ${dots}<h1 class="title">${title}</h1><p class="muted">${text}</p>
     ${body}
-    <div class="wfoot"><button class="btn primary">${button}</button><button type="button" class="linkbtn" id="wSkip">${skipButton}</button></div>
+    <div class="setup-foot"><button class="btn primary">${button}</button><button type="button" class="linkbtn" id="setupSkip">${skipButton}</button></div>
   </form>`;
 }
 
@@ -232,8 +234,8 @@ function welcomeHtml() {
 function wireWelcome() {
   const page = PAGES[currentPage()]();
   page.wire?.();
-  $('#wSkip').addEventListener('click', page.skip ?? (() => finishSetup(NO_TARGET_FAREWELL)));
-  $('#wForm').addEventListener('submit', (event) => {
+  $('#setupSkip').addEventListener('click', page.skip ?? (() => finishSetup(NO_TARGET_FAREWELL)));
+  $('#setupForm').addEventListener('submit', (event) => {
     event.preventDefault();
     haptics.tap();
     const problem = page.save?.();

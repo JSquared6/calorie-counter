@@ -40,14 +40,14 @@ function sizeTile(size, name) {
   const first = records[0][size];
   const last = records.at(-1)[size];
   const change = records.length > 1 ? describeChange(first, last) : 'First one saved';
-  return `<button class="tile" data-size="${size}"><span class="muted">${name}</span><b class="mid">${formatLength(last)}</b><small>${change}</small></button>`;
+  return `<button class="tile" data-size="${size}"><span class="muted">${name}</span><b class="medium-number">${formatLength(last)}</b><small>${change}</small></button>`;
 }
 
 /** A tile for each body measurement that was ever taken. */
 export function sizesHtml() {
   const tiles = BODY_SIZE_FIELDS.map((size) => sizeTile(size, BODY_SIZES[size]));
   const html = tiles.join('');
-  return html ? `<h2 class="sec">Measurements</h2><div class="bento">${html}</div>` : '';
+  return html ? `<h2 class="section-title">Measurements</h2><div class="bento">${html}</div>` : '';
 }
 
 /**

@@ -64,10 +64,10 @@ function profileSection() {
   const target = targetOn(today());
   const foodCount = state.foods.length + state.barcodes.length;
   return `<section class="tile wide list">
-    ${listRow('yAbout', 'About you', about)}
-    ${listRow('yGoal', 'Goal', hasGoal() ? GOALS[goal].label + goalWeight : 'Not set')}
-    ${listRow('yTarget', 'Daily target', target ? `${formatNumber(target.kcal)} cal` : 'Not set')}
-    ${listRow('yFoods', 'My foods and favorites', foodCount ? formatNumber(foodCount) : 'None yet')}
+    ${listRow('openAbout', 'About you', about)}
+    ${listRow('openGoal', 'Goal', hasGoal() ? GOALS[goal].label + goalWeight : 'Not set')}
+    ${listRow('openTarget', 'Daily target', target ? `${formatNumber(target.kcal)} cal` : 'Not set')}
+    ${listRow('openMyFoods', 'My foods and favorites', foodCount ? formatNumber(foodCount) : 'None yet')}
   </section>`;
 }
 
@@ -79,7 +79,7 @@ const FITNESS_APP_LINK =
 
 /** The button that opens the sharing sheet. */
 const shareButton = () =>
-  noteButton('yShare', 'Share with a friend', 'A link to send, or a code they can scan.');
+  noteButton('openShare', 'Share with a friend', 'A link to send, or a code they can scan.');
 
 /** Units, theme, sound and water. */
 function preferencesSection() {
@@ -91,12 +91,12 @@ function preferencesSection() {
    * @param {boolean} isOn
    */
   const toggle = (id, name, isOn) =>
-    `<label class="tgl"><span>${name}</span><input type="checkbox" id="${id}"${isOn ? ' checked' : ''}></label>`;
-  return `<h2 class="sec">Preferences</h2><section class="tile wide stack">
-    <div class="f"><span>Units</span>${choiceRow('pUnits', UNIT_CHOICES, units, 'Units')}</div>
-    <div class="f"><span>Look</span>${choiceRow('pTheme', THEMES, theme, 'Look')}</div>
-    ${toggle('pSound', 'Soft sounds', sound)}
-    ${toggle('pWater', 'Water on Today', water)}
+    `<label class="toggle-row"><span>${name}</span><input type="checkbox" id="${id}"${isOn ? ' checked' : ''}></label>`;
+  return `<h2 class="section-title">Preferences</h2><section class="tile wide stack">
+    <div class="field"><span>Units</span>${choiceRow('unitsChoice', UNIT_CHOICES, units, 'Units')}</div>
+    <div class="field"><span>Look</span>${choiceRow('themeChoice', THEMES, theme, 'Look')}</div>
+    ${toggle('soundSwitch', 'Soft sounds', sound)}
+    ${toggle('waterSwitch', 'Water on Today', water)}
   </section>`;
 }
 
@@ -108,37 +108,37 @@ function dataSection() {
     : '';
   const importedOn = importDate();
   const undoText = importedOn
-    ? `<p class="muted">Restored on ${escapeHtml(formatShortDate(importedOn))}. <button class="linkbtn" id="undoImp">Undo that</button></p>`
+    ? `<p class="muted">Restored on ${escapeHtml(formatShortDate(importedOn))}. <button class="linkbtn" id="undoImport">Undo that</button></p>`
     : '';
-  return `<h2 class="sec">Your data</h2><section class="tile wide stack">
+  return `<h2 class="section-title">Your data</h2><section class="tile wide stack">
     <p class="muted">Everything stays on this device. There’s no account, so a backup file (JSON) is your only other copy. It holds your food and water log, favorites, foods, scanned products, weight, target and settings. Importing one replaces what’s here.${lastBackupText}</p>
-    <div class="g2"><button class="btn" id="exp">Export backup</button><label class="btn">Import backup<input type="file" id="imp" accept=".json,application/json" class="vh"></label></div>
+    <div class="two-columns"><button class="btn" id="exportData">Export backup</button><label class="btn">Import backup<input type="file" id="importData" accept=".json,application/json" class="visually-hidden"></label></div>
     ${undoText}
   </section>`;
 }
 
-const START_OVER_SECTION = `<h2 class="sec">Start over</h2><section class="tile wide stack">
+const START_OVER_SECTION = `<h2 class="section-title">Start over</h2><section class="tile wide stack">
   <p class="muted">Clear food and water log empties every day you’ve logged. Your profile, target, weight, favorites and saved foods stay. Erase everything also removes those, then opens setup. Save a backup first if you may want it back.</p>
-  <button class="btn" id="clrLog">Clear food and water log</button>
-  <button class="btn del" id="wipe">Erase everything on this device</button>
+  <button class="btn" id="clearLog">Clear food and water log</button>
+  <button class="btn danger" id="eraseAll">Erase everything on this device</button>
 </section>`;
 
 /** Help, the home screen steps and the version. */
 function appSection() {
   const canAddToHomeScreen = isPhone() && !isInstalled();
-  return `<h2 class="sec">App</h2><section class="tile wide list">
-    ${listRow('yHow', 'How to use the app')}
-    ${canAddToHomeScreen ? listRow('yHome', 'Add it to your home screen') : ''}
-    ${listRow('yNews', `Version ${escapeHtml(APP_VERSION)}`, 'What’s new')}
-    ${isUpdateWaiting ? listRow('yUpd', '<b>Update available</b>', 'Tap to install') : listRow('yUpd', 'Check for updates')}
+  return `<h2 class="section-title">App</h2><section class="tile wide list">
+    ${listRow('openGuide', 'How to use the app')}
+    ${canAddToHomeScreen ? listRow('openInstallSteps', 'Add it to your home screen') : ''}
+    ${listRow('openNews', `Version ${escapeHtml(APP_VERSION)}`, 'What’s new')}
+    ${isUpdateWaiting ? listRow('updateRow', '<b>Update available</b>', 'Tap to install') : listRow('updateRow', 'Check for updates')}
   </section>`;
 }
 
 const ABOUT_THE_APP = `<details class="tile wide"><summary>About this app</summary>
   <p class="muted">${escapeHtml(APP_NAME)} ${escapeHtml(APP_VERSION)}. Targets are estimates for healthy adults, not medical advice. If you’re pregnant, have a health condition, or counting starts to feel bad, talk to a doctor or dietitian.</p>
   <p class="muted">Food values: USDA National Nutrient Database SR28 and FNDDS 2017–2018, public domain. ${OPEN_FOOD_FACTS_CREDIT} The barcode list is on your phone, so scanning sends nothing anywhere. Barcode reader: zxing-wasm, MIT licence.</p>
-  <p class="muted">Protected from clean-up: <span id="stPersist">…</span><br>Space used: <span id="stUse">…</span></p>
-  <button class="linkbtn" id="reset">Reload app files (keeps your data)</button>
+  <p class="muted">Protected from clean-up: <span id="storageKept">…</span><br>Space used: <span id="storageUsed">…</span></p>
+  <button class="linkbtn" id="reloadFiles">Reload app files (keeps your data)</button>
 </details>`;
 
 /** The whole You screen. */
@@ -155,19 +155,19 @@ const youHtml = () => `<h1 class="title">${escapeHtml(state.profile.name || 'You
 
 /** Makes the choices and switches work. */
 function wirePreferences() {
-  wireChoices('pUnits', (units) => {
+  wireChoices('unitsChoice', (units) => {
     changeSettings({ units: /** @type {'us' | 'metric'} */ (units) });
     render();
   });
-  wireChoices('pTheme', (theme) => {
+  wireChoices('themeChoice', (theme) => {
     changeSettings({ theme: /** @type {'system' | 'light' | 'dark'} */ (theme) });
     applyTheme();
   });
-  $('#pSound').addEventListener('change', (event) => {
+  $('#soundSwitch').addEventListener('change', (event) => {
     changeSettings({ sound: event.target.checked });
     sounds.click();
   });
-  $('#pWater').addEventListener('change', (event) => {
+  $('#waterSwitch').addEventListener('change', (event) => {
     changeSettings({ water: event.target.checked });
     haptics.tap();
   });
@@ -189,8 +189,8 @@ const eraseEverything = () => startOver(createBlankState, 'Everything erased', '
 async function showStorage(view) {
   const { persisted, use } = await describeStorage();
   if (!view.isConnected) return;
-  $('#stPersist', view).textContent = persisted;
-  $('#stUse', view).textContent = use;
+  $('#storageKept', view).textContent = persisted;
+  $('#storageUsed', view).textContent = use;
 }
 
 /**
@@ -204,28 +204,28 @@ function wireYou(view) {
    * @param {(event: { currentTarget: any }) => void} action
    */
   const onClick = (id, action) => $('#' + id)?.addEventListener('click', action);
-  onClick('yAbout', openAbout);
-  onClick('yGoal', () => openGoal());
-  onClick('yTarget', openTarget);
-  onClick('yFoods', openMyFoods);
-  onClick('yShare', openShare);
+  onClick('openAbout', openAbout);
+  onClick('openGoal', () => openGoal());
+  onClick('openTarget', openTarget);
+  onClick('openMyFoods', openMyFoods);
+  onClick('openShare', openShare);
   wirePreferences();
 
-  onClick('exp', exportBackup);
-  $('#imp').addEventListener('change', importBackup);
-  onClick('undoImp', undoImport);
-  onClick('clrLog', (event) =>
+  onClick('exportData', exportBackup);
+  $('#importData').addEventListener('change', importBackup);
+  onClick('undoImport', undoImport);
+  onClick('clearLog', (event) =>
     confirmOnSecondTap(event.currentTarget, 'Tap again to clear the log', clearLog),
   );
-  onClick('wipe', (event) =>
+  onClick('eraseAll', (event) =>
     confirmOnSecondTap(event.currentTarget, 'Tap again: this deletes everything', eraseEverything),
   );
 
-  onClick('yHow', () => openWalkthrough({ nextScreen: '#you' }));
-  onClick('yHome', () => openInstallSteps());
-  onClick('yNews', () => openNews());
-  onClick('yUpd', checkForUpdate);
-  onClick('reset', reloadAppFiles);
+  onClick('openGuide', () => openWalkthrough({ nextScreen: '#you' }));
+  onClick('openInstallSteps', () => openInstallSteps());
+  onClick('openNews', () => openNews());
+  onClick('updateRow', checkForUpdate);
+  onClick('reloadFiles', reloadAppFiles);
   showStorage(view);
 }
 

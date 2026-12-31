@@ -7,17 +7,17 @@ describe('weigh-ins and progress', () => {
     const app = await ready();
     await app.go('#progress');
     await app.tap('#weigh');
-    app.fill('#bKg', '170');
-    await app.submit('#bForm');
+    app.fill('#bodyWeight', '170');
+    await app.submit('#bodyForm');
     app.get('openBody()');
-    app.fill('#b_waist', '34');
-    await app.submit('#bForm');
+    app.fill('#size_waist', '34');
+    await app.submit('#bodyForm');
     expect(app.get('state.body.length')).toBe(1);
     expect(app.get('state.body[0].kg')).toBeCloseTo(77.11, 2);
     expect(app.get('state.body[0].waist')).toBeCloseTo(86.36, 2);
     app.get('openBody(state.body[0].id)');
-    app.fill('#bKg', '');
-    await app.submit('#bForm');
+    app.fill('#bodyWeight', '');
+    await app.submit('#bodyForm');
     expect(app.get('state.body[0].kg')).toBe(null);
   });
   test('the average day leaves out today, which is not over yet', async () => {
@@ -41,9 +41,9 @@ describe('weigh-ins and progress', () => {
     const app = await ready();
     app.get('saveBodyRecord(today(), { kg: 80 })');
     await app.go('#progress');
-    expect(app.$('.huge').textContent).toMatch(/176\.4 lb/);
+    expect(app.$('.huge-number').textContent).toMatch(/176\.4 lb/);
     app.get("state.settings.units = 'metric'; render()");
-    expect(app.$('.huge').textContent).toMatch(/80 kg/);
+    expect(app.$('.huge-number').textContent).toMatch(/80 kg/);
     expect(app.get('state.body[0].kg')).toBe(80);
   });
   test('every screen renders empty and full, in every range, with no NaN', async () => {

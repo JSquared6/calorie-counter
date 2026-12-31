@@ -32,9 +32,9 @@ export function openNews(releases = NEWS, onClose = render) {
       `<ul class="news">${items}</ul></section>`
     );
   });
-  const okButton = '<button class="btn primary" id="newsOk">OK</button>';
+  const okButton = '<button class="btn primary" id="newsDone">OK</button>';
   openSheet('What’s new', sections.join('') + okButton, { onClose });
-  $('#newsOk').addEventListener('click', closeSheet);
+  $('#newsDone').addEventListener('click', closeSheet);
 }
 
 /**

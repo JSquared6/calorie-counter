@@ -31,10 +31,10 @@ function entryRow(entry) {
   const id = escapeHtml(entry.id);
   const name = escapeHtml(entry.name);
   return (
-    `<div class="sw"><button class="food" data-e="${id}"><span class="t"><b>${name}</b>${amountHtml(entry)}</span>` +
-    `<span class="num">${formatNumber(entry.n[KCAL])}</span></button>` +
-    `<button class="act" data-dup="${id}" aria-label="Duplicate ${name}">Duplicate</button>` +
-    `<button class="act del" data-del="${id}" aria-label="Delete ${name}">Delete</button></div>`
+    `<div class="swipe-row"><button class="food" data-entry="${id}"><span class="row-text"><b>${name}</b>${amountHtml(entry)}</span>` +
+    `<span class="row-number">${formatNumber(entry.n[KCAL])}</span></button>` +
+    `<button class="row-action" data-dup="${id}" aria-label="Duplicate ${name}">Duplicate</button>` +
+    `<button class="row-action danger" data-del="${id}" aria-label="Delete ${name}">Delete</button></div>`
   );
 }
 
@@ -49,7 +49,7 @@ function mealCard(group, index) {
     : `<b>${escapeHtml(mealGroupName(group))}</b><i></i>`;
   const kcal = totalOf(group.entries)[KCAL] ?? 0;
   return (
-    `<section class="meal"><button class="meal-n" data-group="${index}">${heading}` +
+    `<section class="meal"><button class="meal-heading" data-group="${index}">${heading}` +
     `<span>${formatNumber(kcal)}</span></button>${group.entries.map(entryRow).join('')}</section>`
   );
 }
@@ -59,7 +59,7 @@ function mealCard(group, index) {
  * @param {string} date
  */
 const emptyCard = (date) =>
-  `<section class="meal"><button class="food first" data-first><span class="t">` +
+  `<section class="meal"><button class="food first" data-first><span class="row-text">` +
   `<b>Nothing logged ${date === today() ? 'yet' : 'this day'}</b><small>Add what you ate and when.</small></span>` +
   '<i class="plus" aria-hidden="true">+</i></button></section>';
 
@@ -89,7 +89,7 @@ export function keepOneRowOpen(view) {
    * @param {{ target: any }} event
    */
   const onScroll = ({ target }) => {
-    if (!target.classList?.contains('sw') || target === openRow) return;
+    if (!target.classList?.contains('swipe-row') || target === openRow) return;
     if (target.scrollLeft < SWIPED_PX) return;
     if (openRow?.isConnected) openRow.scrollLeft = 0;
     openRow = target;

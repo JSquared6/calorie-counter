@@ -71,30 +71,30 @@ class IngredientSheet {
     const { line, back } = this;
     openSheet(
       'Ingredient',
-      `<p class="lead">${escapeHtml(line.text)}</p><div class="stack" id="lNow"></div>
+      `<p class="lead">${escapeHtml(line.text)}</p><div class="stack" id="lineFood"></div>
       <div class="stack">
         <p class="eyebrow">${line.key ? 'Not the right food?' : 'Choose a food'}</p>
-        <input id="lQ" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" placeholder="Search foods" aria-label="Search foods">
-        <div class="opts" id="lList"></div>
+        <input id="lineSearch" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" placeholder="Search foods" aria-label="Search foods">
+        <div class="options" id="lineFoods"></div>
       </div>
-      <button type="button" class="btn primary" id="lOk">Done</button>
-      <div class="g2"><button type="button" class="btn plain" id="lFree">Count as zero</button><button type="button" class="btn plain" id="lDel">Remove</button></div>`,
+      <button type="button" class="btn primary" id="lineDone">Done</button>
+      <div class="two-columns"><button type="button" class="btn plain" id="lineAsZero">Count as zero</button><button type="button" class="btn plain" id="lineDelete">Remove</button></div>`,
       { back, onClose: render },
     );
     this.showFood();
     this.showList();
 
-    const search = $('#lQ');
+    const search = $('#lineSearch');
     if (!line.key && line.ask) search.focus();
     search.addEventListener('input', () => this.showList());
     onEnter(search, () => search.blur()); // puts the keyboard away
-    $('#lList').addEventListener('click', (event) => {
-      const button = event.target.closest('[data-h]');
-      if (button) this.chooseFood(this.hits[Number(button.dataset.h)].key);
+    $('#lineFoods').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-hit]');
+      if (button) this.chooseFood(this.hits[Number(button.dataset.hit)].key);
     });
-    $('#lOk').addEventListener('click', () => this.finish());
-    $('#lFree').addEventListener('click', () => this.countAsZero());
-    $('#lDel').addEventListener('click', () => this.remove());
+    $('#lineDone').addEventListener('click', () => this.finish());
+    $('#lineAsZero').addEventListener('click', () => this.countAsZero());
+    $('#lineDelete').addEventListener('click', () => this.remove());
   }
 
   /* ---------- the food and its amount ---------- */
@@ -102,7 +102,7 @@ class IngredientSheet {
   /** Shows the food this line counts as, with its amount, or that there is none. */
   showFood() {
     const { line } = this;
-    const box = $('#lNow');
+    const box = $('#lineFood');
     const food = line.key && findFood(line.key);
     if (!food) {
       box.innerHTML = line.ask ? NOT_FOUND : NO_CALORIES;
@@ -118,16 +118,16 @@ class IngredientSheet {
       return `<option value="${position}"${selected}>${escapeHtml(label)}</option>`;
     });
     box.innerHTML = `<p><b>${escapeHtml(food.name)}</b></p>
-      <div class="amt">${bigNumberInput('lA', 'Amount', editableNumber(line.q))}<select id="lU" aria-label="Measure">${options.join('')}</select></div>
-      <p class="muted center" id="lSum" aria-live="polite"></p>`;
+      <div class="amount-row">${bigNumberInput('lineAmount', 'Amount', editableNumber(line.q))}<select id="lineUnit" aria-label="Measure">${options.join('')}</select></div>
+      <p class="muted center" id="lineSum" aria-live="polite"></p>`;
     this.showSummary();
 
-    const input = $('#lA');
+    const input = $('#lineAmount');
     /** Takes the amount over from the field and the unit list. */
     const readAmount = () => this.setAmount(food, parseNumber(input.value), units[unitIndex]);
     input.addEventListener('input', readAmount);
     selectOnFocus(input);
-    $('#lU').addEventListener('change', (event) => {
+    $('#lineUnit').addEventListener('change', (event) => {
       unitIndex = Number(event.target.value);
       readAmount();
     });
@@ -160,7 +160,7 @@ class IngredientSheet {
   showSummary() {
     const { n, q, ug } = this.line;
     const grams = ug ? ` · ${formatNumber(q * ug)} g` : '';
-    $('#lSum').textContent =
+    $('#lineSum').textContent =
       n[KCAL] == null ? 'Type an amount' : `${formatNumber(n[KCAL])} cal${grams}`;
   }
 
@@ -169,17 +169,17 @@ class IngredientSheet {
   /** Lists other foods the line could mean, found by its own words until something is typed. */
   showList() {
     const { line } = this;
-    const typed = $('#lQ').value.trim();
+    const typed = $('#lineSearch').value.trim();
     const query = typed || withoutPreparationWords(line.said) || line.said || line.text;
     const { hits } = searchFoods(query, typed ? RESULTS_MAX : SUGGESTIONS_MAX);
     const thisRecipe = 'c:' + recipe.id;
     this.hits = hits.filter(({ key }) => key !== line.key && key !== thisRecipe);
     const buttons = this.hits.map(
       ({ name }, position) =>
-        `<button type="button" data-h="${position}">${escapeHtml(name)}</button>`,
+        `<button type="button" data-hit="${position}">${escapeHtml(name)}</button>`,
     );
     const nothing = typed ? `<p class="muted">Nothing called “${escapeHtml(typed)}”.</p>` : '';
-    $('#lList').innerHTML = buttons.join('') || nothing;
+    $('#lineFoods').innerHTML = buttons.join('') || nothing;
   }
 
   /**
@@ -190,7 +190,7 @@ class IngredientSheet {
     this.line = parseRecipeLine(this.original.text, key);
     this.isAmountTyped = false;
     haptics.tap();
-    $('#lQ').value = '';
+    $('#lineSearch').value = '';
     this.showFood();
     this.showList();
     $('#sheetBody').scrollTop = 0;

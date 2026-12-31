@@ -32,7 +32,7 @@ const SAMSUNG_HINT =
   '<p class="muted">In Samsung Internet, tap <b>☰</b> at the bottom right, then <b>Add page to</b>, then <b>Home screen</b>.</p>';
 
 const INSTALL_BUTTON =
-  '<button type="button" class="btn primary" id="hInst">Install now</button><p class="muted center">Or do it yourself:</p>';
+  '<button type="button" class="btn primary" id="installNow">Install now</button><p class="muted center">Or do it yourself:</p>';
 
 /** On an iPhone, Safari and the home screen app keep separate data. */
 const separateLogNote = () =>
@@ -51,7 +51,7 @@ function stepsHtml(phone) {
   const steps = STEPS[phone].map((step) => `<li><span>${step}</span></li>`).join('');
   return (
     (isAndroid && installPrompt ? INSTALL_BUTTON : '') +
-    `<ol class="how">${steps}</ol>` +
+    `<ol class="how-steps">${steps}</ol>` +
     (isAndroid ? SAMSUNG_HINT : separateLogNote())
   );
 }
@@ -68,27 +68,27 @@ export function openInstallSteps(carryOn) {
   openSheet(
     'Add it to your home screen',
     `<p class="muted">It opens full screen, like any other app.</p>
-    ${choiceRow('hOs', phones, isAppleMobile() ? 'ios' : 'android', 'Your phone')}
-    <div id="hSteps" class="stack"></div>
-    ${carryOn ? '<button type="button" class="btn" id="hGo">Not now, carry on here</button>' : ''}`,
+    ${choiceRow('installPhone', phones, isAppleMobile() ? 'ios' : 'android', 'Your phone')}
+    <div id="installSteps" class="stack"></div>
+    ${carryOn ? '<button type="button" class="btn" id="installDone">Not now, carry on here</button>' : ''}`,
   );
   /**
    * Shows the steps for the chosen kind of phone.
    * @param {Phone} phone
    */
   const showSteps = (phone) => {
-    $('#hSteps').innerHTML = stepsHtml(phone);
-    $('#hInst')?.addEventListener('click', async () => {
+    $('#installSteps').innerHTML = stepsHtml(phone);
+    $('#installNow')?.addEventListener('click', async () => {
       await askToInstall();
       closeSheet();
       carryOn?.();
     });
   };
   /** Shows the steps for the phone that is picked. */
-  const showChosen = () => showSteps(/** @type {Phone} */ (choiceValue('hOs')));
-  wireChoices('hOs', showChosen);
+  const showChosen = () => showSteps(/** @type {Phone} */ (choiceValue('installPhone')));
+  wireChoices('installPhone', showChosen);
   showChosen();
-  $('#hGo')?.addEventListener('click', () => {
+  $('#installDone')?.addEventListener('click', () => {
     closeSheet();
     carryOn();
   });

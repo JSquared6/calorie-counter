@@ -56,10 +56,10 @@ const LONG_NUMBER = 9999.5;
 function dayHeader(date) {
   const now = today();
   const isRecent = date === now || date === addDays(now, -1);
-  return `<div class="dayhead">
-      <button class="ic" data-day="${addDays(date, -1)}" aria-label="Day before">‹</button>
-      <label class="daypick"><h1>${escapeHtml(isRecent ? formatDayName(date) : formatShortDate(date))}</h1><input type="date" id="dayIn" value="${date}" max="${now}" aria-label="Pick a day"></label>
-      <button class="ic" data-day="${addDays(date, 1)}" aria-label="Day after"${date >= now ? ' disabled' : ''}>›</button>
+  return `<div class="day-heading">
+      <button class="icon-button" data-day="${addDays(date, -1)}" aria-label="Day before">‹</button>
+      <label class="day-picker"><h1>${escapeHtml(isRecent ? formatDayName(date) : formatShortDate(date))}</h1><input type="date" id="dayPicker" value="${date}" max="${now}" aria-label="Pick a day"></label>
+      <button class="icon-button" data-day="${addDays(date, 1)}" aria-label="Day after"${date >= now ? ' disabled' : ''}>›</button>
     </div>`;
 }
 
@@ -120,7 +120,7 @@ function macroRing(label, grams, goal) {
   const eaten = grams ?? 0;
   const unit = goal ? ` / ${formatNumber(goal)} g` : ' g';
   return (
-    `<div class="mac">${goal ? ringSvg(eaten, goal) : ''}<div><span>${label}</span>` +
+    `<div class="macro">${goal ? ringSvg(eaten, goal) : ''}<div><span>${label}</span>` +
     `<b>${formatNumber(eaten)}<small>${unit}</small></b></div></div>`
   );
 }
@@ -131,14 +131,14 @@ function macroRing(label, grams, goal) {
  * @param {Target | null} target
  */
 const macroRings = (totals, target) =>
-  '<button class="macs" id="macs" aria-label="Protein, carbs and fat. Tap for more.">' +
+  '<button class="macros" id="macs" aria-label="Protein, carbs and fat. Tap for more.">' +
   macroRing('Protein', totals[PROTEIN], target?.p) +
   macroRing('Carbs', totals[CARBS], target?.c) +
   macroRing('Fat', totals[FAT], target?.f) +
   '</button>';
 
 const CHECKIN_NOTE = noteButton(
-  'ciGo',
+  'openCheckin',
   'Your weekly check-in is ready',
   'See what the last few weeks say about your target.',
 );
@@ -146,11 +146,11 @@ const TARGET_NOTE =
   '<a class="note" href="#welcome/1"><span><b>Want a daily target?</b>' +
   '<small>Tell the app a little about you. It takes a minute.</small></span><i aria-hidden="true">›</i></a>';
 const BACKUP_NOTE =
-  '<button class="note quiet" id="bkGo"><span>' +
+  '<button class="note quiet" id="openBackup"><span>' +
   '<small>Your log lives only on this device. Save a backup now and then.</small></span><i aria-hidden="true">›</i></button>';
 const QUICK_BUTTONS =
-  `<div class="quick"><button type="button" id="qFind">${icon(ICONS.search)}<span>Search<span class="more"> for a food</span></span></button>` +
-  `<button type="button" id="qScan">${icon(ICONS.barcode)}<span>Scan</span></button></div>`;
+  `<div class="quick"><button type="button" id="findFood">${icon(ICONS.search)}<span>Search<span class="more"> for a food</span></span></button>` +
+  `<button type="button" id="scanFood">${icon(ICONS.barcode)}<span>Scan</span></button></div>`;
 
 /* ---------- the screen ---------- */
 
@@ -191,7 +191,7 @@ function addGlass(date, button) {
   const hadFocus = document.activeElement === button;
   if (!addWater(date, glassMl())) return;
   render();
-  if (hadFocus) $('#wAdd').focus({ preventScroll: true });
+  if (hadFocus) $('#waterAdd').focus({ preventScroll: true });
 }
 
 /**
@@ -209,9 +209,9 @@ function openMealCard(date, index) {
  * @param {HTMLElement} button
  */
 function openRow(button) {
-  const row = /** @type {HTMLElement} */ (button.closest('.sw'));
+  const row = /** @type {HTMLElement} */ (button.closest('.swipe-row'));
   if (isSwipedOpen(row)) row.scrollLeft = 0;
-  else openEntry(button.dataset.e);
+  else openEntry(button.dataset.entry);
 }
 
 /**
@@ -221,23 +221,23 @@ function openRow(button) {
 const buttonActions = {
   hero: toggleBigNumber,
   macs: (date) => openNutrients(formatDayName(date), totalsOn(date)),
-  wAdd: addGlass,
-  wOpen: openWater,
-  ciGo: openCheckin,
-  bkGo: exportBackup,
+  waterAdd: addGlass,
+  waterOpen: openWater,
+  openCheckin: openCheckin,
+  openBackup: exportBackup,
   /**
    * Opens the search with the keyboard up.
    * @param {string} date
    */
-  qFind(date) {
+  findFood(date) {
     openAddFood({ date, meal: '', at: startingTime(date) });
-    $('#aQ').focus();
+    $('#foodSearch').focus();
   },
   /**
    * Opens the scanner. Its Back button closes the sheet, because no tray is under it.
    * @param {string} date
    */
-  qScan(date) {
+  scanFood(date) {
     startAdding({ date, meal: '', at: startingTime(date) }, closeSheet);
     openScanner();
   },
@@ -249,13 +249,13 @@ const buttonActions = {
  * @param {HTMLElement} button
  */
 function onTap(date, button) {
-  const { day, dup, del, e: entryId, group, first } = button.dataset;
+  const { day, dup, del, entry: entryId, group, first } = button.dataset;
   if (day) goToDay(day);
   else if (dup) duplicateEntry(dup);
   else if (del) deleteEntry(del);
   else if (entryId) openRow(button);
   else if (group) openMealCard(date, Number(group));
-  else if (first != null) $('#addBtn').click();
+  else if (first != null) $('#logButton').click();
   else buttonActions[button.id]?.(date, button);
 }
 
@@ -268,7 +268,7 @@ function wire(view) {
   wireInstallBanner();
   sweepDials(view);
   animateChanges(view, date);
-  $('#dayIn').addEventListener('change', ({ target }) => {
+  $('#dayPicker').addEventListener('change', ({ target }) => {
     if (isDateKey(target.value)) goToDay(target.value);
   });
   view.addEventListener('click', (event) => {

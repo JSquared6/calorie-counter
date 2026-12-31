@@ -55,7 +55,7 @@ function listFoods() {
  * @param {{ id: string, name: string, detail: string, kcal: number | null }} food
  */
 const foodRow = ({ id, name, detail, kcal }) =>
-  `<button class="food" data-f="${escapeHtml(id)}"><span class="t"><b>${escapeHtml(name)}</b><small>${escapeHtml(detail)}</small></span><span class="num">${formatNumber(kcal)}</span></button>`;
+  `<button class="food" data-food="${escapeHtml(id)}"><span class="row-text"><b>${escapeHtml(name)}</b><small>${escapeHtml(detail)}</small></span><span class="row-number">${formatNumber(kcal)}</span></button>`;
 
 /** Opens the list of the person’s own foods, favorites, recipes and scanned products. */
 export function openMyFoods() {
@@ -63,17 +63,17 @@ export function openMyFoods() {
   const body = openSheet(
     'My foods and favorites',
     (rows || '<p class="muted">Foods you scan, type in or save as a meal live here.</p>') +
-      '<button class="btn" id="fNew">New food</button>',
+      '<button class="btn" id="addOwnFood">New food</button>',
     { onClose: render },
   );
-  $('#fNew').addEventListener('click', () => {
+  $('#addOwnFood').addEventListener('click', () => {
     adding.place = { date: today(), meal: '', at: clockTimeNow() };
     openOwnFood({});
   });
   body.addEventListener('click', (event) => {
-    const row = event.target.closest('[data-f]');
+    const row = event.target.closest('[data-food]');
     if (!row) return;
-    const id = row.dataset.f;
+    const id = row.dataset.food;
     if (id.startsWith(PRODUCT_PREFIX)) openProduct(id.slice(PRODUCT_PREFIX.length));
     else openOwnFood({ id });
   });

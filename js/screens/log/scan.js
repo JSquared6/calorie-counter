@@ -16,12 +16,12 @@ import { adding } from './adding.js';
 import { lookUpProduct } from './product-lookup.js';
 
 const HTML = `<div class="scan">
-  <div class="cam" id="cam"><video id="camV" playsinline muted autoplay></video><i aria-hidden="true"></i></div>
+  <div class="camera" id="cam"><video id="cameraVideo" playsinline muted autoplay></video><i aria-hidden="true"></i></div>
   <div class="stack">
-    <p class="muted center" id="camT" role="status">Opening the camera…</p>
-    <label class="btn">Take a photo instead<input type="file" id="camF" accept="image/*" capture="environment" class="vh"></label>
-    <form id="camN" class="find" autocomplete="off"><input id="camC" type="text" inputmode="numeric" maxlength="18" placeholder="Or type the number" aria-label="Barcode number"><button class="btn">Look up</button></form>
-    <small class="center" id="camD" hidden></small>
+    <p class="muted center" id="cameraText" role="status">Opening the camera…</p>
+    <label class="btn">Take a photo instead<input type="file" id="photoFile" accept="image/*" capture="environment" class="visually-hidden"></label>
+    <form id="codeForm" class="find" autocomplete="off"><input id="codeField" type="text" inputmode="numeric" maxlength="18" placeholder="Or type the number" aria-label="Barcode number"><button class="btn">Look up</button></form>
+    <small class="center" id="cameraDetail" hidden></small>
   </div>
 </div>`;
 
@@ -30,7 +30,7 @@ const HTML = `<div class="scan">
  * @param {string} text
  */
 function showStatus(text) {
-  const status = $('#camT');
+  const status = $('#cameraText');
   if (status && status.textContent !== text) status.textContent = text;
 }
 
@@ -73,10 +73,10 @@ export function openScanner() {
     },
   });
 
-  $('#camF').addEventListener('change', (event) => readPickedPhoto(event.target, onFound));
-  $('#camN').addEventListener('submit', (event) => {
+  $('#photoFile').addEventListener('change', (event) => readPickedPhoto(event.target, onFound));
+  $('#codeForm').addEventListener('submit', (event) => {
     event.preventDefault();
-    const code = normalizeBarcode($('#camC').value);
+    const code = normalizeBarcode($('#codeField').value);
     if (code) onFound(code);
     else showToast('That number doesn’t look right. Check it and try again.');
   });
@@ -89,7 +89,7 @@ export function openScanner() {
       return;
     }
     stream = opened;
-    const video = /** @type {any} */ ($('#camV'));
+    const video = /** @type {any} */ ($('#cameraVideo'));
     video.srcObject = stream;
     await video.play().catch(() => {});
     showStatus('Point at the barcode, any way up');
@@ -136,7 +136,7 @@ async function readPickedPhoto(input, onFound) {
  * @param {string} details
  */
 function showCameraDetails(details) {
-  const line = $('#camD');
+  const line = $('#cameraDetail');
   if (!line?.hidden) return;
   line.textContent = details;
   line.hidden = false;

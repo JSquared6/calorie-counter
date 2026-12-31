@@ -23,7 +23,7 @@ function recordRow(record) {
   const count = BODY_SIZE_FIELDS.filter((size) => record[size] != null).length;
   const sizes = count ? `<small>${count} measurement${count > 1 ? 's' : ''}</small>` : '';
   const weight = record.kg == null ? '' : formatWeight(record.kg);
-  return `<button class="food" data-b="${escapeHtml(record.id)}"><span class="t"><b>${escapeHtml(formatDayName(record.date))}</b>${sizes}</span><span class="num">${weight}</span></button>`;
+  return `<button class="food" data-record="${escapeHtml(record.id)}"><span class="row-text"><b>${escapeHtml(formatDayName(record.date))}</b>${sizes}</span><span class="row-number">${weight}</span></button>`;
 }
 
 /** Opens the list of weigh-ins and measurements. A tap on one changes it. */
@@ -34,7 +34,7 @@ export function openHistory() {
     onClose: render,
   });
   body.addEventListener('click', (event) => {
-    const row = event.target.closest('[data-b]');
-    if (row) openBody(row.dataset.b);
+    const row = event.target.closest('[data-record]');
+    if (row) openBody(row.dataset.record);
   });
 }

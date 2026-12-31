@@ -16,7 +16,8 @@
   const TEXT_FIELDS = 'input:not([type=file]):not([type=checkbox]),textarea,select';
   const BUTTONS = 'button,a[href^="#"],summary,input[type=checkbox]';
   /** These reload the page or download a file. */
-  const NEVER_TAPPED = '#reset,#exp,#saveWarnGo,#bkGo,#crashReload,#updGo,#yUpd,input[type=file]';
+  const NEVER_TAPPED =
+    '#reloadFiles,#exportData,#saveWarnBackup,#openBackup,#crashReload,#updateNow,#updateRow,input[type=file]';
   const BROKEN_TEXT = /.{0,60}(NaN|Infinity|undefined|\[object).{0,60}/;
 
   /** How much of what it does is each action. The rest of the time it taps something. */

@@ -55,8 +55,8 @@ function checkinHtml({ learned, burn, next, current }) {
     <p>${escapeHtml(explainGap(learned.estimate, next))}${isStep ? ' Targets move in small steps, so this is the first one.' : ''}</p>
     <div class="sum"><b>${formatNumber(next.kcal)}</b> cal a day<span>${current ? difference : ''}${formatNumber(next.p)} g protein · ${formatNumber(next.c)} g carbs · ${formatNumber(next.f)} g fat</span></div>
     ${next.note ? `<p class="muted">${escapeHtml(next.note)}</p>` : ''}
-    <button class="btn primary" id="ciYes">Use ${formatNumber(next.kcal)}</button>
-    <button class="btn plain" id="ciNo">Keep ${current ? formatNumber(current.kcal) : 'things as they are'}</button>
+    <button class="btn primary" id="checkinAccept">Use ${formatNumber(next.kcal)}</button>
+    <button class="btn plain" id="checkinKeep">Keep ${current ? formatNumber(current.kcal) : 'things as they are'}</button>
     <p class="muted center">Both are good answers. This comes back in a week.</p>`;
 }
 
@@ -73,14 +73,14 @@ export function openCheckin() {
     changeSettings({ checkin: today() });
     closeSheet();
   };
-  $('#ciYes').addEventListener('click', () => {
+  $('#checkinAccept').addEventListener('click', () => {
     acceptCheckin(offer);
     sounds.triad();
     haptics.success();
     finish();
     showMoment('New target set', `${formatNumber(offer.next.kcal)} calories a day`);
   });
-  $('#ciNo').addEventListener('click', () => {
+  $('#checkinKeep').addEventListener('click', () => {
     finish();
     showToast('Kept as it is');
   });

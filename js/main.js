@@ -43,7 +43,7 @@ addEventListener('hashchange', () => {
   render();
 });
 
-$('#addBtn').addEventListener('click', () => {
+$('#logButton').addEventListener('click', () => {
   const date = route.name === 'today' ? shownDay() : today();
   openTray({ date, meal: '', at: startingTime(date) });
 });

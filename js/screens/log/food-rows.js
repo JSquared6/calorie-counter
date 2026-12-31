@@ -93,9 +93,9 @@ export function rowOfFavorite(key) {
 export function foodRowHtml({ name, detail }, index) {
   const safeName = escapeHtml(name);
   return (
-    `<div class="pick"><button type="button" class="pick-t" data-open="${index}"><b>${safeName}</b>` +
+    `<div class="pick-row"><button type="button" class="pick-text" data-open="${index}"><b>${safeName}</b>` +
     `<small>${escapeHtml(detail)}</small></button>` +
-    `<button type="button" class="ic plus" data-quick="${index}" aria-pressed="false" aria-label="Add ${safeName}">+</button></div>`
+    `<button type="button" class="icon-button plus" data-quick="${index}" aria-pressed="false" aria-label="Add ${safeName}">+</button></div>`
   );
 }
 

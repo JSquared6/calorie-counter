@@ -51,8 +51,8 @@ export function entriesInWords(entries) {
 function mealRow(group, index) {
   const name = escapeHtml(mealGroupName(group));
   return (
-    `<div class="pick"><span class="pick-t"><b>${name}</b><small>${entriesInWords(group.entries)}</small></span>` +
-    `<button type="button" class="ic plus" data-g="${index}" aria-pressed="false" aria-label="Add ${name}">+</button></div>`
+    `<div class="pick-row"><span class="pick-text"><b>${name}</b><small>${entriesInWords(group.entries)}</small></span>` +
+    `<button type="button" class="icon-button plus" data-meal="${index}" aria-pressed="false" aria-label="Add ${name}">+</button></div>`
   );
 }
 
@@ -63,7 +63,7 @@ export function openDayBefore() {
   const hasMany = groups.length > 1;
   const body = openSheet(
     sameAsTitle(date),
-    `<div>${groups.map(mealRow).join('')}</div>${hasMany ? '<button type="button" class="btn" id="sAll">Add the whole day</button>' : ''}`,
+    `<div>${groups.map(mealRow).join('')}</div>${hasMany ? '<button type="button" class="btn" id="copyWholeDay">Add the whole day</button>' : ''}`,
     { back: () => adding.goBack(), onClose: render },
   );
 
@@ -81,15 +81,15 @@ export function openDayBefore() {
   const takeBack = (index) => {
     removeEntries(addedIds.get(index) || []);
     addedIds.delete(index);
-    const button = $(`[data-g="${index}"]`, body);
+    const button = $(`[data-meal="${index}"]`, body);
     if (button) markAdded(button, false);
     finishUndo('Taken back');
   };
 
   body.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-g]');
+    const button = event.target.closest('[data-meal]');
     if (!button) return;
-    const index = Number(button.dataset.g);
+    const index = Number(button.dataset.meal);
     if (addedIds.has(index)) {
       takeBack(index);
       return;
@@ -102,7 +102,7 @@ export function openDayBefore() {
     showToast(`${mealGroupName(groups[index])} added`, () => takeBack(index));
   });
 
-  $('#sAll')?.addEventListener('click', () => {
+  $('#copyWholeDay')?.addEventListener('click', () => {
     const missing = groups.filter((_, index) => !addedIds.has(index));
     if (!missing.length) {
       closeSheet();

@@ -92,7 +92,7 @@ async function scan(page, codes, timeout = 8000) {
     window.scannedCode = '';
     openAddFood({ date: today(), meal: '', at: '' });
   });
-  await page.click('#aScan');
+  await page.click('#openScanner');
   await page.waitForFunction(() => window.scannedCode, null, { timeout }).catch(() => {});
   return page.evaluate(() => window.scannedCode);
 }
@@ -126,10 +126,10 @@ async function scanFilm({ page, check }) {
     location.hash = '#today';
   });
   await page.waitForTimeout(100);
-  await page.click('#qScan');
-  await page.waitForSelector('#pSave', { timeout: 25000 }).catch(() => {});
+  await page.click('#scanFood');
+  await page.waitForSelector('#portionSave', { timeout: 25000 }).catch(() => {});
   const isSavedProduct = await page.evaluate(
-    () => $('.tag')?.textContent === 'Saved' && /spoon/.test($('#pU').textContent),
+    () => $('.tag')?.textContent === 'Saved' && /spoon/.test($('#portionUnit').textContent),
   );
   check(
     'live camera reads a barcode, one tap from Today, and the saved product comes up',

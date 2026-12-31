@@ -58,21 +58,21 @@ export function openAddFood(place, { showsOnlyFavorites = false, searchText = ''
 
   openSheet(
     showsOnlyFavorites ? 'Favorites' : 'Add food',
-    `<div class="find"><input id="aQ" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" placeholder="Search foods" aria-label="Search foods" value="${escapeHtml(searchText)}"><button type="button" class="btn" id="aScan">Scan</button></div>
-    ${mealChoices('aMeal', place.meal)}
-    <div id="aList"></div>
+    `<div class="find"><input id="foodSearch" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" placeholder="Search foods" aria-label="Search foods" value="${escapeHtml(searchText)}"><button type="button" class="btn" id="openScanner">Scan</button></div>
+    ${mealChoices('addMeal', place.meal)}
+    <div id="foodList"></div>
     <div class="links">
-      <button type="button" class="linkbtn" id="aQuickN">Quick calories</button>
-      <button type="button" class="linkbtn" id="aNew">New food</button>
-      <button type="button" class="linkbtn" id="aRecipe">New recipe</button>
-      <button type="button" class="linkbtn" id="aFav">New favorite</button>
+      <button type="button" class="linkbtn" id="openQuickCalories">Quick calories</button>
+      <button type="button" class="linkbtn" id="newFood">New food</button>
+      <button type="button" class="linkbtn" id="openRecipe">New recipe</button>
+      <button type="button" class="linkbtn" id="newFavorite">New favorite</button>
     </div>`,
-    { onClose: render, time: { id: 'aMeal', at: place.at } },
+    { onClose: render, time: { id: 'addMeal', at: place.at } },
   );
 
-  const showRows = wireFoodRows($('#aList'));
+  const showRows = wireFoodRows($('#foodList'));
   const lastEntries = lastEntryByFood();
-  const input = $('#aQ');
+  const input = $('#foodSearch');
   /** Shows what fits the search box: results, only favorites, or the usual foods. */
   const showList = () => {
     adding.searchText = input.value.trim();
@@ -83,19 +83,19 @@ export function openAddFood(place, { showsOnlyFavorites = false, searchText = ''
   showList();
   input.addEventListener('input', showList);
   onEnter(input, () => input.blur()); // puts the keyboard away
-  wireMealAndTime('aMeal', (meal, at) => {
+  wireMealAndTime('addMeal', (meal, at) => {
     const isSameMeal = adding.place.meal === meal;
     adding.place = { ...adding.place, meal, at };
     if (!isSameMeal) showList();
   });
 
-  $('#aScan').addEventListener('click', () => openScanner());
-  $('#aQuickN').addEventListener('click', () => openQuickCalories());
-  $('#aNew').addEventListener('click', () =>
+  $('#openScanner').addEventListener('click', () => openScanner());
+  $('#openQuickCalories').addEventListener('click', () => openQuickCalories());
+  $('#newFood').addEventListener('click', () =>
     openOwnFood({ name: adding.searchText, onCreated: logNewRecipe }),
   );
-  $('#aRecipe').addEventListener('click', () => openRecipe({ onCreated: logNewRecipe }));
-  $('#aFav').addEventListener('click', () => openNewFavorite({ addFood: openAddFood }));
+  $('#openRecipe').addEventListener('click', () => openRecipe({ onCreated: logNewRecipe }));
+  $('#newFavorite').addEventListener('click', () => openNewFavorite({ addFood: openAddFood }));
 }
 
 /** Each food's last entry, looked up once because the search asks for it with every letter. */
@@ -128,13 +128,13 @@ function showSearch(showRows, lastEntries) {
     (offersWater ? waterNote() : '') +
       (rows.length ? nearNote + rows.map(foodRowHtml).join('') : nothingFound),
   );
-  $('#aWater')?.addEventListener('click', () => addWater(place.date, glassMl()));
+  $('#openWater')?.addEventListener('click', () => addWater(place.date, glassMl()));
 }
 
 /** The offer to count a glass, for someone who looks for water among the foods. */
 const waterNote = () =>
   noteButton(
-    'aWater',
+    'openWater',
     'Drank some water?',
     `Add ${formatVolume(glassMl())} to your water for the day.`,
     '+',
@@ -164,7 +164,7 @@ function showUsual(showRows) {
 
   const allButton =
     allFavorites.length > TOP_FAVORITES
-      ? `<button type="button" class="linkbtn" id="aAll">All ${allFavorites.length}</button>`
+      ? `<button type="button" class="linkbtn" id="showMoreFoods">All ${allFavorites.length}</button>`
       : '';
   const favoritesHtml = favorites.length
     ? `<div class="spread"><p class="eyebrow">Favorites</p>${allButton}</div>` +
@@ -175,16 +175,16 @@ function showUsual(showRows) {
   showRows(
     rows,
     (sameMeal.length
-      ? noteButton('aSame', sameAsTitle(adding.place.date), entriesInWords(sameMeal), '+')
+      ? noteButton('openDayBefore', sameAsTitle(adding.place.date), entriesInWords(sameMeal), '+')
       : '') +
       favoritesHtml +
       rowsHtml.slice(favorites.length).join('') +
       (rows.length ? '' : NO_USUAL_FOODS),
   );
-  $('#aAll')?.addEventListener('click', () =>
+  $('#showMoreFoods')?.addEventListener('click', () =>
     openAddFood(adding.place, { showsOnlyFavorites: true }),
   );
-  $('#aSame')?.addEventListener('click', () => repeatMeal(sameMeal));
+  $('#openDayBefore')?.addEventListener('click', () => repeatMeal(sameMeal));
 }
 
 /** The same meal of the day before, unless something was logged for this meal already. */

@@ -46,9 +46,9 @@ function lineDetail({ key, ask, said, q, ug }) {
  * @param {number} index
  */
 const lineRow = (/** @type {RecipeLine} */ line, index) =>
-  `<button type="button" class="food" data-l="${index}"><span class="t"><b>${escapeHtml(line.text)}</b>` +
+  `<button type="button" class="food" data-line="${index}"><span class="row-text"><b>${escapeHtml(line.text)}</b>` +
   `<small>${line.ask ? '<span class="check">Check</span> ' : ''}${escapeHtml(lineDetail(line))}</small></span>` +
-  `<span class="num">${formatNumber(line.n[KCAL])}</span></button>`;
+  `<span class="row-number">${formatNumber(line.n[KCAL])}</span></button>`;
 
 /**
  * Says how many lines of the text were not taken as ingredients.
@@ -82,15 +82,15 @@ function linesHeading() {
 }
 
 /** The number of servings as typed now. */
-const typedServings = () => parseNumber($('#rMakes').value);
+const typedServings = () => parseNumber($('#recipeServings').value);
 
 /** Shows the sum and the lines again after a change. */
 function showRecipe() {
-  $('#rSum').innerHTML = isRecipeServings(typedServings())
+  $('#recipeSum').innerHTML = isRecipeServings(typedServings())
     ? servingSummary()
     : 'How many servings does it make?';
-  $('#rHead').textContent = linesHeading();
-  $('#rLines').innerHTML =
+  $('#recipeHeading').textContent = linesHeading();
+  $('#recipeLines').innerHTML =
     recipe.lines.map(lineRow).join('') || '<p class="muted">No ingredients yet.</p>';
 }
 
@@ -113,28 +113,28 @@ export function openRecipeReview(steps) {
   });
   showRecipe();
 
-  $('#rName').addEventListener('input', (event) => {
+  $('#recipeName').addEventListener('input', (event) => {
     recipe.name = event.target.value.slice(0, TEXT_MAX.recipeName);
     keepDraft({ isTyping: true });
   });
-  $('#rMakes').addEventListener('input', () => {
+  $('#recipeServings').addEventListener('input', () => {
     if (isRecipeServings(typedServings())) {
       setServings(typedServings());
       keepDraft({ isTyping: true });
     }
     showRecipe();
   });
-  selectOnFocus($('#rMakes'));
-  $('#rAddGo').addEventListener('click', addTypedLine);
-  onEnter($('#rAdd'), addTypedLine);
-  $('#rLines').addEventListener('click', (event) => {
-    const row = event.target.closest('[data-l]');
+  selectOnFocus($('#recipeServings'));
+  $('#recipeAddLine').addEventListener('click', addTypedLine);
+  onEnter($('#recipeNewLine'), addTypedLine);
+  $('#recipeLines').addEventListener('click', (event) => {
+    const row = event.target.closest('[data-line]');
     if (!row) return;
     haptics.tap();
-    steps.toIngredient(Number(row.dataset.l), body.scrollTop);
+    steps.toIngredient(Number(row.dataset.line), body.scrollTop);
   });
 
-  $('#rForm').addEventListener('submit', (event) => {
+  $('#recipeForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const food = saveTyped();
     if (!food) return;
@@ -145,14 +145,14 @@ export function openRecipeReview(steps) {
       steps.onCreated('c:' + food.id);
     }
   });
-  $('#rKeep')?.addEventListener('click', () => {
+  $('#recipeKeep')?.addEventListener('click', () => {
     const food = saveTyped();
     if (!food) return;
     sounds.triad();
     closeSheet();
     showMoment(`${food.name} saved`, 'It’s in your favorites when you add food');
   });
-  $('#rDel')?.addEventListener('click', () => {
+  $('#recipeDelete')?.addEventListener('click', () => {
     const undo = deleteWithUndo('foods', recipe.id);
     closeSheet();
     if (undo) showToast('Deleted', undo);
@@ -170,14 +170,14 @@ function formHtml(isEditing) {
   };
   const buttons = isEditing
     ? '<button class="btn primary">Save</button>'
-    : '<button class="btn primary">Save and log</button><button type="button" class="btn plain" id="rKeep">Just save</button>';
+    : '<button class="btn primary">Save and log</button><button type="button" class="btn plain" id="recipeKeep">Just save</button>';
   const deleteButton =
-    '<button type="button" class="btn plain" id="rDel">Delete this recipe</button><p class="muted center">Days you already logged keep their numbers.</p>';
-  return `<form id="rForm" class="stack" autocomplete="off">
-      <div class="g2 name-n">${textField('rName', 'Name', recipe.name, nameOptions)}${textField('rMakes', 'Servings it makes', recipe.makes)}</div>
-      <div class="sum" id="rSum" aria-live="polite"></div>
-      <div><p class="eyebrow" id="rHead"></p><div id="rLines"></div></div>
-      <div class="find"><input id="rAdd" type="text" enterkeyhint="done" autocomplete="off" maxlength="${TEXT_MAX.recipeLine}" placeholder="Add an ingredient" aria-label="Add an ingredient, like 1 cup rice"><button type="button" class="btn" id="rAddGo">Add</button></div>
+    '<button type="button" class="btn plain" id="recipeDelete">Delete this recipe</button><p class="muted center">Days you already logged keep their numbers.</p>';
+  return `<form id="recipeForm" class="stack" autocomplete="off">
+      <div class="two-columns name-and-number">${textField('recipeName', 'Name', recipe.name, nameOptions)}${textField('recipeServings', 'Servings it makes', recipe.makes)}</div>
+      <div class="sum" id="recipeSum" aria-live="polite"></div>
+      <div><p class="eyebrow" id="recipeHeading"></p><div id="recipeLines"></div></div>
+      <div class="find"><input id="recipeNewLine" type="text" enterkeyhint="done" autocomplete="off" maxlength="${TEXT_MAX.recipeLine}" placeholder="Add an ingredient" aria-label="Add an ingredient, like 1 cup rice"><button type="button" class="btn" id="recipeAddLine">Add</button></div>
       ${leftOutNote(recipe.leftOut)}
       ${buttons}
     </form>
@@ -186,7 +186,7 @@ function formHtml(isEditing) {
 
 /** Adds the ingredient in the field under the list. */
 function addTypedLine() {
-  const input = $('#rAdd');
+  const input = $('#recipeNewLine');
   const text = input.value.trim();
   if (!text) {
     input.focus();
@@ -205,10 +205,10 @@ function addTypedLine() {
 
 /** Checks what is typed and saves the recipe. Returns null, and says why, when something needs fixing. */
 function saveTyped() {
-  if ($('#rAdd').value.trim()) addTypedLine(); // typed, but Add wasn't tapped yet
-  const name = $('#rName').value.trim().slice(0, TEXT_MAX.recipeName);
+  if ($('#recipeNewLine').value.trim()) addTypedLine(); // typed, but Add wasn't tapped yet
+  const name = $('#recipeName').value.trim().slice(0, TEXT_MAX.recipeName);
   if (!name) {
-    $('#rName').focus();
+    $('#recipeName').focus();
     showToast('Give the recipe a name');
     return null;
   }

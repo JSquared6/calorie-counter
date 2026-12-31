@@ -62,9 +62,9 @@ function recentMeals() {
 function mealRow({ date, group }, index) {
   const names = foodNames(group).join(', ').slice(0, FOOD_NAMES_LENGTH);
   return (
-    `<button class="food" data-i="${index}"><span class="t"><b>${escapeHtml(names)}</b>` +
+    `<button class="food" data-meal="${index}"><span class="row-text"><b>${escapeHtml(names)}</b>` +
     `<small>${escapeHtml(formatDayName(date))}, ${escapeHtml(mealGroupName(group))}</small></span>` +
-    `<span class="num">${formatNumber(totalOf(group.entries)[KCAL])}</span></button>`
+    `<span class="row-number">${formatNumber(totalOf(group.entries)[KCAL])}</span></button>`
   );
 }
 
@@ -83,9 +83,9 @@ export function openNewFavorite({ addFood }) {
     onClose: render,
   });
   body.addEventListener('click', (event) => {
-    const row = event.target.closest('[data-i]');
+    const row = event.target.closest('[data-meal]');
     if (!row) return;
-    const { date, group } = meals[Number(row.dataset.i)];
+    const { date, group } = meals[Number(row.dataset.meal)];
     openMeal(date, group, { addFood, isSavingFavorite: true });
   });
 }

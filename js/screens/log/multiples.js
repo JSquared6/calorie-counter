@@ -16,7 +16,7 @@ export const multipleChips = (id) =>
   `<div class="chips" id="${id}" role="group" aria-label="Times the usual amount">` +
   MULTIPLES.map(
     (times) =>
-      `<button type="button" class="chip" data-x="${times}" aria-pressed="false">${times}×</button>`,
+      `<button type="button" class="chip" data-times="${times}" aria-pressed="false">${times}×</button>`,
   ).join('') +
   '</div>';
 
@@ -27,10 +27,10 @@ export const multipleChips = (id) =>
  */
 export function wireMultiples(id, onChoose) {
   $('#' + id).addEventListener('click', (event) => {
-    const chip = event.target.closest('[data-x]');
+    const chip = event.target.closest('[data-times]');
     if (!chip) return;
     haptics.tap();
-    onChoose(Number(chip.dataset.x));
+    onChoose(Number(chip.dataset.times));
   });
 }
 
@@ -40,4 +40,4 @@ export function wireMultiples(id, onChoose) {
  * @param {(times: number) => boolean} isChosen
  */
 export const markMultiples = (id, isChosen) =>
-  setPressed($$(`#${id} button`), (chip) => isChosen(Number(chip.dataset.x)));
+  setPressed($$(`#${id} button`), (chip) => isChosen(Number(chip.dataset.times)));

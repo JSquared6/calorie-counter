@@ -22,7 +22,7 @@ let lastLines = [];
  * @param {HTMLElement} view
  */
 export function sweepDials(view) {
-  const lines = $$('.hero .v,.mac .v,.wat .v', view);
+  const lines = $$('.hero .arc-value,.macro .arc-value,.water-card .arc-value', view);
   const before = lastLines;
   lastLines = lines.map((line) => line.style.strokeDasharray);
   lines.forEach((line, index) => {
@@ -58,8 +58,8 @@ export function animateChanges(view, date) {
     ids: new Set(entriesOn(date).map(({ id }) => id)),
   };
   if (before.date !== date || !allowsMotion()) return;
-  for (const row of $$('.food[data-e]', view)) {
-    if (!before.ids.has(row.dataset.e)) row.parentElement.classList.add('new');
+  for (const row of $$('.food[data-entry]', view)) {
+    if (!before.ids.has(row.dataset.entry)) row.parentElement.classList.add('new');
   }
   const isSameMeaning = before.meaning === lastShown.meaning;
   if (isSameMeaning && before.number !== lastShown.number) {

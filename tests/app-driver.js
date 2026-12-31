@@ -30,18 +30,18 @@ export const profile = `Object.assign(state.profile, {
 
 /** + Log, Search, and a meal when one is given (`b`, `l`, `n` or `s`). */
 export async function add(app, meal) {
-  await app.tap('#addBtn');
-  await app.tap('#tFind');
-  if (meal) await app.tap(`#aMeal [data-v="${meal}"]`);
+  await app.tap('#logButton');
+  await app.tap('#trayFind');
+  if (meal) await app.tap(`#addMeal [data-choice="${meal}"]`);
 }
 
 /** Logs calories without a food, at breakfast. */
 export async function quick(app, name, kcal) {
   await add(app, 'b');
-  await app.tap('#aQuickN');
-  app.fill('#qName', name);
-  app.fill('#n_kcal', String(kcal));
-  await app.submit('#qForm');
+  await app.tap('#openQuickCalories');
+  app.fill('#quickName', name);
+  app.fill('#nutrient_kcal', String(kcal));
+  await app.submit('#quickForm');
 }
 
 /* ---------- filling the record without the screens ---------- */

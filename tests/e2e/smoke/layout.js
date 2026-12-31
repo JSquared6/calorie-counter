@@ -16,7 +16,7 @@ function measureScreen() {
   const SMALLEST_TAP = 48;
   const SMALLEST_FIELD_TEXT = 16;
   const sheet = document.querySelector('#sheet');
-  const popup = document.querySelector('#updPopup');
+  const popup = document.querySelector('#updatePopup');
   const root = popup.open ? popup : sheet.open ? sheet : document.body;
   /** True for an element that a person can see. */
   const isVisible = (element) =>
@@ -47,7 +47,7 @@ function measureScreen() {
     A page too wide for a phone makes it zoom out, and innerWidth grows with it: so the real width is passed in. */
 function findCutOff(screenWidth) {
   const sheet = document.querySelector('#sheet');
-  const popup = document.querySelector('#updPopup');
+  const popup = document.querySelector('#updatePopup');
   const root = popup.open ? popup : sheet.open ? sheet : document.body;
   const found = new Set();
   /** The visible elements that fit a selector, in the open sheet or else the page. */
@@ -72,7 +72,7 @@ function findCutOff(screenWidth) {
     a.top < b.bottom - slack &&
     b.top < a.bottom - slack;
 
-  const boxes = 'button:not(.wheel),.tabbar a,.mac,.btn,.tile,.sum,h1,h2,.f,.rows div';
+  const boxes = 'button:not(.wheel),.tabbar a,.macro,.btn,.tile,.sum,h1,h2,.field,.rows div';
   for (const element of findAll(boxes)) {
     if (element.closest('#toast,#moment')) continue;
     const box = element.getBoundingClientRect();
@@ -81,7 +81,7 @@ function findCutOff(screenWidth) {
     if (textBoxes(element).some(isOutside)) found.add(`spill ${nameOf(element)}`);
   }
 
-  const macros = [...root.querySelectorAll('.mac span,.mac b')].map((element) => {
+  const macros = [...root.querySelectorAll('.macro span,.macro b')].map((element) => {
     range.selectNodeContents(element);
     return range.getBoundingClientRect();
   });
@@ -92,7 +92,7 @@ function findCutOff(screenWidth) {
   });
 
   for (const button of findAll(
-    popup.open ? 'button' : sheet.open ? '.sheet-h button' : '.tabbar a,#addBtn',
+    popup.open ? 'button' : sheet.open ? '.sheet-heading button' : '.tabbar a,#logButton',
   )) {
     const box = button.getBoundingClientRect();
     const onTop = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
@@ -100,13 +100,13 @@ function findCutOff(screenWidth) {
     if (!isInside || !button.contains(onTop)) found.add(`out of reach ${nameOf(button)}`);
   }
 
-  const camera = root.querySelector('.cam:not([hidden])')?.getBoundingClientRect();
+  const camera = root.querySelector('.camera:not([hidden])')?.getBoundingClientRect();
   if (camera) {
     const isOnItsSide = innerWidth > innerHeight;
     if (camera.width < 120 || (isOnItsSide && camera.bottom > innerHeight)) {
       found.add('camera cut off');
     }
-    for (const element of root.querySelectorAll('#camT,.scan .btn,#camC')) {
+    for (const element of root.querySelectorAll('#cameraText,.scan .btn,#codeField')) {
       if (overlap(element.getBoundingClientRect(), camera, 1)) {
         found.add(`camera covers ${nameOf(element)}`);
       }

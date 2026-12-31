@@ -43,7 +43,6 @@ const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "
 export const escapeHtml = (text) =>
   String(text ?? '').replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
 
-const HEX_COLOUR = /^#[0-9a-f]{3,8}$/i;
 const DASH_GAP = 200; // longer than any line drawn with pathLength 100, so the rest of the line stays empty
 
 /**
@@ -51,8 +50,7 @@ const DASH_GAP = 200; // longer than any line drawn with pathLength 100, so the 
  * data attribute and this sets it from script:
  *
  * - `data-dash="40"` draws 40% of a line that has pathLength 100
- * - `data-n`, `data-i` on `.seg` give a row of choices its size and the place of its highlight
- * - `data-c="#aabbcc"` sets a colour (hex only)
+ * - `data-count`, `data-chosen` on `.segments` give a row of choices its size and the place of its highlight
  * @param {ParentNode} [root]
  */
 export function applyDataStyles(root = document) {
@@ -61,12 +59,9 @@ export function applyDataStyles(root = document) {
     line.style.strokeDasharray = `${percent} ${DASH_GAP}`;
     line.style.opacity = percent ? 1 : 0;
   }
-  for (const row of $$('.seg[data-n]', root)) {
-    row.style.setProperty('--n', row.dataset.n);
-    row.style.setProperty('--i', Math.max(0, Number(row.dataset.i)));
-  }
-  for (const element of $$('[data-c]', root)) {
-    if (HEX_COLOUR.test(element.dataset.c)) element.style.setProperty('--c', element.dataset.c);
+  for (const row of $$('.segments[data-count]', root)) {
+    row.style.setProperty('--choice-count', row.dataset.count);
+    row.style.setProperty('--choice-chosen', Math.max(0, Number(row.dataset.chosen)));
   }
 }
 

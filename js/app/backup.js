@@ -102,4 +102,4 @@ setSaveStatusListener((status) => {
   if (status === 'ok') clearSaveWarning();
   else showSaveWarning(status);
 });
-$('#saveWarnGo').addEventListener('click', exportBackup);
+$('#saveWarnBackup').addEventListener('click', exportBackup);

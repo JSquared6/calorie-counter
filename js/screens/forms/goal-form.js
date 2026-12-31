@@ -19,10 +19,10 @@ export const GOAL_QUESTION = 'What would you like to do?';
 
 /** The three goals. None is chosen until the person has answered. */
 export const goalChoices = () =>
-  choiceList('gGoal', GOALS, hasGoal() ? state.profile.goal : null, 'Goal');
+  choiceList('goalChoice', GOALS, hasGoal() ? state.profile.goal : null, 'Goal');
 
 /** The goal that is chosen on screen, or `''`. */
-export const chosenGoal = () => /** @type {Goal | ''} */ (choiceValue('gGoal'));
+export const chosenGoal = () => /** @type {Goal | ''} */ (choiceValue('goalChoice'));
 
 /* ---------- pace and goal weight ---------- */
 
@@ -32,13 +32,13 @@ export const chosenGoal = () => /** @type {Goal | ''} */ (choiceValue('gGoal'));
  */
 export function paceForm(goal) {
   const { goal: savedGoal, goalKg } = state.profile;
-  const hint = '<p class="muted" id="gHint" aria-live="polite"></p>';
+  const hint = '<p class="muted" id="goalHint" aria-live="polite"></p>';
   if (goal === 'keep') return hint;
-  const paces = choiceRow('gPace', pacesFor(goal), paceToShow(goal), 'Pace');
+  const paces = choiceRow('goalPace', pacesFor(goal), paceToShow(goal), 'Pace');
   const goalWeight = goal === savedGoal && goalKg ? editableWeight(goalKg) : '';
   return (
-    `<div class="f"><span>At what pace?</span>${paces}</div>` +
-    textField('gKg', `Goal weight in ${weightUnit()} (optional)`, goalWeight) +
+    `<div class="field"><span>At what pace?</span>${paces}</div>` +
+    textField('goalWeight', `Goal weight in ${weightUnit()} (optional)`, goalWeight) +
     hint
   );
 }
@@ -52,8 +52,8 @@ function readPaceForm(goal) {
   if (goal === 'keep') return { goal, pace: state.profile.pace, goalKg: null };
   return {
     goal,
-    pace: Number(choiceValue('gPace')),
-    goalKg: fromShownWeight(parseNumber($('#gKg').value)),
+    pace: Number(choiceValue('goalPace')),
+    goalKg: fromShownWeight(parseNumber($('#goalWeight').value)),
   };
 }
 
@@ -66,11 +66,11 @@ export function wirePaceForm(goal) {
   const showHint = () => {
     const { pace, goalKg } = readPaceForm(goal);
     const readableGoalKg = isWithinLimit(goalKg, 'kg') ? goalKg : null;
-    $('#gHint').textContent = describeGoal(goal, pace, readableGoalKg);
+    $('#goalHint').textContent = describeGoal(goal, pace, readableGoalKg);
   };
   if (goal !== 'keep') {
-    wireChoices('gPace', showHint);
-    $('#gKg').addEventListener('input', showHint);
+    wireChoices('goalPace', showHint);
+    $('#goalWeight').addEventListener('input', showHint);
   }
   showHint();
 }
@@ -85,7 +85,7 @@ export const savePaceForm = (goal) => saveGoal(readPaceForm(goal));
 /* ---------- both together ---------- */
 
 /** The goal, with room for the fields that follow from it. */
-export const goalForm = () => goalChoices() + '<div id="gMore" class="stack"></div>';
+export const goalForm = () => goalChoices() + '<div id="goalDetails" class="stack"></div>';
 
 /** Makes {@link goalForm} work: choosing a goal shows the fields that go with it. */
 export function wireGoalForm() {
@@ -94,12 +94,12 @@ export function wireGoalForm() {
    * @param {Goal | ''} goal
    */
   const showPaceForm = (goal) => {
-    const more = $('#gMore');
+    const more = $('#goalDetails');
     more.innerHTML = goal ? paceForm(goal) : '';
     applyDataStyles(more);
     if (goal) wirePaceForm(goal);
   };
-  wireChoices('gGoal', () => showPaceForm(chosenGoal()));
+  wireChoices('goalChoice', () => showPaceForm(chosenGoal()));
   showPaceForm(chosenGoal());
 }
 

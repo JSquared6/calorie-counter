@@ -13,7 +13,7 @@ function knownHtml({ estimate, dayCount, weighInCount, isFresh }) {
   const nextCheckin = isFresh
     ? ''
     : ' Your next check-in comes after a few more days of logging and a recent weigh-in.';
-  return `<b class="huge">${formatNumber(estimate)}<small> cal a day</small></b>
+  return `<b class="huge-number">${formatNumber(estimate)}<small> cal a day</small></b>
     <p class="muted">Worked out from ${dayCount} days of food and ${weighInCount} weigh-ins. It’s an estimate, and it gets steadier each week.${nextCheckin}</p>`;
 }
 

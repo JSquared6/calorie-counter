@@ -49,7 +49,7 @@ export function duplicateEntry(id) {
  * @param {string} deleteId
  */
 export const entryButtons = (deleteId) =>
-  '<div class="g2"><button type="button" class="btn plain" id="eDup">Duplicate</button>' +
+  '<div class="two-columns"><button type="button" class="btn plain" id="entryDuplicate">Duplicate</button>' +
   `<button type="button" class="btn plain" id="${deleteId}">Delete</button></div>`;
 
 /**
@@ -58,6 +58,6 @@ export const entryButtons = (deleteId) =>
  * @param {string} entryId
  */
 export function wireEntryButtons(deleteId, entryId) {
-  $('#eDup').addEventListener('click', () => duplicateEntry(entryId));
+  $('#entryDuplicate').addEventListener('click', () => duplicateEntry(entryId));
   $('#' + deleteId).addEventListener('click', () => deleteEntry(entryId));
 }

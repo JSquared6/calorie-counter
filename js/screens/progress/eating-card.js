@@ -56,10 +56,10 @@ export function eatingCardHtml() {
     labels: chartLabels(firstDayShown()),
     name: 'Calories eaten',
   });
-  const bars = `<div class="spread pickline"><span id="barSay" aria-live="polite">${barHint()}</span><button class="linkbtn" id="barGo" hidden>Open day</button></div>
-    <div id="bars">${chart}</div>`;
+  const bars = `<div class="spread picked-line"><span id="eatingBarText" aria-live="polite">${barHint()}</span><button class="linkbtn" id="eatingBarOpen" hidden>Open day</button></div>
+    <div id="eatingBars">${chart}</div>`;
   return `<section class="tile wide"><span class="muted">Average day</span>
-    <b class="huge">${formatNumber(average(finishedDays.map(({ kcal }) => kcal)))}<small> cal</small></b>
+    <b class="huge-number">${formatNumber(average(finishedDays.map(({ kcal }) => kcal)))}<small> cal</small></b>
     <p class="muted">${targetKcal ? `Target ${formatNumber(targetKcal)} · ` : ''}logged ${daysLoggedThisWeek()} of the last 7 days</p>
     ${days.length ? bars : '<p class="muted">Log a few days and they’ll show up here.</p>'}
   </section>`;
@@ -67,10 +67,10 @@ export function eatingCardHtml() {
 
 /** Tapping a bar says what it stands for, and offers to open its day. */
 export function wireEatingCard() {
-  const element = $('#bars');
+  const element = $('#eatingBars');
   if (!element) return;
   const values = calorieBars();
-  const openButton = $('#barGo');
+  const openButton = $('#eatingBarOpen');
   let pickedDay = '';
   /**
    * What a bar stands for, in words.
@@ -86,7 +86,7 @@ export function wireEatingCard() {
    */
   const onPick = (index) => {
     pickedDay = dayOfBar(index);
-    $('#barSay').textContent = describe(index);
+    $('#eatingBarText').textContent = describe(index);
     openButton.hidden = !areBarsDays();
   };
   wireBars(element, values.length, onPick, describe);

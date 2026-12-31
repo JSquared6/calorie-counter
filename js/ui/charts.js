@@ -67,7 +67,7 @@ const numberAt = (y, text) =>
  * @param {number} y
  */
 const dashedLineAt = (y) =>
-  `<line x1="${LEFT}" x2="${RIGHT}" y1="${coordinate(y)}" y2="${coordinate(y)}" class="ref"/>`;
+  `<line x1="${LEFT}" x2="${RIGHT}" y1="${coordinate(y)}" y2="${coordinate(y)}" class="chart-reference"/>`;
 
 /* ---------- the line ---------- */
 
@@ -136,9 +136,11 @@ export function lineChart(points, { reference, decimals = 0, labels = [], name =
     numberAt(toY(lowest), formatNumber(lowest, decimals)),
     numberAt(toY(highest), formatNumber(highest, decimals)),
     hasReference ? dashedLineAt(toY(reference)) : '',
-    ...points.map(({ x, raw }) => (raw == null ? '' : dotAt(x, raw, DOT_RADIUS.value, 'raw'))),
-    points.length > 1 ? `<path d="${linePath}" class="ln"/>` : '',
-    dotAt(last.x, last.value, DOT_RADIUS.latest, 'pt'),
+    ...points.map(({ x, raw }) =>
+      raw == null ? '' : dotAt(x, raw, DOT_RADIUS.value, 'chart-raw'),
+    ),
+    points.length > 1 ? `<path d="${linePath}" class="chart-line"/>` : '',
+    dotAt(last.x, last.value, DOT_RADIUS.latest, 'chart-point'),
   ];
   const description =
     `${name}: ${points.length} points, latest ${formatNumber(last.value, decimals)}` +
@@ -173,12 +175,12 @@ export function barChart(values, { reference, labels = [], name = '' } = {}) {
   const bars = values.map((value, index) => {
     const middle = LEFT + placeWidth * (index + 0.5);
     if (value == null) {
-      return `<circle cx="${coordinate(middle)}" cy="${BOTTOM - DOT_RADIUS.value}" r="${DOT_RADIUS.missing}" class="raw"/>`;
+      return `<circle cx="${coordinate(middle)}" cy="${BOTTOM - DOT_RADIUS.value}" r="${DOT_RADIUS.missing}" class="chart-raw"/>`;
     }
     return (
       `<rect x="${coordinate(middle - barWidth / 2)}" y="${coordinate(toY(value))}" ` +
       `width="${coordinate(barWidth)}" height="${coordinate(BOTTOM - toY(value))}" ` +
-      `rx="${coordinate(barWidth * BAR_ROUNDING)}" class="br" data-bar="${index}"/>`
+      `rx="${coordinate(barWidth * BAR_ROUNDING)}" class="chart-bar" data-bar="${index}"/>`
     );
   });
   const referenceLine = reference

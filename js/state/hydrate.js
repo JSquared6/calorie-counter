@@ -396,7 +396,7 @@ function readSettings(data) {
     entriesAtBackup: isCount ? settings.entriesAtBackup : 0,
     seen: isVersion ? settings.seen : '',
     water: booleanOr(settings.water, true),
-    waterGoal: numberOrNull(settings.waterGoal, 'wGoal'),
+    waterGoal: numberOrNull(settings.waterGoal, 'waterGoal'),
     glass: numberOrNull(settings.glass, 'glass'),
   };
 }

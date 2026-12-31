@@ -18,7 +18,7 @@ export const LIMITS = /** @satisfies {Record<string, Range>} */ ({
   na: [0, 100000],
   q: [0.01, 10000],
   ml: [0, 20000],
-  wGoal: [200, 5000],
+  waterGoal: [200, 5000],
   glass: [10, 2000],
 });
 

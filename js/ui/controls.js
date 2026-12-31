@@ -25,11 +25,11 @@ export function choiceRow(id, choices, chosen, label) {
   const isChosen = (/** @type {Choice} */ [value]) => String(value) === String(chosen);
   const buttons = choices.map(
     (choice) =>
-      `<button type="button" data-v="${escapeHtml(choice[0])}" aria-pressed="${isChosen(choice)}">${escapeHtml(choice[1])}</button>`,
+      `<button type="button" data-choice="${escapeHtml(choice[0])}" aria-pressed="${isChosen(choice)}">${escapeHtml(choice[1])}</button>`,
   );
   return (
-    `<div class="seg" id="${id}" role="group" aria-label="${escapeHtml(label)}" data-n="${choices.length}" ` +
-    `data-i="${choices.findIndex(isChosen)}"><i class="thumb" aria-hidden="true"></i>${buttons.join('')}</div>`
+    `<div class="segments" id="${id}" role="group" aria-label="${escapeHtml(label)}" data-count="${choices.length}" ` +
+    `data-chosen="${choices.findIndex(isChosen)}"><i class="thumb" aria-hidden="true"></i>${buttons.join('')}</div>`
   );
 }
 
@@ -43,10 +43,10 @@ export function choiceRow(id, choices, chosen, label) {
 export function choiceList(id, choices, chosen, label) {
   const buttons = Object.entries(choices).map(
     ([value, choice]) =>
-      `<button type="button" data-v="${value}" aria-pressed="${value === chosen}">` +
+      `<button type="button" data-choice="${value}" aria-pressed="${value === chosen}">` +
       `<b>${choice.label}</b><small>${choice.detail}</small></button>`,
   );
-  return `<div class="opts" id="${id}" role="group" aria-label="${label}">${buttons.join('')}</div>`;
+  return `<div class="options" id="${id}" role="group" aria-label="${label}">${buttons.join('')}</div>`;
 }
 
 /**
@@ -58,13 +58,13 @@ export function selectChoice(row, button) {
   const buttons = $$('button', row);
   const index = buttons.findIndex((other) => other === button);
   for (const other of buttons) other.setAttribute('aria-pressed', other === button);
-  if (!row.dataset.n) return; // a list has no sliding highlight
+  if (!row.dataset.count) return; // a list has no sliding highlight
   if (index >= 0) {
-    row.style.setProperty('--i', String(index));
+    row.style.setProperty('--choice-chosen', String(index));
     // The first choice fades in where it is. Sliding there from another would look like a change of mind.
-    if (row.dataset.i === '-1') void row.offsetWidth;
+    if (row.dataset.chosen === '-1') void row.offsetWidth;
   }
-  row.dataset.i = String(index);
+  row.dataset.chosen = String(index);
 }
 
 /**
@@ -79,7 +79,7 @@ export function wireChoices(id, onChoose) {
     if (!button) return;
     selectChoice(row, button);
     haptics.tap();
-    onChoose?.(button.dataset.v);
+    onChoose?.(button.dataset.choice);
   });
 }
 
@@ -87,7 +87,7 @@ export function wireChoices(id, onChoose) {
  * The chosen value, or `''`.
  * @param {string} id
  */
-export const choiceValue = (id) => $(`#${id} [aria-pressed=true]`)?.dataset.v ?? '';
+export const choiceValue = (id) => $(`#${id} [aria-pressed=true]`)?.dataset.choice ?? '';
 
 /**
  * Marks which buttons of a group are on.
@@ -110,7 +110,7 @@ export function setPressed(buttons, isOn) {
  * @param {string} [options.attributes] any other attributes
  */
 export const textField = (id, label, value, { keyboard = 'decimal', attributes = '' } = {}) =>
-  `<label class="f">${label}<input id="${id}" type="text" inputmode="${keyboard}" autocomplete="off" ` +
+  `<label class="field">${label}<input id="${id}" type="text" inputmode="${keyboard}" autocomplete="off" ` +
   `value="${escapeHtml(value ?? '')}" ${attributes}></label>`;
 
 /**
@@ -121,7 +121,7 @@ export const textField = (id, label, value, { keyboard = 'decimal', attributes =
  * @param {string} [attributes]
  */
 export const bigNumberInput = (id, label, value, attributes = '') =>
-  `<input id="${id}" class="lg" type="text" inputmode="decimal" autocomplete="off" aria-label="${label}" ` +
+  `<input id="${id}" class="big-input" type="text" inputmode="decimal" autocomplete="off" aria-label="${label}" ` +
   `value="${value}" ${attributes}>`;
 
 /**

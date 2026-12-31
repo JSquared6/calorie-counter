@@ -16,17 +16,17 @@ export async function checkProductsOffline({ page, check, look }) {
   await page.evaluate(() => {
     location.hash = '#today';
   });
-  await nextSheet('#addBtn');
+  await nextSheet('#logButton');
   await page.evaluate(() => {
     const camera = navigator.mediaDevices;
     window.realGetUserMedia = camera.getUserMedia;
     camera.getUserMedia = () => Promise.reject(new Error('the camera is off'));
   });
-  await page.click('#addBtn');
-  await page.click('#tScan');
+  await page.click('#logButton');
+  await page.click('#trayScan');
   await look('scan');
-  await page.setInputFiles('#camF', path.join(FIXTURES, 'barcode.png'));
-  await page.waitForSelector('#pSave,#fForm', { timeout: 15000 });
+  await page.setInputFiles('#photoFile', path.join(FIXTURES, 'barcode.png'));
+  await page.waitForSelector('#portionSave,#foodForm', { timeout: 15000 });
   const sheet = await page.textContent('#sheet');
   check(
     'offline: a photo of a barcode is read, and a product that isn’t in the list (a French jar) asks for its label',
@@ -35,20 +35,20 @@ export async function checkProductsOffline({ page, check, look }) {
   );
   await look('scanned');
 
-  await page.fill('#fName', 'Hazelnut spread');
-  await page.fill('#fG', '15 g');
-  await page.fill('#n_kcal', '80');
-  await page.fill('#n_c', '8.6');
-  await page.click('#fForm .primary');
-  await nextSheet('#pEdit');
-  await page.click('#pEdit');
-  await nextSheet('#fForm');
+  await page.fill('#foodName', 'Hazelnut spread');
+  await page.fill('#foodGrams', '15 g');
+  await page.fill('#nutrient_kcal', '80');
+  await page.fill('#nutrient_c', '8.6');
+  await page.click('#foodForm .primary');
+  await nextSheet('#portionEdit');
+  await page.click('#portionEdit');
+  await nextSheet('#foodForm');
   await look('unit and nutrition');
-  await page.fill('#fUnit', 'spoon');
-  await page.click('#fForm .primary');
-  await nextSheet('#pX');
-  await page.click('#pX [data-x="1.5"]');
-  await page.click('#pSave');
+  await page.fill('#unitField', 'spoon');
+  await page.click('#foodForm .primary');
+  await nextSheet('#portionMultiples');
+  await page.click('#portionMultiples [data-times="1.5"]');
+  await page.click('#portionSave');
   await page.waitForTimeout(100);
   const saved = await page.evaluate(() => {
     const { q, n } = state.log.at(-1);
@@ -61,22 +61,22 @@ export async function checkProductsOffline({ page, check, look }) {
   );
 
   await page.evaluate((code) => lookUpProduct(code), TEA);
-  await nextSheet('#pAsk');
+  await nextSheet('#labelCalories');
   await look('ask the label');
-  await page.click('#pSave');
+  await page.click('#portionSave');
   const isWaiting = await page.evaluate(
     () => $('#sheet').open && !state.log.some((entry) => /Tea/.test(entry.name)),
   );
   check('offline: it isn’t added before the label’s calories are in', isWaiting);
-  await page.fill('#pAsk', '140');
-  const amount = await page.textContent('#pSum');
+  await page.fill('#labelCalories', '140');
+  const amount = await page.textContent('#portionSum');
   check(
     'offline: the tea bottle comes up as 1 bottle with the label’s numbers',
     /1 bottle · 500 g.*38 g carbs/.test(amount),
     amount,
   );
   await page.evaluate((code) => lookUpProduct(code), NOT_IN_THE_LIST);
-  await nextSheet('#fForm');
+  await nextSheet('#foodForm');
   await look('new product');
   await page.evaluate(() => closeSheet());
   await page.waitForTimeout(100);

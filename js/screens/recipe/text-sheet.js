@@ -23,23 +23,23 @@ const EXAMPLE = '1 lb ground beef&#10;1 onion&#10;2 cans diced tomatoes&#10;8 oz
 export function openRecipeText(steps) {
   openSheet(
     'New recipe',
-    `<form id="rForm" class="stack" autocomplete="off">
-      <label class="f">Paste or type the ingredients, one on each line. No nutrition facts needed.<textarea id="rText" rows="9" maxlength="${TEXT_MAX.recipeText}" autocapitalize="sentences" placeholder="${EXAMPLE}">${escapeHtml(recipe.text)}</textarea></label>
+    `<form id="recipeForm" class="stack" autocomplete="off">
+      <label class="field">Paste or type the ingredients, one on each line. No nutrition facts needed.<textarea id="recipeText" rows="9" maxlength="${TEXT_MAX.recipeText}" autocapitalize="sentences" placeholder="${EXAMPLE}">${escapeHtml(recipe.text)}</textarea></label>
       <button class="btn primary">Work out the calories</button>
     </form>
-    <p class="center"><button type="button" class="linkbtn" id="rClear"${recipe.text ? '' : ' hidden'}>Start again</button></p>`,
+    <p class="center"><button type="button" class="linkbtn" id="recipeClear"${recipe.text ? '' : ' hidden'}>Start again</button></p>`,
     { back: () => adding.goBack(), onClose: render },
   );
-  const textBox = $('#rText');
+  const textBox = $('#recipeText');
   if (!recipe.text) textBox.focus();
 
   textBox.addEventListener('input', () => {
     setRecipeText(textBox.value);
-    $('#rClear').hidden = !textBox.value;
+    $('#recipeClear').hidden = !textBox.value;
     keepDraft({ isTyping: true });
   });
 
-  $('#rClear').addEventListener('click', () => {
+  $('#recipeClear').addEventListener('click', () => {
     const cleared = clearDraft();
     haptics.tap();
     steps.toText();
@@ -50,7 +50,7 @@ export function openRecipeText(steps) {
     });
   });
 
-  $('#rForm').addEventListener('submit', (event) => {
+  $('#recipeForm').addEventListener('submit', (event) => {
     event.preventDefault();
     if (!readRecipeText(textBox.value)) {
       showToast('Add an ingredient, like 1 lb ground beef');

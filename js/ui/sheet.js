@@ -40,13 +40,15 @@ export function setOnSheetClose(handler) {
  */
 function headerHtml(title, { back, time }) {
   const backButton = back
-    ? '<button type="button" class="ic" data-back aria-label="Back">‹</button>'
+    ? '<button type="button" class="icon-button" data-back aria-label="Back">‹</button>'
     : '';
   // with a time and a Back button there is no room for a third
   const closeButton =
-    time && back ? '' : '<button type="button" class="ic" data-close aria-label="Close">✕</button>';
+    time && back
+      ? ''
+      : '<button type="button" class="icon-button" data-close aria-label="Close">✕</button>';
   return (
-    `<div class="sheet-h">${backButton}<h2>${escapeHtml(title)}</h2>` +
+    `<div class="sheet-heading">${backButton}<h2>${escapeHtml(title)}</h2>` +
     `${time ? timeChip(time.id, time.at) : ''}${closeButton}</div>${time ? timeWheels(time.id) : ''}`
   );
 }
@@ -177,7 +179,7 @@ let draggedPx = 0;
 
 dialog.addEventListener('pointerdown', (event) => {
   const target = /** @type {HTMLElement} */ (event.target);
-  if (!target.closest('.sheet-h') || target.closest('button')) return;
+  if (!target.closest('.sheet-heading') || target.closest('button')) return;
   dragStartY = event.clientY;
   draggedPx = 0;
   try {

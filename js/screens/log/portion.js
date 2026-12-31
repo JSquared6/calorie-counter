@@ -147,16 +147,16 @@ class PortionSheet {
     openSheet(food.name, this.html(), {
       back: entry ? null : () => adding.goBack(),
       onClose: render,
-      time: { id: 'pMeal', at },
+      time: { id: 'portionMeal', at },
     });
-    this.ruler = wireRuler('pR', (quantity) => this.setQuantity(quantity));
+    this.ruler = wireRuler('portionRuler', (quantity) => this.setQuantity(quantity));
     this.wireAmount();
-    wireMealAndTime('pMeal');
+    wireMealAndTime('portionMeal');
     if (food.product?.check) this.wireLabelQuestion();
     if (food.key && !isSavedMeal(food)) this.addStar();
-    $('#pSave').addEventListener('click', () => this.save());
-    if (entry) wireEntryButtons('pDel', entry.id);
-    $('#pEdit')?.addEventListener('click', () => this.editFood());
+    $('#portionSave').addEventListener('click', () => this.save());
+    if (entry) wireEntryButtons('portionDelete', entry.id);
+    $('#portionEdit')?.addEventListener('click', () => this.editFood());
     this.showUnit();
   }
 
@@ -171,14 +171,14 @@ class PortionSheet {
     const kcalInOne = product && this.nutrientsFor(1, amount.units[0])[KCAL];
     return `${product ? productNote(product, { isSaved, isEdited, kcalInOne }) : ''}
       ${product?.check ? labelQuestion(product.check, likelyUnitName(product)) : ''}
-      <div class="amt">${bigNumberInput('pQ', 'Amount', editableNumber(amount.quantity))}<select id="pU" aria-label="Portion"></select></div>
-      <div id="pM"></div>
-      ${rulerHtml('pR', 'Amount')}${multipleChips('pX')}
-      <div class="nut" id="pSum" aria-live="polite"></div>
-      ${mealChoices('pMeal', (entry || adding.place).meal)}
-      <button class="btn primary" id="pSave"></button>
-      ${entry ? entryButtons('pDel') : ''}
-      <div class="links">${own ? `<button type="button" class="linkbtn" id="pEdit">${editWords}</button>` : ''}</div>
+      <div class="amount-row">${bigNumberInput('portionQuantity', 'Amount', editableNumber(amount.quantity))}<select id="portionUnit" aria-label="Portion"></select></div>
+      <div id="portionNutrients"></div>
+      ${rulerHtml('portionRuler', 'Amount')}${multipleChips('portionMultiples')}
+      <div class="nutrient" id="portionSum" aria-live="polite"></div>
+      ${mealChoices('portionMeal', (entry || adding.place).meal)}
+      <button class="btn primary" id="portionSave"></button>
+      ${entry ? entryButtons('portionDelete') : ''}
+      <div class="links">${own ? `<button type="button" class="linkbtn" id="portionEdit">${editWords}</button>` : ''}</div>
       ${own?.src === 'off' ? CREDIT_LINE : ''}`;
   }
 
@@ -186,7 +186,7 @@ class PortionSheet {
 
   /** Keeps the field, the ruler, the units and the multiples in step with one amount. */
   wireAmount() {
-    const input = $('#pQ');
+    const input = $('#portionQuantity');
     input.addEventListener('input', () => {
       this.amount.quantity = parseNumber(input.value);
       this.isOwnAmount = true;
@@ -194,12 +194,12 @@ class PortionSheet {
       this.ruler.moveTo(this.amount.quantity);
     });
     selectOnFocus(input);
-    $('#pU').addEventListener('change', (event) => {
+    $('#portionUnit').addEventListener('change', (event) => {
       this.amount.chooseUnit(Number(event.target.value));
       this.showQuantity();
       this.showUnit();
     });
-    wireMultiples('pX', (times) => {
+    wireMultiples('portionMultiples', (times) => {
       this.setQuantity(this.amount.timesUsual(times));
       this.ruler.moveTo(this.amount.quantity);
     });
@@ -218,16 +218,16 @@ class PortionSheet {
 
   /** Puts the amount in the field. */
   showQuantity() {
-    $('#pQ').value = String(this.amount.quantity);
+    $('#portionQuantity').value = String(this.amount.quantity);
   }
 
   /** Draws the list of units and the Grams switch, and shows the unit on the ruler and in the summary. */
   showUnit() {
     const { amount } = this;
-    $('#pU').innerHTML = unitOptions(amount);
-    $('#pM').innerHTML = gramsSwitch(amount);
-    applyDataStyles($('#pM'));
-    if (amount.canSwitchToGrams) wireChoices('pMode', (mode) => this.switchMode(mode));
+    $('#portionUnit').innerHTML = unitOptions(amount);
+    $('#portionNutrients').innerHTML = gramsSwitch(amount);
+    applyDataStyles($('#portionNutrients'));
+    if (amount.canSwitchToGrams) wireChoices('portionMode', (mode) => this.switchMode(mode));
     this.showScale();
   }
 
@@ -247,7 +247,7 @@ class PortionSheet {
     const index = mode === 'g' ? amount.gramsIndex : amount.homeIndex;
     if (index === amount.unitIndex) return;
     amount.convertTo(index);
-    $('#pU').value = String(index);
+    $('#portionUnit').value = String(index);
     this.showQuantity();
     this.showScale();
   }
@@ -256,10 +256,10 @@ class PortionSheet {
   showSummary() {
     const { amount, entry } = this;
     const nutrients = this.nutrients();
-    $('#pSave').textContent =
+    $('#portionSave').textContent =
       (entry ? 'Save' : 'Add') + caloriesOnButton(this.isGuess ? null : nutrients);
-    markMultiples('pX', (times) => amount.timesUsual(times) === amount.quantity);
-    $('#pSum').innerHTML = nutrients
+    markMultiples('portionMultiples', (times) => amount.timesUsual(times) === amount.quantity);
+    $('#portionSum').innerHTML = nutrients
       ? `<span>${this.amountInWords()}</span>${nutrientLines(nutrients)}`
       : '<span>Type an amount</span>';
   }
@@ -282,7 +282,7 @@ class PortionSheet {
     let unitName = likelyUnitName(doubtful);
     /** Works out the product again from the calories that the person read on the label. */
     const settle = () => {
-      const kcal = parseNumber($('#pAsk').value);
+      const kcal = parseNumber($('#labelCalories').value);
       const corrected = correctFromLabel(doubtful, kcal, unitName);
       this.unsavedProduct = corrected ?? doubtful;
       this.isEdited ||= Boolean(corrected);
@@ -293,20 +293,20 @@ class PortionSheet {
       this.showQuantity();
       this.showUnit();
     };
-    $('#pAsk').addEventListener('input', settle);
-    $('#pAskU').addEventListener('click', (event) => {
-      const chip = event.target.closest('[data-u]');
+    $('#labelCalories').addEventListener('input', settle);
+    $('#labelUnits').addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-unit]');
       if (!chip) return;
       haptics.tap();
-      unitName = chip.dataset.u;
-      setPressed($$('#pAskU button'), (other) => other === chip);
+      unitName = chip.dataset.unit;
+      setPressed($$('#labelUnits button'), (other) => other === chip);
       settle();
     });
   }
 
   /** Asks for what is missing instead of adding a guess. */
   askForLabel() {
-    const answer = $('#pAsk');
+    const answer = $('#labelCalories');
     if (answer.value.trim()) {
       this.editFood();
       showToast('That doesn’t settle it. Check the numbers against the label.');
@@ -326,9 +326,9 @@ class PortionSheet {
   addStar() {
     $('#sheetBody h2').insertAdjacentHTML(
       'afterend',
-      '<button type="button" class="ic star" id="pFav" aria-label="Favorite"></button>',
+      '<button type="button" class="icon-button star" id="portionStar" aria-label="Favorite"></button>',
     );
-    const star = $('#pFav');
+    const star = $('#portionStar');
     const { key } = this.food;
     /** Fills the star in or empties it. */
     const showStar = () => {
@@ -366,8 +366,8 @@ class PortionSheet {
       return;
     }
     const { quantity, unit } = amount;
-    const meal = chosenMeal('pMeal');
-    const at = chosenTime('pMeal');
+    const meal = chosenMeal('portionMeal');
+    const at = chosenTime('portionMeal');
     if (unsavedProduct) saveProduct(unsavedProduct); // as it was logged, for the next scan
 
     if (entry) {
@@ -403,7 +403,7 @@ class PortionSheet {
   editProduct() {
     const { key, isScan, isEdited, unsavedProduct } = this;
     const { product } = this.food;
-    const place = { meal: chosenMeal('pMeal'), at: chosenTime('pMeal') };
+    const place = { meal: chosenMeal('portionMeal'), at: chosenTime('portionMeal') };
     if (!this.entry) adding.place = { ...adding.place, ...place };
     const entry = this.entry && { ...this.entry, ...place };
     const quantity = this.amount.quantity || 1;

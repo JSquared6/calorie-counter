@@ -15,7 +15,7 @@ import { textField } from '../../ui/controls.js';
  * The id of the field for one tape measurement.
  * @param {string} size
  */
-const fieldId = (size) => 'b_' + size;
+const fieldId = (size) => 'size_' + size;
 
 /**
  * One field for each tape measurement.
@@ -26,7 +26,7 @@ export function sizeFields(record) {
     const value = record?.[size] == null ? '' : editableLength(record[size]);
     return textField(fieldId(size), `${BODY_SIZES[size]} (${lengthUnit()})`, value);
   });
-  return `<div class="g2">${fields.join('')}</div>`;
+  return `<div class="two-columns">${fields.join('')}</div>`;
 }
 
 /**

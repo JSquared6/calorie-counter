@@ -72,7 +72,7 @@ runScript(async () => {
   const openFood = "openAddFood({ date: today(), meal: 'b', at: '' })";
   check('open Add food', await timeOf(page, openFood), 300);
   const typeInSearch =
-    "const field = $('#aQ'); field.value = 'chi'; field.dispatchEvent(new Event('input'))";
+    "const field = $('#foodSearch'); field.value = 'chi'; field.dispatchEvent(new Event('input'))";
   check('one search keystroke', await timeOf(page, typeInSearch), 200);
   await page.evaluate(() => closeSheet());
   const drawProgress = "setDaysShown(365); location.hash = '#progress'; render()";

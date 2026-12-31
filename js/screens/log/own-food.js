@@ -49,7 +49,7 @@ export function openOwnFood({ id, name = '', onCreated }) {
     onClose: render,
   });
 
-  $('#fForm').addEventListener('submit', (event) => {
+  $('#foodForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const { food, problem } = readForm(current);
     if (problem) {
@@ -66,7 +66,7 @@ export function openOwnFood({ id, name = '', onCreated }) {
       onCreated('c:' + food.id);
     }
   });
-  $('#fDel')?.addEventListener('click', (event) => {
+  $('#foodDelete')?.addEventListener('click', (event) => {
     confirmOnSecondTap(event.target, 'Tap again to delete', () => {
       const undo = deleteWithUndo('foods', current.id);
       closeSheet();
@@ -88,12 +88,12 @@ function formHtml(current, newName) {
   const text = (attributes) => ({ keyboard: 'text', attributes });
   const deleteButton =
     current &&
-    `<button class="btn plain" id="fDel">Delete this ${kindName(current)}</button><p class="muted center">Days you already logged keep their numbers.</p>`;
-  return `<form id="fForm" class="stack" autocomplete="off">
-      ${textField('fName', 'Name', current?.name ?? newName, text(`maxlength="${TEXT_MAX.productName}" placeholder="Oat bar"`))}
-      <div class="g2">
-        ${textField('fServ', 'One serving is', current?.serving, text(`maxlength="${TEXT_MAX.unit}" placeholder="1 bar"`))}
-        ${textField('fG', 'Grams in a serving (optional)', current?.g ? roundTo2(current.g) : '')}
+    `<button class="btn plain" id="foodDelete">Delete this ${kindName(current)}</button><p class="muted center">Days you already logged keep their numbers.</p>`;
+  return `<form id="foodForm" class="stack" autocomplete="off">
+      ${textField('foodName', 'Name', current?.name ?? newName, text(`maxlength="${TEXT_MAX.productName}" placeholder="Oat bar"`))}
+      <div class="two-columns">
+        ${textField('foodServing', 'One serving is', current?.serving, text(`maxlength="${TEXT_MAX.unit}" placeholder="1 bar"`))}
+        ${textField('foodGrams', 'Grams in a serving (optional)', current?.g ? roundTo2(current.g) : '')}
       </div>
       <p class="eyebrow">In one serving</p>
       ${nutrientFields(current?.n, ALL_FIELDS)}
@@ -109,9 +109,9 @@ function formHtml(current, newName) {
  * @returns {{ food?: OwnFood, problem?: string }}
  */
 function readForm(current) {
-  const name = $('#fName').value.trim().slice(0, TEXT_MAX.productName);
+  const name = $('#foodName').value.trim().slice(0, TEXT_MAX.productName);
   const { nutrients, problem } = readNutrientFields(ALL_FIELDS);
-  const grams = parseNumber($('#fG').value);
+  const grams = parseNumber($('#foodGrams').value);
   if (!name) return { problem: 'Give the food a name' };
   if (problem) return { problem };
   if (grams != null && !(grams > 0 && grams <= HEAVIEST_GRAMS)) {
@@ -122,7 +122,7 @@ function readForm(current) {
       id: current?.id ?? newId(),
       kind: current?.kind ?? 'food',
       name,
-      serving: $('#fServ').value.trim().slice(0, TEXT_MAX.unit) || '1 serving',
+      serving: $('#foodServing').value.trim().slice(0, TEXT_MAX.unit) || '1 serving',
       g: grams,
       n: nutrients,
       items: current?.items ?? [],

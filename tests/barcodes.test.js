@@ -133,17 +133,17 @@ describe('barcodes', () => {
     await scan(app, TEA);
     expect(asked).toEqual([app.get(`productListFile('${TEA}')`)]);
     expect(asked[0]).toMatch(/^barcodes\/\d+\.txt$/);
-    expect(app.$('.ask').textContent).toMatch(/doesn’t say how big/);
-    expect(app.$('#pQ').value).toBe('100');
-    expect(app.$('#pSum').textContent).toMatch(/^100 g/); // never "1 serving" for a guess
-    expect(app.$('#pAskU [aria-pressed=true]').textContent).toBe('bottle');
-    app.fill('#pAsk', '140');
-    expect(app.$('#pQ').value).toBe('1');
-    expect(app.$('#pSum').textContent).toMatch(
+    expect(app.$('.question').textContent).toMatch(/doesn’t say how big/);
+    expect(app.$('#portionQuantity').value).toBe('100');
+    expect(app.$('#portionSum').textContent).toMatch(/^100 g/); // never "1 serving" for a guess
+    expect(app.$('#labelUnits [aria-pressed=true]').textContent).toBe('bottle');
+    app.fill('#labelCalories', '140');
+    expect(app.$('#portionQuantity').value).toBe('1');
+    expect(app.$('#portionSum').textContent).toMatch(
       /1 bottle · 500 g0 g protein · 38 g carbs.*Sugar 38 g/,
     );
-    expect(app.$('#pSave').textContent).toBe('Add · 140 cal');
-    await app.tap('#pSave');
+    expect(app.$('#portionSave').textContent).toBe('Add · 140 cal');
+    await app.tap('#portionSave');
     expect(app.get('state.log[0]')).toMatchObject({
       key: 'b:' + TEA,
       unit: 'bottle',
@@ -158,9 +158,9 @@ describe('barcodes', () => {
     });
     await scan(app, TEA);
     expect(asked).toHaveLength(1);
-    expect(app.$('.ask')).toBe(null);
+    expect(app.$('.question')).toBe(null);
     expect(app.$('.tag').textContent).toBe('Saved');
-    expect(app.$('#pSave').textContent).toBe('Add · 140 cal');
+    expect(app.$('#portionSave').textContent).toBe('Add · 140 cal');
     expect(app.errors).toEqual([]);
   });
   test('regression (found by the 0.7.0 score): a product with no size isn’t added as a guessed 100 g; the label’s calories or grams the person sets let it in', async () => {
@@ -170,28 +170,30 @@ describe('barcodes', () => {
     await scan(app, TEA);
     /** Picks the unit whose name starts this way. */
     const chooseUnit = (name) => {
-      const index = [...app.$('#pU').options].findIndex((option) => option.text.startsWith(name));
-      app.fill('#pU', String(index));
+      const index = [...app.$('#portionUnit').options].findIndex((option) =>
+        option.text.startsWith(name),
+      );
+      app.fill('#portionUnit', String(index));
     };
-    expect(app.$('#pSave').textContent).toBe('Add'); // no calories promised for a guess
-    await app.tap('#pSave');
+    expect(app.$('#portionSave').textContent).toBe('Add'); // no calories promised for a guess
+    await app.tap('#portionSave');
     expect(app.get('state.log')).toHaveLength(0);
     expect(app.get('state.barcodes')).toHaveLength(0);
     expect(app.toast()).toMatch(/calories from the label/);
-    expect(app.w.document.activeElement.id).toBe('pAsk');
+    expect(app.w.document.activeElement.id).toBe('labelCalories');
     chooseUnit('serving'); // the weight of a serving is a guess too
-    app.fill('#pQ', '2');
-    await app.tap('#pSave');
+    app.fill('#portionQuantity', '2');
+    await app.tap('#portionSave');
     expect(app.get('state.log')).toHaveLength(0);
     // a kitchen scale knows better than the list
     chooseUnit('g');
-    app.fill('#pQ', '250');
-    expect(app.$('#pSave').textContent).toBe('Add · 70 cal');
-    app.fill('#pAsk', '140');
-    app.fill('#pAsk', '');
-    expect(app.$('#pSave').textContent).toBe('Add'); // back to the guess
-    app.fill('#pQ', '250');
-    await app.tap('#pSave');
+    app.fill('#portionQuantity', '250');
+    expect(app.$('#portionSave').textContent).toBe('Add · 70 cal');
+    app.fill('#labelCalories', '140');
+    app.fill('#labelCalories', '');
+    expect(app.$('#portionSave').textContent).toBe('Add'); // back to the guess
+    app.fill('#portionQuantity', '250');
+    await app.tap('#portionSave');
     expect(app.get('state.log[0]')).toMatchObject({ q: 250, unit: 'g' });
     expect(app.get('state.log[0].n[0]')).toBeCloseTo(70, 0);
     expect(app.errors).toEqual([]);
@@ -203,21 +205,21 @@ describe('barcodes', () => {
     app.w.fetch = async () => ({ ok: true, text: async () => bar });
     await add(app, 'b');
     await scan(app, BAR);
-    expect(app.$('.ask').textContent).toMatch(/don’t add up/);
-    app.fill('#pQ', '2');
-    await app.tap('#pSave');
+    expect(app.$('.question').textContent).toMatch(/don’t add up/);
+    app.fill('#portionQuantity', '2');
+    await app.tap('#portionSave');
     expect(app.get('state.log')).toHaveLength(0);
-    await app.tap('#pFav');
+    await app.tap('#portionStar');
     app.get('closeSheet()');
     await sleep(10);
-    await app.tap('#addBtn');
-    await app.tap('#tFav');
+    await app.tap('#logButton');
+    await app.tap('#trayFavorites');
     await app.tap('[data-quick="0"]');
     expect(app.get('state.log')).toHaveLength(0);
-    expect(app.$('.ask')).toBeTruthy();
-    app.fill('#pAsk', '230');
-    expect(app.$('#pSave').textContent).toBe('Add · 230 cal');
-    await app.tap('#pSave');
+    expect(app.$('.question')).toBeTruthy();
+    app.fill('#labelCalories', '230');
+    expect(app.$('#portionSave').textContent).toBe('Add · 230 cal');
+    await app.tap('#portionSave');
     expect(app.get('state.log[0].n[0]')).toBe(230);
     expect(app.errors).toEqual([]);
   });
@@ -264,21 +266,21 @@ describe('barcodes', () => {
     const asked = list(app);
     await add(app, 'b');
     await scan(app, SPREAD);
-    expect(app.$('#pQ').value).toBe('2');
+    expect(app.$('#portionQuantity').value).toBe('2');
     expect(app.$('.tag')).toBe(null);
     expect(app.$('#sheet').textContent).toMatch(/New to you.*Open Database License/s);
-    await app.tap('#pEdit');
-    expect(app.$('#n_kcal').value).toBe('81');
-    await app.tap('#fUnits [data-u="slice"]');
-    app.fill('#n_na', '12');
-    app.fill('#fG', '20');
-    expect(app.$('#n_kcal').value).toBe('108');
-    expect(app.$('#n_na').value).toBe('12');
+    await app.tap('#portionEdit');
+    expect(app.$('#nutrient_kcal').value).toBe('81');
+    await app.tap('#unitChips [data-unit="slice"]');
+    app.fill('#nutrient_na', '12');
+    app.fill('#foodGrams', '20');
+    expect(app.$('#nutrient_kcal').value).toBe('108');
+    expect(app.$('#nutrient_na').value).toBe('12');
     app.fill('#fDef', '3'); // numbers nobody touched follow the weight
-    await app.submit('#fForm');
+    await app.submit('#foodForm');
     expect(app.get('state.barcodes')).toEqual([]);
-    expect(app.$('#pQ').value).toBe('3');
-    await app.tap('#pSave');
+    expect(app.$('#portionQuantity').value).toBe('3');
+    await app.tap('#portionSave');
     const r = app.get('state.barcodes[0]');
     expect(r).toMatchObject({
       code: SPREAD,
@@ -294,8 +296,8 @@ describe('barcodes', () => {
     await scan(app, SPREAD);
     expect(asked).toHaveLength(1);
     expect(app.$('.tag').textContent).toBe('Saved');
-    expect(app.$('#pQ').value).toBe('3');
-    expect(app.$('#pU').selectedOptions[0].textContent).toBe('slice (20 g)');
+    expect(app.$('#portionQuantity').value).toBe('3');
+    expect(app.$('#portionUnit').selectedOptions[0].textContent).toBe('slice (20 g)');
   });
   test('custom_barcodes: its own store, one row for each barcode, and it survives a reload, a backup and an erase', async () => {
     const idb = new IDBFactory();
@@ -303,7 +305,7 @@ describe('barcodes', () => {
     list(app);
     await add(app, 'b');
     await scan(app, SPREAD);
-    await app.tap('#pSave');
+    await app.tap('#portionSave');
     await app.flush();
     /** The scanned products in the phone's database, and whether the record holds them as well. */
     const rows = (a) =>
@@ -411,8 +413,8 @@ describe('barcodes', () => {
     ]);
     app.get('closeSheet()');
     app.get("openEntry('l1')");
-    expect(app.$('#pU').selectedOptions[0].textContent).toBe('bar (40 g)');
-    expect(app.$('#pSave').textContent).toBe('Save · 81 cal');
+    expect(app.$('#portionUnit').selectedOptions[0].textContent).toBe('bar (40 g)');
+    expect(app.$('#portionSave').textContent).toBe('Save · 81 cal');
     expect(app.errors).toEqual([]);
   });
   test('0.5×, 1×, 1.5× and 2×, by the scoop or in grams, for a new food and for one already logged', async () => {
@@ -430,42 +432,46 @@ describe('barcodes', () => {
     });
     /** Taps one of the "times" buttons and returns the amount, the sum and the button as they then are. */
     const x = async (k) => {
-      await app.tap(`#pX [data-x="${k}"]`);
-      return [app.$('#pQ').value, app.$('#pSum').textContent, app.$('#pSave').textContent];
+      await app.tap(`#portionMultiples [data-times="${k}"]`);
+      return [
+        app.$('#portionQuantity').value,
+        app.$('#portionSum').textContent,
+        app.$('#portionSave').textContent,
+      ];
     };
     expect(await x(1.5)).toEqual([
       '1.5',
       '1.5 scoops · 48 g36 g protein · 5 g carbs · 2 g fatSugar 2.4 g · Sodium 192 mg',
       'Add · 180 cal',
     ]);
-    await app.tap('#pMode [data-v=g]');
-    expect(app.$('#pQ').value).toBe('48');
-    expect(app.$('#pSum').textContent).toMatch(/^48 g · 1.5 scoops/);
-    expect(app.$('#pX [aria-pressed=true]').dataset.x).toBe('1.5');
+    await app.tap('#portionMode [data-choice=g]');
+    expect(app.$('#portionQuantity').value).toBe('48');
+    expect(app.$('#portionSum').textContent).toMatch(/^48 g · 1.5 scoops/);
+    expect(app.$('#portionMultiples [aria-pressed=true]').dataset.times).toBe('1.5');
     expect((await x(2))[0]).toBe('64');
-    await app.tap('#pMode [data-v=u]');
-    expect(app.$('#pQ').value).toBe('2');
-    await app.tap('#pSave');
+    await app.tap('#portionMode [data-choice=u]');
+    expect(app.$('#portionQuantity').value).toBe('2');
+    await app.tap('#portionSave');
     expect(app.get('state.log[0]')).toMatchObject({ q: 2, unit: 'scoop', ug: 32 });
     app.get('closeSheet(); render()');
     expect(app.$('.food small').textContent).toBe('2 scoops · 64 g');
     app.get('openEntry(state.log[0].id)');
     expect((await x(0.5))[2]).toBe('Save · 60 cal');
-    await app.tap('#pMode [data-v=g]');
-    await app.tap('#pSave');
+    await app.tap('#portionMode [data-choice=g]');
+    await app.tap('#portionSave');
     expect(app.get('state.log[0]')).toMatchObject({ q: 16, unit: 'g', ug: 1 });
     expect(app.get('state.log[0].n[0]')).toBe(60);
     // a food deleted since, and a quick entry, scale too
     app.get('state.barcodes = []; openEntry(state.log[0].id)');
-    app.fill('#pQ', '32');
-    await app.tap('#pSave');
+    app.fill('#portionQuantity', '32');
+    await app.tap('#portionSave');
     expect(app.get('state.log[0].n[0]')).toBe(120);
     app.get(
       "state.log.push({ id: 'qq', date: today(), at: '', meal: '', name: 'Dinner out', key: '', q: 1, unit: '', ug: null, n: [500, 20, null, null, 4, null, null, null] }); openEntry('qq')",
     );
-    await app.tap('#qX [data-x="1.5"]');
-    expect(app.$('#n_kcal').value).toBe('750');
-    await app.submit('#qForm');
+    await app.tap('#quickMultiples [data-times="1.5"]');
+    expect(app.$('#nutrient_kcal').value).toBe('750');
+    await app.submit('#quickForm');
     expect(app.get("state.log.find(e => e.id === 'qq').n")).toEqual([
       750,
       30,
@@ -484,35 +490,35 @@ describe('barcodes', () => {
     list(app);
     await add(app, 'b');
     app.get("openPortion('u:01123')");
-    await app.tap('#pFav');
+    await app.tap('#portionStar');
     expect(app.get('state.favs')).toEqual(['u:01123']);
-    expect(app.$('#pFav').getAttribute('aria-pressed')).toBe('true');
+    expect(app.$('#portionStar').getAttribute('aria-pressed')).toBe('true');
     await scan(app, SPREAD);
-    await app.tap('#pFav');
+    await app.tap('#portionStar');
     await app.flush();
     const b = await start({ idb });
-    await b.tap('#addBtn');
-    await b.tap('#tFav');
+    await b.tap('#logButton');
+    await b.tap('#trayFavorites');
     expect(
-      [...b.w.document.querySelectorAll('#aList .pick-t b')].map((e) => e.textContent),
+      [...b.w.document.querySelectorAll('#foodList .pick-text b')].map((e) => e.textContent),
     ).toEqual(['Hazel spread, Brand', b.get("findFood('u:01123').name")]);
     await b.tap('[data-quick="0"]');
     expect(b.get('state.log[0]')).toMatchObject({ key: 'b:' + SPREAD, q: 2, unit: 'scoop' });
     b.get("openPortion('u:01123')");
-    await b.tap('#pFav');
+    await b.tap('#portionStar');
     expect(b.get('state.favs')).toEqual(['b:' + SPREAD]);
   });
   test('Today has search and scan one tap away, and a scan from there comes back to Today', async () => {
     const app = await ready();
     list(app);
-    await app.tap('#qFind');
-    expect(app.$('#aQ')).toBeTruthy();
+    await app.tap('#findFood');
+    expect(app.$('#foodSearch')).toBeTruthy();
     app.get('closeSheet()');
     await sleep(10);
-    await app.tap('#qScan');
-    expect(app.$('#camN')).toBeTruthy();
+    await app.tap('#scanFood');
+    expect(app.$('#codeForm')).toBeTruthy();
     await scan(app, SPREAD);
-    await app.tap('#pSave');
+    await app.tap('#portionSave');
     await sleep(10);
     expect(app.$('#sheet').hasAttribute('open')).toBe(false);
     expect(app.$('#view').textContent).toMatch(/Hazel spread, Brand2 scoops · 30 g/);
@@ -520,14 +526,14 @@ describe('barcodes', () => {
   test('regression (found by the long soak): a closed sheet leaves no form behind to be read or sent later', async () => {
     const app = await ready();
     await app.go('#you');
-    app.$('#yAbout').click();
+    app.$('#openAbout').click();
     await sleep(20);
-    expect(app.$('#ySheet')).toBeTruthy();
+    expect(app.$('#profileForm')).toBeTruthy();
     app.get('closeSheet()');
     await sleep(20);
-    expect(app.$('#ySheet')).toBe(null);
-    expect(app.$('#yFt')).toBe(null);
-    app.$('#yAbout').click();
+    expect(app.$('#profileForm')).toBe(null);
+    expect(app.$('#heightFeet')).toBe(null);
+    app.$('#openAbout').click();
     await sleep(20);
     app.get("state.settings.units = 'metric'");
     expect(app.get('saveAboutForm(false)')).toBe('');
@@ -547,9 +553,9 @@ describe('barcodes', () => {
   test('regression (found by the deep fuzzing): grams that add up past the calorie limit are refused, not lost later', async () => {
     const app = await ready();
     app.get('openQuickCalories()');
-    app.$('#n_p').value = '1900';
-    app.$('#n_c').value = '1990';
-    app.$('#n_f').value = '1990';
+    app.$('#nutrient_p').value = '1900';
+    app.$('#nutrient_c').value = '1990';
+    app.$('#nutrient_f').value = '1990';
     expect(app.get('readNutrientFields(4).problem')).toMatch(/add up to too much/);
   });
   test('not in the list, or the list not here yet: the label is typed in once, and saved under the barcode', async () => {
@@ -568,19 +574,19 @@ describe('barcodes', () => {
       app.w.fetch = f;
       app.get("openAddFood({ date: today(), meal: 'b', at: '' }); lookUpProduct('96385074')");
       await sleep(30);
-      expect(app.$('#fForm')).toBeTruthy();
+      expect(app.$('#foodForm')).toBeTruthy();
       expect(app.$('#sheetBody').textContent).toMatch(/saved under this barcode/);
       expect(app.toast()).toMatch(said);
     }
-    app.fill('#fName', 'Crackers');
-    app.fill('#n_kcal', '70');
-    await app.submit('#fForm');
+    app.fill('#foodName', 'Crackers');
+    app.fill('#nutrient_kcal', '70');
+    await app.submit('#foodForm');
     expect(app.toast()).toMatch(/grams or mL/);
-    app.fill('#fG', '0.5 oz');
-    await app.submit('#fForm');
-    expect(app.$('#pSave').textContent).toBe('Add · 70 cal');
+    app.fill('#foodGrams', '0.5 oz');
+    await app.submit('#foodForm');
+    expect(app.$('#portionSave').textContent).toBe('Add · 70 cal');
     expect(app.get('state.barcodes')).toEqual([]);
-    await app.tap('#pSave');
+    await app.tap('#portionSave');
     expect(app.get('state.barcodes[0]')).toMatchObject({
       code: '96385074',
       gramsPerUnit: 14.2,
@@ -657,7 +663,7 @@ describe('barcodes', () => {
       },
     });
     await add(app, 'b');
-    await app.tap('#aScan');
+    await app.tap('#openScanner');
     app.get('closeSheet()');
     give({
       getTracks: () => [

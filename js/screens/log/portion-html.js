@@ -53,7 +53,7 @@ export function productNote(product, { isSaved, isEdited, kcalInOne }) {
  * @param {string} words
  */
 const tagLine = (tag, words) =>
-  `<div class="tags">${tag}<span class="muted" id="pTag">${words}</span></div>`;
+  `<div class="tags">${tag}<span class="muted" id="portionTag">${words}</span></div>`;
 
 /**
  * Asks for the calories on the label, when a product's size or numbers can't be trusted.
@@ -64,14 +64,14 @@ export function labelQuestion(check, unitName) {
   const units = [...new Set([unitName, ...COMMON_UNITS])].slice(0, UNIT_CHIPS_MAX);
   const chips = units.map(
     (unit) =>
-      `<button type="button" class="chip" data-u="${escapeHtml(unit)}" aria-pressed="${unit === unitName}">${escapeHtml(unit)}</button>`,
+      `<button type="button" class="chip" data-unit="${escapeHtml(unit)}" aria-pressed="${unit === unitName}">${escapeHtml(unit)}</button>`,
   );
   const problem =
     check === 'size' ? 'The list doesn’t say how big this is.' : 'These numbers don’t add up.';
   return (
-    `<div class="tile inset stack ask"><p><b>${problem}</b> Copy the calories from the label and the rest is worked out.</p>` +
-    `<div class="chips wrap" id="pAskU" role="group" aria-label="What the label counts in">${chips.join('')}</div>` +
-    `${textField('pAsk', 'Calories on the label', '', { attributes: 'maxlength="6"' })}</div>`
+    `<div class="tile inset stack question"><p><b>${problem}</b> Copy the calories from the label and the rest is worked out.</p>` +
+    `<div class="chips wrap" id="labelUnits" role="group" aria-label="What the label counts in">${chips.join('')}</div>` +
+    `${textField('labelCalories', 'Calories on the label', '', { attributes: 'maxlength="6"' })}</div>`
   );
 }
 
@@ -102,7 +102,7 @@ export function gramsSwitch(amount) {
     ['u', amount.homeUnit.label],
     ['g', 'Grams'],
   ];
-  return choiceRow('pMode', choices, chosen, 'Log by');
+  return choiceRow('portionMode', choices, chosen, 'Log by');
 }
 
 const MINOR_NUTRIENTS = [

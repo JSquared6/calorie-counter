@@ -95,8 +95,8 @@ export function wireRuler(id, onTurn) {
     if (element.isConnected && scale) turnTo(onRuler(Math.round(element.scrollLeft / TICK_WIDTH)));
   });
   element.addEventListener('click', (event) => {
-    const tapped = event.target.closest('[data-i]');
-    if (tapped) jumpTo(Number(tapped.dataset.i));
+    const tapped = event.target.closest('[data-tick]');
+    if (tapped) jumpTo(Number(tapped.dataset.tick));
   });
   element.addEventListener('keydown', (event) => {
     /** @type {Record<string, number>} */
@@ -122,7 +122,7 @@ export function wireRuler(id, onTurn) {
   const tickHtml = (_, index) => {
     const hasLabel = (firstStep + index) % scale.stepsPerLabel === 0;
     const label = hasLabel ? `<b>${formatNumber(valueAt(index), 2)}</b>` : '';
-    return `<i data-i="${index}"${hasLabel ? ' class="M"' : ''}>${label}</i>`;
+    return `<i data-tick="${index}"${hasLabel ? ' class="major"' : ''}>${label}</i>`;
   };
 
   return {

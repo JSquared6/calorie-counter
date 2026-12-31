@@ -6,8 +6,8 @@ import { addProduct, ready, start } from './app-driver.js';
 
 /** Opens the recipe sheet from the tray. */
 const open = async (app) => {
-  await app.tap('#addBtn');
-  await app.tap('#tRecipe');
+  await app.tap('#logButton');
+  await app.tap('#trayRecipe');
 };
 const STEW = `Grandma's Beef Stew
 Prep Time: 20 mins
@@ -126,23 +126,23 @@ describe('putting a recipe in', () => {
     const idb = new IDBFactory();
     const app = await ready({ idb });
     await open(app);
-    app.fill('#rText', STEW);
-    await app.submit('#rForm');
-    expect(app.$('#rName').value).toBe("Grandma's Beef Stew");
-    expect(app.$('#rMakes').value).toBe('6');
-    expect(app.$('#rHead').textContent).toMatch(/^1 to check/);
+    app.fill('#recipeText', STEW);
+    await app.submit('#recipeForm');
+    expect(app.$('#recipeName').value).toBe("Grandma's Beef Stew");
+    expect(app.$('#recipeServings').value).toBe('6');
+    expect(app.$('#recipeHeading').textContent).toMatch(/^1 to check/);
     const before = app.get('servingNutrients()[0]');
     expect(before).toBeGreaterThan(250);
     expect(before).toBeLessThan(400);
-    await app.tap('[data-l="4"]');
-    app.fill('#lQ', 'sugar');
-    await app.tap('#lList [data-h]');
-    await app.tap('#lOk');
-    expect(app.$('#rHead').textContent).toMatch(/^Tap a line/);
+    await app.tap('[data-line="4"]');
+    app.fill('#lineSearch', 'sugar');
+    await app.tap('#lineFoods [data-hit]');
+    await app.tap('#lineDone');
+    expect(app.$('#recipeHeading').textContent).toMatch(/^Tap a line/);
     expect(app.get('servingNutrients()[0]')).toBeGreaterThan(before);
-    app.fill('#rMakes', '3');
+    app.fill('#recipeServings', '3');
     expect(app.get('servingNutrients()[0]')).toBeGreaterThan(before * 1.9);
-    await app.submit('#rForm');
+    await app.submit('#recipeForm');
     const s = app.snapshot();
     expect(s.log).toHaveLength(1);
     expect(s.foods).toHaveLength(1);
@@ -161,14 +161,14 @@ describe('putting a recipe in', () => {
   });
   test('regression (found by the 0.7.0 score): "Save and log" puts one serving in the day by itself, at the time and meal picked before, and Undo takes only that back', async () => {
     const app = await ready();
-    await app.tap('#addBtn');
-    app.$('#tMeal [data-v="n"]').click();
-    const { at } = app.$('#tMealT').dataset;
-    await app.tap('#tRecipe');
-    app.fill('#rText', 'Rice bowl\nserves 2\n2 cups rice\n1 tbsp olive oil');
-    await app.submit('#rForm');
-    expect(app.$('#rForm .primary').textContent).toBe('Save and log');
-    await app.submit('#rForm');
+    await app.tap('#logButton');
+    app.$('#trayMeal [data-choice="n"]').click();
+    const { at } = app.$('#trayMealTime').dataset;
+    await app.tap('#trayRecipe');
+    app.fill('#recipeText', 'Rice bowl\nserves 2\n2 cups rice\n1 tbsp olive oil');
+    await app.submit('#recipeForm');
+    expect(app.$('#recipeForm .primary').textContent).toBe('Save and log');
+    await app.submit('#recipeForm');
     await sleep(10);
     const { log, foods } = app.snapshot();
     expect(log).toHaveLength(1);
@@ -185,76 +185,76 @@ describe('putting a recipe in', () => {
     const idb = new IDBFactory();
     const a = await ready({ idb });
     await open(a);
-    a.fill('#rText', '1 lb ground beef');
+    a.fill('#recipeText', '1 lb ground beef');
     await a.flush();
     const b = await ready({ idb, ls: a.lsDump() });
     await open(b);
-    expect(b.$('#rText').value).toBe('1 lb ground beef');
-    await b.tap('#rClear');
-    expect(b.$('#rText').value).toBe('');
+    expect(b.$('#recipeText').value).toBe('1 lb ground beef');
+    await b.tap('#recipeClear');
+    expect(b.$('#recipeText').value).toBe('');
     expect(b.snapshot().draft).toBe(null);
     await b.tap('#undo');
-    expect(b.$('#rText').value).toBe('1 lb ground beef');
-    await b.submit('#rForm');
-    b.fill('#rName', 'Chili');
-    b.fill('#rAdd', '1 onion');
-    await b.tap('#rAddGo');
+    expect(b.$('#recipeText').value).toBe('1 lb ground beef');
+    await b.submit('#recipeForm');
+    b.fill('#recipeName', 'Chili');
+    b.fill('#recipeNewLine', '1 onion');
+    await b.tap('#recipeAddLine');
     await b.flush();
     const c = await ready({ idb, ls: b.lsDump() });
     await open(c);
-    expect(c.$('#rName').value).toBe('Chili');
-    expect(c.w.document.querySelectorAll('#rLines [data-l]')).toHaveLength(2);
+    expect(c.$('#recipeName').value).toBe('Chili');
+    expect(c.w.document.querySelectorAll('#recipeLines [data-line]')).toHaveLength(2);
     await c.tap('[data-back]');
-    expect(c.$('#rText').value).toBe('1 lb ground beef\n1 onion');
+    expect(c.$('#recipeText').value).toBe('1 lb ground beef\n1 onion');
     expect([...a.errors, ...b.errors, ...c.errors]).toEqual([]);
   });
   test('an ingredient’s amount changes, it can be removed and put back, and going back to the text keeps it', async () => {
     const app = await ready();
     await open(app);
-    app.fill('#rText', '1 cup rice\n2 tbsp butter\n1 tsp zaatar mix');
-    await app.submit('#rForm');
-    await app.tap('[data-l="0"]');
-    app.fill('#lA', '2');
-    await app.tap('#lOk');
+    app.fill('#recipeText', '1 cup rice\n2 tbsp butter\n1 tsp zaatar mix');
+    await app.submit('#recipeForm');
+    await app.tap('[data-line="0"]');
+    app.fill('#lineAmount', '2');
+    await app.tap('#lineDone');
     expect(app.get('recipe.lines[0]')).toMatchObject({
       q: 2,
       unit: 'cup',
       text: '2 cups rice',
       ask: '',
     });
-    await app.tap('[data-l="1"]');
-    const i = [...app.$('#lU').options].findIndex((o) => o.text === 'g');
-    app.fill('#lU', String(i));
-    app.fill('#lA', '100');
-    await app.tap('#lOk');
+    await app.tap('[data-line="1"]');
+    const i = [...app.$('#lineUnit').options].findIndex((o) => o.text === 'g');
+    app.fill('#lineUnit', String(i));
+    app.fill('#lineAmount', '100');
+    await app.tap('#lineDone');
     expect(app.get('recipe.lines[1]')).toMatchObject({ q: 100, unit: 'g', text: '100 g butter' });
     expect(app.get('recipe.lines[1].n[0]')).toBeCloseTo(717, -1);
-    await app.tap('[data-l="2"]');
-    await app.tap('#lFree');
+    await app.tap('[data-line="2"]');
+    await app.tap('#lineAsZero');
     expect(app.get('recipe.lines[2]')).toMatchObject({ key: '', ask: '' });
-    await app.tap('[data-l="1"]');
-    await app.tap('#lDel');
+    await app.tap('[data-line="1"]');
+    await app.tap('#lineDelete');
     expect(app.get('recipe.lines.length')).toBe(2);
     await app.tap('#undo');
     expect(app.get('recipe.lines[1].text')).toBe('100 g butter');
     await app.tap('[data-back]');
-    await app.submit('#rForm');
+    await app.submit('#recipeForm');
     expect(app.get('recipe.lines.map(l => l.q).join()')).toBe('2,100,1');
-    await app.submit('#rForm');
+    await app.submit('#recipeForm');
     expect(app.toast()).toMatch(/name/);
     expect(app.snapshot().foods).toHaveLength(0);
-    app.fill('#rMakes', '0');
-    app.fill('#rName', 'x');
-    await app.submit('#rForm');
+    app.fill('#recipeServings', '0');
+    app.fill('#recipeName', 'x');
+    await app.submit('#recipeForm');
     expect(app.toast()).toMatch(/How many servings/);
     expect(app.errors).toEqual([]);
   });
   test('a saved recipe opens for changes, leaves logged days alone, and Delete can be undone', async () => {
     const app = await ready();
     await open(app);
-    app.fill('#rText', 'Rice bowl\nserves 2\n2 cups rice\n1 tbsp olive oil');
-    await app.submit('#rForm');
-    await app.tap('#rKeep');
+    app.fill('#recipeText', 'Rice bowl\nserves 2\n2 cups rice\n1 tbsp olive oil');
+    await app.submit('#recipeForm');
+    await app.tap('#recipeKeep');
     expect(app.$('#moment').textContent).toMatch(/Rice bowl saved/);
     const f = app.snapshot().foods[0];
     app.get(
@@ -262,16 +262,16 @@ describe('putting a recipe in', () => {
     );
     const was = app.snapshot().log[0].n;
     app.get(`openOwnFood({ id: '${f.id}' })`);
-    expect(app.$('.sheet-h h2').textContent).toBe('Edit recipe');
-    app.fill('#rMakes', '4');
-    await app.submit('#rForm');
+    expect(app.$('.sheet-heading h2').textContent).toBe('Edit recipe');
+    app.fill('#recipeServings', '4');
+    await app.submit('#recipeForm');
     const g = app.snapshot().foods[0];
     expect(g.id).toBe(f.id);
     expect(g.n[0]).toBeCloseTo(f.n[0] / 2, 0);
     expect(app.snapshot().log[0].n).toEqual(was);
     expect(app.snapshot().draft).toBe(null);
     app.get(`openOwnFood({ id: '${f.id}' })`);
-    await app.tap('#rDel');
+    await app.tap('#recipeDelete');
     expect(app.snapshot().foods).toHaveLength(0);
     await app.tap('#undo');
     expect(app.snapshot().foods).toEqual([g]);
@@ -301,16 +301,16 @@ describe('putting a recipe in', () => {
     await app.tap('[data-back]');
     expect(app.snapshot().draft.text.length).toBeGreaterThan(8000);
     expect(same()).toBe(true);
-    app.fill('#rText', `1 cup rice\n1 cup ${long}`);
+    app.fill('#recipeText', `1 cup rice\n1 cup ${long}`);
     expect(same()).toBe(true);
-    await app.submit('#rForm');
-    app.fill('#rName', long);
+    await app.submit('#recipeForm');
+    app.fill('#recipeName', long);
     expect(same()).toBe(true);
-    await app.submit('#rForm');
+    await app.submit('#recipeForm');
     expect(app.snapshot().foods[0].name).toHaveLength(60);
     expect(same()).toBe(true);
     app.get("openPortion('c:' + state.foods[0].id)");
-    await app.tap('#pSave');
+    await app.tap('#portionSave');
     expect(same()).toBe(true);
     expect(app.errors).toEqual([]);
   });
@@ -324,13 +324,13 @@ describe('putting a recipe in', () => {
       per100g: [50, 1, 10, 0, null, null, null, null],
     });
     await open(app);
-    app.fill('#rText', '100 g house salsa\n1 cup rice');
-    await app.submit('#rForm');
+    app.fill('#recipeText', '100 g house salsa\n1 cup rice');
+    await app.submit('#recipeForm');
     expect(app.get('recipe.lines[0]')).toMatchObject({ key: 'b:0036000291452', ask: '' });
     expect(app.get('recipe.lines[0].n[0]')).toBe(50);
-    await app.tap('[data-l="0"]');
-    expect(app.$('#lU').options.length).toBeGreaterThan(2);
-    await app.tap('#lOk');
+    await app.tap('[data-line="0"]');
+    expect(app.$('#lineUnit').options.length).toBeGreaterThan(2);
+    await app.tap('#lineDone');
     expect(app.get('hydrate(JSON.parse(JSON.stringify(state))).draft.lines[0].key')).toBe(
       'b:0036000291452',
     );
@@ -339,10 +339,10 @@ describe('putting a recipe in', () => {
   test('a recipe can’t smuggle in markup', async () => {
     const app = await ready();
     await open(app);
-    app.fill('#rText', '<img src=x onerror=1>\n2 cups <b>rice</b>');
-    await app.submit('#rForm');
-    expect(app.$('#rLines img')).toBe(null);
-    await app.tap('[data-l="0"]');
+    app.fill('#recipeText', '<img src=x onerror=1>\n2 cups <b>rice</b>');
+    await app.submit('#recipeForm');
+    expect(app.$('#recipeLines img')).toBe(null);
+    await app.tap('[data-line="0"]');
     expect(app.$('#sheetBody img')).toBe(null);
   });
 });
