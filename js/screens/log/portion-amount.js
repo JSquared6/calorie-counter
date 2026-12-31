@@ -113,7 +113,6 @@ export class PortionAmount {
     const canConvert = before.ug && unit.ug && quantity > 0;
     const converted = canConvert ? (quantity * before.ug) / unit.ug : 0;
     this.unitIndex = index;
-    if (!isWeightUnit(unit.label)) this.homeIndex = index;
     const round = isWeightUnit(unit.label) ? roundTo1 : roundTo2;
     this.quantity = round(converted) || startingQuantity(unit);
   }

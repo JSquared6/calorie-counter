@@ -77,6 +77,12 @@ describe('reading one line', () => {
     expect(line('2 tbsp moon dust').n[0]).toBe(null);
     expect(line('olive oil').ask).toBe('amount');
   });
+  test('a can or jar that no list gives the weight of counts as 400 g, and is marked to check', () => {
+    expect(line('1 jar honey')).toMatchObject({ grams: 400, ask: 'amount' });
+    expect(line('1 can apples')).toMatchObject({ grams: 400, ask: 'amount' });
+    expect(line('1 can coconut milk')).toMatchObject({ grams: 400, ask: '' }); // its list says so
+    expect(line('1 can tuna')).toMatchObject({ grams: 142, ask: '' }); // the weight of its portion
+  });
   test('odd lines never break it', () => {
     for (const t of [
       '',

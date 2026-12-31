@@ -51,7 +51,7 @@ Write a test that fails first, then fix it. The test stays.
 | --- | --- |
 | `npm run check` | Is every file kept offline? Does nothing call another website? Do the version numbers agree? Do the layers hold? Do the guides name things that exist? |
 | `npm run lint` | Are there mistakes, unused names, unexplained numbers, functions without a comment, or functions that are too long or tangled? |
-| `npm run types` | Do the types in the comments agree with the code? It runs three times, because the app (`tsconfig.json`), the workers (`tsconfig.workers.json`) and the tests and tools (`tsconfig.tools.json`) know different things: a page, a worker, Node |
+| `npm run types` | Do the types in the comments agree with the code? It runs three times, because the app (`tsconfig.json`), the workers (`tsconfig.workers.json`) and the tools (`tsconfig.tools.json`) know different things: a page, a worker, Node. The tests aren't checked, apart from `tests/modules.js`. Nor is null: the compiler won't warn when a value that can be null is used as a number |
 | `npm run format` | Lays the code out. Never argue about layout |
 | `npm run docs:check` | Is every exported function described? |
 | `npm test` | Do the parts and screens behave? |

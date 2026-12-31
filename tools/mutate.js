@@ -72,6 +72,15 @@ function changesFor(source) {
     if (node.type === 'IfStatement' && node.test.type !== 'BinaryExpression') {
       const [testStart, testEnd] = node.test.range;
       changes.push({ start: testStart, end: testEnd, text: 'false' });
+      changes.push({ start: testStart, end: testEnd, text: 'true' });
+    }
+    if (node.type === 'ConditionalExpression' && node.test.type !== 'BinaryExpression') {
+      const [testStart, testEnd] = node.test.range;
+      changes.push({
+        start: testStart,
+        end: testEnd,
+        text: `!(${source.slice(testStart, testEnd)})`,
+      });
     }
   }
   return changes;

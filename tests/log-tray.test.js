@@ -187,6 +187,26 @@ describe('the tray, the ruler and the swipe', () => {
     // someone who fasts often isn't told their days are steady
     expect(fill(({ day }) => (day % 4 ? 2000 + (day % 3) * 20 : 500))).toBe('');
   });
+  test('nothing is said about days or weekends when more than one day in ten was left unfinished', async () => {
+    /** The sentence after eight weeks of more food on weekends, with some workdays unfinished. */
+    const sentence = async (unfinished) => {
+      const app = await ready();
+      app.run((count) => {
+        let left = count;
+        for (let daysAgo = 1; daysAgo <= 56; daysAgo++) {
+          const date = addDays(today(), -daysAgo);
+          const isWeekend = [0, 6].includes(toDate(date).getDay());
+          const isUnfinished = !isWeekend && left-- > 0;
+          const kcal = isUnfinished ? 100 : isWeekend ? 2600 : 1600;
+          const empty = { at: '', meal: '', key: '', q: 1, unit: '', ug: null };
+          addEntry({ ...empty, date, name: 'Food', n: [kcal, ...Array(7).fill(null)] });
+        }
+      }, unfinished);
+      return app.get('habitSentence()');
+    };
+    expect(await sentence(5)).toMatch(/more a day on weekends/);
+    expect(await sentence(6)).toBe('');
+  });
   test('+ Log opens the tray with nothing chosen for the user', async () => {
     const app = await ready();
     await app.tap('#logButton');

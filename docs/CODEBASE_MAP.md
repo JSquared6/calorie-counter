@@ -107,7 +107,7 @@ All rows [EXTRACTED]. Dependencies name the nearest layers a component uses.
 
 | Where | Why it needs care | Tag |
 | --- | --- | --- |
-| `js/workers/bent-barcode.js` (703 lines) | Image processing with one unit test of 8 kinds of picture. The file is long because a Worker can't share the app's modules here | [EXTRACTED] |
+| `js/workers/bent-barcode.js` | Image processing with one unit test of 8 kinds of picture. The file is long because a Worker can't share the app's modules here | [EXTRACTED] |
 | `js/core/serving-size.js` `parseServingSize()` | The most branches of any function (18). Labels come in many shapes | [EXTRACTED] |
 | `js/domain/ingredient-amount.js`, `ingredient-food.js`, `recipe-text.js` | Many patterns that work together. They are built from named word lists, and one word more can change how other lines are read. Add a test line for each change | [EXTRACTED] |
 | `js/domain/targets.js` `planFor()` | The safe limits for people live here. Change it only with `npm run montecarlo` | [EXTRACTED] |

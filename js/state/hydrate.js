@@ -116,9 +116,9 @@ const recordsOf = (value) =>
   );
 /**
  * A food key, or `''` for an entry that no food belongs to.
- * @param {any} value
+ * @param {unknown} value
  */
-const foodKeyOf = (value) => (FOOD_KEY.test(value) ? value : '');
+const foodKeyOf = (value) => (typeof value === 'string' && FOOD_KEY.test(value) ? value : '');
 /**
  * Where the numbers came from. Anything but Open Food Facts is the person's own.
  * @param {unknown} value

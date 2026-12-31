@@ -5,10 +5,11 @@ Each release bumps `APP_VERSION` (`js/config.js`) and `VERSION` (`sw.js`) togeth
 ## v0.7.4: Easier to maintain, part two
 No change in what the app does, how it looks or what it saves, apart from the fix.
 - Fixed: a key pressed on a ruler that has no scale yet gave an error in the console. Now it does nothing.
+- Fixed: a backup file damaged in a certain way gave an error while it was read. It was refused, and now the damaged part is left out.
 - One way to change the saved record: `changeRecord()` in `js/state/store.js`, which also saves. `state` is read-only everywhere else, to the type checker and to lint. `save()` is gone.
 - Over 200 more tests, for rules that nothing guarded. `npm run mutate` finds such rules: it changes them one at a time and runs the tests.
 - Every function has a comment that says what it does, numbers that need explaining have a name, and `npm run lint` holds both.
-- Types are checked strictly, in the tests, the tools and the service worker too.
+- Every parameter has a type, and the type check now also covers the tools and the service worker. Whether a value can be null isn't checked yet.
 - Element ids, classes, `data-` attributes and style tokens are full words.
 - `styles.css` is now `css/`, one file for each part of the app.
 - `npm run check` also looks at the guides: every file, function, command and link they name has to be there.

@@ -12,9 +12,10 @@ export default defineConfig({
     testTimeout: 30 * 60_000,
     hookTimeout: 120_000,
     pool: 'forks',
-    poolOptions: {
-      forks: { minForks: 1, maxForks: workers, execArgv: [`--max-old-space-size=${heap}`] },
-    },
+    maxWorkers: workers,
+    execArgv: [`--max-old-space-size=${heap}`],
+    env: { FUZZ_HEAP_CAP_MB: String(heap) },
+    setupFiles: ['tests/fuzz/memory-cap.js'], // stops the run when Vitest no longer applies the cap
     fileParallelism: true,
   },
 });

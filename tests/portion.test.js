@@ -1,6 +1,6 @@
 // The amount on the portion sheet: its units, what the ruler shows, and what 0.5× to 2× mean.
 import { beforeAll, describe, expect, test } from 'vitest';
-import { ready } from './app-driver.js';
+import { addOwnFoods, ready } from './app-driver.js';
 
 const GRAMS = { label: 'g', ug: 1 };
 const OUNCES = { label: 'oz', ug: 28.35 };
@@ -36,6 +36,30 @@ const amountOf = (units, start = null, ...steps) =>
     start,
     steps,
   );
+
+describe('a food of one’s own', () => {
+  test('is offered in grams only when its weight is known', async () => {
+    const own = await ready();
+    addOwnFoods(
+      own,
+      { id: 'bowl', name: 'Bowl', serving: '1 bowl', g: null, n: [300] },
+      { id: 'bar', name: 'Bar', serving: '1 bar', g: 50, n: [200] },
+    );
+    /** The units of a food, and the calories in two of its servings and in 100 g. */
+    const facts = (id) =>
+      own.run((foodId) => {
+        const food = findFood('c:' + foodId);
+        const grams = food.units.find(({ label }) => label === 'g');
+        return {
+          units: food.units.map(({ label }) => label),
+          two: food.nutrientsFor(2, food.units[0])[0],
+          hundredGrams: grams ? food.nutrientsFor(100, grams)[0] : null,
+        };
+      }, id);
+    expect(facts('bowl')).toEqual({ units: ['1 bowl'], two: 600, hundredGrams: null });
+    expect(facts('bar')).toEqual({ units: ['1 bar', 'g', 'oz'], two: 400, hundredGrams: 400 });
+  });
+});
 
 describe('the amount to begin with', () => {
   test('is what was logged, found by the name of its unit, else by its weight', () => {

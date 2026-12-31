@@ -105,6 +105,28 @@ describe('looking for an update', () => {
   });
 });
 
+describe('Reload app files', () => {
+  test('clears the files and the service worker of this app, and leaves those of others alone', async () => {
+    const app = await ready();
+    const own = app.get('APP_ID') + '-v1';
+    const files = new Set([own, 'fmf-v9', 'calorie-counters']);
+    app.w.caches = { keys: async () => [...files], delete: async (name) => files.delete(name) };
+    const gone = [];
+    /** The service worker of the app at this address. */
+    const worker = (path) => {
+      const scope = new URL(path, app.w.location.href).href;
+      return { scope, unregister: async () => gone.push(path) };
+    };
+    Object.defineProperty(app.w.navigator, 'serviceWorker', {
+      value: { getRegistrations: async () => [worker('./'), worker('../fmf-program/')] },
+    });
+    await app.get('reloadAppFiles()');
+    expect([...files]).toEqual(['fmf-v9', 'calorie-counters']);
+    expect(gone).toEqual(['./']);
+    expect(app.toast()).toMatch(/^App files cleared/);
+  });
+});
+
 describe('the text size', () => {
   test('a page up to 22.5 letters wide is narrow, and up to 18.75 tiny', async () => {
     const app = await ready();

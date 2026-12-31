@@ -18,6 +18,65 @@ const first = (list, record) => read({ [list]: [record] })[list][0];
 /** A list of so many records, each made from its number. */
 const many = (count, make) => Array.from({ length: count }, (_, index) => make(index));
 
+describe('a damaged record', () => {
+  test('regression (found by the fuzzing): a food key is a text; a value that can’t even become text is no crash', () => {
+    const notText = { toString: null, valueOf: null };
+    /** The key that is read for an entry. */
+    const readKey = (key) => first('log', { id: 'a', date: DAY, key }).key;
+    expect(readKey('u:01123')).toBe('u:01123');
+    expect(readKey(['u:01123'])).toBe('');
+    expect(readKey(notText)).toBe('');
+  });
+
+  test('no field crashes on a value that can’t become text', () => {
+    const crashes = app.run((day) => {
+      const notText = { toString: null, valueOf: null };
+      /** Every list with one record in it, and every record, with all their fields filled in. */
+      const full = JSON.parse(JSON.stringify(createBlankState()));
+      const line = {
+        text: 'x',
+        said: 'x',
+        key: 'u:01123',
+        q: 1,
+        unit: 'g',
+        ug: 1,
+        n: [1],
+        ask: '',
+      };
+      const recipe = { makes: 1, lines: [line] };
+      const entry = { id: 'a', date: day, at: '08:00', meal: 'b', key: 'u:01123', name: 'x' };
+      full.log = [{ ...entry, q: 1, unit: 'g', ug: 1, n: [1], src: '' }];
+      full.body = [{ id: 'a', date: day, kg: 80, fat: 20, waist: 80 }];
+      full.targets = [{ date: day, kcal: 2000, p: 1, c: 1, f: 1, by: 'own' }];
+      full.water = [{ date: day, ml: 100 }];
+      const food = { id: 'a', kind: 'meal', name: 'x', serving: 'x', g: 1, n: [1], items: ['x'] };
+      full.foods = [{ ...food, code: '', src: '', recipe }];
+      const product = { code: '3017620422003', name: 'x', unitName: 'x', gramsPerUnit: 1 };
+      full.barcodes = [{ ...product, defaultUnits: 1, per100g: [1], src: 'off', check: '' }];
+      full.favs = ['u:01123'];
+      full.draft = { name: 'x', text: 'x', fresh: true, ...recipe };
+      const failed = [];
+      /** Damages every field under a value, one at a time, and reads the whole record each time. */
+      const damageEach = (value, path) => {
+        for (const key of Object.keys(value)) {
+          const before = value[key];
+          value[key] = notText;
+          try {
+            hydrate(full);
+          } catch {
+            failed.push([...path, key].join('.'));
+          }
+          value[key] = before;
+          if (before && typeof before === 'object') damageEach(before, [...path, key]);
+        }
+      };
+      damageEach(full, []);
+      return failed;
+    }, DAY);
+    expect(crashes).toEqual([]);
+  });
+});
+
 describe('reading the log', () => {
   test('an amount or a weight that can’t be right becomes 1, or unknown', () => {
     /** The amount and the unit weight that are read. */

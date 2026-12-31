@@ -59,6 +59,13 @@ describe('water', () => {
     expect(app.get('state.water')).toEqual([]);
     expect(app.errors).toEqual([]);
   });
+  test('a goal and a glass that weren’t touched stay unset, so they keep following the units', async () => {
+    const app = await ready();
+    await app.tap('#waterOpen');
+    app.fill('#waterTotal', '40');
+    await app.submit('#waterForm');
+    expect(app.get('state.settings')).toMatchObject({ waterGoal: null, glass: null });
+  });
   test('numbers that can’t be right are refused, and nothing changes', async () => {
     const app = await ready();
     await app.tap('#waterAdd');
