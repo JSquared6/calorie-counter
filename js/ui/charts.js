@@ -20,6 +20,9 @@ const NUMBERS_X = RIGHT + 6;
 const TEXT_DROP = 4; // moves a number down, so its middle is level with its line
 const DATES_Y = HEIGHT - 4;
 
+/** How big the dots are: each value, the latest one, and a day without a value under the bars. */
+const DOT_RADIUS = { value: 2, latest: 4, missing: 1.5 };
+
 /**
  * SVG coordinates, short enough to keep the HTML small.
  * @param {number} value
@@ -133,9 +136,9 @@ export function lineChart(points, { reference, decimals = 0, labels = [], name =
     numberAt(toY(lowest), formatNumber(lowest, decimals)),
     numberAt(toY(highest), formatNumber(highest, decimals)),
     hasReference ? dashedLineAt(toY(reference)) : '',
-    ...points.map(({ x, raw }) => (raw == null ? '' : dotAt(x, raw, 2, 'raw'))),
+    ...points.map(({ x, raw }) => (raw == null ? '' : dotAt(x, raw, DOT_RADIUS.value, 'raw'))),
     points.length > 1 ? `<path d="${linePath}" class="ln"/>` : '',
-    dotAt(last.x, last.value, 4, 'pt'),
+    dotAt(last.x, last.value, DOT_RADIUS.latest, 'pt'),
   ];
   const description =
     `${name}: ${points.length} points, latest ${formatNumber(last.value, decimals)}` +
@@ -148,6 +151,7 @@ export function lineChart(points, { reference, decimals = 0, labels = [], name =
 const ROOM_ABOVE_BARS = 1.08;
 const BAR_MAX_WIDTH = 20;
 const BAR_SHARE = 0.62; // how much of its place a bar fills
+const BAR_ROUNDING = 1 / 3; // the round corners, as a part of its width
 
 /**
  * Bars, with a small dot where a value is missing. {@link wireBars} makes them tell their value.
@@ -169,12 +173,12 @@ export function barChart(values, { reference, labels = [], name = '' } = {}) {
   const bars = values.map((value, index) => {
     const middle = LEFT + placeWidth * (index + 0.5);
     if (value == null) {
-      return `<circle cx="${coordinate(middle)}" cy="${BOTTOM - 2}" r="1.5" class="raw"/>`;
+      return `<circle cx="${coordinate(middle)}" cy="${BOTTOM - DOT_RADIUS.value}" r="${DOT_RADIUS.missing}" class="raw"/>`;
     }
     return (
       `<rect x="${coordinate(middle - barWidth / 2)}" y="${coordinate(toY(value))}" ` +
       `width="${coordinate(barWidth)}" height="${coordinate(BOTTOM - toY(value))}" ` +
-      `rx="${coordinate(barWidth / 3)}" class="br" data-bar="${index}"/>`
+      `rx="${coordinate(barWidth * BAR_ROUNDING)}" class="br" data-bar="${index}"/>`
     );
   });
   const referenceLine = reference

@@ -86,6 +86,7 @@ export function openPortion(key, options = {}) {
   if (food) new PortionSheet(key, food, options).open();
 }
 
+/** One open sheet: the food, the amount and unit picked so far, and what its buttons do with them. */
 class PortionSheet {
   /**
    * @param {string} key

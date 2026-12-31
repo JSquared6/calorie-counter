@@ -198,7 +198,9 @@ export function fullDays(days) {
 
 /* ---------- what this person usually has ---------- */
 
+/* Which foods count as usual: how far back to look, how many to list, and how fast an old one fades. */
 const USUAL_FOODS_DAYS = 90;
+const MOST_USUAL_FOODS = 25;
 const SAME_MEAL_WEIGHT = 3;
 const FADING_DAYS = 21;
 
@@ -209,7 +211,7 @@ const FADING_DAYS = 21;
  * @param {number} [most]
  * @returns {LogEntry[]}
  */
-export function usualFoods(meal, most = 25) {
+export function usualFoods(meal, most = MOST_USUAL_FOODS) {
   const now = today();
   const from = addDays(now, -USUAL_FOODS_DAYS);
   const foods = new Map();

@@ -87,16 +87,22 @@ export const lowestHealthyWeight = (cm) => weightAtBmi(LOWEST_HEALTHY_BMI, cm);
 
 /* ---------- what the body burns ---------- */
 
-/** What the Mifflin-St Jeor formula adds for sex. Without one it uses the midpoint of the two. */
-const SEX_KCAL = { M: 5, F: -161, '': -78 };
+/**
+ * The Mifflin-St Jeor formula, in calories: so many for each kg, each cm and each year, and a fixed number for sex.
+ * Without a sex it uses the midpoint of the two.
+ */
+const RESTING_KCAL = { perKg: 10, perCm: 6.25, perYear: -5, sex: { M: 5, F: -161, '': -78 } };
 
 /**
- * Calories burned in a day of rest, by the Mifflin-St Jeor formula. The numbers in it are the formula's own.
+ * Calories burned in a day of rest, by the Mifflin-St Jeor formula.
  * @param {Profile} profile
  * @param {number} kg
  */
 const restingBurn = (profile, kg) =>
-  10 * kg + 6.25 * profile.cm - 5 * ageOf(profile) + (SEX_KCAL[profile.sex] ?? SEX_KCAL['']);
+  RESTING_KCAL.perKg * kg +
+  RESTING_KCAL.perCm * profile.cm +
+  RESTING_KCAL.perYear * ageOf(profile) +
+  (RESTING_KCAL.sex[profile.sex] ?? RESTING_KCAL.sex['']);
 
 /**
  * Calories burned a day: the number learned from their own logs once there is one, else the formula.

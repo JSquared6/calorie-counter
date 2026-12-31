@@ -23,6 +23,7 @@ import { readSizeFields, sizeFields } from '../forms/size-fields.js';
 
 /** How far the ruler reaches on either side of the weight. */
 const RULER_REACH = 15;
+const RULER_STEPS = { step: 0.1, stepsPerLabel: 10 };
 
 /**
  * The form for a weigh-in and the tape measurements, filled in when it changes an old one.
@@ -114,8 +115,7 @@ function wireWeight(record, last) {
       ruler.setScale({
         from: Math.max(1, middle - RULER_REACH),
         to: middle + RULER_REACH,
-        step: 0.1,
-        stepsPerLabel: 10,
+        ...RULER_STEPS,
         unit: weightUnit(),
       });
     }

@@ -237,7 +237,8 @@ function parseJuiceOf(text) {
   const [, , fruit] = text.match(JUICE_OR_ZEST) ?? [];
   if (fruit == null) return null;
   const amount = parseAmount(fruit);
-  const part = /juice/.test(text.slice(0, 20)) ? 'juice' : 'zest';
+  const wordsBefore = text.slice(0, text.length - fruit.length);
+  const part = wordsBefore.includes('juice') ? 'juice' : 'zest';
   return {
     ...amount,
     quantity: amount.quantity ?? 1,

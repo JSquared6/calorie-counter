@@ -11,13 +11,23 @@ import { haptics } from '../../ui/sound.js';
 import { showMoment } from '../../ui/toast.js';
 import { progressDots } from './progress-dots.js';
 
-/** A small ruler: a tick every 12 units, with the longer ones where a number would stand. */
+/** The small ruler of the pictures, in SVG units. The red line stands in the middle, on a long tick. */
+const RULER = { ticks: 21, tickGap: 12, tickTop: 6, tickHeight: 14, height: 44, lineHeight: 40 };
+/** One tick in so many is longer, where a number would stand. */
+const LONG_TICK = { every: 4, first: 2, height: 24 };
+
+/** A small ruler, as on the sheets where a weight or an amount is picked. */
 function rulerPicture() {
-  const ticks = Array.from({ length: 21 }, (_, index) => {
-    const isLong = index % 4 === 2;
-    return `<path d="M${index * 12} 6v${isLong ? 24 : 14}"/>`;
+  const width = (RULER.ticks - 1) * RULER.tickGap;
+  const ticks = Array.from({ length: RULER.ticks }, (_, index) => {
+    const isLong = index % LONG_TICK.every === LONG_TICK.first;
+    const height = isLong ? LONG_TICK.height : RULER.tickHeight;
+    return `<path d="M${index * RULER.tickGap} ${RULER.tickTop}v${height}"/>`;
   });
-  return `<svg class="g-rule" viewBox="0 0 240 44">${ticks.join('')}<path class="v" d="M120 0v40"/></svg>`;
+  return (
+    `<svg class="g-rule" viewBox="0 0 ${width} ${RULER.height}">${ticks.join('')}` +
+    `<path class="v" d="M${width / 2} 0v${RULER.lineHeight}"/></svg>`
+  );
 }
 
 /** The pages. Each picture is made of the app's own parts, and nothing in it can be tapped. */

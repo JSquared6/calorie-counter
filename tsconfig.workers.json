@@ -1,0 +1,8 @@
+{
+  // The type check of the files that run outside the page: the service worker, and the reader for bent barcodes. They see
+  // other built-in names than the page does.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023", "WebWorker"] },
+  "include": ["sw.js", "js/workers"],
+  "exclude": []
+}

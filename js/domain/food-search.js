@@ -396,6 +396,8 @@ class FoodSearch {
   }
 }
 
+const MOST_HITS = 40;
+
 /**
  * Searches every food. The person's own come first, then everyday foods, then the long tail.
  * @param {string} query as typed
@@ -403,7 +405,7 @@ class FoodSearch {
  * @returns {{ hits: SearchHit[], isNear: boolean }} `isNear` when nothing fits all the words, so the screen can say that
  *   these are only close
  */
-export function searchFoods(query, most = 40) {
+export function searchFoods(query, most = MOST_HITS) {
   const words = wordsOfQuery(query);
   if (!words.length) return { hits: [], isNear: false };
   const search = new FoodSearch(words);

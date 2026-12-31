@@ -44,6 +44,61 @@ const noRenamedImports = {
   }),
 };
 
+/** Numbers that explain themselves: none, one, a pair, a half, tens, hours, and the steps between units. */
+const PLAIN_NUMBERS = new Set([0, 0.5, 1, 2, 10, 12, 24, 60, 100, 1000]);
+
+const FUNCTIONS = ['ArrowFunctionExpression', 'FunctionDeclaration', 'FunctionExpression'];
+
+/** Numbers in the middle of a function that a reader has to guess the meaning of. */
+const namedNumbers = {
+  create: (context) => ({
+    Literal(node) {
+      if (typeof node.value !== 'number' || PLAIN_NUMBERS.has(node.value)) return;
+      if (node.parent.type === 'VariableDeclarator') return; // it has a name already
+      const around = context.sourceCode.getAncestors(node);
+      if (!around.some(({ type }) => FUNCTIONS.includes(type))) return;
+      if (context.sourceCode.getText(node.parent).startsWith('Math.PI')) return; // a part of a circle
+      const message = `Give ${node.raw} a name: a constant above the function that says what it is.`;
+      context.report({ node, message });
+    },
+  }),
+};
+
+/**
+ * Arrow functions with a name. One inside a call, as in `list.map((item) => …)`, is a step of the function around it, and
+ * one handed over as an option is described with the option's type.
+ */
+const NAMED_ARROWS = ['VariableDeclarator > ArrowFunctionExpression'];
+
+/** Every function says what it does, and what goes into it. */
+const DOCUMENTED = {
+  'jsdoc/require-jsdoc': [
+    'error',
+    {
+      require: {
+        ArrowFunctionExpression: false,
+        ClassDeclaration: true,
+        FunctionDeclaration: true,
+        MethodDefinition: true,
+      },
+      contexts: NAMED_ARROWS,
+      checkConstructors: false,
+      enableFixer: false,
+    },
+  ],
+  'jsdoc/require-description': [
+    'error',
+    {
+      contexts: ['FunctionDeclaration', 'MethodDefinition', ...NAMED_ARROWS],
+      checkConstructors: false,
+    },
+  ],
+  'jsdoc/require-param': ['error', { checkDestructured: false }],
+  'jsdoc/require-param-type': 'error',
+  'jsdoc/check-param-names': ['error', { checkDestructured: false }],
+  'jsdoc/check-tag-names': 'error',
+};
+
 export default [
   { ignores: ['vendor/', 'docs/reference/', 'js/data/foods-data.js'] },
   js.configs.recommended,
@@ -57,13 +112,18 @@ export default [
     },
   },
   {
+    files: [...APP_FILES, 'sw.js', 'start-guard.js', 'welcome/*.js'],
+    plugins: { jsdoc, app: { rules: { 'named-numbers': namedNumbers } } },
+    settings: { jsdoc: { mode: 'typescript' } },
+    rules: { ...DOCUMENTED, 'app/named-numbers': 'error' },
+  },
+  {
     files: APP_FILES,
     ignores: ['js/workers/**'],
     languageOptions: { sourceType: 'module', globals: globals.browser },
-    plugins: { jsdoc, app: { rules: { 'no-renamed-imports': noRenamedImports } } },
-    settings: { jsdoc: { mode: 'typescript' } },
+    plugins: { imports: { rules: { 'no-renamed-imports': noRenamedImports } } },
     rules: {
-      'app/no-renamed-imports': 'error',
+      'imports/no-renamed-imports': 'error',
       'no-restricted-syntax': ['error', ...HARD_FOR_THE_TESTS],
       complexity: ['error', 20],
       'max-depth': ['error', 4],
@@ -79,9 +139,6 @@ export default [
           tags: { module: { mustExist: true, preventDuplicates: true, initialCommentsOnly: true } },
         },
       ],
-      'jsdoc/check-param-names': 'error',
-      'jsdoc/check-tag-names': 'error',
-      'jsdoc/no-undefined-types': 'off', // the type check does this
     },
   },
   {

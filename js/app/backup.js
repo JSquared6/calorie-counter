@@ -7,7 +7,7 @@
  * @module app/backup
  */
 import { APP_ID, APP_NAME, APP_VERSION, SCHEMA_VERSION } from '../config.js';
-import { today } from '../core/dates.js';
+import { MS_PER_DAY, today } from '../core/dates.js';
 import { $ } from '../core/dom.js';
 import { setSaveStatusListener } from '../state/database.js';
 import { flush, save, state } from '../state/store.js';
@@ -85,7 +85,6 @@ function download(name, text) {
 const RECORDS_WORTH_A_BACKUP = 5;
 const REMIND_AFTER_DAYS = 30;
 const REMIND_AFTER_ENTRIES = 100;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** True when there is something to lose and the last backup is old, or there is none. */
 export function isBackupDue() {
@@ -94,7 +93,8 @@ export function isBackupDue() {
   if (!lastBackup) return true;
   const age = Date.now() - new Date(lastBackup).getTime();
   return (
-    age > REMIND_AFTER_DAYS * DAY_MS || state.log.length - entriesAtBackup >= REMIND_AFTER_ENTRIES
+    age > REMIND_AFTER_DAYS * MS_PER_DAY ||
+    state.log.length - entriesAtBackup >= REMIND_AFTER_ENTRIES
   );
 }
 

@@ -8,6 +8,7 @@ import { formatNumber, parseNumber } from '../../core/numbers.js';
 import { entriesOn } from '../../domain/food-log.js';
 
 const COUNTING_MS = 500;
+const COUNTING_EASE = 3; // the power that makes it start fast and slow down
 const EMPTY_LINE = '0 200';
 
 /**
@@ -82,7 +83,7 @@ function countTo(element, from, to) {
   const step = (now) => {
     if (!element.isConnected) return;
     const progress = Math.min(1, Math.max(0, (now - start) / COUNTING_MS));
-    const eased = 1 - (1 - progress) ** 3; // fast at first, then slowing down
+    const eased = 1 - (1 - progress) ** COUNTING_EASE;
     element.textContent = formatNumber(from + (to - from) * eased);
     if (progress < 1) requestAnimationFrame(step);
   };

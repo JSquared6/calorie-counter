@@ -68,6 +68,9 @@ export function turnHalfway(source) {
 export const pixelsOf = (canvas) =>
   canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
 
+/** A pixel is four numbers: red, green, blue and how see-through it is. */
+const NUMBERS_PER_PIXEL = 4;
+
 /** How bright each colour looks to the eye. */
 const BRIGHTNESS = { red: 0.3, green: 0.59, blue: 0.11 };
 
@@ -78,7 +81,7 @@ const BRIGHTNESS = { red: 0.3, green: 0.59, blue: 0.11 };
 export function greyLevelsOf(canvas) {
   const { data } = pixelsOf(canvas);
   const grey = new Float32Array(canvas.width * canvas.height);
-  for (let pixel = 0, i = 0; pixel < grey.length; pixel++, i += 4) {
+  for (let pixel = 0, i = 0; pixel < grey.length; pixel++, i += NUMBERS_PER_PIXEL) {
     grey[pixel] =
       data[i] * BRIGHTNESS.red + data[i + 1] * BRIGHTNESS.green + data[i + 2] * BRIGHTNESS.blue;
   }

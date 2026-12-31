@@ -130,6 +130,7 @@ const LIGHTEST_UNIT_GRAMS = 0.05;
 
 /** "100 g", or nothing at all: what a form fills in when nobody entered a serving size. */
 const PLACEHOLDER_SERVING = /^(100(\.0+)?) ?(g|ml|gr|grams?)?$|^$/;
+const SAME_WEIGHT_GRAMS = 0.01; // two weights closer than this are the same
 const COUNT_AND_WORDS = /^(\d+(?:[.,]\d+)?|\d+ ?\/ ?\d+)? ?([a-z][a-z .,-]*)$/;
 
 /**
@@ -170,7 +171,8 @@ export function parseServingSize(text, knownGrams) {
     ? knownGrams
     : parseWeight(inBrackets) || parseWeight(serving);
   if (!isNumberBetween(grams, ...SERVING_GRAMS)) return null;
-  if (Math.abs(grams - 100) < 0.01 && PLACEHOLDER_SERVING.test(serving)) return null;
+  const isAbout100 = Math.abs(grams - 100) < SAME_WEIGHT_GRAMS;
+  if (isAbout100 && PLACEHOLDER_SERVING.test(serving)) return null;
 
   const wholeServing = { unitName: 'serving', gramsPerUnit: roundTo2(grams), defaultUnits: 1 };
   for (const part of [serving.split('(')[0], inBrackets]) {

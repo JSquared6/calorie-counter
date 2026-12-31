@@ -37,11 +37,14 @@ export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
  */
 export const roundTo2 = (value) => (value == null ? null : Math.round(value * 100) / 100);
 
+const FOUR_DECIMALS = 10000;
+
 /**
  * Rounds to four decimals. Unknown (null) stays null.
  * @param {number | null} value
  */
-export const roundTo4 = (value) => (value == null ? null : Math.round(value * 10000) / 10000);
+export const roundTo4 = (value) =>
+  value == null ? null : Math.round(value * FOUR_DECIMALS) / FOUR_DECIMALS;
 
 /**
  * Rounds to the nearest ten, as calorie targets are shown.

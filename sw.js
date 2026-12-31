@@ -4,6 +4,8 @@
  * Raise VERSION together with APP_VERSION (js/config.js) on every release, or installed phones keep the old files.
  */
 
+const worker = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
+
 const APP_ID = 'calorie-counter'; // the same as APP_ID in js/config.js
 const VERSION = APP_ID + '-v0.7.2';
 
@@ -163,6 +165,9 @@ const ASSETS = [
   'icons/welcome-code.png',
 ];
 
+/** What a server says about a request. */
+const HTTP = { ok: 200, found: 302, notFound: 404 };
+
 /**
  * A request that skips the browser's own cache, which may still hold the old version.
  * Asks the server itself, so a new version never gets an old file from the browser's cache.
@@ -191,14 +196,14 @@ async function deleteOldCaches() {
 
 // A new version downloads in the background and then waits. The page shows "Update available" and sends SKIP_WAITING when
 // the person taps it.
-self.addEventListener('install', (event) => event.waitUntil(downloadApp()));
+worker.addEventListener('install', (event) => event.waitUntil(downloadApp()));
 
-self.addEventListener('activate', (event) =>
-  event.waitUntil(deleteOldCaches().then(() => self.clients.claim())),
+worker.addEventListener('activate', (event) =>
+  event.waitUntil(deleteOldCaches().then(() => worker.clients.claim())),
 );
 
-self.addEventListener('message', (event) => {
-  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+worker.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') worker.skipWaiting();
   if (event.data === 'FILL') event.waitUntil(downloadBarcodes());
 });
 
@@ -210,7 +215,10 @@ self.addEventListener('message', (event) => {
  */
 const isBarcodeFile = (url) => /\/barcodes\/\d+\.txt$/.test(new URL(url).pathname);
 
-/** The download that is running, if any. */
+/**
+ * The download that is running, if any.
+ * @type {Promise<void> | null}
+ */
 let barcodeDownload = null;
 
 /**
@@ -232,7 +240,7 @@ async function downloadMissingParts() {
   const kept = new Set((await cache.keys()).map((request) => request.url));
   const all = Array.from(
     { length: BARCODE_PARTS },
-    (_, part) => new URL(`barcodes/${part}.txt`, self.registration.scope).href,
+    (_, part) => new URL(`barcodes/${part}.txt`, worker.registration.scope).href,
   );
   const missing = all.filter((url) => !kept.has(url));
   /** Fetches one part after another until none is left. Several of these run side by side. */
@@ -251,7 +259,7 @@ async function answerBarcodeFile(request) {
   const kept = await cache.match(request);
   if (kept) return kept;
   const response = await fetch(request);
-  if (response.status === 200) keep(BARCODES, request, response);
+  if (response.status === HTTP.ok) keep(BARCODES, request, response);
   return response;
 }
 
@@ -297,10 +305,10 @@ async function findInCaches(request) {
  * @param {Request} request
  */
 async function answerWithApp(request) {
-  const home = new URL(self.registration.scope);
+  const home = new URL(worker.registration.scope);
   const { pathname } = new URL(request.url);
   const isHome = pathname === home.pathname || pathname === home.pathname + 'index.html';
-  if (!isHome) return Response.redirect(home.href, 302);
+  if (!isHome) return Response.redirect(home.href, HTTP.found);
   const cache = await caches.open(VERSION);
   return (await cache.match('index.html')) || Response.error();
 }
@@ -315,9 +323,10 @@ async function answer(request) {
   const isPage = request.mode === 'navigate';
   try {
     const response = await fetch(request);
-    if (response.status === 404 && isPage) return answerWithApp(request);
+    if (response.status === HTTP.notFound && isPage) return answerWithApp(request);
     // Only whole files are kept: a part of one (status 206) can't be.
-    if (response.status === 200 && isLargeFile(request.url)) keep(LARGE_FILES, request, response);
+    if (response.status === HTTP.ok && isLargeFile(request.url))
+      keep(LARGE_FILES, request, response);
     return response;
   } catch {
     return isPage ? answerWithApp(request) : Response.error();
@@ -325,7 +334,7 @@ async function answer(request) {
 }
 
 // A hard reload (Ctrl+Shift+R) goes past every service worker, by design of the browsers, so it can't work offline.
-self.addEventListener('fetch', (event) => {
+worker.addEventListener('fetch', (event) => {
   const { request } = event;
   const isOwnFile = new URL(request.url).origin === location.origin;
   if (request.method !== 'GET' || !isOwnFile) return;

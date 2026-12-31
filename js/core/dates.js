@@ -6,7 +6,7 @@
  * @module core/dates
  */
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+export const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /** Days in a week. */
 export const DAYS_PER_WEEK = 7;
@@ -118,6 +118,8 @@ export const clockTimeOf = (date) => `${padTwo(date.getHours())}:${padTwo(date.g
 /** The clock time now. */
 export const clockTimeNow = () => clockTimeOf(new Date());
 
+const MINUTES_START = 3; // where the minutes stand in `08:15`
+
 /**
  * Splits a clock time into its numbers.
  * @param {string} time
@@ -125,7 +127,7 @@ export const clockTimeNow = () => clockTimeOf(new Date());
  */
 export const splitClockTime = (time) => ({
   hour: Number(time.slice(0, 2)),
-  minute: Number(time.slice(3)),
+  minute: Number(time.slice(MINUTES_START)),
 });
 
 /**
@@ -137,6 +139,9 @@ export function minutesOfDay(time) {
   return hour * 60 + minute;
 }
 
+/** A day on which no country moved its clocks, so every time of the day exists. */
+const ORDINARY_DAY = { year: 2000, month: 0, day: 1 };
+
 /**
  * A clock time the way the phone shows times (`8:15 AM` or `08:15`), or `''` when there is none.
  * @param {string} time
@@ -144,6 +149,7 @@ export function minutesOfDay(time) {
 export function formatClockTime(time) {
   if (!isClockTime(time)) return '';
   const { hour, minute } = splitClockTime(time);
-  const anyDay = new Date(2000, 0, 1, hour, minute);
-  return anyDay.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const { year, month, day } = ORDINARY_DAY;
+  const moment = new Date(year, month, day, hour, minute);
+  return moment.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }

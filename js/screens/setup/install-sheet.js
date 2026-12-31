@@ -84,6 +84,7 @@ export function openInstallSteps(carryOn) {
       carryOn?.();
     });
   };
+  /** Shows the steps for the phone that is picked. */
   const showChosen = () => showSteps(/** @type {Phone} */ (choiceValue('hOs')));
   wireChoices('hOs', showChosen);
   showChosen();

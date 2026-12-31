@@ -15,6 +15,6 @@
     "noImplicitAny": true,
     "skipLibCheck": true
   },
-  "include": ["js"],
+  "include": ["js", "start-guard.js", "welcome"],
   "exclude": ["js/workers", "js/data/foods-data.js"]
 }

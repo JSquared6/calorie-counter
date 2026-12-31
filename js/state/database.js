@@ -56,16 +56,18 @@ export function setSaveStatusListener(listener) {
   onSaveStatus = listener;
 }
 
+/** The codes old browsers give "out of space": Chrome and Safari, and Firefox. */
+const OUT_OF_SPACE_CODES = [22, 1014];
+
 /**
- * Browsers name "out of space" differently: Chrome and Safari use code 22, old Firefox 1014.
+ * True when the phone has no room left. Browsers name that differently.
  * @param {any} error a storage error, or null
  */
 const isOutOfSpace = (error) =>
   Boolean(error) &&
   (error.name === 'QuotaExceededError' ||
     error.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
-    error.code === 22 ||
-    error.code === 1014);
+    OUT_OF_SPACE_CODES.includes(error.code));
 
 /**
  * Works out what to tell about a save from the errors of its two places. `low` means it was only just saved.

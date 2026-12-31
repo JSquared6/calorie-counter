@@ -97,6 +97,16 @@ const isWeighedScan = (food) =>
   isNumberBetween(food.g, ...SCANNED_SERVING_GRAMS) &&
   Array.isArray(food.n);
 
+const FOUR_DECIMALS = 10000;
+
+/**
+ * An amount per 100 g, with four decimals.
+ * @param {number} amount in the serving
+ * @param {number} grams of the serving
+ */
+const per100gOf = (amount, grams) =>
+  Math.round((amount / grams) * (100 * FOUR_DECIMALS)) / FOUR_DECIMALS;
+
 /**
  * Version 4 gave scanned products their own list, with the weight of one unit and the numbers per 100 g. Those saved
  * with a weight move there, and what was logged from them points to the new place. The logged numbers stay. Without a
@@ -111,7 +121,7 @@ function moveScansToProducts(data) {
   for (const food of foods) {
     if (!isWeighedScan(food) || movedCodes.has(food.code)) continue;
     const per100g = NUTRIENTS.map((_, index) =>
-      isNumber(food.n[index]) ? Math.round((food.n[index] / food.g) * 1e6) / 1e4 : null,
+      isNumber(food.n[index]) ? per100gOf(food.n[index], food.g) : null,
     );
     if (!areNutrientsWithinLimits(per100g)) continue;
     const serving = parseServingSize(food.serving, food.g);
@@ -146,8 +156,10 @@ export const MIGRATIONS = {
   1: addTimeEaten,
   2: addGoalAnswered,
   3: moveScansToProducts,
-  // Version 5 added `recipe` on a saved meal, `draft` and `water`. Nothing older has any of them.
-  /** @param {SavedRecord} data */
+  /**
+   * Version 5 added `recipe` on a saved meal, `draft` and `water`. Nothing older has any of them.
+   * @param {SavedRecord} data
+   */
   4: (data) => data,
 };
 

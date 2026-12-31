@@ -8,6 +8,7 @@ import { formatNumber } from '../../core/numbers.js';
 import {
   areNutrientsWithinLimits,
   KCAL,
+  KCAL_PER_GRAM,
   PROTEIN,
   sumNutrients,
   unknownNutrients,
@@ -59,7 +60,7 @@ function quickNutrients(kcal, protein = null) {
 const QUICK_CHIPS = [
   { label: '+100 cal', nutrients: quickNutrients(100) },
   { label: '+250 cal', nutrients: quickNutrients(250) },
-  { label: '+10 g protein', nutrients: quickNutrients(40, 10) }, // protein has 4 calories in a gram
+  { label: '+10 g protein', nutrients: quickNutrients(10 * KCAL_PER_GRAM.protein, 10) },
 ];
 
 const BUTTONS = [

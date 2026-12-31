@@ -146,7 +146,7 @@ function refineItem(item, food, amount) {
   if (item.key === GROUND_BEEF) {
     const [, percent] = food.match(/(\d\d)\s*(?:%|\/\s*\d\d)/) ?? [];
     if (!percent) return item;
-    const lean = Number(percent) < 50 ? 100 - Number(percent) : Number(percent); // "20% fat" is 80% lean
+    const lean = Math.max(Number(percent), 100 - Number(percent)); // "20% fat" is 80% lean
     return { ...item, key: GROUND_BEEF_BY_LEANNESS.find((row) => lean >= row.lean).key };
   }
   if (item.key === GREEN_BEANS) {
@@ -280,7 +280,7 @@ export function matchIngredient(food, amount) {
     return { ...match, key: item.key, item };
   }
 
-  const { hits, isNear } = searchFoods(said, 5);
+  const { hits, isNear } = searchFoods(said, 1);
   if (hits.length && !isNear) {
     const isSure = toComparableName(toWords(hits[0].name)) === comparableName;
     return { ...match, key: hits[0].key, isSure };

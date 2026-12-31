@@ -45,6 +45,7 @@ export function openIngredient(index, { back }) {
   if (original) new IngredientSheet(index, original, back).open();
 }
 
+/** One open sheet: the ingredient, the food and amount picked for it so far, and what its buttons do with them. */
 class IngredientSheet {
   /**
    * @param {number} index

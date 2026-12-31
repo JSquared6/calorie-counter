@@ -14,12 +14,22 @@ import { state } from '../state/store.js';
 const SILENCE = 0.0001; // an exponential fade can't start or end at 0
 const ATTACK_SECONDS = 0.008;
 
+const SILENT_TAIL_SECONDS = 0.03; // a note plays on this long after it has faded, so its end can't be heard
+
+/** The click: noise, from which a filter lets one pitch through, and a short high note. */
 const CLICK_SECONDS = 0.03;
-const CLICK_TONE_HZ = 3200;
+const CLICK_FADE = 4; // how steeply the noise dies away: a higher power is a drier click
+const CLICK_FILTER = { hz: 3200, sharpness: 1.2 };
+const CLICK_VOLUME = 0.3;
+/** @type {Note} */
+const CLICK_NOTE = { hz: 1800, startsIn: 0, seconds: 0.025, volume: 0.035 };
+
+const UNLOCK_SAMPLE_RATE = 22050; // any rate that every phone knows will do for silence
 
 /** C major, one note after the other, with the octave on top. */
 const TRIAD_HZ = [261.63, 329.63, 392.0, 523.25];
 const TRIAD_STAGGER_SECONDS = 0.05;
+const TRIAD_NOTE = { seconds: 1.3, volume: 0.085 };
 
 /**
  * Runs a piece of audio code. A sound that fails is never worth an error on screen.
@@ -56,7 +66,7 @@ export const sounds = {
       if (context.state !== 'running') context.resume().catch(() => {});
       // one silent sample completes the unlock on older iPhones
       const source = context.createBufferSource();
-      source.buffer = context.createBuffer(1, 1, 22050);
+      source.buffer = context.createBuffer(1, 1, UNLOCK_SAMPLE_RATE);
       source.connect(context.destination);
       source.start(0);
     });
@@ -76,14 +86,14 @@ export const sounds = {
       const gain = context.createGain();
       source.buffer = sounds.clickNoise;
       filter.type = 'bandpass';
-      filter.frequency.value = CLICK_TONE_HZ;
-      filter.Q.value = 1.2;
-      gain.gain.value = 0.3;
+      filter.frequency.value = CLICK_FILTER.hz;
+      filter.Q.value = CLICK_FILTER.sharpness;
+      gain.gain.value = CLICK_VOLUME;
       source.connect(filter);
       filter.connect(gain);
       gain.connect(context.destination);
       source.start();
-      playNote(context, { hz: 1800, startsIn: 0, seconds: 0.025, volume: 0.035 });
+      playNote(context, CLICK_NOTE);
     });
   },
 
@@ -93,7 +103,7 @@ export const sounds = {
     quietly(() => {
       TRIAD_HZ.forEach((hz, index) => {
         const startsIn = index * TRIAD_STAGGER_SECONDS;
-        playNote(sounds.context, { hz, startsIn, seconds: 1.3, volume: 0.085 });
+        playNote(sounds.context, { hz, startsIn, ...TRIAD_NOTE });
       });
     });
   },
@@ -119,7 +129,7 @@ function makeClickNoise(context) {
   );
   const samples = buffer.getChannelData(0);
   for (let i = 0; i < samples.length; i++) {
-    samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 4;
+    samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** CLICK_FADE;
   }
   return buffer;
 }
@@ -142,7 +152,7 @@ function playNote(context, { hz, startsIn, seconds, volume }) {
   oscillator.connect(gain);
   gain.connect(context.destination);
   oscillator.start(start);
-  oscillator.stop(end + 0.03);
+  oscillator.stop(end + SILENT_TAIL_SECONDS);
 }
 
 for (const type of ['pointerdown', 'touchend', 'keydown']) {
@@ -168,10 +178,14 @@ function vibrate(pattern) {
   quietly(() => navigator.vibrate(pattern));
 }
 
+/* In milliseconds. With several numbers they are on, off, on and so forth. */
+const TAP_MS = 10;
+const SUCCESS_MS = [30, 50, 30, 50, 90];
+
 /** The short vibrations of the app, on phones that can. */
 export const haptics = {
   /** For every button that does something. */
-  tap: () => vibrate(10),
+  tap: () => vibrate(TAP_MS),
   /** For something finished. */
-  success: () => vibrate([30, 50, 30, 50, 90]),
+  success: () => vibrate(SUCCESS_MS),
 };
