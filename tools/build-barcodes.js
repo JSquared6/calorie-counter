@@ -31,7 +31,9 @@ const NUTRIENTS_BEFORE_SODIUM = [
   'saturated-fat',
 ];
 
+/** The number in a cell, or null when it is empty. */
 const toNumber = (text) => (text ? Number(text) : null);
+/** A text without tabs and line breaks, which would break the list's own lines. */
 const toOneLine = (text) => text.replace(/[\t\r\n]+/g, ' ').trim();
 
 /** The rows of the export, each as a function that gives the text of a column. */
@@ -45,6 +47,7 @@ async function* rowsOf(file) {
   }
 }
 
+/** A row of the export, read by the app's own code. Null when its numbers can't be right. */
 function productOf(cell, code) {
   const sodiumGrams = toNumber(cell('sodium_100g'));
   return parseProduct({
@@ -77,6 +80,7 @@ async function readProducts(file) {
 
 /** One line of the list. What the app assumes by itself is left empty, and empty cells at the end are left off. */
 function toLine(product) {
+  /** A number in as few characters as it needs, or nothing when it is unknown. */
   const shortNumber = (value) =>
     value == null ? '' : String(Number(value.toPrecision(SIGNIFICANT_DIGITS)));
   return [
@@ -92,6 +96,7 @@ function toLine(product) {
     .replace(/\t+$/, '');
 }
 
+/** Writes the products to the files of `barcodes/`, each in the file its code belongs to. */
 function writeList(products) {
   const parts = Array.from({ length: PRODUCT_LIST_PARTS }, () => []);
   const inOrder = products.toSorted((a, b) => (a.code < b.code ? -1 : 1));
@@ -117,7 +122,9 @@ if (!exportFile) {
 }
 const products = await readProducts(exportFile);
 const { size, downloadSize } = writeList(products);
+/** How many products came through the checks this way. */
 const countWith = (check) => products.filter((product) => product.check === check).length;
+/** A size in megabytes, with one decimal. */
 const megabytes = (bytes) => (bytes / BYTES_PER_MEGABYTE).toFixed(1);
 console.log(
   `${products.length} products, ${countWith('size')} without a serving size, ` +

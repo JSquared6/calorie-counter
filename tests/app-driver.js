@@ -72,6 +72,7 @@ export const addProduct = (app, product) =>
 
 /**
  * Four weeks of someone at 80 kg with a target of 1,600 calories, up to yesterday.
+ * @param {object} app
  * @param {object} habits
  * @param {number} habits.kcal eaten a day
  * @param {number} habits.kgPerWeek how their weight moves

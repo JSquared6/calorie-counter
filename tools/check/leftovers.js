@@ -4,6 +4,7 @@ import { expectNone, heading } from './report.js';
 
 const LEFTOVER = /console\.log|\bdebugger\b|\bTODO\b|\bFIXME\b/;
 
+/** Nothing that was only meant for while the code was being written. */
 export function checkLeftovers() {
   heading('Leftovers');
   const found = files.code

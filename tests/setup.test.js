@@ -63,6 +63,7 @@ describe('first run', () => {
     const b = await start({ idb, ls: a.lsDump() });
     expect(b.w.location.hash).toBe('#today');
   });
+  /** Options that make the browser look like a certain phone. */
   const phone = (ua) => ({
     before: (w) =>
       Object.defineProperty(w.navigator, 'userAgent', { configurable: true, value: ua }),
@@ -83,6 +84,7 @@ describe('first run', () => {
       const app = await start(phone(ua));
       await app.submit('#wForm');
       expect(app.w.location.hash).toBe('#welcome');
+      /** The words of the install steps. */
       const t = () => app.$('#hSteps').textContent;
       expect(t()).toMatch(re);
       expect(t()).not.toMatch(not);
@@ -136,6 +138,7 @@ describe('first run', () => {
 });
 
 describe('lose, maintain or gain', () => {
+  /** Goes through setup up to the pace, for a goal. */
   const upTo = async (app, goal) => {
     await app.submit('#wForm');
     await sleep(20);
@@ -149,6 +152,7 @@ describe('lose, maintain or gain', () => {
     await app.submit('#wForm');
     await sleep(20);
   };
+  /** Goes through the last two pages of setup. */
   const last = async (app) => {
     await app.submit('#wForm');
     await sleep(20);
@@ -227,6 +231,7 @@ describe('lose, maintain or gain', () => {
   });
   test('regression (found in review): an old record that never chose starts at maintaining; one that chose keeps it', async () => {
     const app = await ready();
+    /** The profile that version 2 of the data becomes. */
     const h = (p, t = []) =>
       app.get(`hydrate(${JSON.stringify({ schemaVersion: 2, profile: p, targets: t })}).profile`);
     expect(h({ goal: 'lose', pace: 0.5 })).toMatchObject({ goal: 'keep', goalSet: false });

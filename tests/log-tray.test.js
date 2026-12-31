@@ -4,6 +4,7 @@ import { sleep } from './harness.js';
 import { add, addEntries, profile, ready } from './app-driver.js';
 
 describe('the tray, the ruler and the swipe', () => {
+  /** Turns a ruler until a tick stands under its middle line. */
   const turnRulerTo = async (app, id, tick) => {
     const ruler = app.$(id);
     ruler.scrollLeft = tick * app.get('TICK_WIDTH');
@@ -96,6 +97,7 @@ describe('the tray, the ruler and the swipe', () => {
       logFood({ date, meal: 'n', at: '18:50' }, egg, 1, unit);
       render();
     });
+    /** Today's foods: when, at which meal, and how much. */
     const got = () => app.get('entriesOn(today()).map(e => [e.at, e.meal, e.q])');
     await app.tap('#addBtn');
     expect(app.$('#tWhich').textContent).toBe('Which meal?');
@@ -133,6 +135,7 @@ describe('the tray, the ruler and the swipe', () => {
       "(() => { const f = findFood('u:01123'); for (let i = 1; i < 5; i++) logFood({ date: addDays(today(), -i), meal: '', at: '08:00' }, f, 2, f.units[0]); go('#progress'); })()",
     );
     await sleep(30);
+    /** Presses a key on the bars. */
     const key = (k) =>
       app.$('#bars').dispatchEvent(new app.w.KeyboardEvent('keydown', { key: k, bubbles: true }));
     key('ArrowLeft');
@@ -166,6 +169,7 @@ describe('the tray, the ruler and the swipe', () => {
       /more a day on weekends than on weekdays/,
     );
     app.run(() => {
+      /** A copy of an entry at a meal, with other calories. Runs in the page. */
       const withKcal = (entry, meal, kcal) => ({
         ...entry,
         id: newId(),
@@ -197,6 +201,7 @@ describe('the tray, the ruler and the swipe', () => {
   });
   test('the chips grow one entry, Undo takes back the last tap only, and a new meal starts a new entry', async () => {
     const app = await ready();
+    /** Taps one of the quick chips. */
     const tap = (i) => app.tap(`#tBump [data-b="${i}"]`);
     await app.tap('#addBtn');
     await tap(0);

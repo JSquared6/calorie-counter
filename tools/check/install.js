@@ -17,6 +17,7 @@ const ICONS = {
   'maskable icon': (icon) => icon.purpose?.includes('maskable'),
 };
 
+/** What Android and iPhone need before the app can go on the home screen. */
 export function checkInstall() {
   heading('Install: ready for the home screen');
   const page = read('index.html');

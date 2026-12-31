@@ -24,9 +24,12 @@ const NOT_TAPPED = '#clrLog,#wipe';
 /** The "tap again to delete" timers hold on to the screen they belong to for 3 seconds. */
 const TIMERS_RUN_OUT = 3500;
 
+/** Minutes since a moment, with one decimal. */
 const minutesSince = (start) => ((Date.now() - start) / MS_PER_MINUTE).toFixed(1);
+/** A count with commas, as in `12,345`. */
 const inWords = (count) => count.toLocaleString('en-US');
 
+/** Prints a line, and keeps it in the log file when there is one. */
 function say(message) {
   console.log(message);
   if (LOG_FILE) fs.appendFileSync(LOG_FILE, message + '\n');
@@ -35,17 +38,20 @@ function say(message) {
 /** Makes the page's clock run some days ahead, as many as `sessionStorage` says. */
 function useMovedClock() {
   const RealDate = Date;
+  /** How far the page's clock runs ahead, in milliseconds. */
   const offset = () => Number(sessionStorage.getItem('soak-days') || 0) * 864e5;
   window.Date = class extends RealDate {
     constructor(...parts) {
       super(...(parts.length ? parts : [RealDate.now() + offset()]));
     }
+    /** The time now, on the clock that runs ahead. */
     static now() {
       return RealDate.now() + offset();
     }
   };
 }
 
+/** One long visit: the browser, the page, what the monkey has done so far, and the measurements on the way. */
 class SoakSession {
   isOffline = false;
   actions = 0;
@@ -53,6 +59,7 @@ class SoakSession {
   daysPassed = 0;
   measurements = [];
 
+  /** Opens the app on a pretend phone, with the monkey in it. */
   async open() {
     const { site, browser, close } = await openBrowser(['--js-flags=--expose-gc']);
     this.close = close;
@@ -72,6 +79,7 @@ class SoakSession {
     await this.devTools.send('Performance.enable');
   }
 
+  /** Makes the monkey's choices follow a seed, so a run can be repeated. */
   seed(seed) {
     return this.page.evaluate((value) => {
       window.random = window.seededRandom(value);
@@ -89,11 +97,13 @@ class SoakSession {
     if (this.errors.length) throw new Error(`errors: ${this.errors.slice(0, 3).join(' | ')}`);
   }
 
+  /** Takes the connection away, or gives it back. */
   async changeNetwork() {
     this.isOffline = !this.isOffline;
     await this.context.setOffline(this.isOffline);
   }
 
+  /** Moves the page's clock on by a day. */
   async passDay() {
     this.daysPassed++;
     await this.page.evaluate((days) => sessionStorage.setItem('soak-days', days), this.daysPassed);
@@ -126,6 +136,7 @@ class SoakSession {
     await this.page.waitForTimeout(TIMERS_RUN_OUT);
     for (let i = 0; i < 2; i++) await this.devTools.send('HeapProfiler.collectGarbage');
     const { metrics } = await this.devTools.send('Performance.getMetrics');
+    /** One of the browser's measurements. */
     const valueOf = (name) => metrics.find((metric) => metric.name === name).value;
     await this.page.evaluate(() => {
       state = window.liveState;
@@ -140,6 +151,7 @@ class SoakSession {
     };
   }
 
+  /** Measures, and prints how things stand. */
   async report(start) {
     const now = await this.measure();
     this.measurements.push(now);
@@ -150,6 +162,7 @@ class SoakSession {
     );
   }
 
+  /** Lets the monkey play until the time is up, with reloads, lost connections and new days in between. */
   async runForAWhile(start) {
     let nextReport = start;
     for (let burst = 1; Date.now() < start + DURATION; burst++) {
@@ -166,6 +179,7 @@ class SoakSession {
     if (last.mb > first.mb * 1.4 + 5) throw new Error(`memory: ${first.mb} → ${last.mb} MB`);
   }
 
+  /** Lets the monkey play on one page without a reload, which is where a leak would show. */
   async runUnbroken() {
     await this.context.setOffline(false);
     const before = await this.measure();

@@ -5,7 +5,9 @@ import path from 'node:path';
 /** The folders that belong to the app. */
 const APP_FOLDERS = ['js', 'vendor', 'icons'];
 
+/** The text of a file. */
 export const read = (file) => fs.readFileSync(file, 'utf8');
+/** True when there is such a file. */
 export const exists = (file) => fs.existsSync(file);
 
 /** Every file in a folder and the folders inside it. */
@@ -17,6 +19,7 @@ export function filesIn(folder) {
     .sort();
 }
 
+/** True for a file with code that runs in the browser. */
 const isCode = (file) => /\.(js|css|html)$/.test(file);
 
 const appFiles = [

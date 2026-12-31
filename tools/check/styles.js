@@ -41,6 +41,7 @@ const SHARED_SIZES = [
   },
 ];
 
+/** A size that both the code and the styles use has to be the same in both. */
 function checkSharedSizes(styles) {
   for (const { file, name, selector, property } of SHARED_SIZES) {
     const size = read(file).match(new RegExp(`${name} = (\\d+)`))?.[1];
@@ -54,6 +55,7 @@ function checkSharedSizes(styles) {
   }
 }
 
+/** The checks on `styles.css`. */
 export function checkStyles() {
   heading('Styles');
   const styles = read('styles.css');

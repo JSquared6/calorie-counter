@@ -1,7 +1,9 @@
 // Start over: two taps, setup opens, and Undo brings it all back.
 
+/** How many foods are logged. */
 const countEntries = (page) => page.evaluate(() => state.log.length);
 
+/** Erasing takes two taps, and Undo brings everything back. */
 export async function checkStartOver({ page, check }) {
   await page.evaluate(() => go('#you'));
   await page.waitForSelector('#wipe');

@@ -24,6 +24,7 @@ export const exportsOf = (source) =>
 export function modulesInOrder(entry) {
   const ordered = [];
   const seen = new Set();
+  /** Puts a module in the list, after everything that it imports. */
   const visit = (file) => {
     if (seen.has(file)) return;
     seen.add(file);

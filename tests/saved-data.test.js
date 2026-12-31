@@ -65,10 +65,12 @@ describe('saved data', () => {
         };
         Object.defineProperty(w, 'indexedDB', {
           configurable: true,
+          /** Runs the test's step when the app first asks for the database, while it is still opening. */
           get() {
             w.__early();
             return undefined;
           },
+          /** Keeps the app from replacing it. */
           set() {},
         });
       },
@@ -244,6 +246,7 @@ describe('start over', () => {
           constructor() {
             channels.push(this);
           }
+          /** Nobody listens to this pretend service worker. */
           postMessage() {}
         };
       },
@@ -258,7 +261,9 @@ describe('start over', () => {
   });
   test('the reminder to back up comes with something to lose, and again after 30 days or 100 entries', async () => {
     const app = await ready();
+    /** True when the app would remind of a backup. */
     const isDue = () => app.get('isBackupDue()');
+    /** Pretends that the last backup was some days ago, with so many entries in it. */
     const backedUp = (daysAgo, entriesAtBackup) =>
       app.run(
         (days, entries) => {

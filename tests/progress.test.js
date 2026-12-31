@@ -23,6 +23,7 @@ describe('weigh-ins and progress', () => {
   test('the average day leaves out today, which is not over yet', async () => {
     const app = await ready();
     app.run(() => {
+      /** Logs calories some days ago. Runs in the page. */
       const log = (daysAgo, kcal) => {
         const date = addDays(today(), -daysAgo);
         const n = [kcal, 0, 0, 0, null, null, null, null];
@@ -47,6 +48,7 @@ describe('weigh-ins and progress', () => {
   });
   test('every screen renders empty and full, in every range, with no NaN', async () => {
     const app = await ready();
+    /** Opens every screen in every time range and looks for broken numbers. */
     const look = async () => {
       for (const r of [28, 84, 365]) {
         app.get(`daysShown = ${r}`);

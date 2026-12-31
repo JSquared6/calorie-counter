@@ -21,6 +21,7 @@ function run(name, command, extraEnv = {}) {
     const startedAt = Date.now();
     const child = spawn(command, { shell: true, env: { ...process.env, ...extraEnv } });
     let output = '';
+    /** Keeps what a check prints, to show it when the check fails. */
     const collect = (chunk) => {
       output += chunk;
     };

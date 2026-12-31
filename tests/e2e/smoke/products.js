@@ -6,7 +6,12 @@ import { FIXTURES } from '../browser.js';
 const TEA = '0012000173196';
 const NOT_IN_THE_LIST = '96385074';
 
+/**
+ * Without a connection: a product that isn't in the list is typed over from its label, and one whose numbers in the list
+ * can't be right asks for the label's calories.
+ */
 export async function checkProductsOffline({ page, check, look }) {
+  /** Waits until the sheet with this in it is open. */
   const nextSheet = (selector) => page.waitForSelector(selector);
   await page.evaluate(() => {
     location.hash = '#today';

@@ -94,6 +94,7 @@ test(
       kj: number,
       n: fc.array(number, { maxLength: 9 }),
     });
+    /** Expects a product to come back unchanged from a save and a reload. */
     const expectToSurvive = (product) => {
       app.w.__product = product;
       const kept = app.w.eval(

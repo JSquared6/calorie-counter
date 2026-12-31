@@ -36,6 +36,7 @@ const HARD_FOR_THE_TESTS = [
 /** `import { a as b }`, which no selector can compare. */
 const noRenamedImports = {
   create: (context) => ({
+    /** Looks at each imported name. */
     ImportSpecifier(node) {
       if (node.imported.name === node.local.name) return;
       const message = `Import ${node.imported.name} under its own name: the tests find it by that (tests/modules.js).`;
@@ -52,6 +53,7 @@ const FUNCTIONS = ['ArrowFunctionExpression', 'FunctionDeclaration', 'FunctionEx
 /** Numbers in the middle of a function that a reader has to guess the meaning of. */
 const namedNumbers = {
   create: (context) => ({
+    /** Looks at each value written out in the code. */
     Literal(node) {
       if (typeof node.value !== 'number' || PLAIN_NUMBERS.has(node.value)) return;
       if (node.parent.type === 'VariableDeclarator') return; // it has a name already
@@ -157,6 +159,13 @@ export default [
   {
     files: ['sw.js'],
     languageOptions: { sourceType: 'script', globals: globals.serviceworker },
+  },
+  {
+    files: ['tests/**/*.js', 'tools/**/*.js', '*.config.js'],
+    plugins: { jsdoc },
+    settings: { jsdoc: { mode: 'typescript' } },
+    // No types here: nothing checks them.
+    rules: { ...DOCUMENTED, 'jsdoc/require-param': 'off', 'jsdoc/require-param-type': 'off' },
   },
   {
     files: ['tests/**/*.js', 'tools/**/*.js'],

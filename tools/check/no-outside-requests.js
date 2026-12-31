@@ -46,6 +46,7 @@ function missingFromWelcomePage() {
   return missing;
 }
 
+/** The app loads nothing from other sites. A link that is only shown needs a `check:allow` comment. */
 export function checkNoOutsideRequests() {
   heading('Privacy: nothing is loaded from another site');
   const loaded = [];

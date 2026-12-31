@@ -1,5 +1,6 @@
 // Someone's first day, all of it with the network off: setup, the walkthrough, a recipe, and logging food.
 
+/** A person's first day, from setup to the first foods. */
 export async function walkFirstDay(phone) {
   await walkSetup(phone);
   await readRecipe(phone);
@@ -7,7 +8,9 @@ export async function walkFirstDay(phone) {
   await answerGoalQuestion(phone);
 }
 
+/** Goes through every page of setup. */
 async function walkSetup({ page, check, look }) {
+  /** Taps the big button of the page. */
   const next = () => page.click('#wForm .primary');
   await next();
   await page.waitForSelector('#gGoal');
@@ -62,6 +65,7 @@ Serves 4
 2 tbsp moon dust
 Bake until crisp.`;
 
+/** Pastes a recipe, opens its odd line and takes that out. Nothing is logged. */
 async function readRecipe({ page, check, look }) {
   await page.click('#addBtn');
   await look('tray');
@@ -99,6 +103,7 @@ async function readRecipe({ page, check, look }) {
   await page.waitForTimeout(100);
 }
 
+/** Searches for a food and logs it, and logs calories by hand. */
 async function logFood({ page, check, look }) {
   await page.click('#addBtn');
   await page.click('#tFav');

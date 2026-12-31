@@ -3,7 +3,9 @@ import { describe, test, expect } from 'vitest';
 import { sleep } from './harness.js';
 import { ready } from './app-driver.js';
 
+/** The words on the water card. */
 const card = (a) => a.$('#wOpen').textContent;
+/** Code for the day so many days from today. */
 const day = (n) => `addDays(today(), ${n})`;
 
 describe('water', () => {

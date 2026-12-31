@@ -7,6 +7,7 @@ import { add, addProduct, ready, start } from './app-driver.js';
 describe('barcodes', () => {
   test('check digits: typos are caught, UPC-A and its 13-digit form are one product', async () => {
     const app = await ready();
+    /** The barcode the app makes of a text, or `''`. */
     const c = (t) => app.get(`normalizeBarcode(${JSON.stringify(t)})`);
     expect(c('3017620422003')).toBe('3017620422003');
     expect(c('3017620422004')).toBe('');
@@ -25,10 +26,13 @@ describe('barcodes', () => {
     kj: null,
     n: [539, 6.3, 57.5, 30.9, null, 56.3, 10.6, 42.8],
   };
+  /** Code that reads the sample product, with some of its details changed. */
   const p = (details) => `parseProduct(${JSON.stringify({ ...HAZEL_SPREAD, ...details })})`;
   test('serving sizes are read the way people write them, and a missing one is never taken for 100 g', async () => {
     const app = await ready();
+    /** The serving size the app reads from a label's text and weight. */
     const s = (t, g) => app.get(`parseServingSize(${JSON.stringify(t)}, ${g})`);
+    /** The serving size that should come out. */
     const is = (unitName, gramsPerUnit, defaultUnits = 1) => ({
       unitName,
       gramsPerUnit,
@@ -42,6 +46,7 @@ describe('barcodes', () => {
     expect(s('30.0g')).toEqual(is('serving', 30));
     for (const t of ['', '100 g', '100ml', '1 can', 'nonsense', '0 g']) expect(s(t)).toBe(null);
     expect(s('', 40)).toEqual(is('serving', 40));
+    /** The grams the app reads from a text, where a number alone counts too. */
     const w = (t) => app.get(`parseWeight(${JSON.stringify(t)}, true)`);
     expect(w('16.9 fl oz')).toBeCloseTo(499.8, 0);
     expect(w('32')).toBe(32);
@@ -51,6 +56,7 @@ describe('barcodes', () => {
   });
   test('products from the list are checked, and junk is refused', async () => {
     const app = await ready();
+    /** The sample product as the app reads it, with some of its details changed. */
     const r = (o) => app.get(p(o));
     expect(r()).toMatchObject({
       name: 'Hazel spread, Brand',
@@ -79,6 +85,7 @@ describe('barcodes', () => {
   });
   test('regression (reported by the owner): label numbers entered as "per 100 g" are not multiplied by the serving', async () => {
     const app = await ready();
+    /** The nutrients of what the app logs at first for a scan of the changed sample product. */
     const one = (o) => {
       app.w.__r = app.get(p(o));
       return app.get(
@@ -105,6 +112,7 @@ describe('barcodes', () => {
   const tea = `${TEA}\tSweet Tea, Pure Leaf\t\t100\t\ts\t28\t0\t7.6\t0\t0\t7.6\t0\t0`;
   const SPREAD = '3017620422003';
   const spread = `${SPREAD}\tHazel spread, Brand\tscoop\t15\t2\t\t539\t6.3\t57.5\t30.9\t\t56.3\t10.6\t42.8`;
+  /** Answers every request with a short product list, and returns the addresses that were asked for. */
   const list = (app) => {
     const asked = [];
     app.w.fetch = async (u) => {
@@ -113,6 +121,7 @@ describe('barcodes', () => {
     };
     return asked;
   };
+  /** Looks a barcode up as the camera would, and waits for the sheet. */
   const scan = async (app, code) => {
     app.get(`lookUpProduct('${code}')`);
     await sleep(30);
@@ -159,6 +168,7 @@ describe('barcodes', () => {
     list(app);
     await add(app, 'b');
     await scan(app, TEA);
+    /** Picks the unit whose name starts this way. */
     const chooseUnit = (name) => {
       const index = [...app.$('#pU').options].findIndex((option) => option.text.startsWith(name));
       app.fill('#pU', String(index));
@@ -213,6 +223,7 @@ describe('barcodes', () => {
   });
   test('numbers that don’t add up are settled by the label too: typed for a serving, wrong calories alone, or a changed recipe', async () => {
     const app = await ready();
+    /** The serving's nutrients after the label's calories are typed in, or null when they can't be right. */
     const l = (o, k) => {
       app.w.__r = app.get(p(o));
       const r = app.get(`correctFromLabel(__r, ${k})`);
@@ -294,6 +305,7 @@ describe('barcodes', () => {
     await scan(app, SPREAD);
     await app.tap('#pSave');
     await app.flush();
+    /** The scanned products in the phone's database, and whether the record holds them as well. */
     const rows = (a) =>
       a.run(
         () =>
@@ -334,6 +346,7 @@ describe('barcodes', () => {
       const q = idb.open('calorie-counter', 1);
       q.onupgradeneeded = () => q.result.createObjectStore('kv');
       q.onsuccess = () => {
+        /** A saved food as version 3 of the data had it. */
         const food = (id, o) => ({
           id,
           kind: 'food',
@@ -346,6 +359,7 @@ describe('barcodes', () => {
           src: '',
           ...o,
         });
+        /** A log entry as version 3 of the data had it. */
         const e = (id, key, unit, ug) => ({
           id,
           date: '2026-12-28',
@@ -414,6 +428,7 @@ describe('barcodes', () => {
       adding.place = { date: today(), meal: '', at: '' };
       openPortion('b:96385074');
     });
+    /** Taps one of the "times" buttons and returns the amount, the sum and the button as they then are. */
     const x = async (k) => {
       await app.tap(`#pX [data-x="${k}"]`);
       return [app.$('#pQ').value, app.$('#pSum').textContent, app.$('#pSave').textContent];
@@ -575,6 +590,7 @@ describe('barcodes', () => {
   });
   test('short codes on cans (UPC-E) become the full number, and an EAN-8 stays what it is', async () => {
     const app = await ready();
+    /** The barcode the app makes of what a reader found, in the format the reader gives it. */
     const c = (t, f) =>
       app.get(`normalizeBarcode(${JSON.stringify(t)}, ${JSON.stringify(f || '')})`);
     expect(c('04252614')).toBe('0042100005264');
@@ -588,9 +604,11 @@ describe('barcodes', () => {
     const asked = [];
     const set = [];
     let stopped = 0;
+    /** A pretend camera that can or can't focus by itself, and counts how often it is stopped. */
     const cam = (id, focusMode) => ({
       getTracks: () => [
         {
+          /** Counts, so the test sees that the camera was let go. */
           stop() {
             stopped++;
           },
@@ -644,6 +662,7 @@ describe('barcodes', () => {
     give({
       getTracks: () => [
         {
+          /** Counts, so the test sees that the camera was let go. */
           stop() {
             stopped++;
           },
@@ -666,6 +685,7 @@ describe('reading from the live camera', () => {
         window.pictures++;
         return shown;
       };
+      /** For a scan whose result doesn't matter. */
       const ignore = () => {};
       window.scan = new LiveScan({
         video: { videoWidth: 9, videoHeight: 9 },

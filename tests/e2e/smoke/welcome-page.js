@@ -9,6 +9,7 @@ const SIZES = [
   [1440, 900],
 ];
 
+/** The page to share works by itself and touches nothing of the app. */
 export async function checkWelcomePage({ site, context, page: appPage, check }) {
   const page = await context.newPage();
   const errors = collectErrors(page);

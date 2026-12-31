@@ -3,8 +3,10 @@ import { waitForApp } from '../browser.js';
 
 const TICK_WIDTH = 12;
 
+/** How many foods are logged. */
 const countEntries = (page) => page.evaluate(() => state.log.length);
 
+/** Everything after the first day: changing the log, water, the other screens, and sharing. */
 export async function walkOtherScreens(phone) {
   await swipeRow(phone);
   await turnRuler(phone);
@@ -14,6 +16,7 @@ export async function walkOtherScreens(phone) {
   await shareApp(phone);
 }
 
+/** Closes the open sheet and waits until it is gone. */
 async function closeSheetAndSettle(page) {
   await page.click('[data-close]');
   await page.waitForTimeout(100);
@@ -44,6 +47,7 @@ async function swipeRow({ page, check, look }) {
   );
 }
 
+/** Drags the ruler and sees the amount follow. */
 async function turnRuler({ page, check }) {
   await page.evaluate(() => openPortion('u:01123'));
   await page.waitForTimeout(300);
@@ -66,6 +70,7 @@ async function turnRuler({ page, check }) {
   await page.waitForTimeout(100);
 }
 
+/** Opens a meal and the day's nutrients. */
 async function openMealAndDetail({ page, look }) {
   await page.click('.meal-n[data-group]');
   await page.click('#mFav');
@@ -76,6 +81,7 @@ async function openMealAndDetail({ page, look }) {
   await closeSheetAndSettle(page);
 }
 
+/** Adds two glasses, takes one back, and adds a bottle on the water sheet. */
 async function drinkWater({ page, check, look }) {
   await page.click('#wAdd');
   await page.click('#wAdd');
@@ -99,7 +105,9 @@ async function drinkWater({ page, check, look }) {
   );
 }
 
+/** Opens each screen, and the sheets of Progress and You, to look at their layout. */
 async function openEveryScreen({ page, look }) {
+  /** Changes the address, as a link does. */
   const goTo = (address) =>
     page.evaluate((hash) => {
       location.hash = hash;
@@ -156,6 +164,7 @@ async function shareApp({ page, check, look }) {
   await page.waitForTimeout(100);
 }
 
+/** Without a connection, a reload opens the app at every address. */
 export async function checkReloadsOffline({ site, page, check }) {
   const addresses = ['#today', '#you', 'index.html', 'index.html?x=1#progress', 'some/deep/path'];
   for (const address of addresses) {

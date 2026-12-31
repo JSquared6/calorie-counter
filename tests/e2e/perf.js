@@ -39,6 +39,7 @@ const timeOf = (page, action) =>
 
 runScript(async () => {
   let isFast = true;
+  /** Prints a measurement next to its budget. One over budget fails the run. */
   const check = (name, value, budget, unit = 'ms') => {
     const passed = value <= budget;
     console.log(

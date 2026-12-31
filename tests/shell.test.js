@@ -6,6 +6,7 @@ import { profile, quick, ready } from './app-driver.js';
 describe('calm moments', () => {
   test('setup and a saved meal each get one, with the name escaped', async () => {
     const app = await ready();
+    /** The words of the moment on screen, or `''`. */
     const m = () => (app.$('#moment').hidden ? '' : app.$('#moment').textContent);
     expect(m()).toBe('');
     app.get(`${profile} saveBodyRecord(today(), { kg: 76 }); state.settings.welcomed = false`);
@@ -75,6 +76,7 @@ describe('the shell', () => {
 
 describe('sharing the app', () => {
   const LINK = 'https://jsquared6.github.io/calorie-counter/welcome/';
+  /** Opens the sheet to share the app. */
   const open = async (before) => {
     const app = await ready({ before });
     await app.go('#you');

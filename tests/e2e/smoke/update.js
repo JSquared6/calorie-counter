@@ -4,7 +4,9 @@ import { waitForApp } from '../browser.js';
 /** The app looks again every two seconds whether the banner can be shown. */
 const BANNER_APPEARS = 2300;
 
+/** A new version downloads, says so, waits for a tap, and leaves what was logged alone. */
 export async function checkUpdate({ site, page, check }) {
+  /** True while the app says that an update is ready. */
   const isBannerShown = () => page.isVisible('#updBanner');
   const entriesBefore = await page.evaluate(() => state.log.length);
   await page.click('#addBtn');

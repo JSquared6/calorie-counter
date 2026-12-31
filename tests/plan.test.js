@@ -16,6 +16,7 @@ describe('the plan', () => {
     );
   test('regression (found by the Monte Carlo): someone at a low healthy weight, or under 18, is never held below what they burn, whatever the goal', async () => {
     const app = await ready();
+    /** The calories of the plan for a person who burns 2,050 a day. */
     const at = (details, kg, currentKcal) =>
       plan(app, { burn: 2050, ...details }, kg, { burn: 2050, currentKcal }).kcal;
     for (const goal of ['keep', 'gain', 'lose']) {
@@ -131,6 +132,7 @@ describe('the plan', () => {
     const t = app.$('#sheet').textContent;
     expect(t).toMatch(/below that on purpose/);
     expect(t).toMatch(/brings your weight down/);
+    /** How the app explains the gap between a target and the burn. */
     const w = (burn, kcal, goal) =>
       app.get(`explainGap(${burn}, { kcal: ${kcal}, goal: '${goal}' })`);
     expect(w(2500, 2000, 'lose')).toMatch(/500 below.* 1 lb a week/);
@@ -160,6 +162,7 @@ describe('the plan', () => {
       const burn = dailyBurn(state.profile, trendKg()) + MAX_CHECKIN_STEP_KCAL;
       return planFor(state.profile, trendKg(), { burn: Math.min(burn, learnBurn().estimate) }).kcal;
     });
+    /** True when the app offers a check-in to someone with this target. */
     const offerAt = (kcal) => {
       app.run((value) => {
         state.targets[0].kcal = value;

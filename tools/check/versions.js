@@ -2,8 +2,10 @@
 import { files, read } from './project-files.js';
 import { expectNone, fail, heading, pass } from './report.js';
 
+/** The value of a constant, read from the text of a file. */
 const constantIn = (file, name) => read(file).match(new RegExp(`${name} = '?([^';]+)`))[1];
 
+/** The app and its service worker carry the same version, and the changelog has an entry for it. */
 function checkVersions() {
   const appVersion = constantIn('js/config.js', 'APP_VERSION');
   const [, workerVersion] = read('sw.js').match(/VERSION = APP_ID \+ '-v([^']+)'/);
@@ -15,6 +17,7 @@ function checkVersions() {
   else fail(`CHANGELOG.md has no entry "## v${appVersion}"`);
 }
 
+/** There is one step for each older version of the saved data. */
 function checkMigrations() {
   const schemaVersion = Number(constantIn('js/config.js', 'SCHEMA_VERSION'));
   const [, steps] = read('js/state/migrations.js').match(/const MIGRATIONS = \{([\s\S]*?)\n\};/);
@@ -26,6 +29,7 @@ function checkMigrations() {
   }
 }
 
+/** The app and its service worker have the same id, and everything kept in local storage starts with it. */
 function checkStorageNames() {
   const appId = constantIn('js/config.js', 'APP_ID');
   const workerId = constantIn('sw.js', 'APP_ID');
@@ -43,6 +47,7 @@ function checkStorageNames() {
   });
 }
 
+/** The checks on everything that has to change, or stay, together. */
 export function checkVersionsAndNames() {
   heading('Versions, saved data and storage names');
   checkVersions();

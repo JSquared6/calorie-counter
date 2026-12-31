@@ -18,6 +18,7 @@ const LAYERS = [
   'js/main.js',
 ];
 
+/** The place of a module's layer in the order, counted from the bottom. */
 const layerOf = (file) => LAYERS.findIndex((layer) => file.startsWith(layer));
 
 /** Every import as `{ from, to }`. */
@@ -29,6 +30,7 @@ const allImports = () =>
 /** The first circle of imports, as a list of files, or an empty list. */
 function findCircle(imports) {
   const finished = new Set();
+  /** Follows the imports of a file, and returns the way round when it comes back to where it was. */
   const visit = (file, trail) => {
     if (trail.includes(file)) return [...trail.slice(trail.indexOf(file)), file];
     if (finished.has(file)) return [];
@@ -59,9 +61,11 @@ function sharedExports() {
   return shared;
 }
 
+/** Modules import only what exists, only downwards, and never in a circle. */
 export function checkArchitecture() {
   heading('Architecture: the modules keep to their layers');
   const imports = allImports();
+  /** An import in words. */
   const describe = ({ from, to }) => `${from} imports ${to}`;
   expectNone(
     files.modules.filter((file) => layerOf(file) < 0),

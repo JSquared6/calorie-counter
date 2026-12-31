@@ -48,6 +48,7 @@ const HARD_SCENES = [
  */
 function pointCameraAt(codes) {
   const HAND_TILT = 3; // nobody holds a phone straight
+  /** Draws one frame: the codes of the scene on a plain background. */
   const draw = (canvas) => {
     const { width, height } = canvas;
     const pen = canvas.getContext('2d');
@@ -96,6 +97,7 @@ async function scan(page, codes, timeout = 8000) {
   return page.evaluate(() => window.scannedCode);
 }
 
+/** Every way to scan: film, hard codes, the bent reader by itself, a sharp still, and the phone's own reader. */
 export async function checkCamera(phone) {
   await scanFilm(phone);
   const { page } = phone;
@@ -117,6 +119,7 @@ export async function checkCamera(phone) {
   });
 }
 
+/** Scans the film that the browser plays as its camera. */
 async function scanFilm({ page, check }) {
   await page.evaluate(() => {
     navigator.mediaDevices.getUserMedia = window.realGetUserMedia;
@@ -137,6 +140,7 @@ async function scanFilm({ page, check }) {
   await page.waitForTimeout(100);
 }
 
+/** Scans codes that are sideways, slanted, small, or next to another code. */
 async function scanHardCodes({ page, check }) {
   for (const { name, codes, expected } of HARD_SCENES) {
     const read = await scan(page, codes);
@@ -164,6 +168,7 @@ async function takeStill({ page, check }) {
     const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
     window.realImageCapture = window.ImageCapture;
     window.ImageCapture = class {
+      /** The sharp still that the pretend camera takes. */
       async takePhoto() {
         return new Blob([bytes], { type: 'image/png' });
       }
@@ -179,15 +184,18 @@ async function takeStill({ page, check }) {
 /** Android's own reader, stood in for. It sees two codes, and the middle one wins. */
 async function usePhoneReader({ page, check }) {
   await page.evaluate(() => {
+    /** A code as the phone's own reader reports it. */
     const hit = (rawValue, format, x, y) => ({
       rawValue,
       format,
       boundingBox: { x, y, width: 9, height: 9 },
     });
     window.BarcodeDetector = class {
+      /** The kinds of code the pretend reader knows, with one the app has no use for. */
       static async getSupportedFormats() {
         return ['ean_13', 'upc_a', 'qr_code'];
       }
+      /** Finds two codes, so the app has to pick the one in the middle. */
       async detect({ width, height }) {
         const middle = hit('036000291452', 'upc_a', width / 2, height / 2);
         return [middle, hit('4006381333931', 'ean_13', 0, 0)];

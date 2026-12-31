@@ -61,6 +61,7 @@ function changesFor(source) {
   return changes;
 }
 
+/** The line number of a place in the code. */
 const lineAt = (source, position) => source.slice(0, position).split('\n').length;
 
 /** True when a test fails on the changed file. */

@@ -12,6 +12,7 @@ const BURSTS = 25;
 const STEPS_IN_BURST = 20;
 const monkeyCode = fs.readFileSync(new URL('../monkey.js', import.meta.url), 'utf8');
 
+/** One person's visit: the monkey plays, and the record is checked on the way. */
 async function playSession(seed, startsOnToday) {
   const app = await boot();
   const page = app.w;

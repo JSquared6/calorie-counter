@@ -7,6 +7,7 @@ import { add, addEntries, addOwnFoods, quick, ready, start } from './app-driver.
 describe('logging food', () => {
   test('search finds everyday foods first', async () => {
     const app = await ready();
+    /** The name of the first food found. */
     const first = (q) => app.get(`searchFoods(${JSON.stringify(q)}).hits[0].name`);
     expect(first('egg')).toBe('Egg, whole');
     expect(first('eggs')).toBe('Egg, whole');
@@ -22,8 +23,10 @@ describe('logging food', () => {
   });
   test('search in people’s own words: dishes, other names, typos, amounts, and near matches', async () => {
     const app = await ready();
+    /** The names of the first few foods found. */
     const names = (q, n = 3) =>
       app.get(`searchFoods(${JSON.stringify(q)}).hits.slice(0, ${n}).map(h => h.name)`);
+    /** Expects the first food found to be called this. */
     const first = (q, re) => expect(names(q)[0], q).toMatch(re);
     for (const [q, re] of [
       ['sushi', /^Sushi/],
@@ -67,6 +70,7 @@ describe('logging food', () => {
   });
   test('regression (found by the second score): one usual portion of a meal has the calories its name promises', async () => {
     const app = await ready();
+    /** The first food found, and the calories in one of its first unit. */
     const one = (q) =>
       app.get(
         `(() => { const h = searchFoods(${JSON.stringify(q)}).hits[0], f = findFood(h.key); return [h.name, Math.round(f.nutrientsFor(1, f.units[0])[0])]; })()`,
@@ -106,6 +110,7 @@ describe('logging food', () => {
   });
   test('Undo: a deleted entry goes back to its place, and "Same as yesterday" comes off as one', async () => {
     const app = await ready();
+    /** The rows of foods on screen. */
     const foods = () => app.w.document.querySelectorAll('.food');
     for (const [n, k] of [
       ['A', 1],
@@ -155,6 +160,7 @@ describe('logging food', () => {
     await add(app);
     expect(app.$('#aMeal [aria-pressed=true]')).toBe(null);
     expect(app.get("chosenTime('aMeal')")).toBe(app.get('clockTimeNow()'));
+    /** Turns a wheel of the time picker to a row. */
     const spin = async (name, row) => {
       const wheel = app.$(`#aMealD [data-w="${name}"]`);
       wheel.scrollTop = row * app.get('WHEEL_ROW_HEIGHT');
@@ -215,6 +221,7 @@ describe('logging food', () => {
   });
   test('the search puts a food logged lately above one that fits as well', async () => {
     const app = await ready();
+    /** The foods found for "chicken", in order. */
     const keys = () => app.get("searchFoods('chicken').hits.map((hit) => hit.key)");
     const before = keys();
     const lower = before[5];
@@ -231,6 +238,7 @@ describe('logging food', () => {
     const app = await ready();
     const soup = { name: 'Soup', meal: 'l', n: [1] };
     addEntries(app, soup, soup, { name: 'Porridge', meal: 'b', n: [2] });
+    /** The usual foods at a meal, in order. */
     const namesFor = (meal) => app.run((at) => usualFoods(at).map(({ name }) => name), meal);
     expect(namesFor('b')).toEqual(['Porridge', 'Soup']);
     expect(namesFor('l')).toEqual(['Soup', 'Porridge']);
@@ -239,6 +247,7 @@ describe('logging food', () => {
     const app = await ready();
     app.run(() => {
       const HURRY = 100; // so that the test doesn't wait as long as a person would
+      /** Fails after a while, on the test's fast clock. */
       const giveUpAfter = (ms) =>
         new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), ms / HURRY));
       within = (promise, ms) => Promise.race([promise, giveUpAfter(ms)]);
@@ -447,6 +456,7 @@ describe('logging food', () => {
     const app = await ready();
     expect(
       app.run(() => {
+        /** True for a food whose numbers and units can all be logged. Runs in the page. */
         const isUsable = ({ key }) => {
           const food = findFood(key);
           const n = food?.nutrientsFor(1, food.units[0]);

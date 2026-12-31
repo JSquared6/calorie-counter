@@ -21,6 +21,7 @@ async function openWithLostFile(browser, site, file, times) {
   return { isOpen, opened };
 }
 
+/** A file that gets lost once is asked for again. One that stays lost doesn't make the page flicker. */
 export async function checkLostFile({ site, browser, check }) {
   for (const file of ['js/core/dates.js', 'styles.css']) {
     const { isOpen, opened } = await openWithLostFile(browser, site, file, 1);

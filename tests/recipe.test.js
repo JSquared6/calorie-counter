@@ -4,6 +4,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { boot, sleep } from './harness.js';
 import { addProduct, ready, start } from './app-driver.js';
 
+/** Opens the recipe sheet from the tray. */
 const open = async (app) => {
   await app.tap('#addBtn');
   await app.tap('#tRecipe');
@@ -30,6 +31,7 @@ describe('reading one line', () => {
     app = await boot();
   });
   afterAll(() => app.close());
+  /** An ingredient as the app reads it, with the food's name and the weight. */
   const line = (t) => {
     app.w.__t = t;
     return app.get(
@@ -283,6 +285,7 @@ describe('putting a recipe in', () => {
   });
   test('regression (found by the monkey): a very long name, ingredient or list is kept as it is after a reload', async () => {
     const app = await ready();
+    /** True when what is on screen would survive a reload. */
     const same = () =>
       app.get(
         'JSON.stringify(hydrate(JSON.parse(JSON.stringify(state)))) === JSON.stringify(state)',
