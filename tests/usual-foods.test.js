@@ -155,3 +155,69 @@ describe('an amount of something logged before', () => {
     expect(caloriesOf(app, unweighed, 1, { label: 'cup', ug: 200 })).toBe('from the food');
   });
 });
+
+describe('what Add food offers before a search', () => {
+  /** Opens Add food for a meal of today. */
+  const openFor = (app, meal) =>
+    app.run((at) => openAddFood({ date: today(), meal: at, at: '' }), meal);
+  /** The words of the list. */
+  const listText = (app) => app.$('#foodList').textContent;
+
+  test('three favorites, and a way to all of them when there are more', async () => {
+    const app = await ready();
+    /** Stars the first so many foods, and counts what Add food then shows. */
+    const starred = (count) => {
+      app.run((many) => {
+        state.favs = builtInFoods()
+          .slice(0, many)
+          .map(({ key }) => key);
+      }, count);
+      openFor(app, '');
+      return [
+        app.$('#foodList').querySelectorAll('.pick-row').length,
+        app.$('#showMoreFoods')?.textContent,
+      ];
+    };
+    expect(starred(3)).toEqual([3, undefined]);
+    expect(starred(4)).toEqual([3, 'All 4']);
+    await app.tap('#showMoreFoods');
+    expect(app.$('#foodList').querySelectorAll('.pick-row')).toHaveLength(4);
+  });
+
+  test('the same meal of the day before, while this one is empty', async () => {
+    const app = await ready();
+    logDaysAgo(
+      app,
+      { daysAgo: 1, meal: 'b', name: 'porridge', n: calories(300) },
+      { daysAgo: 1, meal: 'l', name: 'soup', n: calories(200) },
+      { daysAgo: 0, meal: 'l', name: 'bread', n: calories(100) },
+    );
+    openFor(app, 'b');
+    expect(app.$('#openDayBefore').textContent).toMatch(/Same as yesterday.*porridge · 300 cal/);
+    openFor(app, 'l');
+    expect(app.$('#openDayBefore')).toBe(null); // lunch has something already
+    openFor(app, '');
+    expect(app.$('#openDayBefore')).toBe(null);
+    openFor(app, 'b');
+    await app.tap('#openDayBefore');
+    expect(app.get('entriesOn(today()).map(({ name, meal }) => name + meal)')).toEqual([
+      'breadl',
+      'porridgeb',
+    ]);
+    expect(app.toast()).toMatch(/Breakfast added/);
+  });
+
+  test('the day before has its own words, and a long list of foods is cut', async () => {
+    const app = await ready();
+    expect(app.get('sameAsTitle(today())')).toBe('Same as yesterday');
+    expect(app.get('sameAsTitle(addDays(today(), -1))')).toBe('Same as the day before');
+    const words = app.run((n) => entriesInWords([{ name: 'a'.repeat(200), n }]), calories(1200));
+    expect(words).toBe(`${'a'.repeat(90)} · 1,200 cal`);
+  });
+
+  test('without favorites or a log it says what will be here', async () => {
+    const app = await ready();
+    openFor(app, '');
+    expect(listText(app)).toMatch(/The foods you eat often will wait here/);
+  });
+});
