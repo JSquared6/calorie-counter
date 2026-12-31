@@ -41,6 +41,16 @@ describe('a food of one’s own', () => {
     expect(app.toast()).toMatch(/^Saved/);
   });
 
+  test('what the form doesn’t show stays: what it is made of, its barcode and where it came from', async () => {
+    const app = await ready();
+    const hidden = { kind: 'meal', items: ['Egg', 'Toast'], code: '4006381333931', src: 'off' };
+    addOwnFoods(app, { ...BAR, ...hidden });
+    app.get("openOwnFood({ id: 'bar' })");
+    expect(sheet(app)).toEqual(['Edit favorite', 'Save']);
+    await app.submit('#foodForm');
+    expect(app.get('state.foods')).toMatchObject([{ id: 'bar', ...hidden }]);
+  });
+
   test('without a name, with wrong numbers or with a weight that can’t be right nothing is saved', async () => {
     const app = await ready();
     app.get('openOwnFood({ onCreated() {} })');
@@ -71,6 +81,19 @@ describe('quick calories', () => {
     expect(app.$('#quickName').value).toBe('');
     expect(app.$('#quickMultiples')).toBe(null);
     expect(app.$('#quickDelete')).toBe(null);
+  });
+
+  test('changing only the name leaves every number alone, also those the form doesn’t show', async () => {
+    const app = await ready();
+    addEntries(app, LUNCH);
+    app.get('openQuickCalories({ entry: state.log[0] })');
+    const pressed = app.$$('#quickMultiples [aria-pressed="true"]');
+    expect(pressed.map((chip) => chip.dataset.times)).toEqual(['1']);
+    app.fill('#quickName', 'Fish and chips');
+    await app.submit('#quickForm');
+    expect(app.get('state.log')).toMatchObject([
+      { name: 'Fish and chips', n: [800, 40, 60, 30, 10, null, null, null] },
+    ]);
   });
 
   test('changing one keeps its id, and what the form doesn’t show grows along', async () => {
