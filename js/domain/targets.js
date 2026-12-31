@@ -12,7 +12,7 @@ import { changeRecord, state } from '../state/store.js';
 
 /** @typedef {import('../state/model.js').Profile} Profile */
 /** @typedef {import('../state/model.js').Target} Target */
-/** @typedef {Profile['goal']} Goal */
+/** @typedef {Profile['goal']} Goal what the person wants, or `''` before they chose */
 
 /** The most calories a weekly check-in moves the burn or the target. */
 export const MAX_CHECKIN_STEP_KCAL = 250;

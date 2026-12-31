@@ -19,7 +19,7 @@ import { choiceRow, textField } from '../../ui/controls.js';
 import { isWeighedThing } from './portion-amount.js';
 
 /** @typedef {import('../../core/nutrients.js').Nutrients} Nutrients */
-/** @typedef {import('./portion-amount.js').PortionAmount} PortionAmount */
+/** @typedef {import('./portion-amount.js').PortionAmount} PortionAmount the amount on the sheet */
 /** @typedef {import('../../state/model.js').Product} Product */
 
 const LIGHT_UNIT_GRAMS = 20; // below this a decimal matters

@@ -30,7 +30,7 @@ import { openScanner } from './scan.js';
 
 /** @typedef {import('../../domain/food-log.js').LogPlace} LogPlace */
 /** @typedef {import('../../state/model.js').LogEntry} LogEntry */
-/** @typedef {ReturnType<typeof wireFoodRows>} ShowRows */
+/** @typedef {ReturnType<typeof wireFoodRows>} ShowRows shows other rows in a list of foods */
 
 /** How many favorites show above the usual foods. */
 const TOP_FAVORITES = 3;

@@ -33,7 +33,7 @@ import {
 /** @typedef {import('./model.js').AppState} AppState */
 /** @typedef {import('./model.js').OwnFood} OwnFood */
 /** @typedef {import('./model.js').SavedRecord} SavedRecord */
-/** @typedef {import('./model.js').BodySize} BodySize */
+/** @typedef {import('./model.js').BodySize} BodySize a tape measurement */
 /** @typedef {import('../core/limits.js').Range} Range */
 
 /** The most records read of each kind, far above what years of use make. */

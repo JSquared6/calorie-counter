@@ -14,13 +14,13 @@ import { SCHEMA_VERSION } from '../config.js';
 /** @typedef {import('../core/nutrients.js').Nutrients} Nutrients */
 
 /**
- * The same shape, with nothing in it that can be changed.
  * @template T
  * @typedef {T extends (infer Item)[]
  *   ? readonly Unchangeable<Item>[]
  *   : T extends object
  *     ? { readonly [Key in keyof T]: Unchangeable<T[Key]> }
  *     : T} Unchangeable
+ * The same shape, with nothing in it that can be changed.
  */
 
 /** @typedef {Record<string, any>} SavedRecord Saved data before it is checked: any field can hold anything. */
@@ -31,7 +31,7 @@ import { SCHEMA_VERSION } from '../config.js';
  * @property {string} id
  * @property {string} date the day, as `2026-12-30`
  * @property {string} at when it was eaten, as `08:15`, or `''` when nobody said
- * @property {'b' | 'l' | 'n' | 's' | ''} meal a key of {@link MEALS}, or `''` when nobody said
+ * @property {'b' | 'l' | 'n' | 's' | ''} meal a key of `MEALS`, or `''` when nobody said
  * @property {string} name
  * @property {string} key the food it came from: `u:` built-in, `c:` the person's own, `b:` scanned, or `''`
  * @property {number} q how many units
@@ -174,7 +174,7 @@ import { SCHEMA_VERSION } from '../config.js';
  */
 export const MEALS = { b: 'Breakfast', l: 'Lunch', n: 'Dinner', s: 'Snack' };
 
-/** @typedef {Exclude<LogEntry['meal'], ''>} MealLetter */
+/** @typedef {Exclude<LogEntry['meal'], ''>} MealLetter a meal, by the letter that is saved */
 /** @typedef {Exclude<keyof BodyRecord, 'id' | 'date'>} BodyField A measurement in a {@link BodyRecord}. */
 
 /** The letters of the meals. */
@@ -190,7 +190,7 @@ export const BODY_SIZES = {
   neck: 'Neck',
 };
 
-/** @typedef {keyof typeof BODY_SIZES} BodySize */
+/** @typedef {keyof typeof BODY_SIZES} BodySize a tape measurement, by the name of its field */
 
 /** The fields of the tape measurements. */
 export const BODY_SIZE_FIELDS = /** @type {BodySize[]} */ (Object.keys(BODY_SIZES));

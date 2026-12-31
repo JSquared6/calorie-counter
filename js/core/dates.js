@@ -6,6 +6,7 @@
  * @module core/dates
  */
 
+/** Milliseconds in a day of 24 hours. */
 export const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /** Days in a week. */

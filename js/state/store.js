@@ -10,7 +10,7 @@ import { database, STATE_KEY } from './database.js';
 import { createBlankState } from './model.js';
 
 /** @typedef {import('./model.js').AppState} AppState */
-/** @typedef {import('./model.js').Unchangeable<AppState>} UnchangeableState */
+/** @typedef {import('./model.js').Unchangeable<AppState>} UnchangeableState the record as everything but `changeRecord()` sees it */
 
 /**
  * The person’s whole record, as it is now, to read from. To change it, see {@link changeRecord}.

@@ -8,7 +8,7 @@ import { hasOwnData } from '../../state/store.js';
 import { choiceRow, choiceValue, wireChoices } from '../../ui/controls.js';
 import { closeSheet, openSheet } from '../../ui/sheet.js';
 
-/** @typedef {'ios' | 'android'} Phone */
+/** @typedef {'ios' | 'android'} Phone the kinds of phone with steps of their own */
 
 const SHARE_ICON =
   '<svg viewBox="0 0 24 24" aria-label="the Share icon" role="img">' +
