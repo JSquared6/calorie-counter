@@ -1,4 +1,5 @@
-// Finds rules that no test guards: `npm run mutate`, or `npm run mutate js/domain/targets.js` for one file.
+// Finds rules that no test guards: `npm run mutate`, or `npm run mutate js/domain/targets.js` for one file. Name test
+// files too to run only those, which is much quicker: `npm run mutate js/domain/units.js tests/units.test.js`.
 //
 // It changes one number or one condition at a time, only in memory, and runs the tests on the result. When they still
 // pass, nothing guards that rule, and it is listed. Some of those can't be guarded, because the change makes no difference
@@ -13,6 +14,9 @@ import { parse } from 'espree';
 import { filesIn } from './check/project-files.js';
 
 const FOLDERS = ['js/core', 'js/state', 'js/domain', 'js/app'];
+
+const asked = process.argv.slice(2);
+const testsAsked = asked.filter((file) => file.startsWith('tests/'));
 
 /** These tests don't run the app's modules, so no change here can fail them. */
 const UNRELATED_TESTS = 'tests/bent-barcode.test.js';
@@ -90,14 +94,14 @@ function isNoticed(file, changedSource, folder) {
   fs.writeFileSync(changedFile, changedSource);
   const { status } = spawnSync(
     'npx',
-    ['vitest', 'run', '--bail', '1', '--exclude', UNRELATED_TESTS],
+    ['vitest', 'run', '--bail', '1', '--exclude', UNRELATED_TESTS, ...testsAsked],
     { env: { ...process.env, MUTATED: file, MUTATED_SOURCE: changedFile }, timeout: 120_000 },
   );
   return status !== 0; // also when it never ended
 }
 
-const asked = process.argv.slice(2);
-const files = asked.length ? asked : FOLDERS.flatMap(filesIn);
+const filesAsked = asked.filter((file) => !testsAsked.includes(file));
+const files = filesAsked.length ? filesAsked : FOLDERS.flatMap(filesIn);
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'mutate-'));
 if (isNoticed(files[0], fs.readFileSync(files[0], 'utf8'), folder)) {
   throw new Error(
