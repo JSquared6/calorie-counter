@@ -52,6 +52,7 @@ export async function openBrowser(args = []) {
   });
   site.base = server.address;
   const browser = await chromium.launch({ executablePath, headless: true, args });
+  /** Closes the browser and stops the server. */
   const close = async () => {
     await browser.close();
     server.close();

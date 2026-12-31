@@ -1,6 +1,6 @@
 // Saved data and import, fed random and hostile input. CAPPED config (vitest.fuzz.config.js): never remove the caps.
 import { expect, test } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { boot } from '../harness.js';
 import { runs, TIMEOUT } from './scale.js';
 
@@ -18,10 +18,13 @@ const nasty = fc.oneof(
 );
 /** Mostly what belongs there, and one time in five rubbish. */
 const mostly = (arbitrary) => fc.oneof({ weight: 4, arbitrary }, { weight: 1, arbitrary: nasty });
+/** Mostly numbers in a range, and now and then something nasty. */
 const number = (min, max) => mostly(fc.double({ min, max, noNaN: true }));
+/** One of these values, or something nasty. */
 const oneOf = (...values) => fc.oneof(fc.constantFrom(...values), nasty);
 /** A record in which any field may be missing. */
 const recordOf = (fields) => fc.record(fields, { requiredKeys: [] });
+/** A list of up to so many items. */
 const listOf = (item, maxLength) => fc.array(item, { maxLength });
 
 const date = mostly(
@@ -137,6 +140,7 @@ const appRecord = recordOf({
 function badValuesIn(page, root) {
   const plainPrototypes = [page.eval('Object.prototype'), page.eval('Array.prototype')];
   const found = [];
+  /** Looks at a value and everything inside it. */
   const visit = (value, path, depth) => {
     if (found.length > 10 || depth > 40) return;
     if (value === undefined || (typeof value === 'number' && !Number.isFinite(value))) {
@@ -152,6 +156,7 @@ function badValuesIn(page, root) {
   return found;
 }
 
+/** Draws every screen from the damaged record. None may crash or show a broken number. */
 function expectScreensToRender(page, recordText) {
   const view = page.document.querySelector('#view');
   for (const screen of ['today', 'progress', 'you', 'welcome']) {
@@ -198,7 +203,9 @@ test(
   async () => {
     const app = await boot();
     const page = app.w;
+    /** The food log as text, to compare. */
     const logText = () => JSON.stringify(page.eval('state.log'));
+    /** A backup file as the app writes it, one from a newer version, or only the record. */
     const backupOf = (data, kind) => {
       if (kind === 'raw') return JSON.stringify(data);
       const schemaVersion = kind === 'newer' ? 99 : 1;

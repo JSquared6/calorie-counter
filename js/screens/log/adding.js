@@ -19,14 +19,21 @@ export const adding = {
   goBack: () => {},
 };
 
-/** Starts adding food somewhere, with an empty search. */
+/**
+ * Starts adding food somewhere, with an empty search.
+ * @param {LogPlace} place
+ * @param {() => void} goBack
+ */
 export function startAdding(place, goBack) {
   adding.place = place;
   adding.searchText = '';
   adding.goBack = goBack;
 }
 
-/** `Added at 8:15 AM`, `Added to lunch`, or just `Added`. */
+/**
+ * `Added at 8:15 AM`, `Added to lunch`, or just `Added`.
+ * @param {Omit<LogPlace, 'date'>} place
+ */
 export function addedMessage({ meal, at }) {
   if (at) return `Added at ${formatClockTime(at)}`;
   return MEALS[meal] ? `Added to ${MEALS[meal].toLowerCase()}` : 'Added';

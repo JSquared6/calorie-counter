@@ -18,6 +18,7 @@ function readDays() {
   return { days, pastDays: days.filter(({ date }) => date !== today()) };
 }
 
+/** The height of each bar: the water of a day, or the average day of a week. */
 function waterBars() {
   const { days, pastDays } = readDays();
   return barValues(days, pastDays);
@@ -37,10 +38,10 @@ export function waterChartCardHtml() {
     labels: chartLabels(firstDayShown()),
     name: `Water in ${volumeUnit()}`,
   });
-  const chartHtml = `<div class="pickline"><span id="wSay" aria-live="polite">${barHint()}</span></div>
-    <div id="wBars">${chart}</div>`;
+  const chartHtml = `<div class="picked-line"><span id="waterBarText" aria-live="polite">${barHint()}</span></div>
+    <div id="waterBars">${chart}</div>`;
   return `<section class="tile wide"><span class="muted">Water, average day</span>
-    <b class="huge">${formatNumber(averageShown)}<small> ${volumeUnit()}</small></b>
+    <b class="huge-number">${formatNumber(averageShown)}<small> ${volumeUnit()}</small></b>
     <p class="muted">Goal ${formatVolume(waterGoalMl())}${daysLogged}</p>
     ${chart ? chartHtml : ''}
   </section>`;
@@ -48,15 +49,23 @@ export function waterChartCardHtml() {
 
 /** Draws the bars of {@link waterChartCardHtml}, once it is on the page. */
 export function wireWaterChartCard() {
-  const element = $('#wBars');
+  const element = $('#waterBars');
   if (!element) return;
   const values = waterBars();
+  /**
+   * What a bar stands for, in words.
+   * @param {number} index
+   */
   const describe = (index) => {
     const ml = values[index];
     return describeBar(index, ml == null ? null : formatVolume(ml));
   };
+  /**
+   * Shows a tapped bar in words.
+   * @param {number} index
+   */
   const onPick = (index) => {
-    $('#wSay').textContent = describe(index);
+    $('#waterBarText').textContent = describe(index);
   };
   wireBars(element, values.length, onPick, describe);
 }

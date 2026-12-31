@@ -9,7 +9,7 @@ import { describeSlope } from '../../domain/body.js';
 import { acceptCheckin, checkinOffer } from '../../domain/checkin.js';
 import { MAX_CHECKIN_STEP_KCAL, weightChangePerWeek } from '../../domain/targets.js';
 import { toShownWeight, weightUnit } from '../../domain/units.js';
-import { save, state } from '../../state/store.js';
+import { changeSettings } from '../../state/store.js';
 import { render } from '../../ui/router.js';
 import { closeSheet, openSheet } from '../../ui/sheet.js';
 import { haptics, sounds } from '../../ui/sound.js';
@@ -42,7 +42,10 @@ export function explainGap(burn, { goal, kcal }) {
     : 'To gain weight, a target sits a little above what you burn. This one is on its way there.';
 }
 
-/** @param {import('../../domain/checkin.js').CheckinOffer} offer */
+/**
+ * What the last weeks showed, and the new target if there is one.
+ * @param {import('../../domain/checkin.js').CheckinOffer} offer
+ */
 function checkinHtml({ learned, burn, next, current }) {
   const change = current ? next.kcal - current.kcal : 0;
   const isStep = burn !== learned.estimate || Math.abs(change) === MAX_CHECKIN_STEP_KCAL;
@@ -52,8 +55,8 @@ function checkinHtml({ learned, burn, next, current }) {
     <p>${escapeHtml(explainGap(learned.estimate, next))}${isStep ? ' Targets move in small steps, so this is the first one.' : ''}</p>
     <div class="sum"><b>${formatNumber(next.kcal)}</b> cal a day<span>${current ? difference : ''}${formatNumber(next.p)} g protein · ${formatNumber(next.c)} g carbs · ${formatNumber(next.f)} g fat</span></div>
     ${next.note ? `<p class="muted">${escapeHtml(next.note)}</p>` : ''}
-    <button class="btn primary" id="ciYes">Use ${formatNumber(next.kcal)}</button>
-    <button class="btn plain" id="ciNo">Keep ${current ? formatNumber(current.kcal) : 'things as they are'}</button>
+    <button class="btn primary" id="checkinAccept">Use ${formatNumber(next.kcal)}</button>
+    <button class="btn plain" id="checkinKeep">Keep ${current ? formatNumber(current.kcal) : 'things as they are'}</button>
     <p class="muted center">Both are good answers. This comes back in a week.</p>`;
 }
 
@@ -65,19 +68,19 @@ export function openCheckin() {
     return;
   }
   openSheet('Weekly check-in', checkinHtml(offer), { onClose: render });
+  /** Notes that the check-in was done, whatever was chosen, so the next one waits a week. */
   const finish = () => {
-    state.settings.checkin = today();
-    save();
+    changeSettings({ checkin: today() });
     closeSheet();
   };
-  $('#ciYes').addEventListener('click', () => {
+  $('#checkinAccept').addEventListener('click', () => {
     acceptCheckin(offer);
     sounds.triad();
     haptics.success();
     finish();
     showMoment('New target set', `${formatNumber(offer.next.kcal)} calories a day`);
   });
-  $('#ciNo').addEventListener('click', () => {
+  $('#checkinKeep').addEventListener('click', () => {
     finish();
     showToast('Kept as it is');
   });

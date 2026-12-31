@@ -43,7 +43,7 @@ addEventListener('hashchange', () => {
   render();
 });
 
-$('#addBtn').addEventListener('click', () => {
+$('#logButton').addEventListener('click', () => {
   const date = route.name === 'today' ? shownDay() : today();
   openTray({ date, meal: '', at: startingTime(date) });
 });
@@ -72,6 +72,10 @@ export async function loadNewerRecord() {
   if (!isBusy()) render();
 }
 
+/**
+ * Keeps two open tabs from overwriting each other's data.
+ * @param {unknown} message
+ */
 function onTabMessage(message) {
   if (message === 'saved') loadNewerRecord();
   if (message === 'cleared') {
@@ -86,6 +90,7 @@ function onTabMessage(message) {
 
 /* ---------- start-up ---------- */
 
+/** Reads what was saved, then starts everything that needs it. Nothing may be saved before that. */
 async function start() {
   await database.open();
   const saved = await database.read(STATE_KEY);

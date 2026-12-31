@@ -8,10 +8,11 @@
 import { byDate, DAYS_PER_WEEK, today } from '../core/dates.js';
 import { clamp, formatNumber, roundToTen } from '../core/numbers.js';
 import { KCAL_PER_GRAM } from '../core/nutrients.js';
-import { save, state } from '../state/store.js';
+import { changeRecord, state } from '../state/store.js';
 
 /** @typedef {import('../state/model.js').Profile} Profile */
 /** @typedef {import('../state/model.js').Target} Target */
+/** @typedef {Profile['goal']} Goal what the person wants, or `''` before they chose */
 
 /** The most calories a weekly check-in moves the burn or the target. */
 export const MAX_CHECKIN_STEP_KCAL = 250;
@@ -19,7 +20,10 @@ export const MAX_CHECKIN_STEP_KCAL = 250;
 /** Energy in a kilogram of body weight: the usual 3,500 kcal per pound. */
 export const KCAL_PER_KG = 7700;
 
-/** Kilograms gained or lost in a week by eating so many calories a day more or less than the body burns. */
+/**
+ * Kilograms gained or lost in a week by eating so many calories a day more or less than the body burns.
+ * @param {number} kcalADay
+ */
 export const weightChangePerWeek = (kcalADay) => (Math.abs(kcalADay) * DAYS_PER_WEEK) / KCAL_PER_KG;
 
 /** A normal week: how many times the resting burn it takes, and how it is described. */
@@ -55,26 +59,50 @@ const MAX_SURPLUS_KCAL = 400;
 /** The low end of the usual clinical ranges, and the same floors as the FMF Program. */
 const LOWEST_TARGET_KCAL = { women: 1200, others: 1500 };
 
-/** The lowest target the app will ever suggest to this person. */
+/**
+ * The lowest target the app will ever suggest to this person.
+ * @param {Profile} profile
+ */
 export const lowestSafeTarget = (profile) =>
   profile.sex === 'F' ? LOWEST_TARGET_KCAL.women : LOWEST_TARGET_KCAL.others;
 
-/** Age in years, or null without a birth year. */
+/**
+ * Age in years, or null without a birth year.
+ * @param {Profile} profile
+ */
 export const ageOf = (profile) => (profile.born ? new Date().getFullYear() - profile.born : null);
 
+/**
+ * The weight in kg that gives a body mass index at a height.
+ * @param {number} bmi
+ * @param {number} cm
+ */
 const weightAtBmi = (bmi, cm) => bmi * (cm / 100) ** 2;
 
-/** The bottom of the healthy weight range for a height, in kg. */
+/**
+ * The bottom of the healthy weight range for a height, in kg.
+ * @param {number} cm
+ */
 export const lowestHealthyWeight = (cm) => weightAtBmi(LOWEST_HEALTHY_BMI, cm);
 
 /* ---------- what the body burns ---------- */
 
-/** What the Mifflin-St Jeor formula adds for sex. Without one it uses the midpoint of the two. */
-const SEX_KCAL = { M: 5, F: -161, '': -78 };
+/**
+ * The Mifflin-St Jeor formula, in calories: so many for each kg, each cm and each year, and a fixed number for sex.
+ * Without a sex it uses the midpoint of the two.
+ */
+const RESTING_KCAL = { perKg: 10, perCm: 6.25, perYear: -5, sex: { M: 5, F: -161, '': -78 } };
 
-/** Calories burned in a day of rest, by the Mifflin-St Jeor formula. The numbers in it are the formula's own. */
+/**
+ * Calories burned in a day of rest, by the Mifflin-St Jeor formula.
+ * @param {Profile} profile
+ * @param {number} kg
+ */
 const restingBurn = (profile, kg) =>
-  10 * kg + 6.25 * profile.cm - 5 * ageOf(profile) + (SEX_KCAL[profile.sex] ?? SEX_KCAL['']);
+  RESTING_KCAL.perKg * kg +
+  RESTING_KCAL.perCm * profile.cm +
+  RESTING_KCAL.perYear * ageOf(profile) +
+  (RESTING_KCAL.sex[profile.sex] ?? RESTING_KCAL.sex['']);
 
 /**
  * Calories burned a day: the number learned from their own logs once there is one, else the formula.
@@ -99,7 +127,12 @@ const PROTEIN_STEP_G = 5; // targets are round numbers
 /** Protein goes by a frame-sized weight, at most this BMI, so it stays sensible at higher weights. */
 const FRAME_BMI = 27;
 
-/** Splits calories into protein, carbs and fat, in grams. */
+/**
+ * Splits calories into protein, carbs and fat, in grams.
+ * @param {Profile} profile
+ * @param {number} kg
+ * @param {number} kcal
+ */
 function splitMacros(profile, kg, kcal) {
   const frameKg = profile.cm ? Math.min(kg, weightAtBmi(FRAME_BMI, profile.cm)) : kg;
   const mostProtein = (kcal * MAX_PROTEIN_SHARE) / KCAL_PER_GRAM.protein;
@@ -113,6 +146,11 @@ function splitMacros(profile, kg, kcal) {
 /**
  * The goal to plan for. It is maintaining instead of the chosen one when anything else would be unsafe, or when the
  * goal weight has been reached.
+ * @param {Profile} profile
+ * @param {number} kg
+ * @param {boolean} isYoung
+ * @param {boolean} isLowWeight
+ * @returns {{ goal: Goal, note: string, isForSafety?: boolean, reached?: boolean }}
  */
 function goalToPlanFor(profile, kg, isYoung, isLowWeight) {
   const { goal, goalKg } = profile;
@@ -142,7 +180,12 @@ function goalToPlanFor(profile, kg, isYoung, isLowWeight) {
   return { goal, note: '' };
 }
 
-/** Calories to eat above what is burned (below it when negative) for a goal and a pace. */
+/**
+ * Calories to eat above what is burned (below it when negative) for a goal and a pace.
+ * @param {Goal} goal
+ * @param {number} pace
+ * @param {number} kg
+ */
 function kcalFromBurn(goal, pace, kg) {
   if (goal === 'keep') return 0;
   const kcalPerDay = ((pace / 100) * kg * KCAL_PER_KG) / DAYS_PER_WEEK;
@@ -223,6 +266,7 @@ export const targetOn = (date) =>
 export function setTarget({ kcal, p, c, f }, by) {
   const target = { date: today(), kcal, p, c, f, by };
   const others = state.targets.filter(({ date }) => date !== target.date);
-  state.targets = [...others, target].sort(byDate);
-  save();
+  changeRecord((record) => {
+    record.targets = [...others, target].sort(byDate);
+  });
 }

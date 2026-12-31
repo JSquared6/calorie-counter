@@ -1,0 +1,51 @@
+/* Charts on Progress. */
+
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.chart text {
+  font: min(0.6875rem, 14px) var(--font-body);
+  fill: var(--text-muted);
+}
+.chart-line {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart-point {
+  fill: var(--accent-primary);
+}
+.chart-raw {
+  fill: var(--text-muted);
+  opacity: 0.45;
+}
+.chart-bar {
+  fill: var(--chart-soft);
+}
+.chart-bar.on {
+  fill: var(--accent-primary);
+}
+#eatingBars,
+#waterBars {
+  touch-action: pan-y;
+  cursor: pointer;
+  border-radius: 14px;
+}
+.picked-line {
+  min-height: 28px;
+  font-size: 0.9375rem;
+  flex-wrap: wrap;
+}
+.lead-in {
+  font-size: 1.0625rem;
+}
+.chart-reference {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}

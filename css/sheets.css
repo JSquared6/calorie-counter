@@ -1,0 +1,199 @@
+/* The sheet that slides up, and what goes inside it. */
+
+#sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - var(--safe-top) - 24px);
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--glass-edge);
+  border-radius: 26px 26px 0 0;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  overflow: hidden;
+  transition: transform 0.2s ease-out;
+}
+/* closing: it slides back down, where the browser can animate something on its way out */
+@supports (transition-behavior: allow-discrete) {
+  #sheet,
+  #sheet::backdrop {
+    transition:
+      transform 0.22s ease-in,
+      opacity 0.22s ease-in,
+      display 0.22s allow-discrete,
+      overlay 0.22s allow-discrete;
+  }
+  #sheet[open] {
+    transition: transform 0.2s ease-out;
+  }
+  #sheet:not([open]) {
+    transform: translateY(calc(100% + 24px));
+    pointer-events: none;
+  }
+  #sheet:not([open])::backdrop {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+#sheet[open] {
+  animation: up 0.22s ease-out;
+}
+#sheet::backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+@keyframes up {
+  from {
+    transform: translateY(40px);
+    opacity: 0.4;
+  }
+}
+#sheetBody {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  max-height: calc(100dvh - var(--safe-top) - 25px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 18px calc(20px + var(--safe-bottom));
+}
+#sheetBody > * {
+  min-width: 0;
+}
+.sheet-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -10px 0 0;
+  padding: 14px 0 6px;
+  background: var(--bg-surface);
+  touch-action: none;
+}
+.sheet-heading::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 9px;
+  background: var(--border-hairline);
+}
+.sheet-heading h2 {
+  flex: 1;
+  font-size: 1.3125rem;
+  overflow-wrap: anywhere;
+}
+.sheet-heading [data-back] {
+  margin-left: -14px;
+  font-size: min(1.875rem, 34px);
+}
+.find {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  justify-content: center;
+  padding: 14px 0 6px;
+}
+#foodList {
+  display: grid;
+  min-height: 36dvh;
+  align-content: start;
+}
+.pick-row {
+  display: flex;
+  align-items: center;
+}
+.pick-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  min-height: 58px;
+  align-content: center;
+  text-align: left;
+  padding: 6px 0;
+}
+.pick-row + .pick-row {
+  border-top: 1px solid var(--border-hairline);
+}
+.amount-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.amount-row > span {
+  color: var(--text-muted);
+}
+.big-input {
+  text-align: right;
+  font: 650 min(2.75rem, 59px)/1.1 var(--font-display);
+  background: none;
+  padding: 2px 4px;
+}
+.amount-row select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0 26px 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%237d8782' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E")
+    right 6px center/12px 8px no-repeat;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+}
+.three-columns {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sum {
+  text-align: center;
+  padding: 12px;
+  border-radius: var(--corner-radius);
+  background: var(--accent-soft);
+}
+.sum b {
+  font: 650 min(2rem, 48px)/1.1 var(--font-display);
+}
+.sum span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9375rem;
+}
+.tall {
+  padding: 26px 12px;
+}
+.tall b {
+  font-size: min(3.25rem, 70px);
+  display: block;
+}
+.rows {
+  margin: 0;
+  display: grid;
+}
+.rows div {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+}
+.rows div + div {
+  border-top: 1px solid var(--border-hairline);
+}
+.rows dt {
+  color: var(--text-muted);
+}
+.rows dd {
+  margin: 0;
+  font-weight: 600;
+}

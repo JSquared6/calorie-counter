@@ -8,6 +8,7 @@ import { formatNumber } from '../../core/numbers.js';
 import {
   areNutrientsWithinLimits,
   KCAL,
+  KCAL_PER_GRAM,
   PROTEIN,
   sumNutrients,
   unknownNutrients,
@@ -44,7 +45,11 @@ import { openScanner } from './scan.js';
 
 const ROWS = 3;
 
-/** A quick entry with only calories, or calories and protein. */
+/**
+ * A quick entry with only calories, or calories and protein.
+ * @param {number} kcal
+ * @param {number | null} [protein]
+ */
 function quickNutrients(kcal, protein = null) {
   const nutrients = unknownNutrients();
   nutrients[KCAL] = kcal;
@@ -55,31 +60,32 @@ function quickNutrients(kcal, protein = null) {
 const QUICK_CHIPS = [
   { label: '+100 cal', nutrients: quickNutrients(100) },
   { label: '+250 cal', nutrients: quickNutrients(250) },
-  { label: '+10 g protein', nutrients: quickNutrients(40, 10) }, // protein has 4 calories in a gram
+  { label: '+10 g protein', nutrients: quickNutrients(10 * KCAL_PER_GRAM.protein, 10) },
 ];
 
 const BUTTONS = [
-  { id: 'tScan', label: 'Scan', path: ICONS.barcode, open: () => openScanner() },
+  { id: 'trayScan', label: 'Scan', path: ICONS.barcode, open: () => openScanner() },
   {
-    id: 'tFav',
+    id: 'trayFavorites',
     label: 'Favorites',
     path: ICONS.star,
     open: () => openAddFood(adding.place, { showsOnlyFavorites: true }),
   },
   { id: 'tQuick', label: 'Quick', path: ICONS.lightning, open: () => openQuickCalories() },
   {
-    id: 'tRecipe',
+    id: 'trayRecipe',
     label: 'Recipe',
     path: ICONS.pot,
     open: () => openRecipe({ onCreated: logNewRecipe }),
   },
   {
-    id: 'tFind',
+    id: 'trayFind',
     label: 'Search',
     path: ICONS.search,
+    /** Opens the search with the keyboard up. */
     open() {
       openAddFood(adding.place);
-      $('#aQ').focus();
+      $('#foodSearch').focus();
     },
   },
 ];
@@ -94,30 +100,33 @@ export function openTray(place) {
   const dayBefore = addDays(date, -1);
   const hasDayBefore = mealGroupsOn(dayBefore).length > 0;
   const sameButton =
-    `<button type="button" class="line" id="tSame"><span>${sameAsTitle(date)}</span>` +
+    `<button type="button" class="line" id="trayDayBefore"><span>${sameAsTitle(date)}</span>` +
     `<span class="muted">${formatNumber(totalsOn(dayBefore)[KCAL])} cal</span><i aria-hidden="true">›</i></button>`;
   const chips = QUICK_CHIPS.map(
-    ({ label }, index) => `<button type="button" class="chip" data-b="${index}">${label}</button>`,
+    ({ label }, index) =>
+      `<button type="button" class="chip" data-chip="${index}">${label}</button>`,
   );
   const buttons = BUTTONS.map(
     ({ id, label, path }) => `<button type="button" id="${id}">${icon(path)}${label}</button>`,
   );
   openSheet(
     'Log food',
-    `<div id="tRows">${hasDayBefore ? sameButton : ''}<div id="tList"></div></div>
-    <div class="chips" id="tBump">${chips.join('')}</div>
-    <div class="acts">${buttons.join('')}</div>
-    ${timeWheels('tMeal')}${mealChoices('tMeal', meal)}
-    <div class="spread">${timeChip('tMeal', at)}<button type="button" class="btn plain" data-close>Close</button></div>`,
+    `<div id="trayRows">${hasDayBefore ? sameButton : ''}<div id="trayList"></div></div>
+    <div class="chips" id="trayChips">${chips.join('')}</div>
+    <div class="tray-actions">${buttons.join('')}</div>
+    ${timeWheels('trayMeal')}${mealChoices('trayMeal', meal)}
+    <div class="spread">${timeChip('trayMeal', at)}<button type="button" class="btn plain" data-close>Close</button></div>`,
     { onClose: render, isTray: true },
   );
 
   // the meals wait under the time, so the tray stays small; the chip says which one is picked
-  $('#tMealT').insertAdjacentHTML('beforeend', ' <span id="tWhich"></span>');
+  $('#trayMealTime').insertAdjacentHTML('beforeend', ' <span id="trayDay"></span>');
+  /** Shows which meal is being filled. */
   const showMeal = () => {
-    $('#tWhich').textContent = MEALS[adding.place.meal] || 'Which meal?';
+    $('#trayDay').textContent = MEALS[adding.place.meal] || 'Which meal?';
   };
-  const showRows = wireFoodRows($('#tList'));
+  const showRows = wireFoodRows($('#trayList'));
+  /** Shows the foods usual for this meal. The offer to copy the day before takes the place of one. */
   const showUsualFoods = () => {
     const count = hasDayBefore ? ROWS - 1 : ROWS;
     const rows = usualFoods(adding.place.meal, count).map(rowOfEntry);
@@ -125,7 +134,7 @@ export function openTray(place) {
   };
   showMeal();
   showUsualFoods();
-  wireMealAndTime('tMeal', (newMeal, newTime) => {
+  wireMealAndTime('trayMeal', (newMeal, newTime) => {
     const isSameMeal = adding.place.meal === newMeal;
     adding.place = { ...adding.place, meal: newMeal, at: newTime };
     showMeal();
@@ -133,7 +142,7 @@ export function openTray(place) {
   });
 
   wireQuickChips();
-  $('#tSame')?.addEventListener('click', openDayBefore);
+  $('#trayDayBefore')?.addEventListener('click', openDayBefore);
   for (const { id, open } of BUTTONS) $('#' + id).addEventListener('click', open);
 }
 
@@ -147,16 +156,17 @@ adding.goBack = backToTray;
 function wireQuickChips() {
   let entryId = '';
 
+  /** The entry that more taps add calories to, or null once the meal or the time has changed. */
   const growingEntry = () => {
     const entry = findEntry(entryId);
     const { meal, at } = adding.place;
     return entry && entry.meal === meal && entry.at === at ? entry : null;
   };
 
-  $('#tBump').addEventListener('click', (event) => {
-    const chip = event.target.closest('[data-b]');
+  $('#trayChips').addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-chip]');
     if (!chip) return;
-    const { nutrients } = QUICK_CHIPS[Number(chip.dataset.b)];
+    const { nutrients } = QUICK_CHIPS[Number(chip.dataset.chip)];
     const before = growingEntry();
     const total = sumNutrients(before ? [nutrients, before.n] : [nutrients]);
     if (!areNutrientsWithinLimits(total)) {
@@ -167,8 +177,8 @@ function wireQuickChips() {
       updateEntries([before.id], { n: total });
     } else {
       const { date, meal, at } = adding.place;
-      const entry = { date, at, meal, name: QUICK_CALORIES, key: '', q: 1, unit: '', ug: null };
-      entryId = addEntry({ ...entry, n: total }).id;
+      const name = QUICK_CALORIES;
+      entryId = addEntry({ date, at, meal, name, key: '', q: 1, unit: '', ug: null, n: total }).id;
     }
     askForPersistentStorage();
     sounds.click();

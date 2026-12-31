@@ -36,14 +36,18 @@ const STILL_TIMEOUT_MS = 4000;
 const HINT_AFTER_MS = 6000;
 const LAST_HINT_AFTER_MS = 14000;
 
-/** Takes full-size photos from a running camera, where the browser can. */
+/**
+ * Takes full-size photos from a running camera, where the browser can.
+ * @param {MediaStreamTrack} track
+ */
 const stillCameraOf = (track) =>
   typeof ImageCapture === 'function' ? new ImageCapture(track) : null;
 
 /** Reads barcodes from a running camera until it finds one or is stopped. */
 export class LiveScan {
   isRunning = true;
-  #timer = null;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  #timer;
   #startedAt = performance.now();
   #pictureCount = 0;
   /** An 8-digit code that was read once. */
@@ -105,6 +109,7 @@ export class LiveScan {
     this.#timer = setTimeout(() => this.readNext(), PAUSE_BETWEEN_PICTURES_MS);
   }
 
+  /** Takes what is in the frame now and tries the readers on it, the fastest first. */
   async #readPicture() {
     const { video, box } = this;
     const shape = box.clientWidth / box.clientHeight || 1;
@@ -122,7 +127,11 @@ export class LiveScan {
     return isStillDue ? this.#readStill(shape) : '';
   }
 
-  /** zxing takes turns: the picture as it is, a little smaller, and turned for a barcode at a slant. */
+  /**
+   * zxing takes turns: the picture as it is, a little smaller, and turned for a barcode at a slant.
+   * @param {HTMLCanvasElement} picture
+   * @param {number} shape
+   */
   async #readWithZxing(picture, shape) {
     const longestSide = Math.max(picture.width, picture.height);
     const variants = [
@@ -139,14 +148,20 @@ export class LiveScan {
     }
   }
 
-  /** In moving video, a short code has to be read twice. */
+  /**
+   * In moving video, a short code has to be read twice.
+   * @param {string} code
+   */
   #confirmShort(code) {
     if (!code || code.length > SHORT_CODE_DIGITS || code === this.#shortCode) return code;
     this.#shortCode = code;
     return '';
   }
 
-  /** Works on its own while the video goes on. */
+  /**
+   * Works on its own while the video goes on.
+   * @param {HTMLCanvasElement} picture
+   */
   async #readBent(picture) {
     this.#isReadingBent = true;
     const askedAt = performance.now();
@@ -163,6 +178,10 @@ export class LiveScan {
     else this.#bentCode = code;
   }
 
+  /**
+   * Takes a full-size photo and reads that. It shows more than the video does.
+   * @param {number} shape
+   */
   async #readStill(shape) {
     let code = '';
     try {
@@ -175,6 +194,7 @@ export class LiveScan {
     return code;
   }
 
+  /** Tells what may help when nothing has been read for a while. */
   async #giveAdvice() {
     const waited = performance.now() - this.#startedAt;
     if (waited <= HINT_AFTER_MS) return;

@@ -3,16 +3,23 @@
  * @module core/barcode
  */
 
+/** How many digits the codes on food have. The first is the short UPC-E on cans, or an EAN-8. */
+const CODE_LENGTHS = { short: 8, upcA: 12, ean13: 13, case: 14 };
+
+/** In the sum that the check digit completes, the digits count three times and once in turn. */
+const HEAVY_DIGIT = 3;
+
 /**
  * True when the last digit is the right check digit: counted from the right, the other digits weigh 3, 1, 3, 1 …
  * and the check digit brings their sum up to a multiple of ten.
+ * @param {string} code
  */
 function hasValidCheckDigit(code) {
   const digits = code.split('').map(Number);
   const checkDigit = digits.pop();
   const sum = digits
     .reverse()
-    .reduce((total, digit, index) => total + digit * (index % 2 ? 1 : 3), 0);
+    .reduce((total, digit, index) => total + digit * (index % 2 ? 1 : HEAVY_DIGIT), 0);
   return (10 - (sum % 10)) % 10 === checkDigit;
 }
 
@@ -42,16 +49,20 @@ function expandUpcE(code) {
  */
 export function normalizeBarcode(text, format = '') {
   let code = String(text).replace(/\D/g, '');
-  if (code.length === 8 && (/upc.?e/i.test(format) || !hasValidCheckDigit(code))) {
+  if (code.length === CODE_LENGTHS.short && (/upc.?e/i.test(format) || !hasValidCheckDigit(code))) {
     code = expandUpcE(code) || code;
   }
-  if (![8, 12, 13, 14].includes(code.length) || !hasValidCheckDigit(code)) return '';
-  if (code.length === 12) return '0' + code;
-  return code.length === 14 && code[0] === '0' ? code.slice(1) : code;
+  const isKnownLength = Object.values(CODE_LENGTHS).includes(code.length);
+  if (!isKnownLength || !hasValidCheckDigit(code)) return '';
+  if (code.length === CODE_LENGTHS.upcA) return '0' + code;
+  return code.length === CODE_LENGTHS.case && code[0] === '0' ? code.slice(1) : code;
 }
 
 /** How many files the shipped list is split into, so a scan reads only a small one. Same as in `sw.js`. */
 export const PRODUCT_LIST_PARTS = 64;
 
-/** Which part of the shipped list a barcode is in. */
+/**
+ * Which part of the shipped list a barcode is in.
+ * @param {string} code
+ */
 export const productListPart = (code) => Number(BigInt(code) % BigInt(PRODUCT_LIST_PARTS));

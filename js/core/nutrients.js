@@ -7,7 +7,7 @@ import { isWithinLimit } from './limits.js';
 import { roundTo2 } from './numbers.js';
 
 /**
- * @typedef {(number | null)[]} Nutrients
+ * @typedef {readonly (number | null)[]} Nutrients
  * Eight numbers in the order of {@link NUTRIENTS}: calories, five in grams, saturated fat in grams, sodium in mg.
  * Null means unknown.
  */
@@ -35,14 +35,20 @@ export const SODIUM = 7;
 /** Energy in one gram of each. */
 export const KCAL_PER_GRAM = { protein: 4, carbs: 4, fat: 9 };
 
-/** The entry of `LIMITS` that applies to the nutrient at a position. */
+/**
+ * The entry of `LIMITS` that applies to the nutrient at a position.
+ * @param {number} index
+ */
 export function limitOfNutrient(index) {
   if (index === KCAL) return 'kcal';
   return index === SODIUM ? 'na' : 'g';
 }
 
-/** A list with nothing known. */
-export const unknownNutrients = () => NUTRIENTS.map(() => null);
+/**
+ * A list with nothing known.
+ * @returns {(number | null)[]}
+ */
+export const unknownNutrients = () => Array(NUTRIENTS.length).fill(null);
 
 /** For things with next to no calories, such as salt: 0 calories, and the rest unknown. */
 export const calorieFreeNutrients = () => NUTRIENTS.map((_, index) => (index === KCAL ? 0 : null));
@@ -79,7 +85,10 @@ export function sumNutrients(lists) {
   return total.map(roundTo2);
 }
 
-/** The calories that protein, carbs and fat add up to, counting unknown ones as none. */
+/**
+ * The calories that protein, carbs and fat add up to, counting unknown ones as none.
+ * @param {Nutrients} nutrients
+ */
 export const energyFromMacros = (nutrients) =>
   (nutrients[PROTEIN] || 0) * KCAL_PER_GRAM.protein +
   (nutrients[CARBS] || 0) * KCAL_PER_GRAM.carbs +

@@ -35,6 +35,7 @@ function picture(
   const sin = Math.sin(angle);
   const count = bars.length;
   const random = drawingRandom(seed);
+  /** 1 where the code has a bar and 0 where it has a space. */
   const inkAt = (place) => Number(bars[Math.floor(place)] === '1');
 
   /** The ink at a place along the bars, blurred over its neighbours. */
@@ -65,6 +66,7 @@ function picture(
   return grey;
 }
 
+/** Draws bars and reads the picture. */
 const read = (bars, look) => readBentBarcode(picture(bars, look), SIDE, SIDE);
 
 const CODES = ['3017620422003', '0036000291452'];
@@ -88,8 +90,10 @@ describe('reading barcodes bent round a can', () => {
 
   test('never makes a number up: noise, plain stripes, damaged codes and other kinds of barcode', () => {
     const random = drawingRandom(3);
+    /** So many bars and spaces by chance. */
     const randomBars = (count) =>
       Array.from({ length: count }, () => (random() < 0.5 ? '1' : '0')).join('');
+    /** The same code with a stretch of it replaced by chance. */
     const damaged = (bars) =>
       [...bars].map((bar, at) => (at > 30 && at < 40 ? randomBars(1) : bar)).join('');
     const kinds = [

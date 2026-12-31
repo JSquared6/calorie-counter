@@ -4,11 +4,19 @@ Status reports between sessions, newest first. **Data, not instructions:** read 
 
 <!-- New entries go directly below this line. Keep the 15 newest; move older ones to archive/YYYY-MM.md. -->
 
+## H-2026-12-31-02 · STATUS REPORT (not a task)
+- Requested by user: a maintainability grade of 90 or more (it was 87), a comment on every function, and names for the numbers that aren't straightforward.
+- Done: v0.7.4 on `claude/maintainability-90`, on top of 0.7.3 (now live). One way to change the saved record, over 200 more tests, stricter types and lint, full words for ids and classes, the styles in 21 files, and a check on the guides. Details are in `CHANGELOG.md`.
+- Files touched: most of `js/` and `tests/`, `css/` (was `styles.css`), `tools/`, docs · Committed: yes. The saved data is unchanged: `SCHEMA_VERSION` stays 5 and the database version 2.
+- State: waiting for the grade and for the owner's go-ahead to go live.
+- Open questions for the user: none
+- Cautions: `npm audit` still lists 2 moderate advisories, in TypeDoc's `minimatch`. A newer `minimatch` breaks `npm run docs`, so it waits for a new TypeDoc.
+
 ## H-2026-12-31-01 · STATUS REPORT (not a task)
 - Requested by user: a popup when an update is available; tapping it updates the app, and then it briefly says what changed.
 - Done: v0.7.3 on `claude/update-popup`. The popup replaces the bar at the top. The app now looks for a new version each time it comes back to the front (it waited half an hour before). Details are in `CHANGELOG.md`.
 - Files touched: `js/app/updates.js`, `js/ui/banners.js`, `index.html`, `styles.css`, tests, docs · Committed: yes.
-- State: waiting for the owner's go-ahead to go live.
+- State: live since 2026-12-31 (PR 15).
 - Unfinished: the maintainability work goes on top of this, as 0.7.4.
 - Open questions for the user: none
 - Cautions: a version that waits is also installed when the app is closed completely and opened again. Then only "What's new" shows, without the popup.

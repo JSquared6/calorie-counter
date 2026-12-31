@@ -4,8 +4,10 @@
  * Raise VERSION together with APP_VERSION (js/config.js) on every release, or installed phones keep the old files.
  */
 
+const worker = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
+
 const APP_ID = 'calorie-counter'; // the same as APP_ID in js/config.js
-const VERSION = APP_ID + '-v0.7.3';
+const VERSION = APP_ID + '-v0.7.4';
 
 /** Big optional files, such as PDFs and videos. They are kept once opened, and not downloaded ahead. */
 const LARGE_FILES = APP_ID + '-large-v1';
@@ -29,7 +31,27 @@ const ASSETS = [
   'index.html',
   '404.html',
   'start-guard.js',
-  'styles.css',
+  'css/tokens.css',
+  'css/base.css',
+  'css/layout.css',
+  'css/today.css',
+  'css/food-rows.css',
+  'css/times.css',
+  'css/notes.css',
+  'css/buttons.css',
+  'css/ruler.css',
+  'css/fields.css',
+  'css/logging.css',
+  'css/sheets.css',
+  'css/scanner.css',
+  'css/tray.css',
+  'css/charts.css',
+  'css/setup.css',
+  'css/bars.css',
+  'css/moment.css',
+  'css/touch.css',
+  'css/small-screens.css',
+  'css/feedback.css',
   'manifest.json',
   'js/app/backup.js',
   'js/app/install.js',
@@ -64,8 +86,10 @@ const ASSETS = [
   'js/domain/ingredient-amount.js',
   'js/domain/ingredient-food.js',
   'js/domain/ingredient-weight.js',
+  'js/domain/measures.js',
   'js/domain/recipe-line.js',
   'js/domain/recipe-text.js',
+  'js/domain/records.js',
   'js/domain/shipped-products.js',
   'js/domain/targets.js',
   'js/domain/typos.js',
@@ -163,11 +187,19 @@ const ASSETS = [
   'icons/welcome-code.png',
 ];
 
-/** Asks the server itself, so a new version never gets an old file from the browser's cache. */
+/** What a server says about a request. */
+const HTTP = { ok: 200, found: 302, notFound: 404 };
+
+/**
+ * A request that skips the browser's own cache, which may still hold the old version.
+ * Asks the server itself, so a new version never gets an old file from the browser's cache.
+ * @param {string} url
+ */
 const freshRequest = (url) => new Request(url, { cache: 'reload' });
 
 /* ---------- installing and updating ---------- */
 
+/** Puts every file of this version in its cache. If one fails, the old version stays. */
 async function downloadApp() {
   const cache = await caches.open(VERSION);
   await cache.addAll(ASSETS.map(freshRequest));
@@ -176,28 +208,39 @@ async function downloadApp() {
 /** Only this app's old caches: other apps on the same origin (username.github.io) keep theirs. */
 async function deleteOldCaches() {
   const names = await caches.keys();
+  /**
+   * True for a cache of this app that no present version uses.
+   * @param {string} name
+   */
   const isOld = (name) => name.startsWith(APP_ID + '-') && !CURRENT_CACHES.includes(name);
   await Promise.all(names.filter(isOld).map((name) => caches.delete(name)));
 }
 
 // A new version downloads in the background and then waits. The page shows the "Update available" popup and sends
 // SKIP_WAITING when the person taps "Update now".
-self.addEventListener('install', (event) => event.waitUntil(downloadApp()));
+worker.addEventListener('install', (event) => event.waitUntil(downloadApp()));
 
-self.addEventListener('activate', (event) =>
-  event.waitUntil(deleteOldCaches().then(() => self.clients.claim())),
+worker.addEventListener('activate', (event) =>
+  event.waitUntil(deleteOldCaches().then(() => worker.clients.claim())),
 );
 
-self.addEventListener('message', (event) => {
-  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+worker.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') worker.skipWaiting();
   if (event.data === 'FILL') event.waitUntil(downloadBarcodes());
 });
 
 /* ---------- the barcode list ---------- */
 
+/**
+ * True for a part of the product list.
+ * @param {string} url
+ */
 const isBarcodeFile = (url) => /\/barcodes\/\d+\.txt$/.test(new URL(url).pathname);
 
-/** The download that is running, if any. */
+/**
+ * The download that is running, if any.
+ * @type {Promise<void> | null}
+ */
 let barcodeDownload = null;
 
 /**
@@ -213,34 +256,49 @@ function downloadBarcodes() {
   return barcodeDownload;
 }
 
+/** Fetches the parts of the product list that aren't kept yet, a few at a time. */
 async function downloadMissingParts() {
   const cache = await caches.open(BARCODES);
   const kept = new Set((await cache.keys()).map((request) => request.url));
   const all = Array.from(
     { length: BARCODE_PARTS },
-    (_, part) => new URL(`barcodes/${part}.txt`, self.registration.scope).href,
+    (_, part) => new URL(`barcodes/${part}.txt`, worker.registration.scope).href,
   );
   const missing = all.filter((url) => !kept.has(url));
+  /** Fetches one part after another until none is left. Several of these run side by side. */
   const downloadInTurn = async () => {
     while (missing.length) await cache.add(freshRequest(missing.pop()));
   };
   await Promise.all(Array.from({ length: DOWNLOADS_AT_ONCE }, downloadInTurn));
 }
 
+/**
+ * Answers with a kept part of the product list, or fetches it and keeps it.
+ * @param {Request} request
+ */
 async function answerBarcodeFile(request) {
   const cache = await caches.open(BARCODES);
   const kept = await cache.match(request);
   if (kept) return kept;
   const response = await fetch(request);
-  if (response.status === 200) keep(BARCODES, request, response);
+  if (response.status === HTTP.ok) keep(BARCODES, request, response);
   return response;
 }
 
 /* ---------- answering requests ---------- */
 
+/**
+ * True for a file that is kept only once somebody opens it.
+ * @param {string} url
+ */
 const isLargeFile = (url) => /\.(pdf|epub|mp4|webm|zip)$/i.test(new URL(url).pathname);
 
-/** Keeps a copy. A full disk doesn't matter: the file is then fetched again next time. */
+/**
+ * Keeps a copy. A full disk doesn't matter: the file is then fetched again next time.
+ * @param {string} cacheName
+ * @param {Request} request
+ * @param {Response} response
+ */
 function keep(cacheName, request, response) {
   const copy = response.clone();
   caches
@@ -249,7 +307,10 @@ function keep(cacheName, request, response) {
     .catch(() => {});
 }
 
-/** Looks only in this app's own caches, never in those of another app on the same origin. */
+/**
+ * Looks only in this app's own caches, never in those of another app on the same origin.
+ * @param {Request} request
+ */
 async function findInCaches(request) {
   for (const name of [VERSION, LARGE_FILES]) {
     const cache = await caches.open(name);
@@ -263,26 +324,31 @@ async function findInCaches(request) {
  * Answers a request for a page that has no file behind it: offline, or the server said 404 (an old link, a typo). The app's
  * own address gets the app. Any other is sent on to that address, because index.html finds its files by relative paths and
  * only works from its own folder.
+ * @param {Request} request
  */
 async function answerWithApp(request) {
-  const home = new URL(self.registration.scope);
+  const home = new URL(worker.registration.scope);
   const { pathname } = new URL(request.url);
   const isHome = pathname === home.pathname || pathname === home.pathname + 'index.html';
-  if (!isHome) return Response.redirect(home.href, 302);
+  if (!isHome) return Response.redirect(home.href, HTTP.found);
   const cache = await caches.open(VERSION);
   return (await cache.match('index.html')) || Response.error();
 }
 
-/** From the phone first. Only what isn't there comes from the network. */
+/**
+ * From the phone first. Only what isn't there comes from the network.
+ * @param {Request} request
+ */
 async function answer(request) {
   const kept = await findInCaches(request);
   if (kept) return kept;
   const isPage = request.mode === 'navigate';
   try {
     const response = await fetch(request);
-    if (response.status === 404 && isPage) return answerWithApp(request);
+    if (response.status === HTTP.notFound && isPage) return answerWithApp(request);
     // Only whole files are kept: a part of one (status 206) can't be.
-    if (response.status === 200 && isLargeFile(request.url)) keep(LARGE_FILES, request, response);
+    if (response.status === HTTP.ok && isLargeFile(request.url))
+      keep(LARGE_FILES, request, response);
     return response;
   } catch {
     return isPage ? answerWithApp(request) : Response.error();
@@ -290,7 +356,7 @@ async function answer(request) {
 }
 
 // A hard reload (Ctrl+Shift+R) goes past every service worker, by design of the browsers, so it can't work offline.
-self.addEventListener('fetch', (event) => {
+worker.addEventListener('fetch', (event) => {
   const { request } = event;
   const isOwnFile = new URL(request.url).origin === location.origin;
   if (request.method !== 'GET' || !isOwnFile) return;

@@ -14,6 +14,7 @@ const loadedByIndex = () =>
     .map(([, target]) => target.replace(/^\.\//, ''))
     .filter((target) => !/^(data:|blob:|https?:|mailto:|tel:)/.test(target));
 
+/** The app, the service worker and the folder agree on how many files the product list has. */
 function checkBarcodeList() {
   const inApp = Number(read('js/core/barcode.js').match(/PRODUCT_LIST_PARTS = (\d+)/)[1]);
   const inWorker = Number(read('sw.js').match(/BARCODE_PARTS = (\d+)/)[1]);
@@ -26,6 +27,7 @@ function checkBarcodeList() {
   }
 }
 
+/** `ASSETS` in `sw.js` names every file of the app, and no file that isn't there. */
 export function checkOfflineFiles() {
   heading('Offline: the service worker keeps every file of the app');
   const precached = precachedFiles();

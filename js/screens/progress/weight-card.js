@@ -13,6 +13,13 @@ import { openBody } from './body-sheet.js';
 import { openHistory } from './history-sheet.js';
 import { chartLabels, chartPoints, firstDayShown } from './time-range.js';
 
+/** @typedef {import('../../domain/body.js').TrendPoint} TrendPoint */
+
+/**
+ * The chart of the weigh-ins and their trend. One weigh-in makes no line yet.
+ * @param {TrendPoint[]} line
+ * @param {number | null} goalKg
+ */
 function weightChart(line, goalKg) {
   if (line.length < 2) return '';
   // A short history fills the chart instead of hugging its right edge.
@@ -25,6 +32,10 @@ function weightChart(line, goalKg) {
   });
 }
 
+/**
+ * Where the trend stands, how fast it moves, and the chart.
+ * @param {TrendPoint[]} line
+ */
 function trendHtml(line) {
   const { goalKg } = state.profile;
   const slope = weightSlope();
@@ -32,7 +43,7 @@ function trendHtml(line) {
   const pace = slope == null ? 'Weigh in for two weeks to see your pace' : describeSlope(slope);
   const goal = goalKg ? ` · goal ${formatWeight(goalKg)}` : '';
   const kg = line.at(-1).trend;
-  return `<b class="huge">${formatNumber(toShownWeight(kg), 1)}<small> ${weightUnit()}</small></b>
+  return `<b class="huge-number">${formatNumber(toShownWeight(kg), 1)}<small> ${weightUnit()}</small></b>
     <p class="muted">${pace}${goal}</p>${weightChart(shown, goalKg)}`;
 }
 
@@ -44,7 +55,7 @@ export function weightCardHtml() {
   const line = trendLine();
   const hasWeighIns = line.length > 0;
   return `<section class="tile wide">
-    <div class="spread"><span class="muted">Weight trend</span>${hasWeighIns ? '<button class="linkbtn" id="hist">History</button>' : ''}</div>
+    <div class="spread"><span class="muted">Weight trend</span>${hasWeighIns ? '<button class="linkbtn" id="openHistory">History</button>' : ''}</div>
     ${hasWeighIns ? trendHtml(line) : EMPTY_HTML}
     <button class="btn primary" id="weigh">${hasWeighIns ? 'Add weight or measurements' : 'Add your first weigh-in'}</button>
   </section>`;
@@ -53,5 +64,5 @@ export function weightCardHtml() {
 /** Makes {@link weightCardHtml} work, once it is on the page. */
 export function wireWeightCard() {
   $('#weigh').addEventListener('click', () => openBody());
-  $('#hist')?.addEventListener('click', openHistory);
+  $('#openHistory')?.addEventListener('click', openHistory);
 }

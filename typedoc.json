@@ -35,9 +35,8 @@
     "TypeAlias"
   ],
   "intentionallyNotDocumented": [
-    "state/migrations.MIGRATIONS.__type.1",
-    "state/migrations.MIGRATIONS.__type.2",
-    "state/migrations.MIGRATIONS.__type.3",
-    "state/migrations.MIGRATIONS.__type.4"
+    "core/dom.PageElement.__type.addEventListener",
+    "core/dom.PageElement.__type.setAttribute",
+    "core/dom.PageElement.__type.cloneNode"
   ]
 }

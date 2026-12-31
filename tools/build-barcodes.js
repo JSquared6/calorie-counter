@@ -14,6 +14,8 @@ import zlib from 'node:zlib';
 import { normalizeBarcode, PRODUCT_LIST_PARTS, productListPart } from '../js/core/barcode.js';
 import { parseProduct } from '../js/core/product-facts.js';
 
+/** @typedef {NonNullable<ReturnType<typeof parseProduct>>} ListProduct */
+
 const OUTPUT = new URL('../barcodes/', import.meta.url);
 const COUNTRY = 'united-states';
 const SIGNIFICANT_DIGITS = 4;
@@ -31,12 +33,25 @@ const NUTRIENTS_BEFORE_SODIUM = [
   'saturated-fat',
 ];
 
+/**
+ * The number in a cell, or null when it is empty.
+ * @param {string} text
+ */
 const toNumber = (text) => (text ? Number(text) : null);
+/**
+ * A text without tabs and line breaks, which would break the list's own lines.
+ * @param {string} text
+ */
 const toOneLine = (text) => text.replace(/[\t\r\n]+/g, ' ').trim();
 
-/** The rows of the export, each as a function that gives the text of a column. */
+/**
+ * The rows of the export, each as a function that gives the text of a column.
+ * @param {string} file
+ * @returns {AsyncGenerator<(column: string) => string>}
+ */
 async function* rowsOf(file) {
   const input = fs.createReadStream(file).pipe(zlib.createGunzip());
+  /** @type {Map<string, number> | null} */
   let columns = null;
   for await (const line of readline.createInterface({ input, crlfDelay: Infinity })) {
     const cells = line.split('\t');
@@ -45,6 +60,11 @@ async function* rowsOf(file) {
   }
 }
 
+/**
+ * A row of the export, read by the app's own code. Null when its numbers can't be right.
+ * @param {(column: string) => string} cell
+ * @param {string} code
+ */
 function productOf(cell, code) {
   const sodiumGrams = toNumber(cell('sodium_100g'));
   return parseProduct({
@@ -61,7 +81,10 @@ function productOf(cell, code) {
   });
 }
 
-/** The products to ship, by barcode. When a barcode is in the export twice, the one scanned most wins. */
+/**
+ * The products to ship, by barcode. When a barcode is in the export twice, the one scanned most wins.
+ * @param {string} file
+ */
 async function readProducts(file) {
   const best = new Map();
   for await (const cell of rowsOf(file)) {
@@ -75,8 +98,15 @@ async function readProducts(file) {
   return [...best.values()].map(({ product }) => product);
 }
 
-/** One line of the list. What the app assumes by itself is left empty, and empty cells at the end are left off. */
+/**
+ * One line of the list. What the app assumes by itself is left empty, and empty cells at the end are left off.
+ * @param {ListProduct} product
+ */
 function toLine(product) {
+  /**
+   * A number in as few characters as it needs, or nothing when it is unknown.
+   * @param {number | null} value
+   */
   const shortNumber = (value) =>
     value == null ? '' : String(Number(value.toPrecision(SIGNIFICANT_DIGITS)));
   return [
@@ -92,8 +122,13 @@ function toLine(product) {
     .replace(/\t+$/, '');
 }
 
+/**
+ * Writes the products to the files of `barcodes/`, each in the file its code belongs to.
+ * @param {ListProduct[]} products
+ */
 function writeList(products) {
-  const parts = Array.from({ length: PRODUCT_LIST_PARTS }, () => []);
+  /** The lines of each file. */
+  const parts = Array.from({ length: PRODUCT_LIST_PARTS }, () => /** @type {string[]} */ ([]));
   const inOrder = products.toSorted((a, b) => (a.code < b.code ? -1 : 1));
   for (const product of inOrder) parts[productListPart(product.code)].push(toLine(product));
 
@@ -117,7 +152,15 @@ if (!exportFile) {
 }
 const products = await readProducts(exportFile);
 const { size, downloadSize } = writeList(products);
+/**
+ * How many products came through the checks this way.
+ * @param {string} check
+ */
 const countWith = (check) => products.filter((product) => product.check === check).length;
+/**
+ * A size in megabytes, with one decimal.
+ * @param {number} bytes
+ */
 const megabytes = (bytes) => (bytes / BYTES_PER_MEGABYTE).toFixed(1);
 console.log(
   `${products.length} products, ${countWith('size')} without a serving size, ` +

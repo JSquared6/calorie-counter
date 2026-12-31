@@ -36,7 +36,10 @@ const UNIT_WORDS = new Set(
   ).split(' '),
 );
 
-/** Other spellings of the unit words, typing mistakes included. */
+/**
+ * Other spellings of the unit words, typing mistakes included.
+ * @type {Record<string, string>}
+ */
 const UNIT_SPELLINGS = {
   tablespoon: 'tbsp',
   tbs: 'tbsp',
@@ -61,7 +64,10 @@ const UNIT_SPELLINGS = {
   envelope: 'packet',
 };
 
-/** The unit a word stands for (`scoops` is `scoop`), or `''`. */
+/**
+ * The unit a word stands for (`scoops` is `scoop`), or `''`.
+ * @param {string} word
+ */
 function toUnitWord(word) {
   const spelled = hasOwn(UNIT_SPELLINGS, word) ? UNIT_SPELLINGS[word] : word;
   if (UNIT_WORDS.has(spelled)) return spelled;
@@ -69,7 +75,10 @@ function toUnitWord(word) {
   return UNIT_WORDS.has(single) ? single : '';
 }
 
-/** Grams in one of a written weight unit. A millilitre counts as a gram, as labels and Open Food Facts do. */
+/**
+ * Grams in one of a written weight unit. A millilitre counts as a gram, as labels and Open Food Facts do.
+ * @param {string} unit
+ */
 function gramsPerWrittenUnit(unit) {
   if (!unit || /^(g|gr|grm|gram|grams|ml|mlt)$/.test(unit)) return 1;
   if (/^lb/.test(unit)) return GRAMS_PER_POUND_ON_LABELS;
@@ -121,6 +130,7 @@ const LIGHTEST_UNIT_GRAMS = 0.05;
 
 /** "100 g", or nothing at all: what a form fills in when nobody entered a serving size. */
 const PLACEHOLDER_SERVING = /^(100(\.0+)?) ?(g|ml|gr|grams?)?$|^$/;
+const SAME_WEIGHT_GRAMS = 0.01; // two weights closer than this are the same
 const COUNT_AND_WORDS = /^(\d+(?:[.,]\d+)?|\d+ ?\/ ?\d+)? ?([a-z][a-z .,-]*)$/;
 
 /**
@@ -131,7 +141,10 @@ const COUNT_AND_WORDS = /^(\d+(?:[.,]\d+)?|\d+ ?\/ ?\d+)? ?([a-z][a-z .,-]*)$/;
  * @property {number} defaultUnits how many units people usually have
  */
 
-/** The count at the front of a serving, `2` or `1/2`, as a number. */
+/**
+ * The count at the front of a serving, `2` or `1/2`, as a number.
+ * @param {string} text
+ */
 function parseCount(text) {
   const [top, bottom] = (text || '1').replace(',', '.').split('/').map(Number);
   return bottom ? top / bottom : top;
@@ -158,7 +171,8 @@ export function parseServingSize(text, knownGrams) {
     ? knownGrams
     : parseWeight(inBrackets) || parseWeight(serving);
   if (!isNumberBetween(grams, ...SERVING_GRAMS)) return null;
-  if (Math.abs(grams - 100) < 0.01 && PLACEHOLDER_SERVING.test(serving)) return null;
+  const isAbout100 = Math.abs(grams - 100) < SAME_WEIGHT_GRAMS;
+  if (isAbout100 && PLACEHOLDER_SERVING.test(serving)) return null;
 
   const wholeServing = { unitName: 'serving', gramsPerUnit: roundTo2(grams), defaultUnits: 1 };
   for (const part of [serving.split('(')[0], inBrackets]) {

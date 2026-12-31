@@ -11,6 +11,7 @@ const notFoundPage = fs.readFileSync(path.join(APP, '404.html'));
 /** The path the site lives under, such as `/calorie-counter/`. */
 const SITE_PATH = String(notFoundPage).match(/url=(\/[^"]*)"/)[1];
 
+/** @type {Record<string, string>} */
 const CONTENT_TYPES = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -21,7 +22,10 @@ const CONTENT_TYPES = {
   '.webp': 'image/webp',
 };
 
-/** The app's file that an address stands for, or null. */
+/**
+ * The app's file that an address stands for, or null.
+ * @param {string} address
+ */
 function fileFor(address) {
   if (!address.startsWith(SITE_PATH)) return null;
   const file = path.join(APP, address.slice(SITE_PATH.length));
@@ -62,8 +66,9 @@ export async function startServer({
   });
   await new Promise((resolve, reject) => {
     server.on('error', reject);
-    server.listen(port, '127.0.0.1', resolve);
+    server.listen(port, '127.0.0.1', () => resolve(undefined));
   });
-  const address = `http://127.0.0.1:${server.address().port}${SITE_PATH}`;
+  const { port: usedPort } = /** @type {import('node:net').AddressInfo} */ (server.address());
+  const address = `http://127.0.0.1:${usedPort}${SITE_PATH}`;
   return { address, close: () => server.close() };
 }

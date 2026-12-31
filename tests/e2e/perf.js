@@ -14,8 +14,12 @@ const TIMES_MEASURED = 5;
 
 /** What a phone downloads before the app can be used, in KB. */
 function firstDownload() {
-  const page = ['index.html', 'styles.css'].map((name) => path.join(APP, name));
-  const files = [...page, ...modulesInOrder(path.join(APP, 'js/main.js'))];
+  const styles = fs.readdirSync(path.join(APP, 'css')).map((name) => path.join(APP, 'css', name));
+  const files = [
+    path.join(APP, 'index.html'),
+    ...styles,
+    ...modulesInOrder(path.join(APP, 'js/main.js')),
+  ];
   const sizes = files.map((file) => zlib.gzipSync(fs.readFileSync(file)).length);
   return sizes.reduce((sum, size) => sum + size, 0) / 1024;
 }
@@ -39,6 +43,7 @@ const timeOf = (page, action) =>
 
 runScript(async () => {
   let isFast = true;
+  /** Prints a measurement next to its budget. One over budget fails the run. */
   const check = (name, value, budget, unit = 'ms') => {
     const passed = value <= budget;
     console.log(
@@ -71,7 +76,7 @@ runScript(async () => {
   const openFood = "openAddFood({ date: today(), meal: 'b', at: '' })";
   check('open Add food', await timeOf(page, openFood), 300);
   const typeInSearch =
-    "const field = $('#aQ'); field.value = 'chi'; field.dispatchEvent(new Event('input'))";
+    "const field = $('#foodSearch'); field.value = 'chi'; field.dispatchEvent(new Event('input'))";
   check('one search keystroke', await timeOf(page, typeInSearch), 200);
   await page.evaluate(() => closeSheet());
   const drawProgress = "setDaysShown(365); location.hash = '#progress'; render()";

@@ -1,0 +1,29 @@
+/* The camera and the frame around the barcode. */
+
+.scan {
+  display: grid;
+  gap: 14px;
+}
+.scan > * {
+  min-width: 0;
+}
+.camera {
+  position: relative;
+  border-radius: var(--corner-radius);
+  overflow: hidden;
+  background: #000;
+  height: min(48dvh, calc(100vw - 36px), 520px);
+}
+.camera video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.camera i {
+  position: absolute;
+  inset: 11%;
+  border: 3px solid #fff;
+  border-radius: 16px;
+  opacity: 0.85;
+}

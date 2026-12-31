@@ -1,0 +1,99 @@
+/* Plain elements: text, headings, links and forms before any class. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+/* Text follows the size set on the phone or in the browser: font sizes are in rem, so nothing here sets one on html in px.
+   Android does it by the text-scale tag in index.html, an iPhone by its own body font. Computers don't have touch-callout. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+  }
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg-canvas);
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font: 1rem/1.45 var(--font-body);
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  font-weight: 650;
+}
+h2 {
+  font-size: 1.125rem;
+}
+small {
+  font-size: 0.875rem;
+}
+a {
+  color: var(--accent-primary);
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.muted,
+small {
+  color: var(--text-muted);
+}
+.muted {
+  font-size: 0.9375rem;
+}
+.center {
+  text-align: center;
+}
+.eyebrow {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.title {
+  font-size: 1.75rem;
+  overflow-wrap: anywhere;
+  padding: 8px 4px 4px;
+}
+.section-title {
+  padding: 12px 4px 0;
+}
+.huge-number {
+  font: 650 min(2.375rem, 57px)/1.1 var(--font-display);
+}
+.huge-number small {
+  font: 400 1rem var(--font-body);
+}
+.medium-number {
+  font: 650 1.25rem/1.2 var(--font-display);
+}

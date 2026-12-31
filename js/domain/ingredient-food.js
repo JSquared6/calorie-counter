@@ -32,18 +32,29 @@ import { findFood } from './foods.js';
 
 const SAID_MAX_CHARACTERS = 60;
 
+/**
+ * A text split at its spaces.
+ * @param {string} text
+ */
 const words = (text) => text.trim().split(/\s+/);
 const preparationWords = new Set(singularWords(words(PREPARATION_WORDS).join(' ')));
 const calorieFreeNames = new Set(
   CALORIE_FREE_NAMES.split(';').map((name) => singularWords(words(name).join(' ')).join(' ')),
 );
+/**
+ * True for a word that says how a food is prepared and not what it is: `chopped`, `fresh`.
+ * @param {string} word
+ */
 const isPreparationWord = (word) => preparationWords.has(word);
 
 /** Salt content aside, these are the same food. */
 const SALT_AND_GLUTEN_CLAIMS =
   /\b(?:(?:low|reduced|less|lower)[- ]sodium|(?:sodium|gluten)[- ]free|no[- ]salt[- ]added)\b/g;
 
-/** The words of an ingredient's name, in singular form. */
+/**
+ * The words of an ingredient's name, in singular form.
+ * @param {string} text
+ */
 export const wordsOfIngredient = (text) =>
   singularWords(
     toWords(text.replace(SALT_AND_GLUTEN_CLAIMS, ' ').replace(/&/g, ' and ').replace(/-/g, ' ')),
@@ -64,7 +75,10 @@ function groceryItems() {
   return groceryCache;
 }
 
-/** What the ingredient table knows about a food, or null. */
+/**
+ * What the ingredient table knows about a food, or null.
+ * @param {string} key
+ */
 export const groceryItemOf = (key) => groceryItems().find((item) => item.key === key) || null;
 
 /** Points for how well a row fits. More is better. */
@@ -122,12 +136,17 @@ const CANNED_GREEN_BEANS = { key: 'u:11056', gramsPerPack: 262, drainedShare: 0.
 const COOKED_BACON = 'u:10862';
 const RAW_BACON = { key: 'u:10123', gramsEach: 28, gramsPerPack: 340 };
 
-/** Where one name means different foods, picks the one this line is about. */
+/**
+ * Where one name means different foods, picks the one this line is about.
+ * @param {GroceryItem | null} item
+ * @param {string} food
+ * @param {IngredientAmount} amount
+ */
 function refineItem(item, food, amount) {
   if (item.key === GROUND_BEEF) {
     const [, percent] = food.match(/(\d\d)\s*(?:%|\/\s*\d\d)/) ?? [];
     if (!percent) return item;
-    const lean = percent < 50 ? 100 - percent : Number(percent); // "20% fat" is 80% lean
+    const lean = Math.max(Number(percent), 100 - Number(percent)); // "20% fat" is 80% lean
     return { ...item, key: GROUND_BEEF_BY_LEANNESS.find((row) => lean >= row.lean).key };
   }
   if (item.key === GREEN_BEANS) {
@@ -144,10 +163,20 @@ function refineItem(item, food, amount) {
 
 /* ---------- which words are the food ---------- */
 
-const SERVING_NOTES =
-  /\s*\b(?:to taste|as needed|if desired|for (?:serving|garnish|greasing|frying|dusting|drizzling|topping|the [a-z ]+)|to (?:serve|garnish|finish|cover)|plus (?:more|extra)|or (?:more|to taste|as needed)|optional)\b.*$/;
+/** Remarks that end the name of the food. Everything from there on is left out. */
+const SERVING_NOTES = new RegExp(
+  `\\s*\\b(?:${[
+    'to taste|as needed|if desired|optional',
+    'for (?:serving|garnish|greasing|frying|dusting|drizzling|topping|the [a-z ]+)',
+    'to (?:serve|garnish|finish|cover)',
+    'plus (?:more|extra)|or (?:more|to taste|as needed)',
+  ].join('|')})\\b.*$`,
+);
 
-/** The line without brackets, footnote marks and what comes after "to taste". */
+/**
+ * The line without brackets, footnote marks and what comes after "to taste".
+ * @param {string} food
+ */
 const withoutNotes = (food) =>
   food
     .replace(/\([^)]*\)/g, ' ')
@@ -156,18 +185,28 @@ const withoutNotes = (food) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** The part of the line that names the food: `boneless, skinless, chicken thighs` is about the last part. */
+/**
+ * The part of the line that names the food: `boneless, skinless, chicken thighs` is about the last part.
+ * @param {string} text
+ */
 function mainPart(text) {
   const parts = text.split(/\s*[,;]\s*|\s+-\s+/).filter(Boolean);
   const readable = parts.map((part, index) =>
     // "cooked, shredded chicken": how it is cooked changes the food, so it stays with what follows
     /^cooked(?: and \w+)?$/.test(part) ? `cooked ${parts.slice(index + 1).join(' ')}` : part,
   );
+  /**
+   * True when a part of a line has a word in it that can be a food.
+   * @param {string} part
+   */
   const namesAFood = (part) => wordsOfIngredient(part).some((word) => !isPreparationWord(word));
   return readable.find(namesAFood) || parts[0] || '';
 }
 
-/** True for `salt and pepper`, and for anything else made up only of things with next to no calories. */
+/**
+ * True for `salt and pepper`, and for anything else made up only of things with next to no calories.
+ * @param {string} text
+ */
 function isCalorieFree(text) {
   const names = text
     .split(/\s*(?:,|\band\b|&|\+|\/|\bor\b)\s*/)
@@ -186,6 +225,7 @@ function isCalorieFree(text) {
 /**
  * What the person picked by hand for this ingredient in an earlier recipe, the latest first. Nobody should correct the
  * same thing twice.
+ * @param {string} said
  */
 function pickedBefore(said) {
   for (const { recipe } of [...state.foods].reverse()) {
@@ -195,8 +235,15 @@ function pickedBefore(said) {
   return '';
 }
 
-/** The key of the person's own food or product of this name, or `''`. */
+/**
+ * The key of the person's own food or product of this name, or `''`.
+ * @param {string} comparableName
+ */
 function ownFoodCalled(comparableName) {
+  /**
+   * True for a food with the wanted name, however either is written.
+   * @param {{ name: string }} food
+   */
   const isSameName = ({ name }) => toComparableName(toWords(name)) === comparableName;
   const food = state.foods.findLast(isSameName);
   if (food) return 'c:' + food.id;
@@ -216,6 +263,7 @@ export function matchIngredient(food, amount) {
   const text = withoutNotes(food);
   const main = mainPart(text);
   const said = toWords(main).slice(0, SAID_MAX_CHARACTERS);
+  /** @type {IngredientMatch} */
   const match = { said, key: '', item: null, isSure: true };
   if (!said) {
     return { ...match, said: toWords(food).slice(0, SAID_MAX_CHARACTERS), isSure: false };
@@ -239,7 +287,7 @@ export function matchIngredient(food, amount) {
     return { ...match, key: item.key, item };
   }
 
-  const { hits, isNear } = searchFoods(said, 5);
+  const { hits, isNear } = searchFoods(said, 1);
   if (hits.length && !isNear) {
     const isSure = toComparableName(toWords(hits[0].name)) === comparableName;
     return { ...match, key: hits[0].key, isSure };
@@ -248,7 +296,10 @@ export function matchIngredient(food, amount) {
   return { ...match, key: guess?.item.key ?? '', item: guess?.item ?? null, isSure: false };
 }
 
-/** The words of an ingredient that say what it is, for a search box. */
+/**
+ * The words of an ingredient that say what it is, for a search box.
+ * @param {string} said
+ */
 export const withoutPreparationWords = (said) =>
   said
     .split(' ')

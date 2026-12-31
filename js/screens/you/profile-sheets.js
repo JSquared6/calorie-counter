@@ -7,7 +7,7 @@ import { $ } from '../../core/dom.js';
 import { formatNumber } from '../../core/numbers.js';
 import { updateTarget } from '../../domain/goals.js';
 import { targetOn } from '../../domain/targets.js';
-import { save, state } from '../../state/store.js';
+import { changeProfile, state } from '../../state/store.js';
 import { isBusy } from '../../ui/banners.js';
 import { render } from '../../ui/router.js';
 import { closeSheet, openSheet, setOnSheetClose } from '../../ui/sheet.js';
@@ -28,11 +28,11 @@ import { goalForm, GOAL_QUESTION, saveGoalForm, wireGoalForm } from '../forms/go
 function openProfileForm(title, fields, { wire, saveForm, onSaved }) {
   openSheet(
     title,
-    `<form id="ySheet" class="stack" autocomplete="off">${fields}<button class="btn primary">Save</button></form>`,
+    `<form id="profileForm" class="stack" autocomplete="off">${fields}<button class="btn primary">Save</button></form>`,
     { onClose: render },
   );
   wire();
-  $('#ySheet').addEventListener('submit', (event) => {
+  $('#profileForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const problem = saveForm();
     if (problem) {
@@ -53,6 +53,7 @@ function openProfileForm(title, fields, { wire, saveForm, onSaved }) {
   });
 }
 
+/** Says that it was saved, and that a target the person set themselves doesn't move with it. */
 function savedMessage() {
   const target = targetOn(today());
   if (target?.by !== 'own') return 'Saved';
@@ -91,8 +92,7 @@ export function askGoalOnce() {
     '<p class="muted">Your daily target is built on this, so check it’s right. You can change it any time under You.</p>',
   );
   setOnSheetClose(() => {
-    state.profile.goalSet = true;
-    save();
+    changeProfile({ goalSet: true });
     render();
   });
 }

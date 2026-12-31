@@ -1,0 +1,173 @@
+/* What floats over a screen: the dock, the update popup, banners and toasts. */
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: calc(12px + var(--safe-bottom));
+  width: calc(100% - 24px - var(--safe-left) - var(--safe-right));
+  max-width: 536px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: center;
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 0 0 1px var(--border-hairline),
+    0 8px 24px rgba(0, 0, 0, 0.1);
+  padding: 6px;
+}
+.tabbar a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-height: 52px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.8125rem;
+  border-radius: 999px;
+}
+.tabbar svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tabbar a[aria-current] {
+  color: var(--accent-primary);
+  font-weight: 650;
+}
+/* solid, not see-through: white on see-through green falls under 4.5:1 */
+#logButton {
+  min-width: 104px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: var(--accent-fg);
+  font: 650 1.0625rem var(--font-body);
+  white-space: nowrap;
+  box-shadow: var(--button-shine);
+}
+/* the update popup: a small card in the middle, over everything */
+#updatePopup {
+  margin: auto;
+  width: calc(100% - 40px);
+  max-width: 360px;
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
+  padding: 24px 20px 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 26px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: center;
+  overflow: auto;
+}
+#updatePopup[open] {
+  display: grid;
+  gap: 10px;
+  animation: up 0.22s ease-out;
+}
+#updatePopup::backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+#updatePopup p {
+  margin: 0 0 8px;
+}
+#saveWarn {
+  position: fixed;
+  left: calc(8px + var(--safe-left));
+  right: calc(8px + var(--safe-right));
+  top: calc(8px + var(--safe-top));
+  z-index: 45;
+  max-width: 544px;
+  margin: 0 auto;
+  background: var(--bg-surface);
+  border: 2px solid var(--warning);
+  border-radius: var(--corner-radius);
+  padding: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+#saveWarn.urgent {
+  border-color: var(--danger);
+}
+#saveWarn p {
+  margin: 0 0 10px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 6px;
+}
+.banner .row-text {
+  flex: 1;
+  gap: 2px;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+.banner .row-text b {
+  font-weight: 650;
+  color: var(--text-primary);
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--dock-height) + var(--safe-bottom) + 20px);
+  transform: translate(-50%, 16px);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--text-primary);
+  color: var(--bg-canvas);
+  border-radius: 18px;
+  padding: 11px 18px;
+  font-size: 0.9375rem;
+  width: max-content;
+  max-width: 88vw;
+  text-align: center;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+#toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#toast.has-undo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 0 6px 0 18px;
+  font-weight: 600;
+  text-align: left;
+}
+#toast.has-undo.on {
+  pointer-events: auto;
+}
+#toast button {
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 12px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

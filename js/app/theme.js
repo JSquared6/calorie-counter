@@ -5,7 +5,7 @@
 import { $$ } from '../core/dom.js';
 import { state } from '../state/store.js';
 
-/** The colour of the phone's status bar: the page background in styles.css. */
+/** The colour of the phone's status bar: the page background in css/tokens.css. */
 const STATUS_BAR_COLOURS = { light: '#F8F7F4', dark: '#0E1110' };
 
 /** Applies the chosen look to the page and to the phone's status bar. */

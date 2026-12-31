@@ -1,0 +1,33 @@
+/* Rules for fingers and for iOS. They hold for every control, so they come after the files above. */
+
+/* numbers never jitter while they change: same-width digits everywhere */
+* {
+  font-variant-numeric: tabular-nums;
+}
+/* 16px+ text in every field, or iOS zooms the page in when one is focused */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
+.big-input {
+  font-size: min(2.75rem, 59px);
+}
+/* every control is at least 48×48 */
+.btn,
+.segments button,
+select,
+input:not([type='checkbox']):not([type='file']) {
+  min-height: 48px;
+}
+/* small-looking links still get a 48px hit area */
+.linkbtn::after,
+.toggle-row input::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 48px);
+  height: 48px;
+  transform: translate(-50%, -50%);
+}

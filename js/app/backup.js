@@ -7,10 +7,10 @@
  * @module app/backup
  */
 import { APP_ID, APP_NAME, APP_VERSION, SCHEMA_VERSION } from '../config.js';
-import { today } from '../core/dates.js';
+import { MS_PER_DAY, today } from '../core/dates.js';
 import { $ } from '../core/dom.js';
 import { setSaveStatusListener } from '../state/database.js';
-import { flush, save, state } from '../state/store.js';
+import { changeSettings, flush, state } from '../state/store.js';
 import { clearSaveWarning, showSaveWarning } from '../ui/banners.js';
 import { render } from '../ui/router.js';
 import { showToast } from '../ui/toast.js';
@@ -30,10 +30,9 @@ export const backupText = () =>
     data: state,
   });
 
+/** Notes when the backup was made and how much was logged by then, so the app knows when to remind. */
 function rememberBackup() {
-  state.settings.lastBackup = today();
-  state.settings.entriesAtBackup = state.log.length;
-  save();
+  changeSettings({ lastBackup: today(), entriesAtBackup: state.log.length });
   render();
 }
 
@@ -61,6 +60,12 @@ export async function exportBackup() {
   showToast('Backup saved to your downloads');
 }
 
+/**
+ * Hands the browser a file to save.
+ * The link stays on the page for a moment, because some browsers read it only after the click.
+ * @param {string} name
+ * @param {string} text
+ */
 function download(name, text) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([text], { type: JSON_TYPE }));
@@ -78,7 +83,6 @@ function download(name, text) {
 const RECORDS_WORTH_A_BACKUP = 5;
 const REMIND_AFTER_DAYS = 30;
 const REMIND_AFTER_ENTRIES = 100;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** True when there is something to lose and the last backup is old, or there is none. */
 export function isBackupDue() {
@@ -87,7 +91,8 @@ export function isBackupDue() {
   if (!lastBackup) return true;
   const age = Date.now() - new Date(lastBackup).getTime();
   return (
-    age > REMIND_AFTER_DAYS * DAY_MS || state.log.length - entriesAtBackup >= REMIND_AFTER_ENTRIES
+    age > REMIND_AFTER_DAYS * MS_PER_DAY ||
+    state.log.length - entriesAtBackup >= REMIND_AFTER_ENTRIES
   );
 }
 
@@ -97,4 +102,4 @@ setSaveStatusListener((status) => {
   if (status === 'ok') clearSaveWarning();
   else showSaveWarning(status);
 });
-$('#saveWarnGo').addEventListener('click', exportBackup);
+$('#saveWarnBackup').addEventListener('click', exportBackup);

@@ -5,14 +5,17 @@
 import { APP_VERSION } from '../config.js';
 import { $, escapeHtml } from '../core/dom.js';
 import { NEWS } from '../data/news.js';
-import { save, state } from '../state/store.js';
+import { changeSettings, state } from '../state/store.js';
 import { render } from '../ui/router.js';
 import { closeSheet, openSheet } from '../ui/sheet.js';
 
 /** Version 0.1.0 didn't write down which version the person had seen. */
 const FIRST_VERSION = '0.1.0';
 
-/** A version as one number, to compare: 0.7.12 is 7012. */
+/**
+ * A version as one number, to compare: 0.7.12 is 7012.
+ * @param {string} version
+ */
 const toVersionNumber = (version) =>
   version.split('.').reduce((total, part) => total * 1000 + Number(part), 0);
 
@@ -29,9 +32,9 @@ export function openNews(releases = NEWS, onClose = render) {
       `<ul class="news">${items}</ul></section>`
     );
   });
-  const okButton = '<button class="btn primary" id="newsOk">OK</button>';
+  const okButton = '<button class="btn primary" id="newsDone">OK</button>';
   openSheet('What’s new', sections.join('') + okButton, { onClose });
-  $('#newsOk').addEventListener('click', closeSheet);
+  $('#newsDone').addEventListener('click', closeSheet);
 }
 
 /**
@@ -43,9 +46,8 @@ export function showNewsOnce(hasUsedApp, onClose) {
   const { settings } = state;
   const lastSeen = settings.seen || FIRST_VERSION;
   if (settings.seen === APP_VERSION) return;
-  settings.seen = APP_VERSION;
+  changeSettings({ seen: APP_VERSION });
   if (!hasUsedApp) return;
-  save();
   const unseen = NEWS.filter(({ version }) => toVersionNumber(version) > toVersionNumber(lastSeen));
   if (!unseen.length) return;
   openNews(unseen, () => {

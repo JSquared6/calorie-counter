@@ -32,6 +32,10 @@ export function openRecipe({ id, onCreated } = {}) {
   /** @type {RecipeSteps} */
   const steps = {
     toText: () => openRecipeText(steps),
+    /**
+     * Shows the ingredients, scrolled to where the person was.
+     * @param {number} [scrollTop]
+     */
     toReview(scrollTop = 0) {
       openRecipeReview(steps);
       $('#sheetBody').scrollTop = scrollTop;

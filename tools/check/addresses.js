@@ -7,13 +7,14 @@ const NOT_FOUND_PAGE = '404.html';
 
 const HOME_PATH = '/calorie-counter/';
 
+/** The paths that begin with a slash, wherever the app names its own files. */
 function pathsFromTheRoot() {
   const manifest = JSON.parse(read('manifest.json'));
   const manifestPaths = [
     manifest.start_url,
     manifest.scope,
     manifest.id,
-    ...manifest.icons.map((icon) => icon.src),
+    ...manifest.icons.map((/** @type {{ src: string }} */ icon) => icon.src),
   ];
   const pagePaths = files.pages
     .filter((page) => page !== NOT_FOUND_PAGE)
@@ -27,6 +28,7 @@ function pathsFromTheRoot() {
   );
 }
 
+/** The app lives in a folder of a shared site, so a path from the root would leave it. */
 export function checkAddresses() {
   heading('Addresses: the app works from its own folder');
   expectNone(pathsFromTheRoot(), {

@@ -8,11 +8,14 @@ const TOAST_MS = 2600;
 const TOAST_WITH_UNDO_MS = 7000;
 const MOMENT_MS = 2400;
 
-let toastTimer = null;
-let momentTimer = null;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let toastTimer;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let momentTimer;
 
+/** Hides the message and its Undo. */
 function hideToast() {
-  $('#toast').classList.remove('on', 'act');
+  $('#toast').classList.remove('on', 'has-undo');
   $('#undo')?.remove();
 }
 
@@ -28,13 +31,17 @@ export function showToast(message, undo) {
   const home = sheet.open ? sheet : document.body;
   if (toast.parentNode !== home) home.append(toast);
   toast.textContent = message;
-  toast.classList.toggle('act', Boolean(undo));
+  toast.classList.toggle('has-undo', Boolean(undo));
   if (undo) toast.append(undoButton(undo));
   toast.classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, undo ? TOAST_WITH_UNDO_MS : TOAST_MS);
 }
 
+/**
+ * A button that undoes once and then hides the message.
+ * @param {() => void} undo
+ */
 function undoButton(undo) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -55,7 +62,7 @@ function undoButton(undo) {
 export function showMoment(title, detail = '') {
   const moment = $('#moment');
   clearTimeout(momentTimer);
-  $('#toast').classList.remove('on', 'act');
+  $('#toast').classList.remove('on', 'has-undo');
   moment.hidden = true;
   $('b', moment).textContent = title;
   $('small', moment).textContent = detail;

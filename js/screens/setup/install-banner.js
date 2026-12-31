@@ -5,14 +5,19 @@
 import { askToInstall, installPrompt, isInstalled, isPhone } from '../../app/install.js';
 import { today } from '../../core/dates.js';
 import { $ } from '../../core/dom.js';
-import { save, state } from '../../state/store.js';
+import { changeSettings, state } from '../../state/store.js';
 import { openInstallSteps } from './install-sheet.js';
 
 const STAYS_AWAY_MS = 14 * 24 * 60 * 60 * 1000;
 
+/**
+ * The banner with one of the two offers in it.
+ * @param {string} title
+ * @param {string} button
+ */
 const bannerHtml = (title, button) =>
-  `<div class="banner tile" id="instBanner"><div class="t"><b>${title}</b><span>Full screen, one tap away.</span></div>` +
-  `${button}<button class="x" data-dismiss aria-label="Dismiss">✕</button></div>`;
+  `<div class="banner tile" id="installBanner"><div class="row-text"><b>${title}</b><span>Full screen, one tap away.</span></div>` +
+  `${button}<button class="close-button" data-dismiss aria-label="Dismiss">✕</button></div>`;
 
 /** The banner, or nothing when the app is installed, can't be, or the banner was closed not long ago. */
 export function installBannerHtml() {
@@ -38,12 +43,11 @@ export function installBannerHtml() {
 
 /** Makes its buttons work, if it is on the page. */
 export function wireInstallBanner() {
-  const banner = $('#instBanner');
+  const banner = $('#installBanner');
   if (!banner) return;
   banner.addEventListener('click', (event) => {
     if (event.target.closest('[data-dismiss]')) {
-      state.settings.installDismissed = today();
-      save();
+      changeSettings({ installDismissed: today() });
       banner.remove();
     } else if (event.target.closest('[data-how]')) {
       openInstallSteps();

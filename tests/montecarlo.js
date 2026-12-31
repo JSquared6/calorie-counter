@@ -19,7 +19,9 @@ const MOST_SURPLUS = 410;
 /* ---------- chance ---------- */
 
 const random = seededRandom(seed);
+/** One of a list, by chance. */
 const pick = (list) => list[Math.floor(random() * list.length)];
+/** The value, or the nearest end of the range it falls outside of. */
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 /** A number from a bell curve. */
 const normal = (mean, spread) =>
@@ -35,6 +37,7 @@ page.Date = class extends RealDate {
   constructor(...parts) {
     super(...(parts.length ? parts : [now]));
   }
+  /** The time on the simulated phone. */
   static now() {
     return now;
   }
@@ -74,6 +77,7 @@ const phone = page.eval(`({
 
 /* ---------- a person ---------- */
 
+/** A goal weight that fits the goal, or null when they are there already. */
 function randomGoalWeight(goal, kg, cm) {
   const healthy = 18.5 * (cm / 100) ** 2;
   const goalKg =
@@ -133,6 +137,7 @@ function liveDay(person, kg, target) {
 
 /* ---------- what must hold ---------- */
 
+/** What is wrong with a target by itself: below the lowest safe one, or macros that don't add up. */
 function targetFaults(target, profile) {
   const faults = [];
   const kcalOfMacros = target.p * 4 + target.c * 4 + target.f * 9;
@@ -147,6 +152,7 @@ function targetFaults(target, profile) {
   return faults;
 }
 
+/** What is wrong with the target a check-in offers, against the rules for safe targets in CLAUDE.md. */
 function offerFaults({ burn, next }, before, { profile, age }) {
   const faults = [];
   const change = Math.abs(next.kcal - before.kcal);
@@ -217,8 +223,10 @@ function endWeek(person, kg, history, report) {
   history.trend = trend;
 }
 
+/** Lives through one person's months: eating, weighing, and a check-in each week. */
 function simulate(person, number) {
   const history = { day: 0, trend: null, hasEstimate: false };
+  /** Writes a fault down, with the person and the day. */
   const report = (fault) => results.faults.push(`person ${number}, day ${history.day}: ${fault}`);
   const start = now;
   let { kg } = person;
@@ -254,12 +262,15 @@ function percentile(list, share) {
     ? sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]
     : NaN;
 }
+/** How big the errors are, whichever way they go. */
 const sizes = (errors) => errors.map(Math.abs);
 const { faults, targetChanges, trendErrors, paceShares, weeksAtLowestTarget } = results;
 const estimateErrors = sizes(results.estimateErrors);
 const bias = results.estimateErrors.reduce((sum, error) => sum + error, 0) / estimateErrors.length;
 const lowestShare = weeksAtLowestTarget / (weeksAtLowestTarget + paceShares.length);
+/** A percentile without decimals. */
 const whole = (list, share) => Math.round(percentile(list, share));
+/** A percentile with two decimals. */
 const exact = (list, share) => percentile(list, share).toFixed(2);
 
 console.log(

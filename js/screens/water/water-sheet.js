@@ -19,7 +19,7 @@ import {
   waterGoalMl,
   waterOn,
 } from '../../domain/water.js';
-import { save, state } from '../../state/store.js';
+import { changeSettings } from '../../state/store.js';
 import { bigNumberInput, selectOnFocus, textField } from '../../ui/controls.js';
 import { render } from '../../ui/router.js';
 import { rulerHtml, wireRuler } from '../../ui/ruler.js';
@@ -33,7 +33,10 @@ const RULER_SCALE = {
   metric: { from: 0, to: 5000, step: 50, stepsPerLabel: 5, unit: 'millilitres' },
 };
 
-/** Opens the sheet for a day's water. */
+/**
+ * Opens the sheet for a day's water.
+ * @param {string} date
+ */
 export function openWater(date) {
   const unit = volumeUnit();
   const shownTotal = editableVolume(waterOn(date));
@@ -46,12 +49,12 @@ export function openWater(date) {
   const body = openSheet(
     date === today() ? 'Water' : `Water, ${formatShortDate(date)}`,
     `<div class="chips wrap even">${sizeButtons.join('')}</div>
-    <form id="wtForm" class="stack" autocomplete="off">
+    <form id="waterForm" class="stack" autocomplete="off">
       <p class="eyebrow">Or set the day’s total</p>
-      <div class="amt">${bigNumberInput('wQ', `Water this day (${unit})`, shownTotal)}<span>${unit}</span></div>
-      ${rulerHtml('wR', 'Water this day')}
+      <div class="amount-row">${bigNumberInput('waterTotal', `Water this day (${unit})`, shownTotal)}<span>${unit}</span></div>
+      ${rulerHtml('waterRuler', 'Water this day')}
       <details><summary>Daily goal and glass size</summary>
-        <div class="g2">${textField('wGoal', `Goal (${unit})`, shownGoal)}${textField('wGlass', `One glass (${unit})`, shownGlass)}</div>
+        <div class="two-columns">${textField('waterGoal', `Goal (${unit})`, shownGoal)}${textField('glassSize', `One glass (${unit})`, shownGlass)}</div>
         <p class="muted">The + button on Today adds one glass. How much water people need differs, so pick a goal that suits you.</p>
       </details>
       <button class="btn primary">Save</button>
@@ -59,8 +62,8 @@ export function openWater(date) {
     { onClose: render },
   );
 
-  const totalInput = $('#wQ');
-  const ruler = wireRuler('wR', (volume) => {
+  const totalInput = $('#waterTotal');
+  const ruler = wireRuler('waterRuler', (volume) => {
     totalInput.value = String(volume);
   });
   ruler.setScale(usesUsUnits() ? RULER_SCALE.us : RULER_SCALE.metric);
@@ -76,7 +79,7 @@ export function openWater(date) {
     if (addWater(date, ml)) render();
   });
 
-  $('#wtForm').addEventListener('submit', (event) => {
+  $('#waterForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const problem = saveWater(date, { shownTotal, shownGoal, shownGlass });
     if (problem) {
@@ -92,23 +95,29 @@ export function openWater(date) {
 
 /**
  * Saves the form. A number left as it was shown keeps its exact amount, so opening and saving never drifts.
+ * @param {string} date
+ * @param {{ shownTotal: string, shownGoal: string, shownGlass: string }} shown
  * @returns {string} what needs fixing, or `''`
  */
 function saveWater(date, { shownTotal, shownGoal, shownGlass }) {
+  /**
+   * What is in a field, as text and as millilitres.
+   * @param {string} id
+   */
   const readField = (id) => {
     const text = $('#' + id).value.trim();
     const volume = parseNumber(text);
     return { text, ml: volume == null ? null : fromShownVolume(volume) };
   };
-  const total = readField('wQ');
-  const goal = readField('wGoal');
-  const glass = readField('wGlass');
+  const total = readField('waterTotal');
+  const goal = readField('waterGoal');
+  const glass = readField('glassSize');
   const isGoalChanged = goal.text !== shownGoal;
   const isGlassChanged = glass.text !== shownGlass;
 
   if (total.text && !isWithinLimit(total.ml, 'ml')) return 'Check the day’s total';
-  if (isGoalChanged && !isWithinLimit(goal.ml, 'wGoal')) {
-    const [lowest, highest] = LIMITS.wGoal.map(formatVolume);
+  if (isGoalChanged && !isWithinLimit(goal.ml, 'waterGoal')) {
+    const [lowest, highest] = LIMITS.waterGoal.map(formatVolume);
     return `Choose a goal between ${lowest} and ${highest}`;
   }
   if (isGlassChanged && !isWithinLimit(glass.ml, 'glass')) {
@@ -116,9 +125,8 @@ function saveWater(date, { shownTotal, shownGoal, shownGlass }) {
     return `A glass can be ${lowest} to ${highest}`;
   }
 
-  if (isGoalChanged) state.settings.waterGoal = roundTo2(goal.ml);
-  if (isGlassChanged) state.settings.glass = roundTo2(glass.ml);
+  if (isGoalChanged) changeSettings({ waterGoal: roundTo2(goal.ml) });
+  if (isGlassChanged) changeSettings({ glass: roundTo2(glass.ml) });
   if (total.text !== shownTotal) setWater(date, total.ml ?? 0);
-  else save();
   return '';
 }

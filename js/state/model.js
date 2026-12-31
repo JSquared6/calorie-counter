@@ -14,12 +14,24 @@ import { SCHEMA_VERSION } from '../config.js';
 /** @typedef {import('../core/nutrients.js').Nutrients} Nutrients */
 
 /**
+ * @template T
+ * @typedef {T extends (infer Item)[]
+ *   ? readonly Unchangeable<Item>[]
+ *   : T extends object
+ *     ? { readonly [Key in keyof T]: Unchangeable<T[Key]> }
+ *     : T} Unchangeable
+ * The same shape, with nothing in it that can be changed.
+ */
+
+/** @typedef {Record<string, any>} SavedRecord Saved data before it is checked: any field can hold anything. */
+
+/**
  * @typedef {object} LogEntry
  * One thing eaten.
  * @property {string} id
  * @property {string} date the day, as `2026-12-30`
  * @property {string} at when it was eaten, as `08:15`, or `''` when nobody said
- * @property {'b' | 'l' | 'n' | 's' | ''} meal a key of {@link MEALS}, or `''` when nobody said
+ * @property {'b' | 'l' | 'n' | 's' | ''} meal a key of `MEALS`, or `''` when nobody said
  * @property {string} name
  * @property {string} key the food it came from: `u:` built-in, `c:` the person's own, `b:` scanned, or `''`
  * @property {number} q how many units
@@ -77,10 +89,10 @@ import { SCHEMA_VERSION } from '../config.js';
  * @property {string} serving what one serving is called
  * @property {number | null} g grams in a serving
  * @property {Nutrients} n for one serving
- * @property {string[]} items names of what is in a meal
+ * @property {readonly string[]} items names of what is in a meal
  * @property {string} code barcode digits; only on scans from before 0.6.0 that had no weight
  * @property {'off' | ''} src `off` when the numbers came from Open Food Facts
- * @property {{ makes: number, lines: RecipeLine[] }} [recipe] only on a meal made from a recipe
+ * @property {{ makes: number, lines: readonly RecipeLine[] }} [recipe] only on a meal made from a recipe
  */
 
 /**
@@ -102,7 +114,7 @@ import { SCHEMA_VERSION } from '../config.js';
  * @property {string} name
  * @property {number} makes servings
  * @property {string} text as typed
- * @property {RecipeLine[] | null} lines null until the text has been read
+ * @property {readonly RecipeLine[] | null} lines null until the text has been read
  * @property {boolean} fresh true while nobody has set the servings
  */
 
@@ -156,8 +168,17 @@ import { SCHEMA_VERSION } from '../config.js';
  * @property {number} [_saved] when it was last saved, in milliseconds
  */
 
-/** The meals, by the letter that is saved. */
+/**
+ * The meals, by the letter that is saved.
+ * @type {Partial<Record<LogEntry['meal'], string>>}
+ */
 export const MEALS = { b: 'Breakfast', l: 'Lunch', n: 'Dinner', s: 'Snack' };
+
+/** @typedef {Exclude<LogEntry['meal'], ''>} MealLetter a meal, by the letter that is saved */
+/** @typedef {Exclude<keyof BodyRecord, 'id' | 'date'>} BodyField A measurement in a {@link BodyRecord}. */
+
+/** The letters of the meals. */
+export const MEAL_LETTERS = /** @type {MealLetter[]} */ (Object.keys(MEALS));
 
 /** The tape measurements, by the field that is saved. */
 export const BODY_SIZES = {
@@ -169,8 +190,13 @@ export const BODY_SIZES = {
   neck: 'Neck',
 };
 
+/** @typedef {keyof typeof BODY_SIZES} BodySize a tape measurement, by the name of its field */
+
+/** The fields of the tape measurements. */
+export const BODY_SIZE_FIELDS = /** @type {BodySize[]} */ (Object.keys(BODY_SIZES));
+
 /** Every field of a {@link BodyRecord} that holds a measurement. */
-export const BODY_FIELDS = ['kg', 'fat', ...Object.keys(BODY_SIZES)];
+export const BODY_FIELDS = /** @type {BodyField[]} */ (['kg', 'fat', ...BODY_SIZE_FIELDS]);
 
 /** What a food key looks like: `u:01123`, `c:…` or `b:…`. */
 export const FOOD_KEY = /^[ucb]:[\w-]{1,40}$/;
@@ -178,7 +204,17 @@ export const FOOD_KEY = /^[ucb]:[\w-]{1,40}$/;
 /** What a stored barcode looks like. */
 export const BARCODE_DIGITS = /^\d{6,14}$/;
 
-/** What the choices in a profile and the settings can be. The first is the default. */
+/**
+ * What the choices in a profile and the settings can be. The first is the default.
+ * @type {{
+ *   activity: Profile['activity'][],
+ *   goal: Profile['goal'][],
+ *   pace: number[],
+ *   units: Settings['units'][],
+ *   theme: Settings['theme'][],
+ *   show: Settings['show'][],
+ * }}
+ */
 export const CHOICES = {
   activity: ['light', 'sit', 'mod', 'very'],
   goal: ['keep', 'lose', 'gain'],

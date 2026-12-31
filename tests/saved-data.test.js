@@ -27,7 +27,6 @@ describe('saved data', () => {
       code: '3017620422003',
       src: 'off',
     });
-    a.get('save()');
     await a.flush();
     const before = a.snapshot();
     const ls = a.lsDump();
@@ -65,10 +64,12 @@ describe('saved data', () => {
         };
         Object.defineProperty(w, 'indexedDB', {
           configurable: true,
+          /** Runs the test's step when the app first asks for the database, while it is still opening. */
           get() {
             w.__early();
             return undefined;
           },
+          /** Keeps the app from replacing it. */
           set() {},
         });
       },
@@ -94,8 +95,8 @@ describe('saved data', () => {
     );
     await quick(app, 'x', 1);
     await sleep(250);
-    expect(app.$('#saveWarnT').textContent).toMatch(/out of space/);
-    await app.tap('#saveWarnGo');
+    expect(app.$('#saveWarnText').textContent).toMatch(/out of space/);
+    await app.tap('#saveWarnBackup');
     await sleep(50);
     expect(app.urls.clicks.at(-1).download).toMatch(/calorie-counter-backup-.*\.json$/);
     app.w.Storage.prototype.setItem = real;
@@ -193,9 +194,9 @@ describe('start over', () => {
     expect(app.get('importDate()')).toBeTruthy();
     const before = app.snapshot();
     await app.go('#you');
-    await app.tap('#wipe');
+    await app.tap('#eraseAll');
     expect(app.get('state.log.length')).toBe(1); // one tap isn't enough
-    await app.tap('#wipe');
+    await app.tap('#eraseAll');
     await sleep(80);
     expect(app.w.location.hash).toBe('#welcome');
     expect(app.get('state.log.length + state.foods.length + state.targets.length')).toBe(0);
@@ -244,6 +245,7 @@ describe('start over', () => {
           constructor() {
             channels.push(this);
           }
+          /** Nobody listens to this pretend service worker. */
           postMessage() {}
         };
       },
@@ -258,7 +260,9 @@ describe('start over', () => {
   });
   test('the reminder to back up comes with something to lose, and again after 30 days or 100 entries', async () => {
     const app = await ready();
+    /** True when the app would remind of a backup. */
     const isDue = () => app.get('isBackupDue()');
+    /** Pretends that the last backup was some days ago, with so many entries in it. */
     const backedUp = (daysAgo, entriesAtBackup) =>
       app.run(
         (days, entries) => {
@@ -294,9 +298,9 @@ describe('start over', () => {
     await app.flush();
     const before = app.snapshot();
     await app.go('#you');
-    await app.tap('#clrLog');
+    await app.tap('#clearLog');
     expect(app.get('state.log.length')).toBe(1);
-    await app.tap('#clrLog');
+    await app.tap('#clearLog');
     await sleep(80);
     const now = app.snapshot();
     expect(now.log).toEqual([]);
@@ -308,8 +312,8 @@ describe('start over', () => {
     expect(app.snapshot()).toEqual(before);
     app.get('state.log = []; state.water = []; render()');
     await app.go('#you');
-    await app.tap('#clrLog');
-    await app.tap('#clrLog');
+    await app.tap('#clearLog');
+    await app.tap('#clearLog');
     expect(app.toast()).toMatch(/already empty/);
     expect(app.errors).toEqual([]);
   });

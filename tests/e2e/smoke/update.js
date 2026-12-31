@@ -12,10 +12,12 @@ function comeBack() {
   document.dispatchEvent(new Event('visibilitychange'));
 }
 
+/** A new version downloads, says so, waits for a tap, and leaves what was logged alone. */
 export async function checkUpdate({ site, page, check, look }) {
-  const isPopupShown = () => page.isVisible('#updPopup');
+  /** True while the app says that an update is ready. */
+  const isPopupShown = () => page.isVisible('#updatePopup');
   const entriesBefore = await page.evaluate(() => state.log.length);
-  await page.click('#addBtn');
+  await page.click('#logButton');
   site.versionSuffix = 'next';
   await page.evaluate(comeBack);
   await page.waitForFunction(() => registration?.waiting, null, { timeout: 15000 });
@@ -27,14 +29,14 @@ export async function checkUpdate({ site, page, check, look }) {
   await page.click('[data-close]');
   await page.waitForTimeout(POPUP_APPEARS);
   check('then the popup shows', await isPopupShown());
-  const words = await page.textContent('#updPopup');
+  const words = await page.textContent('#updatePopup');
   check('the popup says so in plain words', /Update available/.test(words), words);
   await look('update popup');
 
-  await page.click('#updX');
+  await page.click('#updateLater');
   await page.evaluate(() => go('#you'));
-  await page.waitForSelector('#yUpd');
-  const row = await page.textContent('#yUpd');
+  await page.waitForSelector('#updateRow');
+  const row = await page.textContent('#updateRow');
   check(
     'put off, the update still waits on You',
     !(await isPopupShown()) && /Update available/.test(row),
@@ -43,12 +45,11 @@ export async function checkUpdate({ site, page, check, look }) {
 
   site.versionSuffix = 'after-next';
   await page.evaluate(() => registration.update());
-  await page.waitForSelector('#updPopup[open]', { timeout: 15000 });
+  await page.waitForSelector('#updatePopup[open]', { timeout: 15000 });
   await page.evaluate(() => {
-    state.settings.seen = '0.7.2'; // as the version before leaves it
-    save();
+    changeSettings({ seen: '0.7.2' }); // as the version before leaves it
   });
-  await Promise.all([page.waitForEvent('load', { timeout: 15000 }), page.click('#updGo')]);
+  await Promise.all([page.waitForEvent('load', { timeout: 15000 }), page.click('#updateNow')]);
   await waitForApp(page);
   const cacheNames = await page.evaluate(() => caches.keys());
   const versions = cacheNames.filter((name) => /-v\d+\./.test(name));
@@ -60,5 +61,5 @@ export async function checkUpdate({ site, page, check, look }) {
   );
   const news = await page.textContent('#sheet[open]');
   check('then the app says what changed', /What’s new.*Version 0\.7\.3/s.test(news), news);
-  await page.click('#newsOk');
+  await page.click('#newsDone');
 }

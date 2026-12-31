@@ -16,15 +16,16 @@ export function openShare() {
     'Share with a friend',
     `<p class="muted">Sitting together? They can point their phone’s camera at this. It opens a page that shows the app and how to get it.</p>
     <img class="code" src="icons/welcome-code.png" width="492" height="492" alt="QR code that opens the welcome page">
-    <p class="muted link" id="shUrl">${escapeHtml(WELCOME_URL)}</p>
-    ${canSend ? '<button class="btn primary" id="shSend">Send the link</button>' : ''}
-    <button class="btn${canSend ? '' : ' primary'}" id="shCopy">Copy link</button>
+    <p class="muted share-link" id="shareAddress">${escapeHtml(WELCOME_URL)}</p>
+    ${canSend ? '<button class="btn primary" id="shareSend">Send the link</button>' : ''}
+    <button class="btn${canSend ? '' : ' primary'}" id="shareCopy">Copy link</button>
     <p class="muted">Only the link is shared. Your log stays on your phone.</p>`,
   );
-  $('#shSend')?.addEventListener('click', sendLink);
-  $('#shCopy').addEventListener('click', copyLink);
+  $('#shareSend')?.addEventListener('click', sendLink);
+  $('#shareCopy').addEventListener('click', copyLink);
 }
 
+/** Opens the phone's own share menu with the link. */
 async function sendLink() {
   try {
     await navigator.share({ title: APP_NAME, text: MESSAGE, url: WELCOME_URL });
@@ -35,11 +36,13 @@ async function sendLink() {
   }
 }
 
+/** Copies the link, in the way this browser allows. */
 async function copyLink() {
   const isCopied = (await copyWithClipboard()) || copyWithSelection();
   showToast(isCopied ? 'Link copied' : 'That didn’t copy. Press and hold the link to copy it.');
 }
 
+/** The usual way to copy. Returns false where the browser refuses it. */
 async function copyWithClipboard() {
   try {
     await navigator.clipboard.writeText(WELCOME_URL);
@@ -51,7 +54,7 @@ async function copyWithClipboard() {
 
 /** The older way, for browsers that don't allow the clipboard. It leaves the link selected. */
 function copyWithSelection() {
-  const link = $('#shUrl');
+  const link = $('#shareAddress');
   if (!link) return false;
   getSelection().selectAllChildren(link);
   try {

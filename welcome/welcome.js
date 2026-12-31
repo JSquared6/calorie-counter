@@ -2,9 +2,28 @@
 // app's data. The page stands alone, so it doesn't use the app's code either.
 'use strict';
 
+/**
+ * The element with an id.
+ * @param {string} id
+ */
 const $ = (id) => document.getElementById(id);
+/**
+ * The value, or the nearest end of the range it falls outside of.
+ * @param {number} value
+ * @param {number} min
+ * @param {number} max
+ */
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+/**
+ * A number without decimals, as in `2,100`.
+ * @param {number} value
+ */
 const wholeNumber = (value) => Math.round(value).toLocaleString('en-US');
+/**
+ * How much of a target is reached, up to 100 percent.
+ * @param {number} value
+ * @param {number} target
+ */
 const percentOf = (value, target) => Math.min(100, (value / target) * 100);
 
 // Every list of four numbers here is calories, then grams of protein, carbs and fat. They are the app's own numbers.
@@ -28,6 +47,7 @@ const DINNER_FOODS = [
 /** Indexes in DINNER_FOODS. */
 const chosenFoods = new Set();
 
+/** Shows the day with the chosen foods in it: the dial, the calories left, and the three bars. */
 function showDial() {
   const totals = EATEN_SO_FAR.map((eaten, index) =>
     [...chosenFoods].reduce((sum, food) => sum + DINNER_FOODS[food][index], eaten),
@@ -38,17 +58,17 @@ function showDial() {
   $('words').textContent = left < 0 ? 'calories over 2,100' : 'calories left of 2,100';
   [...$('macs').children].forEach((bar, index) => {
     const grams = totals[index + 1];
-    bar.querySelector('b').textContent = grams;
+    bar.querySelector('b').textContent = String(grams);
     bar.querySelector('s').style.width = `${percentOf(grams, TARGETS[index + 1])}%`;
   });
 }
 
 $('foods').addEventListener('click', (event) => {
-  const button = event.target.closest('button');
+  const button = /** @type {Element} */ (event.target).closest('button');
   if (!button) return;
   const food = Number(button.dataset.i);
   if (!chosenFoods.delete(food)) chosenFoods.add(food);
-  button.setAttribute('aria-pressed', chosenFoods.has(food));
+  button.setAttribute('aria-pressed', String(chosenFoods.has(food)));
   showDial();
 });
 showDial();
@@ -64,7 +84,10 @@ const FIRST_SHOWN_STEP = 3; // 1 cup
 const STEP_WIDTH = 20; // px, the width of `.ruler i` in welcome.css
 const DRAG_STARTS_AT = 3; // px
 
-/** How many steps a key moves. Home and End go past the end, and stop there. */
+/**
+ * How many steps a key moves. Home and End go past the end, and stop there.
+ * @type {Record<string, number>}
+ */
 const KEY_STEPS = {
   ArrowLeft: -1,
   ArrowDown: -1,
@@ -78,19 +101,29 @@ const KEY_STEPS = {
 
 let currentStep = -1;
 
+/**
+ * The cups at a step of the ruler.
+ * @param {number} step
+ */
 const cupsAt = (step) => (step + 1) / STEPS_PER_CUP;
+/** The step that stands under the middle line now. */
 const stepAtScroll = () => Math.round(ruler.scrollLeft / STEP_WIDTH);
 
+/** Draws the ruler, with a number at every whole cup. */
 function drawTicks() {
   for (let step = 0; step <= LAST_STEP; step++) {
     const tick = ruler.appendChild(document.createElement('i'));
     const cups = cupsAt(step);
     if (!Number.isInteger(cups)) continue;
     tick.className = 'M';
-    tick.appendChild(document.createElement('b')).textContent = cups;
+    tick.appendChild(document.createElement('b')).textContent = String(cups);
   }
 }
 
+/**
+ * Shows the numbers that belong to a step.
+ * @param {number} wantedStep may lie past the ends
+ */
 function showAmount(wantedStep) {
   const step = clamp(wantedStep, 0, LAST_STEP);
   if (step === currentStep) return;
@@ -98,9 +131,9 @@ function showAmount(wantedStep) {
   const cups = cupsAt(step);
   const unit = cups > 1 ? 'cups' : 'cup';
   const amounts = ONE_CUP.map((amount) => amount * cups);
-  $('q').textContent = cups;
+  $('q').textContent = String(cups);
   $('unit').textContent = unit;
-  ruler.setAttribute('aria-valuenow', cups);
+  ruler.setAttribute('aria-valuenow', String(cups));
   ruler.setAttribute('aria-valuetext', `${cups} ${unit}, ${wholeNumber(amounts[0])} calories`);
   [...$('nut').children].forEach((row, index) => {
     const isCalories = index === 0;
@@ -110,6 +143,10 @@ function showAmount(wantedStep) {
   });
 }
 
+/**
+ * Moves the ruler to a step and shows its numbers.
+ * @param {number} step may lie past the ends
+ */
 function goToStep(step) {
   showAmount(step);
   ruler.scrollLeft = clamp(step, 0, LAST_STEP) * STEP_WIDTH;
@@ -123,10 +160,14 @@ ruler.addEventListener('keydown', (event) => {
   goToStep(currentStep + steps);
 });
 
-/** Where a mouse drag began: `{ x, scrollLeft }`. Fingers scroll the ruler by themselves. */
+/**
+ * Where a mouse drag began. Fingers scroll the ruler by themselves.
+ * @type {{ x: number, scrollLeft: number } | null}
+ */
 let dragStart = null;
 let hasDragged = false;
 
+/** Lets go of the ruler, which then settles on the nearest step. */
 function endDrag() {
   if (!dragStart) return;
   dragStart = null;

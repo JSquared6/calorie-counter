@@ -1,0 +1,7 @@
+{
+  // The type check of the tools, which run in Node.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"], "lib": ["ES2023"] },
+  "include": ["tools", "tests/modules.js"],
+  "exclude": []
+}

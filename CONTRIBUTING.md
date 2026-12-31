@@ -7,7 +7,7 @@ Everything you need is in this repository. You need Node.js 22 or newer, and Chr
 ```sh
 npm install      # the tools for checking. The app itself has no dependencies
 npm start        # the app at http://127.0.0.1:8080/calorie-counter/
-npm test         # about 15 seconds
+npm test         # about 30 seconds
 ```
 
 Change a file, reload the page, and you see it. `npm start` leaves the service worker out, because it would keep showing the old files. `npm start -- --offline` includes it.
@@ -19,11 +19,12 @@ Then read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), which takes about ten mi
 | I want to… | Go to |
 | --- | --- |
 | change words on a screen | search for the words in `js/screens/` |
-| change a colour or a distance | the tokens at the top of `styles.css` |
+| change a colour or a distance | `css/tokens.css` |
 | change how the daily target is worked out | `js/domain/targets.js`, then `npm run montecarlo` |
 | teach the search another word for a food | `js/data/synonyms.js` |
 | teach recipes an ingredient, or what it weighs | `js/data/grocery-data.js` |
 | add a food to the built-in list | `tools/foods/*.tsv`, then `tools/build-foods.py` |
+| change how something looks | the file in `css/` with the name of that part |
 | change what is saved | "A new saved field" below |
 | see what a function does | `npm run docs`, or hover over it in your editor |
 
@@ -38,7 +39,8 @@ Then read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), which takes about ten mi
 1. Describe it in `js/state/model.js`, and give it a first value in `createBlankState()`.
 2. Check it in `js/state/hydrate.js`. A field that isn't there is dropped the next time the app opens.
 3. When old data has to change, raise `SCHEMA_VERSION` in `js/config.js` and add a step to `js/state/migrations.js`. Never drop what people logged.
-4. Backups hold the whole record, so there is nothing to do for them.
+4. Change it with a function in `js/domain/` that calls `changeRecord()`. That saves it too. Screens call your function: `state` is read-only for everyone else.
+5. Backups hold the whole record, so there is nothing to do for them.
 
 ### A bug
 Write a test that fails first, then fix it. The test stays.
@@ -47,9 +49,9 @@ Write a test that fails first, then fix it. The test stays.
 
 | Command | What it answers |
 | --- | --- |
-| `npm run check` | Is every file kept offline? Does nothing call another website? Do the version numbers agree? Do the layers hold? |
-| `npm run lint` | Are there mistakes, unused names, or functions that are too long or tangled? |
-| `npm run types` | Do the types in the comments agree with the code? |
+| `npm run check` | Is every file kept offline? Does nothing call another website? Do the version numbers agree? Do the layers hold? Do the guides name things that exist? |
+| `npm run lint` | Are there mistakes, unused names, unexplained numbers, functions without a comment, or functions that are too long or tangled? |
+| `npm run types` | Do the types in the comments agree with the code? It runs three times, because the app (`tsconfig.json`), the workers (`tsconfig.workers.json`) and the tools (`tsconfig.tools.json`) know different things: a page, a worker, Node. The tests aren't checked, apart from `tests/modules.js`. Nor is null: the compiler won't warn when a value that can be null is used as a number |
 | `npm run format` | Lays the code out. Never argue about layout |
 | `npm run docs:check` | Is every exported function described? |
 | `npm test` | Do the parts and screens behave? |
@@ -58,13 +60,15 @@ Write a test that fails first, then fix it. The test stays.
 | `npm run fuzz` | Does it survive random and hostile input? |
 | `npm run soak -- 10` | Does ten minutes of clumsy use lose data, leak memory or crash? |
 | `npm run montecarlo -- 2000` | Are the targets of 2,000 simulated people safe? |
-| `npm run gate` | All of the above, in a few minutes. `-- --full` for the long version |
+| `npm run mutate js/domain/targets.js` | Which rules in this file does no test guard? It changes them one at a time and runs the tests. Slow, so it isn't in the gate. Use it after writing tests |
+| `npm run gate` | All of the above but `mutate`, in a few minutes. `-- --full` for the long version |
 
 ## How the code is written
 
 - **One job per file.** When you can't say what a file is for in one sentence, it is two files.
 - **Full words.** `quantity`, not `q`. The exceptions are the saved field names, which are on people's phones already.
-- **Names for numbers.** `MAX_DEFICIT_KCAL`, with the unit in the name when it isn't obvious.
+- **Names for numbers.** `MAX_DEFICIT_KCAL`, with the unit in the name when it isn't obvious. `npm run lint` lets through only the plain ones, such as 0, 1, 2, 10 and 100.
+- **A comment on every function** that says what it does, with its parameters. `npm run lint` asks for it.
 - **Comments say why.** The code says what.
 - **True or false reads as a question:** `isOpen`, `hasTouchedPage`, `canSend`.
 - **The same work looks the same.** `openX()` opens a sheet, `saveX()` returns what needs fixing or `''`, `xHtml()` returns HTML, `wireX()` adds its handlers, `parseX()` reads text.
@@ -73,23 +77,11 @@ Write a test that fails first, then fix it. The test stays.
 - **Import and export in the plain form only:** `import { a, b } from './file.js'` and `export const a`. No `import { a as b }`, no `import *`, no `export { a }` at the end. Browsers can read those, but `tests/modules.js` can't, and `npm run lint` refuses them. Exported names are unique for the same reason.
 - **Nothing new to install** in the app itself.
 
-## Short names on the page
+## Names on the page
 
-Element ids, classes and colour tokens are older than the rest and still short. An id is a letter for its sheet and a word or letter for its part: `pQ` is the quantity on the portion sheet. New ones get full words.
+Element ids, classes, `data-` attributes and colour tokens are full words too. An id begins with its sheet or screen, then says its part: `portionQuantity`, `trayMeal`, `setupSkip`. Classes say what something is (`row-action`), not how it looks.
 
-| Prefix | Where | | Prefix | Where |
-| --- | --- | --- | --- | --- |
-| `a` | Add food | | `q` | Quick calories |
-| `b` | Weight and sizes | | `r` | Recipe text and review |
-| `cam` | Scanner | | `s` | Same as yesterday |
-| `ci` | Weekly check-in | | `sh` | Share |
-| `f` | A food of one's own, a product label | | `t` | Log tray, daily target |
-| `g` | Goal, walkthrough | | `w`, `wt` | Water, setup |
-| `l` | One ingredient | | `y` | You, and about you |
-| `m` | A logged meal | | `n_` | One field for each nutrient |
-| `p` | Portion, and preferences on You | | `e`, `h` | Behind a logged row, installing |
-
-After the prefix: `Q` quantity, `U` unit, `M` meal, `X` 0.5× to 2×, `Sum` the total line. In `styles.css`, `--m-p`, `--m-c` and `--m-f` are the colours of protein, carbs and fat, `--f-d` and `--f-b` the fonts for headings and text, `--r` the corner radius. `.sw` is a row that swipes, `.ic` an icon button, `.at` a time.
+The styles are in `css/`, one file for each part of the app, and `index.html` links them in order: `tokens.css` with the colours and distances first, then the parts, and last the rules for every control (`touch.css`, `small-screens.css`, `feedback.css`). A new file has to be linked there and listed in `ASSETS`.
 
 ## How the tests are laid out
 

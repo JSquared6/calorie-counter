@@ -13,7 +13,7 @@ import {
 import { areNutrientsWithinLimits, KCAL, scaleNutrients, sumNutrients } from '../core/nutrients.js';
 import { newId } from '../core/objects.js';
 import { MEALS } from '../state/model.js';
-import { save, state } from '../state/store.js';
+import { changeRecord, state } from '../state/store.js';
 import { findFood, startingQuantity, withWeights } from './foods.js';
 
 /** @typedef {import('../state/model.js').LogEntry} LogEntry */
@@ -23,30 +23,44 @@ import { findFood, startingQuantity, withWeights } from './foods.js';
 /** The name of an entry that is only a number of calories. */
 export const QUICK_CALORIES = 'Quick calories';
 
-/** Everything eaten on a day, in the order it was logged. */
+/**
+ * Everything eaten on a day, in the order it was logged.
+ * @param {string} date
+ */
 export const entriesOn = (date) => state.log.filter((entry) => entry.date === date);
 
-/** The nutrients of some entries together. */
+/**
+ * The nutrients of some entries together.
+ * @param {LogEntry[]} entries
+ */
 export const totalOf = (entries) => sumNutrients(entries.map((entry) => entry.n));
 
-/** The nutrients of a day. */
+/**
+ * The nutrients of a day.
+ * @param {string} date
+ */
 export const totalsOn = (date) => totalOf(entriesOn(date));
 
-/** The entry with an id, or undefined. */
+/**
+ * The entry with an id, or undefined.
+ * @param {string} id
+ */
 export const findEntry = (id) => state.log.find((entry) => entry.id === id);
 
 /* ---------- adding and changing ---------- */
 
 /**
- * @typedef {{ date: string, meal: string, at: string }} LogPlace
+ * @typedef {{ date: string, meal: LogEntry['meal'], at: string }} LogPlace
  * Where something is logged: the day, the meal and the time.
  */
 
-/** Adds a finished entry and gives it an id. */
+/**
+ * Adds a finished entry and gives it an id.
+ * @param {Omit<LogEntry, 'id'> & { id?: string }} entry
+ */
 export function addEntry(entry) {
   const added = { id: newId(), ...entry };
-  state.log.push(added);
-  save();
+  changeRecord(({ log }) => log.push(added));
   return added;
 }
 
@@ -74,15 +88,26 @@ export function logFood({ date, meal, at }, food, quantity, unit) {
   });
 }
 
-/** Logs an entry again somewhere else. Its numbers stay as they were. */
+/**
+ * Logs an entry again somewhere else. Its numbers stay as they were.
+ * @param {LogEntry} entry
+ * @param {{ date: string, meal?: LogEntry['meal'], at?: string }} place
+ */
 export const logAgain = (entry, { date, meal = entry.meal, at = entry.at }) =>
   addEntry({ ...entry, id: newId(), date, at, meal, n: [...entry.n] });
 
-/** Changes some fields of some entries. */
+/**
+ * Changes some fields of some entries.
+ * @param {string[]} ids
+ * @param {Partial<LogEntry>} changes
+ */
 export function updateEntries(ids, changes) {
   const changed = new Set(ids);
-  state.log = state.log.map((entry) => (changed.has(entry.id) ? { ...entry, ...changes } : entry));
-  save();
+  changeRecord((record) => {
+    record.log = record.log.map((entry) =>
+      changed.has(entry.id) ? { ...entry, ...changes } : entry,
+    );
+  });
 }
 
 /* ---------- a day, as it was eaten ---------- */
@@ -96,7 +121,7 @@ const USUAL_TIME = { b: '08:00', l: '12:30', s: '15:30', n: '18:30', '': '23:59'
 /**
  * @typedef {object} MealGroup
  * Things eaten together.
- * @property {string} meal
+ * @property {LogEntry['meal']} meal
  * @property {string} at the time of the first one, or `''`
  * @property {number} startsAt minutes since midnight
  * @property {LogEntry[]} entries
@@ -108,7 +133,12 @@ const USUAL_TIME = { b: '08:00', l: '12:30', s: '15:30', n: '18:30', '': '23:59'
  * @returns {MealGroup[]}
  */
 export function mealGroupsOn(date) {
+  /**
+   * Where an entry sits in the day, in minutes since midnight.
+   * @param {LogEntry} entry
+   */
   const minutesOf = (entry) => minutesOfDay(entry.at || USUAL_TIME[entry.meal]);
+  /** @type {MealGroup[]} */
   const groups = [];
   for (const entry of entriesOn(date).sort((a, b) => minutesOf(a) - minutesOf(b))) {
     const minutes = minutesOf(entry);
@@ -124,9 +154,12 @@ export function mealGroupsOn(date) {
   return groups;
 }
 
-/** `8:15 AM, Breakfast`, with whatever of it is known. */
+/**
+ * `8:15 AM, Breakfast`, with whatever of it is known.
+ * @param {{ at: string, meal: LogEntry['meal'] }} entry
+ */
 export const mealGroupName = ({ at, meal }) =>
-  [formatClockTime(at), MEALS[meal]].filter(Boolean).join(', ') || 'No time set';
+  [formatClockTime(at), meal && MEALS[meal]].filter(Boolean).join(', ') || 'No time set';
 
 /* ---------- days of eating ---------- */
 
@@ -137,6 +170,8 @@ export const mealGroupName = ({ at, meal }) =>
 
 /**
  * The days from one to another that have food logged, oldest first.
+ * @param {string} from
+ * @param {string} to
  * @returns {EatenDay[]}
  */
 export function eatenDays(from, to) {
@@ -165,7 +200,9 @@ export function fullDays(days) {
 
 /* ---------- what this person usually has ---------- */
 
+/* Which foods count as usual: how far back to look, how many to list, and how fast an old one fades. */
 const USUAL_FOODS_DAYS = 90;
+const MOST_USUAL_FOODS = 25;
 const SAME_MEAL_WEIGHT = 3;
 const FADING_DAYS = 21;
 
@@ -176,7 +213,7 @@ const FADING_DAYS = 21;
  * @param {number} [most]
  * @returns {LogEntry[]}
  */
-export function usualFoods(meal, most = 25) {
+export function usualFoods(meal, most = MOST_USUAL_FOODS) {
   const now = today();
   const from = addDays(now, -USUAL_FOODS_DAYS);
   const foods = new Map();
@@ -197,7 +234,10 @@ export function usualFoods(meal, most = 25) {
     .map(({ latest }) => latest);
 }
 
-/** The last time a food was logged, or undefined. */
+/**
+ * The last time a food was logged, or undefined.
+ * @param {string} key
+ */
 export const lastEntryOf = (key) => state.log.findLast((entry) => entry.key === key);
 
 /**
@@ -229,11 +269,15 @@ export const nutrientsFromEntry = (entry, food) => (quantity, unit) => {
   return food.nutrientsFor(quantity, unit);
 };
 
-/** Takes entries out of the log. */
+/**
+ * Takes entries out of the log.
+ * @param {string[]} ids
+ */
 export function removeEntries(ids) {
   const removed = new Set(ids);
-  state.log = state.log.filter((entry) => !removed.has(entry.id));
-  save();
+  changeRecord((record) => {
+    record.log = record.log.filter((entry) => !removed.has(entry.id));
+  });
 }
 
 /**

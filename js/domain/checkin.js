@@ -4,7 +4,7 @@
  */
 import { addDays, DAYS_PER_WEEK, daysBetween, today } from '../core/dates.js';
 import { average, clamp, isNumberBetween, roundToTen } from '../core/numbers.js';
-import { state } from '../state/store.js';
+import { changeProfile, state } from '../state/store.js';
 import { recentWeighInsFrom, trendKg, weighIns, weightSlope } from './body.js';
 import { eatenDays, fullDays } from './food-log.js';
 import {
@@ -21,7 +21,10 @@ export const NEEDED = { fullDays: 14, weighIns: 3 };
 
 const LEARNING_DAYS = 28;
 
-/** A burn outside this range means some food went unlogged. */
+/**
+ * A burn outside this range means some food went unlogged.
+ * @type {import('../core/limits.js').Range}
+ */
 const BELIEVABLE_BURN = [1000, 6500];
 
 /** Full days of food needed in the last two weeks and in the last one, and how old the last weigh-in may be. */
@@ -29,6 +32,8 @@ const RECENT = { inTwoWeeks: 8, inOneWeek: 3, weighInDays: 10 };
 
 const DAYS_BETWEEN_CHECKINS = DAYS_PER_WEEK;
 const SMALLEST_CHANGE_KCAL = 50;
+
+/** @typedef {import('./food-log.js').EatenDay} EatenDay */
 
 /**
  * @typedef {object} LearnedBurn
@@ -46,8 +51,13 @@ const SMALLEST_CHANGE_KCAL = 50;
 /**
  * Old numbers say little about now, so a check-in also needs recent days. After a break, that has to be logged past
  * first.
+ * @param {EatenDay[]} days
  */
 function isRecentEnough(days) {
+  /**
+   * How many of the full days are from the last `count` days.
+   * @param {number} count
+   */
   const daysSince = (count) => days.filter(({ date }) => date >= addDays(today(), -count)).length;
   const lastWeighIn = weighIns().findLast(({ date }) => date <= today());
   return (
@@ -130,7 +140,6 @@ export function checkinOffer() {
  * @param {CheckinOffer} offer
  */
 export function acceptCheckin({ burn, next }) {
-  state.profile.burn = burn;
-  if (next.reached) Object.assign(state.profile, { goal: 'keep', goalKg: null });
+  changeProfile(next.reached ? { burn, goal: 'keep', goalKg: null } : { burn });
   setTarget(next, 'checkin');
 }

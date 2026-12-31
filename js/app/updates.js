@@ -91,7 +91,7 @@ export function applyUpdate() {
   }
   flush();
   isUpdateAccepted = true;
-  $('#updGo').textContent = 'Updating…';
+  $('#updateNow').textContent = 'Updating…';
   if (registration?.waiting) registration.waiting.postMessage('SKIP_WAITING');
   else location.reload();
 }
@@ -122,15 +122,15 @@ export async function checkForUpdate() {
   );
 }
 
-$('#updGo').addEventListener('click', applyUpdate);
+$('#updateNow').addEventListener('click', applyUpdate);
 /** Closes the popup until the next version, and says where the update can still be found. */
 function installLater() {
   putOffUpdate();
   showToast('You can install it any time from You.');
   if (route.name === 'you') render();
 }
-$('#updX').addEventListener('click', installLater);
-$('#updPopup').addEventListener('close', () => {
+$('#updateLater').addEventListener('click', installLater);
+$('#updatePopup').addEventListener('close', () => {
   // Closed with the phone's Back button. When the app closed it, to make way for something else, it isn't due now.
   if (shouldOfferUpdate()) installLater();
 });

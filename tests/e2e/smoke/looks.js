@@ -1,5 +1,6 @@
 // How the app looks to people who need less motion, or more contrast.
 
+/** For people who asked their phone for less motion, the big moments stand still. */
 export async function checkReducedMotion({ page, check }) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const isStill = await page.evaluate(() => {
@@ -21,13 +22,17 @@ export async function checkReducedMotion({ page, check }) {
  */
 function findPaleText() {
   const LOWEST_CONTRAST = 4.5;
+  /** The numbers in a CSS colour: red, green, blue, and how solid it is when that is given. */
   const channelsOf = (color) => (color.match(/[\d.]+/g) || []).map(Number);
+  /** A colour channel as an amount of light (the sRGB formula in WCAG). */
   const linear = (channel) => {
     const share = channel / 255;
     return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
   };
+  /** How bright a colour is to the eye, from 0 to 1 (WCAG). */
   const luminance = ([red, green, blue]) =>
     0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+  /** The first solid colour behind an element. */
   const backgroundOf = (element) => {
     for (let behind = element; behind; behind = behind.parentElement) {
       const color = channelsOf(getComputedStyle(behind).backgroundColor);
@@ -35,8 +40,10 @@ function findPaleText() {
     }
     return [255, 255, 255];
   };
+  /** True when some text stands in the element itself, not only in one inside it. */
   const hasOwnText = (element) =>
     [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.data.trim());
+  /** True for text that people have to be able to read. Drawings and switched-off buttons are left out. */
   const isRead = (element) =>
     element.getClientRects().length > 0 &&
     hasOwnText(element) &&
@@ -52,6 +59,7 @@ function findPaleText() {
   });
 }
 
+/** Measures the contrast of all text, on every screen, in light and dark. */
 export async function checkContrast({ page, check }) {
   for (const theme of ['light', 'dark']) {
     const pale = [];

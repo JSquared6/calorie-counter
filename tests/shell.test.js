@@ -6,20 +6,21 @@ import { profile, quick, ready } from './app-driver.js';
 describe('calm moments', () => {
   test('setup and a saved meal each get one, with the name escaped', async () => {
     const app = await ready();
+    /** The words of the moment on screen, or `''`. */
     const m = () => (app.$('#moment').hidden ? '' : app.$('#moment').textContent);
     expect(m()).toBe('');
     app.get(`${profile} saveBodyRecord(today(), { kg: 76 }); state.settings.welcomed = false`);
     await app.go('#welcome/5');
-    await app.submit('#wForm');
+    await app.submit('#setupForm');
     await sleep(20);
     expect(m()).toBe('');
-    await app.tap('#gSkip');
+    await app.tap('#guideSkip');
     expect(m()).toMatch(/all set.*calories a day/);
     await quick(app, 'Oats', 300);
     await app.tap('[data-group="0"]');
-    await app.tap('#mFav');
-    app.fill('#mName', '<b>Usual</b>');
-    await app.submit('#mSave');
+    await app.tap('#mealFavorite');
+    app.fill('#favoriteName', '<b>Usual</b>');
+    await app.submit('#favoriteForm');
     expect(m()).toMatch(/<b>Usual<\/b> saved/);
   });
 });
@@ -30,11 +31,24 @@ describe('the shell', () => {
     await app.go('#nope/at/all');
     expect(app.w.location.hash).toBe('#today');
     await app.go('#you');
-    await app.tap('#pTheme [data-v="dark"]');
+    await app.tap('#themeChoice [data-choice="dark"]');
     expect(app.w.document.documentElement.dataset.theme).toBe('dark');
     expect(
       [...app.w.document.querySelectorAll('meta[name=theme-color]')].map((m) => m.content),
     ).toEqual(['#0E1110', '#0E1110']);
+  });
+  test('what one sheet does when it closes is not done for the next one', async () => {
+    const app = await ready();
+    app.run(() => {
+      window.closed = [];
+      openSheet('First', '', { onClose: () => window.closed.push('first') });
+      openSheet('Second', '');
+      closeSheet();
+      openSheet('Third', '', { onClose: () => window.closed.push('third') });
+      closeSheet();
+    });
+    await sleep(20);
+    expect(app.w.closed).toEqual(['third']);
   });
   test('a screen that fails to draw shows a card with a way out, and the others still work', async () => {
     const app = await ready();
@@ -75,10 +89,11 @@ describe('the shell', () => {
 
 describe('sharing the app', () => {
   const LINK = 'https://jsquared6.github.io/calorie-counter/welcome/';
+  /** Opens the sheet to share the app. */
   const open = async (before) => {
     const app = await ready({ before });
     await app.go('#you');
-    await app.tap('#yShare');
+    await app.tap('#openShare');
     return app;
   };
   test('Send the link hands the phone the welcome page and nothing about the person', async () => {
@@ -89,8 +104,8 @@ describe('sharing the app', () => {
       };
     });
     expect(app.$('.code').getAttribute('src')).toBe('icons/welcome-code.png');
-    expect(app.$('#shUrl').textContent).toBe(LINK);
-    await app.tap('#shSend');
+    expect(app.$('#shareAddress').textContent).toBe(LINK);
+    await app.tap('#shareSend');
     expect(sent).toHaveLength(1);
     expect(sent[0].url).toBe(LINK);
     expect(Object.keys(sent[0]).sort()).toEqual(['text', 'title', 'url']);
@@ -112,12 +127,12 @@ describe('sharing the app', () => {
         },
       });
     });
-    await app.tap('#shSend');
+    await app.tap('#shareSend');
     await sleep(10);
     expect(copied).toEqual([]);
     expect(app.$('#toast').classList.contains('on')).toBe(false);
     why = 'NotAllowedError';
-    await app.tap('#shSend');
+    await app.tap('#shareSend');
     await sleep(10);
     expect(copied).toEqual([LINK]);
     expect(app.toast()).toMatch(/Link copied/);
@@ -125,9 +140,9 @@ describe('sharing the app', () => {
   });
   test('without a share menu there is only Copy; when copying fails too, the link is selected and the app says so', async () => {
     const app = await open();
-    expect(app.$('#shSend')).toBe(null);
+    expect(app.$('#shareSend')).toBe(null);
     app.w.document.execCommand = () => false;
-    await app.tap('#shCopy');
+    await app.tap('#shareCopy');
     await sleep(10);
     expect(app.toast()).toMatch(/Press and hold/);
     expect(String(app.w.getSelection())).toBe(LINK);
@@ -157,13 +172,15 @@ describe('the update popup', () => {
     await app.get('registerServiceWorker()');
     return { app, registration, worker };
   };
+  /** The person puts the app away and opens it again so many minutes later. */
   const comeBack = (app, minutesLater) =>
     app.run((minutes) => {
       const now = Date.now();
       Date.now = () => now + minutes * 60 * 1000;
       document.dispatchEvent(new Event('visibilitychange'));
     }, minutesLater);
-  const popup = (app) => app.$('#updPopup');
+  /** The message that offers a new version. */
+  const popup = (app) => app.$('#updatePopup');
 
   test('regression: coming back to the app looks for a new version, without waiting half an hour', async () => {
     const { app, registration } = await readyWithServiceWorker();
@@ -187,19 +204,19 @@ describe('the update popup', () => {
       offerUpdate();
     });
     expect(popup(app).textContent).toMatch(/Update available.*Update now.*Later/s);
-    await app.tap('#updGo');
+    await app.tap('#updateNow');
     expect(app.get('window.sent')).toEqual(['SKIP_WAITING']);
-    expect(app.$('#updGo').textContent).toBe('Updating…');
+    expect(app.$('#updateNow').textContent).toBe('Updating…');
   });
   test('Later closes it until the next version, and You still offers the update', async () => {
     const app = await ready();
     app.get('offerUpdate()');
-    await app.tap('#updX');
+    await app.tap('#updateLater');
     app.get('syncUpdatePopup()');
     expect(popup(app).open).toBe(false);
     expect(app.toast()).toMatch(/from You/);
     await app.go('#you');
-    expect(app.$('#yUpd').textContent).toMatch(/Update available/);
+    expect(app.$('#updateRow').textContent).toMatch(/Update available/);
     app.get('offerUpdate()');
     expect(popup(app).open).toBe(true);
   });

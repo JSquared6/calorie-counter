@@ -16,10 +16,12 @@ function measureScreen() {
   const SMALLEST_TAP = 48;
   const SMALLEST_FIELD_TEXT = 16;
   const sheet = document.querySelector('#sheet');
-  const popup = document.querySelector('#updPopup');
+  const popup = document.querySelector('#updatePopup');
   const root = popup.open ? popup : sheet.open ? sheet : document.body;
+  /** True for an element that a person can see. */
   const isVisible = (element) =>
     element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
+  /** The visible elements that fit a selector, in the open sheet or else the page. */
   const findVisible = (selector) => [...root.querySelectorAll(selector)].filter(isVisible);
 
   const controls = findVisible(
@@ -45,36 +47,41 @@ function measureScreen() {
     A page too wide for a phone makes it zoom out, and innerWidth grows with it: so the real width is passed in. */
 function findCutOff(screenWidth) {
   const sheet = document.querySelector('#sheet');
-  const popup = document.querySelector('#updPopup');
+  const popup = document.querySelector('#updatePopup');
   const root = popup.open ? popup : sheet.open ? sheet : document.body;
   const found = new Set();
+  /** The visible elements that fit a selector, in the open sheet or else the page. */
   const findAll = (selector) =>
     [...root.querySelectorAll(selector)].filter(
       (element) =>
         element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden',
     );
+  /** How a report names an element: its id, class or tag, and the start of its text. */
   const nameOf = (element) =>
     `${element.id || element.className || element.tagName} ${element.textContent.trim().slice(0, 14)}`;
   const range = document.createRange();
+  /** The box around each line of an element's text. */
   const textBoxes = (element) => {
     range.selectNodeContents(element);
     return [...range.getClientRects()].filter((box) => box.width > 0);
   };
+  /** True when two boxes cover each other by more than the slack. */
   const overlap = (a, b, slack) =>
     a.left < b.right - 1 &&
     b.left < a.right - 1 &&
     a.top < b.bottom - slack &&
     b.top < a.bottom - slack;
 
-  const boxes = 'button:not(.wheel),.tabbar a,.mac,.btn,.tile,.sum,h1,h2,.f,.rows div';
+  const boxes = 'button:not(.wheel),.tabbar a,.macro,.btn,.tile,.sum,h1,h2,.field,.rows div';
   for (const element of findAll(boxes)) {
     if (element.closest('#toast,#moment')) continue;
     const box = element.getBoundingClientRect();
+    /** True for text that sticks out of the box around it. */
     const isOutside = (text) => text.left < box.left - 1.5 || text.right > box.right + 1.5;
     if (textBoxes(element).some(isOutside)) found.add(`spill ${nameOf(element)}`);
   }
 
-  const macros = [...root.querySelectorAll('.mac span,.mac b')].map((element) => {
+  const macros = [...root.querySelectorAll('.macro span,.macro b')].map((element) => {
     range.selectNodeContents(element);
     return range.getBoundingClientRect();
   });
@@ -85,7 +92,7 @@ function findCutOff(screenWidth) {
   });
 
   for (const button of findAll(
-    popup.open ? 'button' : sheet.open ? '.sheet-h button' : '.tabbar a,#addBtn',
+    popup.open ? 'button' : sheet.open ? '.sheet-heading button' : '.tabbar a,#logButton',
   )) {
     const box = button.getBoundingClientRect();
     const onTop = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
@@ -93,13 +100,13 @@ function findCutOff(screenWidth) {
     if (!isInside || !button.contains(onTop)) found.add(`out of reach ${nameOf(button)}`);
   }
 
-  const camera = root.querySelector('.cam:not([hidden])')?.getBoundingClientRect();
+  const camera = root.querySelector('.camera:not([hidden])')?.getBoundingClientRect();
   if (camera) {
     const isOnItsSide = innerWidth > innerHeight;
     if (camera.width < 120 || (isOnItsSide && camera.bottom > innerHeight)) {
       found.add('camera cut off');
     }
-    for (const element of root.querySelectorAll('#camT,.scan .btn,#camC')) {
+    for (const element of root.querySelectorAll('#cameraText,.scan .btn,#codeField')) {
       if (overlap(element.getBoundingClientRect(), camera, 1)) {
         found.add(`camera covers ${nameOf(element)}`);
       }
@@ -114,6 +121,7 @@ function findCutOff(screenWidth) {
   return [...found];
 }
 
+/** Collects the layout faults of every screen that is looked at, and reports them together at the end. */
 export class LayoutChecks {
   #page;
   #browserSettings;
@@ -134,6 +142,7 @@ export class LayoutChecks {
     await this.#page.evaluate(() => dispatchEvent(new Event('resize')));
   }
 
+  /** Gives the page a screen size and a text size, and waits until it has settled. */
   async #setSize([width, height, textSize = USUAL_TEXT], settleMs) {
     await this.#page.setViewportSize({ width, height });
     await this.setTextSize(textSize);
@@ -159,6 +168,7 @@ export class LayoutChecks {
 
   /** Larger text in the browser's settings has to make the app's text larger too. */
   async checkTextSize(check) {
+    /** The size of the text in three places. */
     const measure = () =>
       this.#page.evaluate(() =>
         ['body', 'h1', '.hero small'].map((selector) =>
@@ -173,7 +183,9 @@ export class LayoutChecks {
     check('text follows the size set in the browser', follows, `${usual} became ${large}`);
   }
 
+  /** Turns everything that was found on the way into checks. */
   report(check) {
+    /** The first few faults, on one line. */
     const some = (faults, count) => faults.slice(0, count).join(' | ');
     check('every control is at least 48×48 px', !this.#small.length, some(this.#small, 8));
     check('nothing is wider than the screen', !this.#wide.length, some(this.#wide));

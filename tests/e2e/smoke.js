@@ -70,11 +70,13 @@ runScript(async () => {
   return allPassed;
 });
 
+/** Someone's first visit is to an address that doesn't exist: they are sent to the app. */
 async function checkWrongAddress(browser, site, check) {
   const context = await browser.newContext();
   const page = await context.newPage();
   const errors = collectErrors(page);
   await page.goto(`${site.base}old/link`);
+  /** True once the page has left the wrong address for one inside the app. */
   const isMoved = (url) => String(url).startsWith(site.base) && !String(url).includes('old');
   await page.waitForURL(isMoved, { timeout: 10000 }).catch(() => {});
   await waitForApp(page).catch(() => {});
@@ -86,6 +88,7 @@ async function checkWrongAddress(browser, site, check) {
   await context.close();
 }
 
+/** With the app installed, an address that doesn't exist opens the app as well. */
 async function checkInstalledWrongAddress({ site, page, check }) {
   const response = await page.goto(`${site.base}typo/here`);
   await waitForApp(page).catch(() => {});
@@ -98,6 +101,7 @@ async function checkInstalledWrongAddress({ site, page, check }) {
 /** Opens the app, waits until all of it is on the phone, and turns the network off. */
 async function openAndGoOffline({ site, context, page, check, look }) {
   const BARCODE_FILES = 64;
+  /** How many parts of the product list the phone has kept. Runs in the page. */
   const countBarcodeFiles = async () => {
     const name = (await caches.keys()).find((key) => key.includes('-barcodes-'));
     return name ? (await (await caches.open(name)).keys()).length : 0;

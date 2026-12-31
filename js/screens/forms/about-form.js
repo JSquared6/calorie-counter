@@ -17,10 +17,12 @@ import {
   usesUsUnits,
   weightUnit,
 } from '../../domain/units.js';
-import { save, state } from '../../state/store.js';
+import { changeProfile, state } from '../../state/store.js';
 import { choiceList, choiceRow, choiceValue, textField, wireChoices } from '../../ui/controls.js';
 
 const YOUNGEST_AGE = 13;
+/** @typedef {import('../../state/model.js').Profile} Profile */
+
 const EARLIEST_BIRTH_YEAR = 1900;
 
 /** Two weights this close show as the same number, so it isn't a new weigh-in. */
@@ -32,14 +34,18 @@ const SEXES = [
   ['', 'Rather not say'],
 ];
 
+/**
+ * The fields for height: feet and inches, or centimetres.
+ * @param {number | null} cm
+ */
 function heightFields(cm) {
-  if (!usesUsUnits()) return textField('yCm', 'Height (cm)', cm ? Number(cm.toFixed(1)) : '');
+  if (!usesUsUnits()) return textField('heightCm', 'Height (cm)', cm ? Number(cm.toFixed(1)) : '');
   const inches = cm ? toHalfInches(cm) : null;
   const feetShown = inches ? Math.floor(inches / INCHES_PER_FOOT) : '';
   const inchesShown = inches ? Number((inches % INCHES_PER_FOOT).toFixed(1)) : '';
-  return `<div class="f"><span>Height</span><div class="g2 tight">
-    <input id="yFt" type="text" inputmode="numeric" autocomplete="off" aria-label="Feet" placeholder="ft" value="${feetShown}">
-    <input id="yIn" type="text" inputmode="decimal" autocomplete="off" aria-label="Inches" placeholder="in" value="${inchesShown}">
+  return `<div class="field"><span>Height</span><div class="two-columns tight">
+    <input id="heightFeet" type="text" inputmode="numeric" autocomplete="off" aria-label="Feet" placeholder="ft" value="${feetShown}">
+    <input id="heightInches" type="text" inputmode="decimal" autocomplete="off" aria-label="Inches" placeholder="in" value="${inchesShown}">
   </div></div>`;
 }
 
@@ -50,30 +56,30 @@ function heightFields(cm) {
 export function aboutForm(asksWeight) {
   const { name, sex, born, cm, activity } = state.profile;
   const lastWeighIn = latestWeighIn();
-  const nameField = textField('yName', 'What should we call you? (optional)', name, {
+  const nameField = textField('personName', 'What should we call you? (optional)', name, {
     keyboard: 'text',
     attributes: `maxlength="${TEXT_MAX.personName}"`,
   });
-  const bornField = textField('yBorn', 'Year you were born', born, {
+  const bornField = textField('birthYear', 'Year you were born', born, {
     keyboard: 'numeric',
     attributes: 'maxlength="4" placeholder="1990"',
   });
   const weightField = textField(
-    'yKg',
+    'weightNow',
     `Weight now (${weightUnit()})`,
     lastWeighIn ? editableWeight(lastWeighIn.kg) : '',
   );
   return `${nameField}
-    <div class="f"><span>Sex, for the calorie formula</span>${choiceRow('ySex', SEXES, sex, 'Sex')}</div>
-    <div class="g2">${bornField}${heightFields(cm)}</div>
+    <div class="field"><span>Sex, for the calorie formula</span>${choiceRow('sexChoice', SEXES, sex, 'Sex')}</div>
+    <div class="two-columns">${bornField}${heightFields(cm)}</div>
     ${asksWeight ? weightField : ''}
-    <div class="f"><span>A normal week</span>${choiceList('yAct', ACTIVITY_LEVELS, activity, 'A normal week')}</div>`;
+    <div class="field"><span>A normal week</span>${choiceList('activityChoice', ACTIVITY_LEVELS, activity, 'A normal week')}</div>`;
 }
 
 /** Makes the choices of {@link aboutForm} work, once it is on the page. */
 export function wireAboutForm() {
-  wireChoices('ySex');
-  wireChoices('yAct');
+  wireChoices('sexChoice');
+  wireChoices('activityChoice');
 }
 
 /**
@@ -81,14 +87,18 @@ export function wireAboutForm() {
  * have changed the units since the form opened.
  */
 function readHeight() {
-  const cmField = $('#yCm');
+  const cmField = $('#heightCm');
   if (cmField) return parseNumber(cmField.value);
-  const feet = parseNumber($('#yFt').value);
-  const inches = parseNumber($('#yIn').value);
+  const feet = parseNumber($('#heightFeet').value);
+  const inches = parseNumber($('#heightInches').value);
   if (feet == null && inches == null) return null;
   return ((feet || 0) * INCHES_PER_FOOT + (inches || 0)) * CM_PER_INCH;
 }
 
+/**
+ * What is wrong with a year of birth, or `''`.
+ * @param {number | null} born
+ */
 function birthYearProblem(born) {
   const thisYear = new Date().getFullYear();
   if (!Number.isInteger(born) || !isNumberBetween(born, EARLIEST_BIRTH_YEAR, thisYear)) {
@@ -104,9 +114,9 @@ function birthYearProblem(born) {
  * @returns {string} what needs fixing, or `''`
  */
 export function saveAboutForm(asksWeight) {
-  const born = parseNumber($('#yBorn').value);
+  const born = parseNumber($('#birthYear').value);
   const cm = readHeight();
-  const kg = asksWeight ? fromShownWeight(parseNumber($('#yKg').value)) : null;
+  const kg = asksWeight ? fromShownWeight(parseNumber($('#weightNow').value)) : null;
 
   const bornProblem = born == null ? '' : birthYearProblem(born);
   if (bornProblem) return bornProblem;
@@ -116,16 +126,15 @@ export function saveAboutForm(asksWeight) {
     return 'Your target needs your birth year, height and weight';
   }
 
-  Object.assign(state.profile, {
-    name: $('#yName').value.trim().slice(0, TEXT_MAX.personName),
-    sex: choiceValue('ySex'),
+  changeProfile({
+    name: $('#personName').value.trim().slice(0, TEXT_MAX.personName),
+    sex: /** @type {Profile['sex']} */ (choiceValue('sexChoice')),
     born,
     cm,
-    activity: choiceValue('yAct') || 'light',
+    activity: /** @type {Profile['activity']} */ (choiceValue('activityChoice') || 'light'),
   });
   const lastWeighIn = latestWeighIn();
   const isSameWeight = lastWeighIn && Math.abs(lastWeighIn.kg - kg) < SAME_WEIGHT_KG;
   if (kg != null && !isSameWeight) saveBodyRecord(today(), { kg });
-  save();
   return '';
 }

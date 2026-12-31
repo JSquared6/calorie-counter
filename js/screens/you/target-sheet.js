@@ -15,6 +15,8 @@ import { closeSheet, openSheet } from '../../ui/sheet.js';
 import { sounds } from '../../ui/sound.js';
 import { showToast } from '../../ui/toast.js';
 
+/** @typedef {import('../../state/model.js').Target} Target */
+
 /** What a person can set themselves. The lowest is the safe floor for women, the lower of the two. */
 const OWN_KCAL = { from: 1200, to: 10000 };
 const OWN_GRAMS_MAX = 1000;
@@ -22,25 +24,38 @@ const OWN_GRAMS_MAX = 1000;
 const RULER_SCALE = { ...OWN_KCAL, step: 25, stepsPerLabel: 4, unit: 'calories' };
 const RULER_START_KCAL = 2000;
 
-/** @param {import('../../domain/targets.js').Plan} plan */
+/**
+ * The suggested target with a button to take it, or what is missing for one.
+ * @param {import('../../domain/targets.js').Plan} plan
+ * @param {boolean} isMainChoice
+ */
 function suggestionHtml(plan, isMainChoice) {
   if (!plan) {
     return '<p class="muted">Add your birth year, height and weight under About you to get a suggestion.</p>';
   }
   return `<div class="sum"><b>${formatNumber(plan.kcal)}</b> cal suggested<span>You burn about ${formatNumber(plan.burn)} · ${formatNumber(plan.p)} g protein · ${formatNumber(plan.c)} g carbs · ${formatNumber(plan.f)} g fat</span></div>
     ${plan.note ? `<p class="muted">${escapeHtml(plan.note)}</p>` : ''}
-    <button class="btn${isMainChoice ? ' primary' : ''}" id="tPlan">Use the suggestion</button>`;
+    <button class="btn${isMainChoice ? ' primary' : ''}" id="targetUsePlan">Use the suggestion</button>`;
 }
 
+/**
+ * The form for a target of the person's own.
+ * @param {Target | null} target
+ * @param {boolean} isMainChoice
+ */
 function ownTargetForm(target, isMainChoice) {
+  /**
+   * A number of the present target as whole, or empty when there is none.
+   * @param {number} value
+   */
   const shown = (value) => (target ? String(Math.round(value)) : '');
   const { kcal, p, c, f } = target ?? {};
   const wholeNumbers = { keyboard: 'numeric' };
-  return `<form id="tForm" class="stack" autocomplete="off">
+  return `<form id="targetForm" class="stack" autocomplete="off">
     <p class="eyebrow">Or set your own</p>
-    <div class="amt"><input id="tK" class="lg" type="text" inputmode="numeric" autocomplete="off" aria-label="Calories a day" placeholder="—" value="${shown(kcal)}"><span>cal a day</span></div>
-    ${rulerHtml('tR', 'Calories a day')}
-    <div class="g2 g3">${textField('tP', 'Protein (g)', shown(p), wholeNumbers)}${textField('tC', 'Carbs (g)', shown(c), wholeNumbers)}${textField('tF', 'Fat (g)', shown(f), wholeNumbers)}</div>
+    <div class="amount-row"><input id="targetCalories" class="big-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Calories a day" placeholder="—" value="${shown(kcal)}"><span>cal a day</span></div>
+    ${rulerHtml('targetRuler', 'Calories a day')}
+    <div class="two-columns three-columns">${textField('targetProtein', 'Protein (g)', shown(p), wholeNumbers)}${textField('targetCarbs', 'Carbs (g)', shown(c), wholeNumbers)}${textField('targetFat', 'Fat (g)', shown(f), wholeNumbers)}</div>
     <button class="btn${isMainChoice ? ' primary' : ''}">Save my own</button>
   </form>`;
 }
@@ -57,8 +72,8 @@ export function openTarget() {
     { onClose: render },
   );
 
-  const kcalInput = $('#tK');
-  const ruler = wireRuler('tR', (kcal) => {
+  const kcalInput = $('#targetCalories');
+  const ruler = wireRuler('targetRuler', (kcal) => {
     kcalInput.value = String(kcal);
   });
   ruler.setScale(RULER_SCALE);
@@ -66,13 +81,13 @@ export function openTarget() {
   kcalInput.addEventListener('input', () => ruler.moveTo(parseNumber(kcalInput.value)));
   selectOnFocus(kcalInput);
 
-  $('#tPlan')?.addEventListener('click', () => {
+  $('#targetUsePlan')?.addEventListener('click', () => {
     setTarget(plan, 'plan');
     sounds.click();
     closeSheet();
     showToast(`Your target is now ${formatNumber(plan.kcal)}`);
   });
-  $('#tForm').addEventListener('submit', (event) => {
+  $('#targetForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const problem = saveOwnTarget();
     if (problem) {
@@ -85,10 +100,15 @@ export function openTarget() {
   });
 }
 
-/** @returns {string} what needs fixing, or `''` */
+/**
+ * Saves a typed target. Returns what is wrong, or `''`.
+ * @returns {string} what needs fixing, or `''`
+ */
 function saveOwnTarget() {
-  const kcal = parseNumber($('#tK').value);
-  const grams = ['tP', 'tC', 'tF'].map((id) => parseNumber($('#' + id).value));
+  const kcal = parseNumber($('#targetCalories').value);
+  const grams = ['targetProtein', 'targetCarbs', 'targetFat'].map((id) =>
+    parseNumber($('#' + id).value),
+  );
   if (!isNumberBetween(kcal, OWN_KCAL.from, OWN_KCAL.to)) {
     return `Choose between ${formatNumber(OWN_KCAL.from)} and ${formatNumber(OWN_KCAL.to)} calories. Going lower needs a doctor’s help.`;
   }

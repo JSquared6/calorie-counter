@@ -16,7 +16,9 @@ import { CREDIT_LINE } from './credit.js';
 import { ALL_FIELDS, nutrientField, nutrientFields, readNutrientFields } from './label-fields.js';
 
 /** @typedef {import('../../state/model.js').Product} Product */
+/** @typedef {import('../../core/nutrients.js').Nutrients} Nutrients */
 
+/** @type {import('../../core/limits.js').Range} */
 const GRAMS_IN_ONE = [0.1, 5000];
 
 /** Labels round calories to whole numbers from here on. */
@@ -50,25 +52,31 @@ export function openProductLabel(product, { back, onDone, onDelete }) {
   const inOneUnit = known
     ? scaleNutrients(known.per100g, known.gramsPerUnit / 100).map(asOnLabel)
     : null;
-  openSheet(known ? 'Unit and nutrition' : 'New product', formHtml(known, inOneUnit, onDelete), {
-    back,
-    onClose: render,
-  });
+  openSheet(
+    known ? 'Unit and nutrition' : 'New product',
+    formHtml(known, inOneUnit, Boolean(onDelete)),
+    {
+      back,
+      onClose: render,
+    },
+  );
 
-  const unitName = () => cleanUnitName($('#fUnit').value.slice(0, TEXT_MAX.productUnit));
+  /** What one unit is called, as typed now. */
+  const unitName = () => cleanUnitName($('#unitField').value.slice(0, TEXT_MAX.productUnit));
+  /** Shows the name of the unit above the numbers, and marks its chip. */
   const showUnit = () => {
-    $('#fOne').textContent = `In one ${unitName()}`;
-    setPressed($$('#fUnits button'), (chip) => chip.dataset.u === unitName());
+    $('#perUnitHeading').textContent = `In one ${unitName()}`;
+    setPressed($$('#unitChips button'), (chip) => chip.dataset.unit === unitName());
   };
   showUnit();
-  $('#fUnits').addEventListener('click', (event) => {
-    const chip = event.target.closest('[data-u]');
+  $('#unitChips').addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-unit]');
     if (!chip) return;
-    $('#fUnit').value = chip.dataset.u;
+    $('#unitField').value = chip.dataset.unit;
     haptics.tap();
     showUnit();
   });
-  $('#fUnit').addEventListener('input', showUnit);
+  $('#unitField').addEventListener('input', showUnit);
 
   /** Which nutrients the person has typed. */
   const touched = new Set();
@@ -76,8 +84,12 @@ export function openProductLabel(product, { back, onDone, onDelete }) {
     nutrientField(index).addEventListener('input', () => touched.add(index));
   });
   // when the weight changes, each number nobody touched follows it
+  /**
+   * True for a number that was known and hasn't been typed over, so rounding doesn't change it.
+   * @param {number} index
+   */
   const isUntouched = (index) => known?.per100g[index] != null && !touched.has(index);
-  $('#fG').addEventListener('input', () => {
+  $('#foodGrams').addEventListener('input', () => {
     const grams = readGrams();
     if (!grams) return;
     NUTRIENTS.forEach((_, index) => {
@@ -87,7 +99,7 @@ export function openProductLabel(product, { back, onDone, onDelete }) {
     });
   });
 
-  $('#fForm').addEventListener('submit', (event) => {
+  $('#foodForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const { product: result, problem } = readForm(product, unitName(), isUntouched);
     if (problem) {
@@ -97,45 +109,59 @@ export function openProductLabel(product, { back, onDone, onDelete }) {
     haptics.tap();
     onDone(result);
   });
-  $('#fDel')?.addEventListener('click', (event) =>
+  $('#foodDelete')?.addEventListener('click', (event) =>
     confirmOnSecondTap(event.target, 'Tap again to delete', onDelete),
   );
 }
 
-const readGrams = () => parseWeight($('#fG').value, true);
+/** The weight of one unit in grams, as typed now. */
+const readGrams = () => parseWeight($('#foodGrams').value, true);
 
+/**
+ * The form that copies a label.
+ * @param {Product | null} known
+ * @param {Nutrients | null} inOneUnit
+ * @param {boolean} hasDelete
+ */
 function formHtml(known, inOneUnit, hasDelete) {
+  /**
+   * Options for a field that takes words, where the others take numbers.
+   * @param {string} attributes
+   */
   const text = (attributes) => ({ keyboard: 'text', attributes });
   const unitChips = COMMON_UNITS.map(
-    (unit) => `<button type="button" class="chip" data-u="${unit}">${unit}</button>`,
+    (unit) => `<button type="button" class="chip" data-unit="${unit}">${unit}</button>`,
   );
   let saveWords = known ? 'Use these' : 'Next';
   if (hasDelete) saveWords = 'Save';
-  return `<form id="fForm" class="stack" autocomplete="off">
+  return `<form id="foodForm" class="stack" autocomplete="off">
       ${known ? '' : '<p class="muted">This one isn’t in the list yet. Copy the label once, and it’s saved under this barcode.</p>'}
-      ${textField('fName', 'Name', known?.name, text(`maxlength="${TEXT_MAX.productName}" placeholder="Iced tea"`))}
+      ${textField('foodName', 'Name', known?.name, text(`maxlength="${TEXT_MAX.productName}" placeholder="Iced tea"`))}
       <div class="stack tightest">
-        ${textField('fUnit', 'You have it by the', known?.unitName || 'serving', text(`maxlength="${TEXT_MAX.productUnit}" autocapitalize="none" placeholder="scoop"`))}
-        <div class="chips wrap" id="fUnits">${unitChips.join('')}</div>
+        ${textField('unitField', 'You have it by the', known?.unitName || 'serving', text(`maxlength="${TEXT_MAX.productUnit}" autocapitalize="none" placeholder="scoop"`))}
+        <div class="chips wrap" id="unitChips">${unitChips.join('')}</div>
       </div>
-      <div class="g2">
-        ${textField('fG', 'Grams or mL in one', known?.gramsPerUnit || '', text('maxlength="20" placeholder="16.9 fl oz"'))}
+      <div class="two-columns">
+        ${textField('foodGrams', 'Grams or mL in one', known?.gramsPerUnit || '', text('maxlength="20" placeholder="16.9 fl oz"'))}
         ${textField('fDef', 'Usual amount', known?.defaultUnits || 1)}
       </div>
-      <p class="eyebrow" id="fOne"></p>
+      <p class="eyebrow" id="perUnitHeading"></p>
       ${nutrientFields(inOneUnit, ALL_FIELDS)}
       <button class="btn primary">${saveWords}</button>
     </form>
-    ${hasDelete ? '<button class="btn plain" id="fDel">Delete this product</button><p class="muted center">Days you already logged keep their numbers.</p>' : ''}
+    ${hasDelete ? '<button class="btn plain" id="foodDelete">Delete this product</button><p class="muted center">Days you already logged keep their numbers.</p>' : ''}
     ${known?.src === 'off' ? CREDIT_LINE : ''}`;
 }
 
 /**
  * Reads the form.
+ * @param {Partial<Product> & { code: string }} product
+ * @param {string} unitName
+ * @param {(index: number) => boolean} isUntouched
  * @returns {{ product?: Product, problem?: string }}
  */
 function readForm(product, unitName, isUntouched) {
-  const name = $('#fName').value.trim().slice(0, TEXT_MAX.productName);
+  const name = $('#foodName').value.trim().slice(0, TEXT_MAX.productName);
   const grams = readGrams();
   const { nutrients, problem } = readNutrientFields(ALL_FIELDS);
   const usualUnits = parseNumber($('#fDef').value) ?? 1;

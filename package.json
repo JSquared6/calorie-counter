@@ -7,7 +7,7 @@
     "start": "node tools/serve.js",
     "check": "node tools/check.js",
     "lint": "eslint . --max-warnings 0",
-    "types": "tsc -p .",
+    "types": "tsc -p . && tsc -p tsconfig.workers.json && tsc -p tsconfig.tools.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "docs": "typedoc",
@@ -18,20 +18,23 @@
     "perf": "node tests/e2e/perf.js",
     "soak": "node tests/e2e/soak.js",
     "montecarlo": "node tests/montecarlo.js",
+    "mutate": "node tools/mutate.js",
     "gate": "node tools/gate.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@types/node": "^26.6.12",
     "eslint": "10.17.0",
     "eslint-plugin-jsdoc": "65.12.0",
+    "espree": "^11.2.0",
     "fake-indexeddb": "^6.2.8",
-    "fast-check": "^4.11.0",
+    "fast-check": "^5.0.1",
     "globals": "17.15.1",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.3.0",
     "playwright-core": "^1.65.2",
     "prettier": "3.10.3",
     "typedoc": "0.28.20",
     "typescript": "6.0.3",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   }
 }

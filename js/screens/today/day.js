@@ -12,8 +12,14 @@ export function shownDay() {
   return isDateKey(date) && date <= today() ? date : today();
 }
 
-/** Shows a day on Today. */
+/**
+ * Shows a day on Today.
+ * @param {string} date
+ */
 export const goToDay = (date) => go(date >= today() ? '#today' : '#today/' + date);
 
-/** The time new food starts with. Today that is now. For another day it would be a guess, so it stays blank. */
+/**
+ * The time new food starts with. Today that is now. For another day it would be a guess, so it stays blank.
+ * @param {string} date
+ */
 export const startingTime = (date) => (date === today() ? clockTimeNow() : '');

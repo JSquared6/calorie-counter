@@ -16,6 +16,7 @@ export const isBusy = () => $('#sheet').open || isOnSetupScreen();
 export let isUpdateWaiting = false;
 let isUpdatePutOff = false;
 
+/** True while a field has the cursor. */
 const isTyping = () => Boolean(document.activeElement?.matches('input, select, textarea'));
 
 /**
@@ -32,7 +33,7 @@ export function shouldOfferUpdate() {
 
 /** Opens or closes the update popup, whichever is right at the moment. */
 export function syncUpdatePopup() {
-  const popup = $('#updPopup');
+  const popup = $('#updatePopup');
   const shouldBeOpen = shouldOfferUpdate();
   if (shouldBeOpen && !popup.open) popup.showModal();
   if (!shouldBeOpen && popup.open) popup.close();
@@ -80,7 +81,7 @@ export function showSaveWarning(trouble) {
   const isShowingWorse = shownTrouble && shownTrouble !== 'low' && !isUrgent;
   if (dismissedTrouble === trouble || isShowingWorse) return;
   shownTrouble = trouble;
-  $('#saveWarnT').textContent = SAVE_WARNINGS[trouble];
+  $('#saveWarnText').textContent = SAVE_WARNINGS[trouble];
   $('#saveWarn').classList.toggle('urgent', isUrgent);
   $('#saveWarn').hidden = false;
   syncUpdatePopup();
@@ -97,7 +98,7 @@ export function clearSaveWarning() {
   if (wasUrgent) showToast('Saving works again');
 }
 
-$('#saveWarnX').addEventListener('click', () => {
+$('#saveWarnClose').addEventListener('click', () => {
   dismissedTrouble = shownTrouble;
   $('#saveWarn').hidden = true;
   syncUpdatePopup();

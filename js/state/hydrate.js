@@ -23,14 +23,18 @@ import { migrate } from './migrations.js';
 import {
   BARCODE_DIGITS,
   BODY_FIELDS,
-  BODY_SIZES,
+  BODY_SIZE_FIELDS,
   CHOICES,
   createBlankState,
   FOOD_KEY,
-  MEALS,
+  MEAL_LETTERS,
 } from './model.js';
 
 /** @typedef {import('./model.js').AppState} AppState */
+/** @typedef {import('./model.js').OwnFood} OwnFood */
+/** @typedef {import('./model.js').SavedRecord} SavedRecord */
+/** @typedef {import('./model.js').BodySize} BodySize a tape measurement */
+/** @typedef {import('../core/limits.js').Range} Range */
 
 /** The most records read of each kind, far above what years of use make. */
 const MOST = {
@@ -43,7 +47,9 @@ const MOST = {
   favorites: 5000,
 };
 
+/** @type {Range} */
 const TARGET_KCAL = [800, 20000];
+/** @type {Range} */
 const BURN_KCAL = [800, 8000];
 const EARLIEST_BIRTH_YEAR = 1900;
 const LATEST_TIMESTAMP = 8.64e15; // the last moment a Date can hold
@@ -51,21 +57,77 @@ const VERSION_NUMBER = /^\d{1,3}(\.\d{1,3}){2}$/;
 
 /* ---------- checking one value: the value if it is fine, else a safe default ---------- */
 
+/**
+ * A text cut to its longest length, or the fallback.
+ * @param {unknown} value
+ * @param {number} maxLength
+ * @param {string} [fallback]
+ */
 const textOr = (value, maxLength, fallback = '') =>
   typeof value === 'string' ? value.slice(0, maxLength) : fallback;
+/**
+ * A true or false, or the fallback.
+ * @param {unknown} value
+ * @param {boolean} fallback
+ */
 const booleanOr = (value, fallback) => (typeof value === 'boolean' ? value : fallback);
+/**
+ * One of the choices, or the fallback.
+ * @template {string | number} const T
+ * @param {any} value
+ * @param {readonly T[]} choices
+ * @param {T} fallback
+ * @returns {T}
+ */
 const choiceOr = (value, choices, fallback) => (choices.includes(value) ? value : fallback);
+/**
+ * A number within the limits of its field, or null for unknown.
+ * @param {unknown} value
+ * @param {keyof typeof import('../core/limits.js').LIMITS} limit
+ * @returns {number | null}
+ */
 const numberOrNull = (value, limit) => (isWithinLimit(value, limit) ? value : null);
+/**
+ * The weight of one unit, or null for unknown.
+ * @param {unknown} value
+ * @returns {number | null}
+ */
 const gramsOrNull = (value) => (isNumberBetween(value, ...UNIT_GRAMS) ? value : null);
+/**
+ * How many units. 1 when it can't be read, so the entry still counts.
+ * @param {unknown} value
+ */
 const quantityOf = (value) => numberOrNull(value, 'q') ?? 1;
+/**
+ * A record to read fields from, empty when there is none.
+ * @param {unknown} value
+ * @returns {SavedRecord}
+ */
 const recordOf = (value) =>
   value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+/**
+ * The records in a list. Anything else in it is dropped.
+ * @param {unknown} value
+ * @returns {SavedRecord[]}
+ */
 const recordsOf = (value) =>
   (Array.isArray(value) ? value : []).filter(
     (item) => item && typeof item === 'object' && !Array.isArray(item),
   );
-const foodKeyOf = (value) => (FOOD_KEY.test(value) ? value : '');
+/**
+ * A food key, or `''` for an entry that no food belongs to.
+ * @param {unknown} value
+ */
+const foodKeyOf = (value) => (typeof value === 'string' && FOOD_KEY.test(value) ? value : '');
+/**
+ * Where the numbers came from. Anything but Open Food Facts is the person's own.
+ * @param {unknown} value
+ */
 const sourceOf = (value) => /** @type {'' | 'off'} */ (value === 'off' ? 'off' : '');
+/**
+ * The eight nutrients, each within its limit or null.
+ * @param {unknown} value
+ */
 const nutrientsOf = (value) =>
   NUTRIENTS.map((_, index) =>
     numberOrNull(Array.isArray(value) ? value[index] : null, limitOfNutrient(index)),
@@ -74,6 +136,7 @@ const nutrientsOf = (value) =>
 /** Gives every record an id of its own, because edits and deletes act by id. */
 function makeIdChecker() {
   const taken = new Set();
+  /** @param {unknown} value */
   return (value) => {
     let id = textOr(value, TEXT_MAX.id);
     if (!id || taken.has(id)) id = newId();
@@ -82,12 +145,21 @@ function makeIdChecker() {
   };
 }
 
-/** One record a day, the last one read, oldest first. */
+/**
+ * One record a day, the last one read, oldest first.
+ * @template {{ date: string }} T
+ * @param {T[]} records
+ */
 const onePerDay = (records) =>
   [...new Map(records.map((record) => [record.date, record])).values()].sort(byDate);
 
 /* ---------- one branch at a time ---------- */
 
+/**
+ * The food log. An entry without a day is dropped, because no screen could show it.
+ * @param {unknown} data
+ * @param {(value: unknown) => string} uniqueId
+ */
 const readLog = (data, uniqueId) =>
   recordsOf(data)
     .filter((entry) => isDateKey(entry.date))
@@ -96,7 +168,7 @@ const readLog = (data, uniqueId) =>
       id: uniqueId(entry.id),
       date: entry.date,
       at: isClockTime(entry.at) ? entry.at : '',
-      meal: choiceOr(entry.meal, Object.keys(MEALS), ''),
+      meal: choiceOr(entry.meal, MEAL_LETTERS, ''),
       name: textOr(entry.name, TEXT_MAX.foodName),
       key: foodKeyOf(entry.key),
       q: quantityOf(entry.q),
@@ -105,14 +177,21 @@ const readLog = (data, uniqueId) =>
       n: nutrientsOf(entry.n),
     }));
 
-/** @returns {Record<keyof typeof BODY_SIZES, number | null>} */
+/**
+ * The tape measurements of one record.
+ * @param {SavedRecord} record
+ * @returns {Record<BodySize, number | null>}
+ */
 const readSizes = (record) =>
   /** @type {any} */ (
-    Object.fromEntries(
-      Object.keys(BODY_SIZES).map((size) => [size, numberOrNull(record[size], 'size')]),
-    )
+    Object.fromEntries(BODY_SIZE_FIELDS.map((size) => [size, numberOrNull(record[size], 'size')]))
   );
 
+/**
+ * Weigh-ins and measurements. A record with nothing measured is dropped.
+ * @param {unknown} data
+ * @param {(value: unknown) => string} uniqueId
+ */
 const readBody = (data, uniqueId) =>
   recordsOf(data)
     .filter((record) => isDateKey(record.date))
@@ -126,6 +205,10 @@ const readBody = (data, uniqueId) =>
     }))
     .filter((record) => BODY_FIELDS.some((field) => record[field] != null));
 
+/**
+ * The daily targets, one for each day they changed.
+ * @param {unknown} data
+ */
 const readTargets = (data) =>
   onePerDay(
     recordsOf(data)
@@ -141,6 +224,10 @@ const readTargets = (data) =>
       })),
   );
 
+/**
+ * The water drunk, one total a day.
+ * @param {unknown} data
+ */
 const readWater = (data) =>
   onePerDay(
     recordsOf(data)
@@ -149,6 +236,10 @@ const readWater = (data) =>
       .map(({ date, ml }) => ({ date, ml })),
   );
 
+/**
+ * The ingredient lines of a recipe.
+ * @param {unknown} data
+ */
 const readRecipeLines = (data) =>
   recordsOf(data)
     .slice(0, RECIPE_LINES_MAX)
@@ -164,12 +255,22 @@ const readRecipeLines = (data) =>
       mine: booleanOr(line.mine, false),
     }));
 
+/**
+ * How many servings a recipe makes, or 1.
+ * @param {unknown} value
+ */
 const servingsOr1 = (value) => (isRecipeServings(value) ? value : 1);
 
+/**
+ * The person's own foods, favorites and recipes.
+ * @param {unknown} data
+ * @param {(value: unknown) => string} uniqueId
+ */
 const readFoods = (data, uniqueId) =>
   recordsOf(data)
     .slice(0, MOST.foods)
     .map((food) => {
+      /** @type {OwnFood} */
       const read = {
         id: uniqueId(food.id),
         kind: choiceOr(food.kind, ['food', 'meal'], 'food'),
@@ -177,7 +278,7 @@ const readFoods = (data, uniqueId) =>
         serving: textOr(food.serving, TEXT_MAX.unit) || '1 serving',
         g: gramsOrNull(food.g),
         n: nutrientsOf(food.n),
-        items: (Array.isArray(food.items) ? food.items : [])
+        items: /** @type {unknown[]} */ (Array.isArray(food.items) ? food.items : [])
           .filter((item) => typeof item === 'string')
           .slice(0, MEAL_ITEMS_MAX)
           .map((item) => item.slice(0, TEXT_MAX.foodName)),
@@ -191,6 +292,10 @@ const readFoods = (data, uniqueId) =>
       return read;
     });
 
+/**
+ * The recipe that was being put in, or null when there was nothing in it.
+ * @param {unknown} data
+ */
 function readDraft(data) {
   const { name, makes, text, lines, fresh } = recordOf(data);
   const hasLines = Array.isArray(lines);
@@ -204,8 +309,16 @@ function readDraft(data) {
   };
 }
 
+/**
+ * The scanned products, one for each barcode.
+ * @param {unknown} data
+ */
 function readProducts(data) {
   const codes = new Set();
+  /**
+   * True the first time it sees a barcode.
+   * @param {string} code
+   */
   const isNewCode = (code) => !codes.has(code) && Boolean(codes.add(code));
   return recordsOf(data)
     .filter(({ code }) => typeof code === 'string' && BARCODE_DIGITS.test(code) && isNewCode(code))
@@ -222,6 +335,10 @@ function readProducts(data) {
     }));
 }
 
+/**
+ * The keys of the starred foods, each once.
+ * @param {unknown} data
+ */
 const readFavorites = (data) =>
   [
     ...new Set(
@@ -231,6 +348,10 @@ const readFavorites = (data) =>
     ),
   ].slice(0, MOST.favorites);
 
+/**
+ * The person's profile, with the default for each answer that can't be read.
+ * @param {unknown} data
+ */
 function readProfile(data) {
   const profile = recordOf(data);
   const isBirthYear =
@@ -250,8 +371,16 @@ function readProfile(data) {
   };
 }
 
+/**
+ * The settings, with the default for each one that can't be read.
+ * @param {unknown} data
+ */
 function readSettings(data) {
   const settings = recordOf(data);
+  /**
+   * A day, or `''` for never.
+   * @param {unknown} value
+   */
   const dayOrBlank = (value) => (isDateKey(value) ? value : '');
   const isVersion = typeof settings.seen === 'string' && VERSION_NUMBER.test(settings.seen);
   const isCount = Number.isInteger(settings.entriesAtBackup) && settings.entriesAtBackup >= 0;
@@ -267,7 +396,7 @@ function readSettings(data) {
     entriesAtBackup: isCount ? settings.entriesAtBackup : 0,
     seen: isVersion ? settings.seen : '',
     water: booleanOr(settings.water, true),
-    waterGoal: numberOrNull(settings.waterGoal, 'wGoal'),
+    waterGoal: numberOrNull(settings.waterGoal, 'waterGoal'),
     glass: numberOrNull(settings.glass, 'glass'),
   };
 }
@@ -278,6 +407,7 @@ const MAY_HOLD_UNSAFE_KEYS = /__proto__|constructor|prototype|\\u/;
 /**
  * A deep copy without keys that could tamper with every object. The slow key-by-key pass runs only when such a word is
  * in there at all: on years of data it made opening the app take a second longer on a slow phone.
+ * @param {unknown} data
  */
 function copySafely(data) {
   const json = JSON.stringify(data);
@@ -294,6 +424,7 @@ export function hydrate(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return createBlankState();
   const data = migrate(copySafely(input));
   const uniqueId = makeIdChecker();
+  /** @type {AppState} */
   const state = {
     ...createBlankState(),
     log: readLog(data.log, uniqueId),

@@ -6,7 +6,8 @@
  * @module core/dates
  */
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+/** Milliseconds in a day of 24 hours. */
+export const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /** Days in a week. */
 export const DAYS_PER_WEEK = 7;
@@ -15,7 +16,10 @@ const DATE_KEY = /^\d{4}-\d\d-\d\d$/;
 const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const LOCALE = 'en-US';
 
-/** Two digits: `7` becomes `"07"`. */
+/**
+ * Two digits: `7` becomes `"07"`.
+ * @param {number} number
+ */
 export const padTwo = (number) => String(number).padStart(2, '0');
 
 /**
@@ -29,7 +33,11 @@ export const dateKeyOf = (date) =>
 /** Today's date key. */
 export const today = () => dateKeyOf(new Date());
 
-/** True for a real day written as a date key. */
+/**
+ * True for a real day written as a date key.
+ * @param {unknown} value
+ * @returns {value is string}
+ */
 export const isDateKey = (value) =>
   typeof value === 'string' && DATE_KEY.test(value) && !isNaN(Date.parse(value + 'T00:00:00'));
 
@@ -44,26 +52,47 @@ export function toDate(dateKey, offsetDays = 0) {
   return new Date(year, month - 1, day + offsetDays);
 }
 
-/** The date key `count` days after `dateKey`, or before it when `count` is negative. */
+/**
+ * The date key `count` days after `dateKey`, or before it when `count` is negative.
+ * @param {string} dateKey
+ * @param {number} count
+ */
 export const addDays = (dateKey, count) => dateKeyOf(toDate(dateKey, count));
 
-/** Days since 1970, the same in every time zone, for measuring gaps. */
+/**
+ * Days since 1970, the same in every time zone, for measuring gaps.
+ * @param {string} dateKey
+ */
 export function dayNumber(dateKey) {
   const [year, month, day] = dateKey.split('-').map(Number);
   return Math.round(Date.UTC(year, month - 1, day) / MS_PER_DAY);
 }
 
-/** Whole days from one date key to a later one. */
+/**
+ * Whole days from one date key to a later one.
+ * @param {string} from
+ * @param {string} to
+ */
 export const daysBetween = (from, to) => dayNumber(to) - dayNumber(from);
 
-/** Sorts records that have a `date`, oldest first. */
+/**
+ * Sorts records that have a `date`, oldest first.
+ * @param {{ date: string }} a
+ * @param {{ date: string }} b
+ */
 export const byDate = (a, b) => (a.date < b.date ? -1 : Number(a.date > b.date));
 
-/** `Dec 30` */
+/**
+ * `Dec 30`
+ * @param {string} dateKey
+ */
 export const formatShortDate = (dateKey) =>
   toDate(dateKey).toLocaleDateString(LOCALE, { month: 'short', day: 'numeric' });
 
-/** `Today`, `Yesterday`, or `Wednesday, Dec 30`. */
+/**
+ * `Today`, `Yesterday`, or `Wednesday, Dec 30`.
+ * @param {string} dateKey
+ */
 export function formatDayName(dateKey) {
   if (dateKey === today()) return 'Today';
   if (dateKey === addDays(today(), -1)) return 'Yesterday';
@@ -74,14 +103,23 @@ export function formatDayName(dateKey) {
   });
 }
 
-/** True for a clock time such as `08:15`. */
+/**
+ * True for a clock time such as `08:15`.
+ * @param {unknown} value
+ * @returns {value is string}
+ */
 export const isClockTime = (value) => typeof value === 'string' && CLOCK_TIME.test(value);
 
-/** The clock time of a moment. */
+/**
+ * The clock time of a moment.
+ * @param {Date} date
+ */
 export const clockTimeOf = (date) => `${padTwo(date.getHours())}:${padTwo(date.getMinutes())}`;
 
 /** The clock time now. */
 export const clockTimeNow = () => clockTimeOf(new Date());
+
+const MINUTES_START = 3; // where the minutes stand in `08:15`
 
 /**
  * Splits a clock time into its numbers.
@@ -90,19 +128,29 @@ export const clockTimeNow = () => clockTimeOf(new Date());
  */
 export const splitClockTime = (time) => ({
   hour: Number(time.slice(0, 2)),
-  minute: Number(time.slice(3)),
+  minute: Number(time.slice(MINUTES_START)),
 });
 
-/** Minutes since midnight. */
+/**
+ * Minutes since midnight.
+ * @param {string} time
+ */
 export function minutesOfDay(time) {
   const { hour, minute } = splitClockTime(time);
   return hour * 60 + minute;
 }
 
-/** A clock time the way the phone shows times (`8:15 AM` or `08:15`), or `''` when there is none. */
+/** A day on which no country moved its clocks, so every time of the day exists. */
+const ORDINARY_DAY = { year: 2000, month: 0, day: 1 };
+
+/**
+ * A clock time the way the phone shows times (`8:15 AM` or `08:15`), or `''` when there is none.
+ * @param {string} time
+ */
 export function formatClockTime(time) {
   if (!isClockTime(time)) return '';
   const { hour, minute } = splitClockTime(time);
-  const anyDay = new Date(2000, 0, 1, hour, minute);
-  return anyDay.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const { year, month, day } = ORDINARY_DAY;
+  const moment = new Date(year, month, day, hour, minute);
+  return moment.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }

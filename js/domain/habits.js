@@ -5,11 +5,12 @@
 import { addDays, dayNumber, DAYS_PER_WEEK, toDate, today } from '../core/dates.js';
 import { average, formatNumber, roundToTen } from '../core/numbers.js';
 import { KCAL } from '../core/nutrients.js';
-import { MEALS } from '../state/model.js';
+import { MEAL_LETTERS, MEALS } from '../state/model.js';
 import { state } from '../state/store.js';
 import { eatenDays, fullDays } from './food-log.js';
 
 /** @typedef {import('./food-log.js').EatenDay} EatenDay */
+/** @typedef {import('../state/model.js').LogEntry} LogEntry */
 
 const DAYS_LOOKED_AT = 56;
 const FEWEST_DAYS = 14;
@@ -27,14 +28,25 @@ const STEADY_SPREAD = 0.12;
 const SUNDAY = 0;
 const SATURDAY = 6;
 
+/**
+ * How far values spread around their average, squared.
+ * @param {number[]} values
+ */
 const variance = (values) => {
   const mean = average(values);
   return average(values.map((value) => (value - mean) ** 2));
 };
 
+/**
+ * True for a Saturday or a Sunday.
+ * @param {{ date: string }} day
+ */
 const isWeekend = ({ date }) => [SUNDAY, SATURDAY].includes(toDate(date).getDay());
 
-/** Weekends against weekdays, said only when the gap is well clear of the usual ups and downs. */
+/**
+ * Weekends against weekdays, said only when the gap is well clear of the usual ups and downs.
+ * @param {EatenDay[]} days
+ */
 function weekendHabit(days) {
   const weekend = days.filter(isWeekend).map(({ kcal }) => kcal);
   const weekdays = days.filter((day) => !isWeekend(day)).map(({ kcal }) => kcal);
@@ -50,17 +62,23 @@ function weekendHabit(days) {
   return `You eat about ${size} calories ${gap > 0 ? 'more' : 'less'} a day on weekends than on weekdays.`;
 }
 
+/**
+ * Says which meal is the biggest, when most food has a meal and one clearly leads.
+ * @param {LogEntry[]} entries
+ */
 function biggestMealHabit(entries) {
+  /**
+   * The calories of some entries. Unknown ones count as none.
+   * @param {LogEntry[]} list
+   */
   const kcalOf = (list) => list.reduce((sum, entry) => sum + (entry.n[KCAL] || 0), 0);
   const total = kcalOf(entries);
   const areMealsNamed =
     kcalOf(entries.filter(({ meal }) => meal)) > total * BIGGEST_MEAL.namedShare;
-  const [first, second] = Object.keys(MEALS)
-    .map((meal) => ({
-      meal,
-      share: kcalOf(entries.filter((entry) => entry.meal === meal)) / total,
-    }))
-    .sort((a, b) => b.share - a.share);
+  const [first, second] = MEAL_LETTERS.map((meal) => ({
+    meal,
+    share: kcalOf(entries.filter((entry) => entry.meal === meal)) / total,
+  })).sort((a, b) => b.share - a.share);
   const isClear =
     first.share >= BIGGEST_MEAL.share && first.share - second.share >= BIGGEST_MEAL.lead;
   if (!areMealsNamed || !isClear) return '';
@@ -68,6 +86,11 @@ function biggestMealHabit(entries) {
   return `${MEALS[first.meal]} is your biggest meal, with about ${percent}% of the day’s calories.`;
 }
 
+/**
+ * Says which food is eaten on the most days, when that is often enough to mention.
+ * @param {LogEntry[]} entries
+ * @param {number} dayCount
+ */
 function favoriteFoodHabit(entries, dayCount) {
   const foods = new Map();
   for (const { key, name, date } of entries) {
@@ -80,6 +103,10 @@ function favoriteFoodHabit(entries, dayCount) {
   return `The food you have most often is ${favorite.name}: ${favorite.dates.size} of your last ${dayCount} logged days.`;
 }
 
+/**
+ * Says that the days are alike, when their calories stay close to the average.
+ * @param {EatenDay[]} days
+ */
 function steadyHabit(days) {
   const totals = days.map(({ kcal }) => kcal);
   const mean = average(totals);

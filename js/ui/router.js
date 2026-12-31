@@ -38,6 +38,7 @@ const CRASH_CARD = `<section class="tile wide"><h2>Something went wrong</h2>
 /** The screen drawn last, to know when to go back to the top of the page. */
 let drawnScreen = '';
 
+/** Marks the tab of the screen that is open, and hides the bar during the setup. */
 function updateTabBar() {
   for (const tab of $$('.tabbar a')) {
     if (tab.dataset.tab === route.name) tab.setAttribute('aria-current', 'page');

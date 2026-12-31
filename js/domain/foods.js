@@ -8,7 +8,7 @@ import { KCAL, NUTRIENTS, scaleNutrients } from '../core/nutrients.js';
 import { GRAMS_PER_OUNCE } from '../core/serving-size.js';
 import { toWords } from '../core/text.js';
 import { EVERYDAY_FOOD_COUNT, FOODS_TEXT } from '../data/foods-data.js';
-import { save, state } from '../state/store.js';
+import { changeRecord, state } from '../state/store.js';
 
 /** @typedef {import('../core/nutrients.js').Nutrients} Nutrients */
 /** @typedef {import('../state/model.js').Product} Product */
@@ -44,14 +44,23 @@ export const GRAM = { label: 'g', ug: 1 };
  */
 export const OUNCE = { label: 'oz', ug: GRAMS_PER_OUNCE };
 
-/** The units that are a weight, and not a thing. */
+/**
+ * The units that are a weight, and not a thing.
+ * @param {string} label
+ */
 export const isWeightUnit = (label) => label === 'g' || label === 'oz';
 
-/** Keeps the first unit of each name. */
+/**
+ * Keeps the first unit of each name.
+ * @param {Unit[]} units
+ */
 export const withoutRepeats = (units) =>
   units.filter((unit, index) => units.findIndex(({ label }) => label === unit.label) === index);
 
-/** Units with grams and ounces added, unless one of them is called that already. */
+/**
+ * Units with grams and ounces added, unless one of them is called that already.
+ * @param {Unit[]} units
+ */
 export const withWeights = (units) => withoutRepeats([...units, GRAM, OUNCE]);
 
 /* ---------- the built-in list ---------- */
@@ -59,6 +68,8 @@ export const withWeights = (units) => withoutRepeats([...units, GRAM, OUNCE]);
 /**
  * What a search looks at: the words of the name, and the other names people use for it (`coke` for cola). Each has a
  * space on both sides, so a word can be found by its start.
+ * @param {string} name
+ * @param {string} [otherNames] separated by `;`
  */
 export const searchableNames = (name, otherNames = '') => ({
   searchName: ` ${toWords(name)} `,
@@ -78,6 +89,7 @@ export const searchableNames = (name, otherNames = '') => ({
  * @property {string} searchName
  * @property {string} searchOtherNames
  * @property {string} otherNames separated by `;`
+ * @property {boolean} [isOwn] true for the person's own foods, which a search looks through as well
  */
 
 /** @type {BuiltInFood[] | null} */
@@ -109,18 +121,26 @@ export function builtInFoods() {
   return builtInList;
 }
 
-/** Reads `cup, diced~140|piece~20~6`: names with grams, and how many to start with where that isn't one. */
+/**
+ * Reads `cup, diced~140|piece~20~6`: names with grams, and how many to start with where that isn't one.
+ * @param {string} text
+ */
 function parsePortions(text) {
   if (!text) return [];
   return text.split('|').map((portion) => {
     const [label, grams, usualQuantity] = portion.split('~');
+    /** @type {Unit} */
     const unit = { label, ug: Number(grams) };
     if (usualQuantity) unit.usualQuantity = Number(usualQuantity);
     return unit;
   });
 }
 
-/** @returns {Food | null} */
+/**
+ * A food of the built-in list, ready to log.
+ * @param {string} key
+ * @returns {Food | null}
+ */
 function findBuiltInFood(key) {
   builtInFoods();
   const food = builtInByKey.get(key);
@@ -136,7 +156,11 @@ function findBuiltInFood(key) {
 
 /* ---------- the person's own ---------- */
 
-/** @returns {Food | null} */
+/**
+ * A food, favorite or recipe of the person's own, ready to log. Without a weight it can only be logged in servings.
+ * @param {string} id
+ * @returns {Food | null}
+ */
 function findOwnFood(id) {
   const own = state.foods.find((food) => food.id === id);
   if (!own) return null;
@@ -146,6 +170,11 @@ function findOwnFood(id) {
     name: own.name,
     own,
     units: own.g ? withWeights([serving]) : [serving],
+    /**
+     * Counts in servings when the food has no weight, and by weight otherwise.
+     * @param {number} quantity
+     * @param {Unit} unit
+     */
     nutrientsFor(quantity, unit) {
       const isServings = unit.label === own.serving || !own.g;
       return scaleNutrients(own.n, isServings ? quantity : (quantity * unit.ug) / own.g);
@@ -153,17 +182,37 @@ function findOwnFood(id) {
   };
 }
 
-/** The person's own version of a scanned product, or null. */
+/**
+ * Adds a food of the person's own, or puts it in place of the one with the same id.
+ * @param {OwnFood} food
+ */
+export function saveOwnFood(food) {
+  const isKnown = state.foods.some(({ id }) => id === food.id);
+  changeRecord((record) => {
+    record.foods = isKnown
+      ? record.foods.map((other) => (other.id === food.id ? food : other))
+      : [...record.foods, food];
+  });
+}
+
+/**
+ * The person's own version of a scanned product, or null.
+ * @param {string} code
+ */
 export const savedProduct = (code) =>
   state.barcodes.find((product) => product.code === code) ?? null;
 
-/** Adds a product, or puts it in place of the one with the same barcode. */
+/**
+ * Adds a product, or puts it in place of the one with the same barcode.
+ * @param {Product} product
+ */
 export function saveProduct(product) {
   const isKnown = Boolean(savedProduct(product.code));
-  state.barcodes = isKnown
-    ? state.barcodes.map((other) => (other.code === product.code ? product : other))
-    : [...state.barcodes, product];
-  save();
+  changeRecord((record) => {
+    record.barcodes = isKnown
+      ? record.barcodes.map((other) => (other.code === product.code ? product : other))
+      : [...record.barcodes, product];
+  });
 }
 
 /**
@@ -202,22 +251,56 @@ export function findFood(key) {
   return product && productAsFood(product);
 }
 
-/** The calories in some of a food. */
+/**
+ * The calories in some of a food.
+ * @param {Food} food
+ * @param {number} quantity
+ * @param {Unit} unit
+ */
 export const kcalIn = (food, quantity, unit) => food.nutrientsFor(quantity, unit)[KCAL];
+
+/* ---------- a recipe being put in ---------- */
+
+/** While typing, the draft is saved this long after the last key. */
+const TYPING_PAUSE_MS = 700;
+
+/**
+ * Keeps an unfinished recipe, or drops it.
+ * @param {import('../state/model.js').RecipeDraft | null} draft
+ * @param {{ isTyping?: boolean }} [options] while typing it is saved once the typing stops, and not at every letter
+ */
+export const setDraft = (draft, { isTyping = false } = {}) =>
+  changeRecord(
+    (record) => {
+      record.draft = draft;
+    },
+    isTyping ? { delayMs: TYPING_PAUSE_MS } : {},
+  );
 
 /* ---------- favorites ---------- */
 
-/** True for a saved meal, recipes included. */
-export const isSavedMeal = (food) => food.own?.kind === 'meal';
+/**
+ * True for a saved meal, recipes included.
+ * @param {Food} food
+ */
+export const isSavedMeal = ({ own }) => Boolean(own) && 'kind' in own && own.kind === 'meal';
 
-/** True for a food with a star. */
+/**
+ * True for a food with a star.
+ * @param {string} key
+ */
 export const isStarred = (key) => state.favs.includes(key);
 
-/** Stars a food, or takes the star off. */
+/**
+ * Stars a food, or takes the star off.
+ * @param {string} key
+ * @param {boolean} isOn
+ */
 export function setStarred(key, isOn) {
-  state.favs = state.favs.filter((starred) => starred !== key);
-  if (isOn) state.favs.push(key);
-  save();
+  changeRecord((record) => {
+    const others = record.favs.filter((starred) => starred !== key);
+    record.favs = isOn ? [...others, key] : others;
+  });
 }
 
 /** Keys of the favorites: saved meals, and any food with a star. The ones used last come first. */
@@ -227,6 +310,10 @@ export function favoriteKeys() {
     if (entry.key) lastUse.set(entry.key, position);
   });
   const meals = state.foods.filter(({ kind }) => kind === 'meal').map(({ id }) => 'c:' + id);
+  /**
+   * Where in the log a food was last used, or -1. Later is higher.
+   * @param {string} key
+   */
   const lastUseOf = (key) => lastUse.get(key) ?? -1;
   return [...new Set([...meals, ...state.favs])]
     .filter(findFood)
@@ -255,6 +342,10 @@ const COUNTED_THINGS = new RegExp(
     'pretzel|sachet|ball|bun|meal|jug|taco|cupcake|brownie)\\b',
 );
 
+/**
+ * The plural of a unit: `patty` is `patties`, `box` is `boxes`.
+ * @param {string} word
+ */
 function toPlural(word) {
   if (/(patty|pastry|gummy)$/.test(word)) return word.slice(0, -1) + 'ies';
   return word + (/(glass|sandwich|pouch|box)$/.test(word) ? 'es' : 's');

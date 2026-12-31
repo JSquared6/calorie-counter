@@ -5,6 +5,7 @@ const LEFT = [
   ...['0001101', '0011001', '0010011', '0111101', '0100011'],
   ...['0110001', '0101111', '0111011', '0110111', '0001011'],
 ];
+/** The same bars with black and white the other way round. */
 const swapped = (bars) => [...bars].map((bar) => (bar === '1' ? '0' : '1')).join('');
 const RIGHT = LEFT.map(swapped);
 /** The right half read backwards. Mixing it into the left half is how 13 digits fit in 12 places. */
@@ -21,6 +22,7 @@ const CHECK_DIGIT = [
   ...['MLLMML', 'MLLLMM', 'MLMLML', 'MLMLLM', 'MLLMLM'],
 ];
 
+/** The bars of the left six digits, each plain or mirrored as the first digit asks. */
 const drawLeft = (digits, pattern) =>
   digits.map((digit, at) => (pattern[at] === 'M' ? MIRRORED : LEFT)[digit]).join('');
 

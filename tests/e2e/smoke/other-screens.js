@@ -3,8 +3,10 @@ import { waitForApp } from '../browser.js';
 
 const TICK_WIDTH = 12;
 
+/** How many foods are logged. */
 const countEntries = (page) => page.evaluate(() => state.log.length);
 
+/** Everything after the first day: changing the log, water, the other screens, and sharing. */
 export async function walkOtherScreens(phone) {
   await swipeRow(phone);
   await turnRuler(phone);
@@ -14,6 +16,7 @@ export async function walkOtherScreens(phone) {
   await shareApp(phone);
 }
 
+/** Closes the open sheet and waits until it is gone. */
 async function closeSheetAndSettle(page) {
   await page.click('[data-close]');
   await page.waitForTimeout(100);
@@ -22,19 +25,19 @@ async function closeSheetAndSettle(page) {
 /** Moves a row the way a finger does: by scrolling. */
 async function swipeRow({ page, check, look }) {
   await page.evaluate(() => {
-    $('.sw').scrollLeft = 400;
+    $('.swipe-row').scrollLeft = 400;
   });
   await page.waitForTimeout(400);
   await look('swiped');
   const isShown = await page.evaluate(() => {
-    const row = $('.sw');
-    const box = row.querySelector('.del').getBoundingClientRect();
+    const row = $('.swipe-row');
+    const box = row.querySelector('.danger').getBoundingClientRect();
     const onTop = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-    return row.scrollLeft > 90 && Boolean(onTop.closest('.del')) && state.log.length === 2;
+    return row.scrollLeft > 90 && Boolean(onTop.closest('.danger')) && state.log.length === 2;
   });
   check('a swiped row shows Duplicate and Delete, and deletes nothing by itself', isShown);
 
-  await page.click('.sw .del');
+  await page.click('.swipe-row .danger');
   await page.waitForTimeout(100);
   const left = await countEntries(page);
   await page.click('#undo');
@@ -44,19 +47,20 @@ async function swipeRow({ page, check, look }) {
   );
 }
 
+/** Drags the ruler and sees the amount follow. */
 async function turnRuler({ page, check }) {
   await page.evaluate(() => openPortion('u:01123'));
   await page.waitForTimeout(300);
-  const before = Number(await page.inputValue('#pQ'));
+  const before = Number(await page.inputValue('#portionQuantity'));
   await page.evaluate(
     (distance) => {
-      $('#pR').scrollLeft += distance;
+      $('#portionRuler').scrollLeft += distance;
     },
     TICK_WIDTH * 3 + 4,
   );
   await page.waitForTimeout(500);
-  const after = Number(await page.inputValue('#pQ'));
-  const offTick = await page.evaluate((width) => $('#pR').scrollLeft % width, TICK_WIDTH);
+  const after = Number(await page.inputValue('#portionQuantity'));
+  const offTick = await page.evaluate((width) => $('#portionRuler').scrollLeft % width, TICK_WIDTH);
   check(
     'the ruler stops on a tick and sets the amount',
     after === before + 0.75 && offTick < 1,
@@ -66,19 +70,21 @@ async function turnRuler({ page, check }) {
   await page.waitForTimeout(100);
 }
 
+/** Opens a meal and the day's nutrients. */
 async function openMealAndDetail({ page, look }) {
-  await page.click('.meal-n[data-group]');
-  await page.click('#mFav');
+  await page.click('.meal-heading[data-group]');
+  await page.click('#mealFavorite');
   await look('meal');
   await closeSheetAndSettle(page);
-  await page.click('#macs');
+  await page.click('#macroRings');
   await look('detail');
   await closeSheetAndSettle(page);
 }
 
+/** Adds two glasses, takes one back, and adds a bottle on the water sheet. */
 async function drinkWater({ page, check, look }) {
-  await page.click('#wAdd');
-  await page.click('#wAdd');
+  await page.click('#waterAdd');
+  await page.click('#waterAdd');
   await page.click('#undo');
   const drunk = await page.evaluate(() => state.water.map(({ ml }) => formatVolume(ml)).join());
   check(
@@ -86,12 +92,12 @@ async function drinkWater({ page, check, look }) {
     drunk === '8 oz',
     drunk,
   );
-  await page.click('#wOpen');
-  await page.click('#wtForm summary');
+  await page.click('#waterOpen');
+  await page.click('#waterForm summary');
   await look('water');
   await page.click('[data-sip="16.9"]');
   await page.waitForTimeout(400);
-  const card = await page.textContent('#wOpen');
+  const card = await page.textContent('#waterOpen');
   check(
     'water: a bottle is two taps, and the card shows the total',
     /24\.9 \/ 64 oz/.test(card),
@@ -99,7 +105,9 @@ async function drinkWater({ page, check, look }) {
   );
 }
 
+/** Opens each screen, and the sheets of Progress and You, to look at their layout. */
 async function openEveryScreen({ page, look }) {
+  /** Changes the address, as a link does. */
   const goTo = (address) =>
     page.evaluate((hash) => {
       location.hash = hash;
@@ -111,16 +119,16 @@ async function openEveryScreen({ page, look }) {
   await goTo('#progress');
   await page.waitForSelector('#weigh');
   await page.click('#weigh');
-  await page.click('#bForm summary');
+  await page.click('#bodyForm summary');
   await look('weigh');
   await page.click('[data-close]');
 
   await goTo('#you');
-  await page.waitForSelector('#yTarget');
+  await page.waitForSelector('#openTarget');
   await page.evaluate(() => openInstallSteps());
   await look('home screen');
   await closeSheetAndSettle(page);
-  for (const row of ['#yAbout', '#yGoal', '#yTarget', '#yFoods']) {
+  for (const row of ['#openAbout', '#openGoal', '#openTarget', '#openMyFoods']) {
     await page.click(row);
     await look(row);
     await closeSheetAndSettle(page);
@@ -133,7 +141,7 @@ async function shareApp({ page, check, look }) {
     state.settings.theme = 'dark';
     applyTheme();
   });
-  await page.click('#yShare');
+  await page.click('#openShare');
   await look('share');
   const screenshot = (await page.locator('.code').screenshot()).toString('base64');
   const read = await page.evaluate(async (base64) => {
@@ -141,7 +149,7 @@ async function shareApp({ page, check, look }) {
     const reader = await loadZxing();
     const picture = new Blob([bytes], { type: 'image/png' });
     const [hit] = await reader.readBarcodes(picture, { formats: ['QRCode'] });
-    return { code: hit?.text, link: $('#shUrl').textContent, wanted: WELCOME_URL };
+    return { code: hit?.text, link: $('#shareAddress').textContent, wanted: WELCOME_URL };
   }, screenshot);
   check(
     'offline: the code to share reads as the welcome page',
@@ -156,6 +164,7 @@ async function shareApp({ page, check, look }) {
   await page.waitForTimeout(100);
 }
 
+/** Without a connection, a reload opens the app at every address. */
 export async function checkReloadsOffline({ site, page, check }) {
   const addresses = ['#today', '#you', 'index.html', 'index.html?x=1#progress', 'some/deep/path'];
   for (const address of addresses) {

@@ -24,7 +24,28 @@
 <link rel="icon" href="icons/gauge-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/gauge-apple-180.png">
 <script src="start-guard.js"></script>
-<link rel="stylesheet" href="styles.css">
+<!-- In this order: where two rules weigh the same, the later file wins. -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/today.css">
+<link rel="stylesheet" href="css/food-rows.css">
+<link rel="stylesheet" href="css/times.css">
+<link rel="stylesheet" href="css/notes.css">
+<link rel="stylesheet" href="css/buttons.css">
+<link rel="stylesheet" href="css/ruler.css">
+<link rel="stylesheet" href="css/fields.css">
+<link rel="stylesheet" href="css/logging.css">
+<link rel="stylesheet" href="css/sheets.css">
+<link rel="stylesheet" href="css/scanner.css">
+<link rel="stylesheet" href="css/tray.css">
+<link rel="stylesheet" href="css/charts.css">
+<link rel="stylesheet" href="css/setup.css">
+<link rel="stylesheet" href="css/bars.css">
+<link rel="stylesheet" href="css/moment.css">
+<link rel="stylesheet" href="css/touch.css">
+<link rel="stylesheet" href="css/small-screens.css">
+<link rel="stylesheet" href="css/feedback.css">
 </head>
 <body>
 <main id="view" tabindex="-1"></main>
@@ -33,13 +54,13 @@
   <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M12 18l4-5"/></svg>Today</a>
   <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/></svg>Progress</a>
   <a href="#you" data-tab="you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"/></svg>You</a>
-  <button id="addBtn" aria-label="Log food">+ Log</button>
+  <button id="logButton" aria-label="Log food">+ Log</button>
 </nav>
 
 <dialog id="sheet" aria-label="Details"><div id="sheetBody"></div></dialog>
-<dialog id="updPopup" aria-labelledby="updT" aria-describedby="updD"><h2 id="updT">Update available</h2><p id="updD">A new version of the app is ready. It takes a few seconds, and everything you logged stays.</p><button class="btn primary" id="updGo">Update now</button><button class="btn plain" id="updX">Later</button></dialog>
+<dialog id="updatePopup" aria-labelledby="updateTitle" aria-describedby="updateDetail"><h2 id="updateTitle">Update available</h2><p id="updateDetail">A new version of the app is ready. It takes a few seconds, and everything you logged stays.</p><button class="btn primary" id="updateNow">Update now</button><button class="btn plain" id="updateLater">Later</button></dialog>
 <!-- Floating bars: hidden until needed. -->
-<div id="saveWarn" hidden role="alert"><p id="saveWarnT"></p><div class="row"><button class="btn small primary" id="saveWarnGo">Save a backup</button><button class="linkbtn" id="saveWarnX">Not now</button></div></div>
+<div id="saveWarn" hidden role="alert"><p id="saveWarnText"></p><div class="row"><button class="btn small primary" id="saveWarnBackup">Save a backup</button><button class="linkbtn" id="saveWarnClose">Not now</button></div></div>
 <div id="moment" hidden role="status"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="1"/><path d="M15 25l6.5 6.5L34 18" pathLength="1"/></svg><b></b><small></small></div>
 <div id="toast" role="status" aria-live="polite"></div>
 

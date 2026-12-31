@@ -11,8 +11,10 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": [],
     "strict": false,
+    // Every parameter has a type. Where anything can come in, such as a saved record, it says so: `unknown` or `any`.
+    "noImplicitAny": true,
     "skipLibCheck": true
   },
-  "include": ["js"],
+  "include": ["js", "start-guard.js", "welcome"],
   "exclude": ["js/workers", "js/data/foods-data.js"]
 }

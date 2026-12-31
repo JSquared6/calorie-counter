@@ -1,0 +1,57 @@
+/* A row with a food in it, on Today and in every list. */
+
+/* a food row scrolls sideways to Duplicate and Delete */
+.swipe-row {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.swipe-row::-webkit-scrollbar {
+  display: none;
+}
+.meal .food {
+  padding: 4px 16px;
+}
+.swipe-row .food {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+.row-action {
+  flex: none;
+  width: max(92px, 5.75rem);
+  min-height: 52px;
+  padding: 0;
+  background: var(--bg-elevated);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.row-action.danger {
+  color: var(--danger);
+  scroll-snap-align: end;
+}
+.food {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  text-align: left;
+}
+.row-text {
+  display: grid;
+  min-width: 0;
+}
+.row-text b,
+.pick-text b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.row-number {
+  white-space: nowrap;
+  color: var(--text-muted);
+}

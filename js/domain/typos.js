@@ -27,9 +27,13 @@ export function vocabulary() {
 /**
  * How many slips turn one word into another: a letter missing, extra or wrong, or two swapped. This is the
  * Damerau-Levenshtein distance, worked out row by row. It stops counting past `max`.
+ * @param {string} from
+ * @param {string} to
+ * @param {number} max
  */
 function countSlips(from, to, max) {
   if (Math.abs(from.length - to.length) > max) return max + 1;
+  /** @type {number[]} */
   let twoRowsBack = [];
   let previousRow = Array.from({ length: to.length + 1 }, (_, column) => column);
   for (let i = 1; i <= from.length; i++) {
@@ -75,7 +79,13 @@ const HALF_TYPED_WORD = 5;
 export function guessWords(word, ownWords) {
   if (word.length < SHORTEST_GUESSABLE || /\d/.test(word)) return [];
   const maxSlips = word.length >= LONG_WORD ? 2 : 1;
+  /** @type {{ candidate: string, cost: number, weight: number }[]} */
   const guesses = [];
+  /**
+   * Adds a word to the guesses when it is few enough slips away.
+   * @param {string} candidate
+   * @param {number} weight
+   */
   const consider = (candidate, weight) => {
     if (candidate.length < SHORTEST_GUESS || candidate === word) return;
     let slips = countSlips(word, candidate, maxSlips);

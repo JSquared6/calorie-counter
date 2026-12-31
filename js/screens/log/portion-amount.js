@@ -10,6 +10,10 @@ import { isWeightUnit, startingQuantity } from '../../domain/foods.js';
 /** @typedef {import('../../ui/ruler.js').RulerScale} RulerScale */
 
 const SHOWN_DECIMALS = 2;
+/**
+ * One decimal, as grams are shown.
+ * @param {number} value
+ */
 const roundTo1 = (value) => Math.round(value * 10) / 10;
 
 /** Grams go by 5, everything else by quarters. */
@@ -21,7 +25,10 @@ const RULER_END = { ounces: 32, others: 12 };
 /** The ruler reaches this many times the usual amount, when people usually have two or more. */
 const USUAL_AMOUNTS_ON_RULER = 3;
 
-/** True for a thing with a known weight: a cup of 240 g, but not a gram. */
+/**
+ * True for a thing with a known weight: a cup of 240 g, but not a gram.
+ * @param {Unit} unit
+ */
 export const isWeighedThing = (unit) => Boolean(unit.ug) && !isWeightUnit(unit.label);
 
 /** The amount being chosen on the portion sheet: how many, and of what. */
@@ -53,7 +60,10 @@ export class PortionAmount {
     this.homeIndex = isWeightUnit(unit.label) ? this.#firstThing() : this.unitIndex;
   }
 
-  /** The unit an amount was logged in: by its name, else by its weight, else as it was in the log. */
+  /**
+   * The unit an amount was logged in: by its name, else by its weight, else as it was in the log.
+   * @param {{ unit: string, ug?: number | null }} entry
+   */
   #findUnit({ unit: label, ug = null }) {
     const byName = this.units.findIndex((unit) => unit.label === label);
     if (byName >= 0) return byName;
@@ -64,6 +74,7 @@ export class PortionAmount {
     return 0;
   }
 
+  /** The first unit that is a thing and not a weight, or the first of all. */
   #firstThing() {
     return Math.max(
       0,
@@ -71,10 +82,12 @@ export class PortionAmount {
     );
   }
 
+  /** The unit the amount is in now. */
   get unit() {
     return this.units[this.unitIndex];
   }
 
+  /** The unit to return to from grams. */
   get homeUnit() {
     return this.units[this.homeIndex];
   }
@@ -89,7 +102,10 @@ export class PortionAmount {
     return this.gramsIndex >= 0 && !isWeightUnit(this.homeUnit.label);
   }
 
-  /** Shows the same amount of food in another unit. */
+  /**
+   * Shows the same amount of food in another unit.
+   * @param {number} index
+   */
   convertTo(index) {
     const before = this.unit;
     const unit = this.units[index];
@@ -97,12 +113,14 @@ export class PortionAmount {
     const canConvert = before.ug && unit.ug && quantity > 0;
     const converted = canConvert ? (quantity * before.ug) / unit.ug : 0;
     this.unitIndex = index;
-    if (!isWeightUnit(unit.label)) this.homeIndex = index;
     const round = isWeightUnit(unit.label) ? roundTo1 : roundTo2;
     this.quantity = round(converted) || startingQuantity(unit);
   }
 
-  /** Picks a unit. Going to a weight keeps the amount of food; any other unit starts at its usual amount. */
+  /**
+   * Picks a unit. Going to a weight keeps the amount of food; any other unit starts at its usual amount.
+   * @param {number} index
+   */
   chooseUnit(index) {
     if (isWeightUnit(this.units[index].label)) {
       this.convertTo(index);
@@ -113,7 +131,10 @@ export class PortionAmount {
     this.quantity = startingQuantity(this.unit);
   }
 
-  /** So many times the usual amount: one scoop, two slices, six pieces. In grams it is the weight of that. */
+  /**
+   * So many times the usual amount: one scoop, two slices, six pieces. In grams it is the weight of that.
+   * @param {number} times
+   */
   timesUsual(times) {
     const { unit, homeUnit } = this;
     const countsHomeUnits =

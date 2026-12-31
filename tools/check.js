@@ -4,6 +4,7 @@
 // It only reads. A ✗ fails the check, a ⚠ is something to look at.
 import { checkAddresses } from './check/addresses.js';
 import { checkArchitecture } from './check/architecture.js';
+import { checkDocumentation } from './check/documentation.js';
 import { checkInstall } from './check/install.js';
 import { checkLeftovers } from './check/leftovers.js';
 import { checkNoOutsideRequests } from './check/no-outside-requests.js';
@@ -22,6 +23,7 @@ checkInstall();
 checkArchitecture();
 checkStyles();
 checkLeftovers();
+checkDocumentation();
 
 console.log(anyFailed() ? '\nSome checks failed.' : '\nAll checks passed.');
 process.exitCode = anyFailed() ? 1 : 0;

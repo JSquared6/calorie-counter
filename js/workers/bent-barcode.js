@@ -42,6 +42,10 @@ const LEFT_ODD = [
   '0110111',
   '0001011',
 ];
+/**
+ * The pattern with bars for spaces, as the right half has them.
+ * @param {string} bits
+ */
 const swapBarsAndSpaces = (bits) => [...bits].map((bit) => (bit === '1' ? '0' : '1')).join('');
 const RIGHT = LEFT_ODD.map(swapBarsAndSpaces);
 const LEFT_EVEN = RIGHT.map((bits) => [...bits].reverse().join(''));
@@ -83,10 +87,16 @@ const MIDDLE_GUARD = [
   [49, 0],
 ];
 
-/** The last digit makes this sum a multiple of ten. */
+/** In the sum that the last digit completes, the digits count once and three times in turn. */
+const HEAVY_DIGIT = 3;
+
+/**
+ * The last digit makes this sum a multiple of ten.
+ * @param {string} code
+ */
 function hasRightCheckDigit(code) {
   let sum = 0;
-  for (let i = 0; i < code.length; i++) sum += code[i] * (i % 2 ? 3 : 1);
+  for (let i = 0; i < code.length; i++) sum += Number(code[i]) * (i % 2 ? HEAVY_DIGIT : 1);
   return sum % 10 === 0;
 }
 
@@ -101,7 +111,10 @@ const SAMPLE_COUNT = COMPARED_MODULES * SAMPLES_PER_MODULE;
 /** Bars further away than this don't blur into a sample. */
 const BLUR_REACH = 9;
 
-/** Brings samples to an average of 0 and a length of 1, so two sets can be compared whatever the light. */
+/**
+ * Brings samples to an average of 0 and a length of 1, so two sets can be compared whatever the light.
+ * @param {Float32Array} samples changed in place
+ */
 function normalize(samples) {
   let average = 0;
   for (const sample of samples) average += sample;
@@ -145,6 +158,8 @@ function blurredDigit(before, bits, after, blur) {
   return normalize(samples);
 }
 
+/** @typedef {{ left: Float32Array[], right: Float32Array[] }} Templates what the digits of each half look like at one blur */
+
 /** For each blur: ten odd and ten even digits for the left half, and ten for the right. */
 const TEMPLATES = BLURS.map((blur) => ({
   left: [...LEFT_ODD, ...LEFT_EVEN].map((bits) => blurredDigit('01', bits, '00', blur)),
@@ -165,6 +180,8 @@ const TEMPLATES = BLURS.map((blur) => ({
 /**
  * Where a module really is on a bent code. The ends stay put, and the middle moves most.
  * @param {number} module 0 to 95
+ * @param {number} bend how far the middle is pushed along, in modules
+ * @param {number} skew how far the quarters are pushed, in modules
  */
 function bentPosition(module, bend, skew) {
   const share =
@@ -174,8 +191,11 @@ function bentPosition(module, bend, skew) {
   return module + share * (bend + (skew * (CODE_MIDDLE - module)) / (CODE_MIDDLE / 2));
 }
 
+/** @typedef {{ digits: string, parities: string, fit: number, gap: number }} Reading what {@link readDigits} made of a place */
+
 /** A line of darkness that can say quickly how dark any stretch of it is. */
 class DarknessLine {
+  /** @param {number[]} values how dark each pixel of the line is */
   constructor(values) {
     this.values = values;
     this.length = values.length;
@@ -184,6 +204,10 @@ class DarknessLine {
     for (let i = 0; i < values.length; i++) this.totals[i + 1] = this.totals[i] + values[i];
   }
 
+  /**
+   * The darkness of the line from its start to a place, which may fall inside a pixel.
+   * @param {number} position
+   */
   #totalUpTo(position) {
     const { length } = this;
     const at = position < 0 ? 0 : position > length ? length : position;
@@ -191,12 +215,20 @@ class DarknessLine {
     return this.totals[whole] + (whole < length ? (at - whole) * this.values[whole] : 0);
   }
 
-  /** The average darkness between two positions. */
+  /**
+   * The average darkness between two positions.
+   * @param {number} from
+   * @param {number} to
+   */
   average(from, to) {
     return (this.#totalUpTo(to) - this.#totalUpTo(from)) / (to - from);
   }
 
-  /** Above 0 where light turns dark, below 0 where dark turns light. */
+  /**
+   * How much darker the two pixels from a point on are than the two before it: above 0 where light turns dark, below 0
+   * where dark turns light.
+   * @param {number} i
+   */
   change(i) {
     return this.totals[i + 2] - 2 * this.totals[i] + this.totals[i - 2];
   }
@@ -209,7 +241,14 @@ const GUARD_MODULE_TO = 0.85;
 /** Below this, a sum is only what rounding left. */
 const ALMOST_ZERO = 1e-6;
 
-/** How well guard bars fit a place, from -1 to 1 (the correlation of dark and light with bar and space). */
+/**
+ * How well guard bars fit a place, from -1 to 1 (the correlation of dark and light with bar and space).
+ * @param {DarknessLine} line
+ * @param {number} start where the first bar begins, in pixels
+ * @param {number} moduleWidth in pixels
+ * @param {number[][]} guard as in {@link END_GUARDS}
+ * @param {number} bend in modules
+ */
 function guardFit(line, start, moduleWidth, guard, bend) {
   let bars = 0;
   let dark = 0;
@@ -236,7 +275,10 @@ function guardFit(line, start, moduleWidth, guard, bend) {
 const EDGE_SHARE = 0.1;
 const EDGE_MARGIN = 3;
 
-/** The spots where light turns dark (`starts`) and where dark turns light (`ends`). */
+/**
+ * The spots where light turns dark (`starts`) and where dark turns light (`ends`).
+ * @param {DarknessLine} line
+ */
 function findEdges(line) {
   const last = line.length - EDGE_MARGIN;
   let sharpest = 0;
@@ -266,6 +308,7 @@ const PLACES_MAX = 10;
 /**
  * The likeliest places of a code. A code starts where light turns dark and ends where dark turns light, so only pairs of
  * such edges are tried: first the two end guards, which most wrong places fail, then the middle one at each bend.
+ * @param {DarknessLine} line
  * @returns {Place[]} best first
  */
 function findPlaces(line) {
@@ -297,6 +340,8 @@ function findPlaces(line) {
 
 /**
  * The template that looks most like the samples.
+ * @param {Float32Array} samples
+ * @param {Float32Array[]} templates
  * @returns {{ index: number, fit: number, secondFit: number }}
  */
 function bestTemplate(samples, templates) {
@@ -318,24 +363,33 @@ function bestTemplate(samples, templates) {
   return { index, fit, secondFit };
 }
 
-const samples = new Float32Array(SAMPLE_COUNT); // used again for every digit, because there are very many
+const digitSamples = new Float32Array(SAMPLE_COUNT); // used again for every digit, because there are very many
 
+/**
+ * Measures how dark a digit and the module on either side of it are, ready to compare with the templates.
+ * @param {DarknessLine} line
+ * @param {Place} place
+ * @param {number} firstModule where the digit starts
+ */
 function sampleDigit(line, { start, moduleWidth, bend, skew }, firstModule) {
   const from = start + bentPosition(firstModule, bend, skew) * moduleWidth;
   const to = start + bentPosition(firstModule + DIGIT_MODULES, bend, skew) * moduleWidth;
   const width = (to - from) / DIGIT_MODULES;
-  for (let i = 0; i < samples.length; i++) {
-    samples[i] = line.average(
+  for (let i = 0; i < digitSamples.length; i++) {
+    digitSamples[i] = line.average(
       from - width + (i * width) / SAMPLES_PER_MODULE,
       from - width + ((i + 1) * width) / SAMPLES_PER_MODULE,
     );
   }
-  return normalize(samples);
+  return normalize(digitSamples);
 }
 
 /**
  * Reads the twelve digits that have bars, at one place and one blur.
- * @returns {{ digits: string, parities: string, fit: number, gap: number }} `fit` is how well they match on average, and
+ * @param {DarknessLine} line
+ * @param {Place} place
+ * @param {Templates} templates
+ * @returns {Reading} `fit` is how well they match on average, and
  *   `gap` how far ahead of its second choice the least clear digit is
  */
 function readDigits(line, place, templates) {
@@ -343,9 +397,15 @@ function readDigits(line, place, templates) {
   let parities = '';
   let totalFit = 0;
   let gap = 1;
+  /**
+   * Reads the six digits on one side of the middle bars.
+   * @param {number} halfStart the module where its first digit starts
+   * @param {Float32Array[]} halfTemplates
+   * @param {boolean} isLeft the left half also says which of its digits are odd and which even
+   */
   const readHalf = (halfStart, halfTemplates, isLeft) => {
     for (let i = 0; i < DIGITS_PER_HALF; i++) {
-      sampleDigit(line, place, halfStart + i * DIGIT_MODULES);
+      const samples = sampleDigit(line, place, halfStart + i * DIGIT_MODULES);
       const best = bestTemplate(samples, halfTemplates);
       totalFit += best.fit;
       gap = Math.min(gap, best.fit - best.secondFit);
@@ -371,7 +431,13 @@ const CHANGES = [
   { start: 0, length: 0, bend: 0, skew: 1 },
 ];
 
-/** @returns {Place} */
+/**
+ * A place, changed in one of the ways of {@link CHANGES}.
+ * @param {Place} place
+ * @param {typeof CHANGES[number]} change
+ * @param {number} step in modules
+ * @returns {Place}
+ */
 const changePlace = (place, change, step) => ({
   start: place.start + change.start * step * place.moduleWidth,
   moduleWidth: place.moduleWidth * (1 + (change.length * step) / CODE_MODULES),
@@ -379,7 +445,13 @@ const changePlace = (place, change, step) => ({
   skew: place.skew + change.skew * step,
 });
 
-/** Shifts, stretches and bends a place for as long as the digits fit better. */
+/** @typedef {{ place: Place, reading: Reading, templates: Templates }} Candidate a place that may hold a code */
+
+/**
+ * Shifts, stretches and bends a place for as long as the digits fit better.
+ * @param {DarknessLine} line
+ * @param {Candidate} candidate
+ */
 function improveFit(line, { place, reading, templates }) {
   for (const size of SEARCH_STEPS) {
     for (let round = 0; round < SEARCH_ROUNDS; round++) {
@@ -407,9 +479,11 @@ const SEARCHED_MAX = 4;
 
 /**
  * Reads the code on a line.
+ * @param {DarknessLine} line
  * @returns {{ code: string, fit: number, gap: number, middle: number } | null} `middle` is where its middle lies
  */
 function readLine(line) {
+  /** @type {Candidate[]} */
   const likely = [];
   for (const place of findPlaces(line)) {
     for (const templates of TEMPLATES) {
@@ -441,6 +515,8 @@ function readLine(line) {
  * A grey picture: one brightness (0 to 255) for each pixel, row by row.
  */
 
+/** @typedef {{ x: number, y: number, xx: number, yy: number, xy: number, strength: number, angle: number }} Block */
+
 const BLOCKS_PER_SIDE = 20;
 const BLOCK_SIZE_MIN = 16;
 const PICTURE_MARGIN = 2;
@@ -448,7 +524,7 @@ const PICTURE_MARGIN = 2;
 /**
  * Cuts the picture into blocks and measures the edges in each.
  * @param {Picture} picture
- * @returns blocks with their middle (`x`, `y`), the sums of the squared slopes (`xx`, `yy`, `xy`), the `angle` across the
+ * @returns {Block[]} blocks with their middle (`x`, `y`), the sums of the squared slopes (`xx`, `yy`, `xy`), the `angle` across the
  *   edges, and `strength`: high where there are many edges that all point the same way
  */
 function measureBlocks({ grey, width, height }) {
@@ -496,7 +572,10 @@ function measureBlocks({ grey, width, height }) {
 const ANGLE_BINS = 36;
 const NEIGHBOUR_WEIGHT = 0.7;
 
-/** The angle that most edges have, or null when there are no edges. */
+/**
+ * The angle that most edges have, or null when there are no edges.
+ * @param {Block[]} blocks
+ */
 function commonAngle(blocks) {
   const bins = new Float64Array(ANGLE_BINS);
   for (const { angle, strength } of blocks) {
@@ -516,7 +595,11 @@ function commonAngle(blocks) {
   return mostEdges ? ((fullest + 0.5) / ANGLE_BINS - 0.5) * Math.PI : null;
 }
 
-/** How far apart two directions are, in radians. Opposite directions are the same. */
+/**
+ * How far apart two directions are, in radians. Opposite directions are the same.
+ * @param {number} a
+ * @param {number} b
+ */
 const angleBetween = (a, b) => Math.abs(((a - b + Math.PI * 1.5) % Math.PI) - Math.PI / 2);
 
 const AREAS_MAX = 3;
@@ -533,7 +616,11 @@ const BLOCK_STRENGTH_SHARE = 0.12;
  * @property {number} spread how far it reaches along the bars, in pixels (the standard deviation)
  */
 
-/** The middle, angle and size of an area made of blocks. The stronger a block, the more it counts. */
+/**
+ * The middle, angle and size of an area made of blocks. The stronger a block, the more it counts.
+ * @param {Block[]} blocks
+ * @returns {BarArea}
+ */
 function areaOf(blocks) {
   let xx = 0;
   let yy = 0;
@@ -589,7 +676,12 @@ function findBarAreas(picture) {
 
 const WHITE = 255;
 
-/** The brightness between four pixels, or null outside the picture. */
+/**
+ * The brightness between four pixels, or null outside the picture.
+ * @param {Picture} picture
+ * @param {number} x
+ * @param {number} y
+ */
 function brightnessAt({ grey, width, height }, x, y) {
   const left = x | 0;
   const top = y | 0;
@@ -653,7 +745,10 @@ const LINE_LENGTH_MIN = 118;
 const FIT_MIN = 0.89;
 const GAP_MIN = 0.09;
 
-/** Reads a line in both directions, because a code may be upside down. */
+/**
+ * Reads a line in both directions, because a code may be upside down.
+ * @param {number[]} values how dark each pixel of the line is
+ */
 function readBothWays(values) {
   const forwards = readLine(new DarknessLine(values));
   const backwards = readLine(new DarknessLine([...values].reverse()));
@@ -695,7 +790,7 @@ function readBentBarcode(grey, width, height) {
   return best ? { code: best.code, sure: false, x: best.x, y: best.y } : null;
 }
 
-const isWorker = typeof document === 'undefined' && typeof postMessage === 'function';
+const isWorker = !('document' in globalThis) && typeof postMessage === 'function';
 if (isWorker) {
   onmessage = ({ data: { id, grey, w, h } }) => {
     postMessage({ id, hit: readBentBarcode(grey, w, h) });

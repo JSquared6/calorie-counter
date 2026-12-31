@@ -1,0 +1,166 @@
+/* Fields, choices in a row, switches and lists. */
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 11px 14px;
+  width: 100%;
+  min-width: 0;
+}
+input[type='search']::-webkit-search-cancel-button {
+  filter: grayscale(1);
+  width: 18px;
+  height: 18px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+input[type='search'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 1px var(--accent-primary);
+}
+textarea {
+  display: block;
+  resize: none;
+  line-height: 1.5;
+  min-height: 200px;
+}
+.name-and-number {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.check {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+#recipeLines .food + .food,
+#lineFood + .stack {
+  border-top: 1px solid var(--border-hairline);
+}
+.segments {
+  --choice-count: 1;
+  --choice-chosen: 0;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  background: var(--bg-elevated);
+  border-radius: 999px;
+  padding: 3px;
+}
+.segments button {
+  position: relative;
+  padding: 4px 2px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  min-width: 0;
+}
+.thumb {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  bottom: 3px;
+  width: calc((100% - 6px) / var(--choice-count));
+  transform: translateX(calc(var(--choice-chosen) * 100%));
+  border-radius: 999px;
+  background: var(--chosen);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition:
+    transform 0.2s cubic-bezier(0.3, 0.9, 0.4, 1),
+    opacity 0.15s;
+}
+.segments[data-chosen='-1'] .thumb {
+  opacity: 0;
+  transition: none;
+}
+.segments [aria-pressed='true'] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.options {
+  display: grid;
+  gap: 8px;
+}
+.options button {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  min-height: 52px;
+  align-content: center;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 2px solid transparent;
+}
+.options b {
+  font-weight: 600;
+}
+.options [aria-pressed='true'] {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+.options [aria-pressed='true'] small {
+  color: var(--text-primary);
+}
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+.toggle-row input {
+  width: 26px;
+  height: 26px;
+  accent-color: var(--accent-primary);
+}
+.list {
+  padding: 4px 16px;
+  gap: 0;
+}
+.line {
+  display: grid;
+  /* a long name wraps, so what it says at the end of the line always shows whole */
+  grid-template-columns: minmax(0, auto) minmax(max-content, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 56px;
+  padding: 0;
+  text-align: left;
+}
+.line + .line {
+  border-top: 1px solid var(--border-hairline);
+}
+.line .muted {
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.line i {
+  font-style: normal;
+  color: var(--text-muted);
+}

@@ -28,6 +28,7 @@ export async function lookUpProduct(code) {
     openPortion('c:' + olderScan.id);
     return;
   }
+  /** Returns to where the scan was started. */
   const back = () => adding.goBack();
   const waitingSheet = openSheet('Looking it up…', '', { back, onClose: render });
   const product = await findShippedProduct(code);
