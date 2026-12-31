@@ -2,6 +2,17 @@
 
 Each release bumps `APP_VERSION` (`js/config.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
+## v0.7.4: Easier to maintain, part two
+No change in what the app does, how it looks or what it saves.
+- One way to change the saved record: `changeRecord()` in `js/state/store.js`, which also saves. `state` is read-only everywhere else, to the type checker and to lint. `save()` is gone.
+- Over 100 more tests, for rules that nothing guarded. `npm run mutate` finds such rules: it changes them one at a time and runs the tests.
+- Every function has a comment that says what it does, numbers that need explaining have a name, and `npm run lint` holds both.
+- Types are checked strictly, in the tests, the tools and the service worker too.
+- Element ids, classes, `data-` attributes and style tokens are full words.
+- `styles.css` is now `css/`, one file for each part of the app.
+- `npm run check` also looks at the guides: every file, function, command and link they name has to be there.
+- The test tools are up to date.
+
 ## v0.7.3: Update popup
 No change in what the app saves.
 - "Update available" is now a popup with **Update now** and **Later**, in place of the small bar at the top. After the update, the app says what changed, as before. Later keeps the update on You.

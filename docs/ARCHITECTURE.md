@@ -42,16 +42,19 @@ flowchart TB
 
 ## The four ideas to know
 
-### 1. One record, changed in place
+### 1. One record, changed in one way
 
-`state` in `js/state/store.js` is the person's whole record. Its shape is written down in `js/state/model.js`. Code changes it directly and then calls `save()`:
+`state` in `js/state/store.js` is the person's whole record. Its shape is written down in `js/state/model.js`. Every module can read it. To the type checker it is read-only all the way down, and the one way to change it also saves it:
 
 ```js
-state.body.push(record);
-save();
+changeRecord((record) => {
+  record.body.push(weighIn);
+});
 ```
 
-`save()` waits 150 ms and writes everything once, to IndexedDB and to a small copy in localStorage. Nothing is written until the saved record has been read (`isLoaded`): otherwise closing the app while it opens would save an empty record over the real one.
+Only `js/state/` and `js/domain/` do this. Each change has a function with a name there (`logFood()`, `setTarget()`, `removeRecord()`), and the screens call those: `npm run lint` refuses `changeRecord()` in a screen, and `npm run types` refuses `state.body.push(…)` anywhere.
+
+`changeRecord()` waits 150 ms and then writes everything once, to IndexedDB and to a small copy in localStorage. Nothing is written until the saved record has been read (`isLoaded`): otherwise closing the app while it opens would save an empty record over the real one.
 
 ### 2. A screen is two functions
 
@@ -111,8 +114,9 @@ Reading goes through three steps, in this order: `migrate()` brings an older sha
 | Decision | Reason | Cost |
 | --- | --- | --- |
 | No framework, no build step | The app is served as it is by GitHub Pages. Nothing to install, upgrade or break in five years | HTML is written as text, so escaping is up to the author |
-| ES modules, 120 small files | Each file says what it uses, and editors can follow it | More files to fetch on the first visit. Measured at 1.8 s on a slow phone and connection, against 3.5 s for the old scripts |
+| ES modules, over 120 small files | Each file says what it uses, and editors can follow it | More files to fetch on the first visit. Measured at 1.8 s on a slow phone and connection, against 3.5 s for the old scripts |
 | Plain JavaScript with types in JSDoc | Editors and `npm run types` check it, and the browser runs it unchanged | Longer comments than TypeScript would need |
-| Mutable state, no store library | One person, one record, one tab | Whoever changes `state` has to call `save()` |
+| One record in memory, no store library | One person, one record, one tab. The type checker and lint hold the one way to change it | A screen that changed something has to call `render()` itself |
+| Style sheets by part of the app, linked one by one | A rule is easy to find, and the browser reads the files as they are | Their order in `index.html` matters |
 | Whole screens are drawn again | Easy to follow: what you see is what `html()` returned | Animations have to remember what was shown before (`js/screens/today/animations.js`) |
 | Exported names are unique | The tests can reach each by its name (`tests/modules.js`) | Now and then a longer name |

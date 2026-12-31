@@ -116,6 +116,43 @@ describe('the plan', () => {
     expect(app.toast()).toMatch(/below the healthy range/);
     expect(app.get('state.profile.goalKg')).toBe(null);
   });
+  test('a goal starts at its usual pace, can’t go faster than its fastest, and keeps a pace of its own', async () => {
+    const app = await ready();
+    const paces = app.run(() =>
+      ['lose', 'gain'].map((goal) => pacesFor(goal).map(([pace]) => pace)),
+    );
+    expect(paces).toEqual([
+      [0.25, 0.5, 0.75],
+      [0.25, 0.5],
+    ]);
+    /** The pace that is shown for a goal to someone who has this one. */
+    const shown = (own, goal) =>
+      app.run(
+        (given, asked) => {
+          Object.assign(state.profile, given);
+          return paceToShow(asked);
+        },
+        own,
+        goal,
+      );
+    expect(shown({ goal: 'lose', pace: 0.75 }, 'lose')).toBe(0.75);
+    expect(shown({ goal: 'lose', pace: 0.75 }, 'gain')).toBe(0.25);
+    expect(shown({ goal: 'gain', pace: 0.25 }, 'lose')).toBe(0.5);
+    expect(shown({ goal: 'gain', pace: 0.75 }, 'gain')).toBe(0.5);
+  });
+  test('a goal weight lies on the side of the goal, and within what a body can weigh', async () => {
+    const app = await ready();
+    app.get(`${profile} saveBodyRecord(today(), { kg: 76 })`);
+    /** What is wrong with a goal weight, or `''`. */
+    const problem = (goal, goalKg) =>
+      app.run((given) => saveGoal({ pace: 0.5, ...given }), { goal, goalKg });
+    expect(problem('lose', 75)).toBe('');
+    expect(problem('lose', 76)).toMatch(/below your weight now/);
+    expect(problem('gain', 77)).toBe('');
+    expect(problem('gain', 76)).toMatch(/above your weight now/);
+    expect(problem('gain', 401)).toMatch(/Check your goal weight/);
+    expect(problem('lose', null)).toBe('');
+  });
   test('your own target stays when the profile changes; a suggested one moves', async () => {
     const app = await ready();
     app.get(`${profile} saveBodyRecord(today(), { kg: 76 }); updateTarget()`);
@@ -223,6 +260,32 @@ describe('the plan', () => {
     logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
     app.get('state.body = state.body.filter(b => b.date < addDays(today(), -12))');
     expect(app.get('checkinOffer()')).toBe(null);
+  });
+  test('a check-in needs 8 full days in the last two weeks, 3 in the last one, and a weigh-in within 10 days', async () => {
+    const app = await ready();
+    logMonth(app, { kcal: 2000, kgPerWeek: -0.5 });
+    /** True when it still counts as recent after the food of these days, or the last weigh-ins, were never logged. */
+    const isFresh = (daysWithoutFood, daysWithoutWeighIn = 0) =>
+      app.run(
+        (missing, noWeighIn) => {
+          const { log, body } = state;
+          const gone = new Set(missing.map((daysAgo) => addDays(today(), -daysAgo)));
+          state.log = log.filter(({ date }) => !gone.has(date));
+          state.body = body.filter(({ date }) => date <= addDays(today(), -noWeighIn));
+          const burn = learnBurn();
+          Object.assign(state, { log, body });
+          return burn.isFresh;
+        },
+        daysWithoutFood,
+        daysWithoutWeighIn,
+      );
+    expect(isFresh([])).toBe(true);
+    expect(isFresh([1, 2, 3, 4])).toBe(true); // 3 left in the last week, 10 in two
+    expect(isFresh([1, 2, 3, 4, 5])).toBe(false);
+    expect(isFresh([1, 2, 3, 4, 8, 9])).toBe(true); // 8 left in two weeks
+    expect(isFresh([1, 2, 3, 4, 8, 9, 10])).toBe(false);
+    expect(isFresh([], 10)).toBe(true);
+    expect(isFresh([], 11)).toBe(false);
   });
   test('no check-in for a change too small to matter: under 50 calories', async () => {
     const app = await ready();
