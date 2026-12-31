@@ -3,7 +3,7 @@
 Each release bumps `APP_VERSION` (`js/config.js`) and `VERSION` (`sw.js`) together, gets an entry here, and a git tag.
 
 ## v0.7.4: Easier to maintain, part two
-No change in what the app does, how it looks or what it saves, apart from the fix.
+No change in what the app does, how it looks or what it saves, apart from the two fixes.
 - Fixed: a key pressed on a ruler that has no scale yet gave an error in the console. Now it does nothing.
 - Fixed: a backup file damaged in a certain way gave an error while it was read. It was refused, and now the damaged part is left out.
 - One way to change the saved record: `changeRecord()` in `js/state/store.js`, which also saves. `state` is read-only everywhere else, to the type checker and to lint. `save()` is gone.
