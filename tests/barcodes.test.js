@@ -154,6 +154,63 @@ describe('barcodes', () => {
     expect(app.$('#pSave').textContent).toBe('Add · 140 cal');
     expect(app.errors).toEqual([]);
   });
+  test('regression (found by the 0.7.0 score): a product with no size isn’t added as a guessed 100 g; the label’s calories or grams the person sets let it in', async () => {
+    const app = await ready();
+    list(app);
+    await add(app, 'b');
+    await scan(app, TEA);
+    const chooseUnit = (name) => {
+      const index = [...app.$('#pU').options].findIndex((option) => option.text.startsWith(name));
+      app.fill('#pU', String(index));
+    };
+    expect(app.$('#pSave').textContent).toBe('Add'); // no calories promised for a guess
+    await app.tap('#pSave');
+    expect(app.get('state.log')).toHaveLength(0);
+    expect(app.get('state.barcodes')).toHaveLength(0);
+    expect(app.toast()).toMatch(/calories from the label/);
+    expect(app.w.document.activeElement.id).toBe('pAsk');
+    chooseUnit('serving'); // the weight of a serving is a guess too
+    app.fill('#pQ', '2');
+    await app.tap('#pSave');
+    expect(app.get('state.log')).toHaveLength(0);
+    // a kitchen scale knows better than the list
+    chooseUnit('g');
+    app.fill('#pQ', '250');
+    expect(app.$('#pSave').textContent).toBe('Add · 70 cal');
+    app.fill('#pAsk', '140');
+    app.fill('#pAsk', '');
+    expect(app.$('#pSave').textContent).toBe('Add'); // back to the guess
+    app.fill('#pQ', '250');
+    await app.tap('#pSave');
+    expect(app.get('state.log[0]')).toMatchObject({ q: 250, unit: 'g' });
+    expect(app.get('state.log[0].n[0]')).toBeCloseTo(70, 0);
+    expect(app.errors).toEqual([]);
+  });
+  test('regression (found by the 0.7.0 score): numbers that don’t add up aren’t added until the label settles them, not from a favorite’s + either', async () => {
+    const BAR = '0012345678905';
+    const bar = `${BAR}\tOdd bar\tbar\t50\t1\tn\t40\t10\t60\t20\t\t\t\t\n`;
+    const app = await ready();
+    app.w.fetch = async () => ({ ok: true, text: async () => bar });
+    await add(app, 'b');
+    await scan(app, BAR);
+    expect(app.$('.ask').textContent).toMatch(/don’t add up/);
+    app.fill('#pQ', '2');
+    await app.tap('#pSave');
+    expect(app.get('state.log')).toHaveLength(0);
+    await app.tap('#pFav');
+    app.get('closeSheet()');
+    await sleep(10);
+    await app.tap('#addBtn');
+    await app.tap('#tFav');
+    await app.tap('[data-quick="0"]');
+    expect(app.get('state.log')).toHaveLength(0);
+    expect(app.$('.ask')).toBeTruthy();
+    app.fill('#pAsk', '230');
+    expect(app.$('#pSave').textContent).toBe('Add · 230 cal');
+    await app.tap('#pSave');
+    expect(app.get('state.log[0].n[0]')).toBe(230);
+    expect(app.errors).toEqual([]);
+  });
   test('numbers that don’t add up are settled by the label too: typed for a serving, wrong calories alone, or a changed recipe', async () => {
     const app = await ready();
     const l = (o, k) => {

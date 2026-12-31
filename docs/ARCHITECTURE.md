@@ -16,7 +16,7 @@ The app is made of ES modules in ten layers. **A module may import from its own 
 | `js/state/` | The person's record: its shape, checking it, migrating it, saving it | no |
 | `js/domain/` | What the app knows about food and bodies: targets, search, recipes, water | no |
 | `js/ui/` | Pieces every screen uses: the router, the sheet, charts, the ruler, toasts, sound | yes |
-| `js/app/` | Things around the app: backup, updates, install, theme, what's new | yes |
+| `js/app/` | Things around the app: backup, updates, install, theme, text size, what's new | yes |
 | `js/scanner/` | The camera and the barcode readers | yes |
 | `js/screens/` | One folder per screen or sheet | yes |
 | `js/main.js` | Start-up. Imports every screen | yes |

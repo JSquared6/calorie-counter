@@ -116,6 +116,10 @@ export function wireFoodRows(box) {
       removeEntries([added.id]);
       addedEntries.delete(index);
     } else {
+      if (!row.entry && findFood(row.key)?.product?.check) {
+        openPortion(row.key); // it asks for the label first
+        return;
+      }
       const entry = row.add();
       if (!entry) {
         openPortion(row.key);

@@ -36,7 +36,7 @@ import { openAddFood } from './add-food.js';
 import { adding, startAdding } from './adding.js';
 import { openDayBefore, sameAsTitle } from './day-before.js';
 import { foodRowHtml, rowOfEntry, wireFoodRows } from './food-rows.js';
-import { openPortion } from './portion.js';
+import { logNewRecipe } from './new-recipe.js';
 import { openQuickCalories } from './quick-calories.js';
 import { openScanner } from './scan.js';
 
@@ -71,7 +71,7 @@ const BUTTONS = [
     id: 'tRecipe',
     label: 'Recipe',
     path: ICONS.pot,
-    open: () => openRecipe({ onCreated: openPortion }),
+    open: () => openRecipe({ onCreated: logNewRecipe }),
   },
   {
     id: 'tFind',

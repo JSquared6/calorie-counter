@@ -124,8 +124,8 @@ const BACKUP_NOTE =
   '<button class="note quiet" id="bkGo"><span>' +
   '<small>Your log lives only on this device. Save a backup now and then.</small></span><i aria-hidden="true">›</i></button>';
 const QUICK_BUTTONS =
-  `<div class="quick"><button type="button" id="qFind">${icon(ICONS.search)}Search for a food</button>` +
-  `<button type="button" id="qScan">${icon(ICONS.barcode)}Scan</button></div>`;
+  `<div class="quick"><button type="button" id="qFind">${icon(ICONS.search)}<span>Search<span class="more"> for a food</span></span></button>` +
+  `<button type="button" id="qScan">${icon(ICONS.barcode)}<span>Scan</span></button></div>`;
 
 /* ---------- the screen ---------- */
 

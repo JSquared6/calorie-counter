@@ -19,6 +19,8 @@ const STEPS_IN_BURST = 40;
 const BURSTS_BETWEEN = { networkChanges: 25, days: 40, reloads: 150 };
 /** A long unbroken session is where a leak shows. */
 const UNBROKEN_BURSTS = 75;
+/** The first searches after opening build lists that are kept, about 6 MB. They have to be there before measuring. */
+const WARM_UP_BURSTS = 10;
 const NOT_TAPPED = '#clrLog,#wipe';
 
 /** The "tap again to delete" timers hold on to the screen they belong to for 3 seconds. */
@@ -168,6 +170,7 @@ class SoakSession {
 
   async runUnbroken() {
     await this.context.setOffline(false);
+    for (let burst = 0; burst < WARM_UP_BURSTS; burst++) await this.runBurst();
     const before = await this.measure();
     for (let burst = 0; burst < UNBROKEN_BURSTS; burst++) await this.runBurst();
     const after = await this.measure();

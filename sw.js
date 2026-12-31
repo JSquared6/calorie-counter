@@ -5,7 +5,7 @@
  */
 
 const APP_ID = 'calorie-counter'; // the same as APP_ID in js/config.js
-const VERSION = APP_ID + '-v0.7.1';
+const VERSION = APP_ID + '-v0.7.2';
 
 /** Big optional files, such as PDFs and videos. They are kept once opened, and not downloaded ahead. */
 const LARGE_FILES = APP_ID + '-large-v1';
@@ -35,6 +35,7 @@ const ASSETS = [
   'js/app/install.js',
   'js/app/news.js',
   'js/app/replace-record.js',
+  'js/app/text-room.js',
   'js/app/theme.js',
   'js/app/updates.js',
   'js/config.js',
@@ -91,6 +92,7 @@ const ASSETS = [
   'js/screens/log/meal.js',
   'js/screens/log/multiples.js',
   'js/screens/log/new-favorite.js',
+  'js/screens/log/new-recipe.js',
   'js/screens/log/nutrient-rows.js',
   'js/screens/log/own-food.js',
   'js/screens/log/portion-amount.js',
